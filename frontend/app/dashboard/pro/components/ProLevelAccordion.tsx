@@ -57,20 +57,20 @@ export const ProLevelAccordion = ({
 
                 <div className="min-w-0">
                   <div className="flex items-center gap-3 flex-wrap">
-                    <h3 className="text-sm font-black text-slate-900 uppercase tracking-tight leading-none">
+                    <h3 className="text-base font-black text-slate-900 uppercase tracking-tight leading-none">
                       {section.title}
                     </h3>
-                    <span className={`px-2 py-0.5 text-[9px] font-black uppercase tracking-widest border ${cfg.badge} shadow-xs`}>
+                    <span className={`px-2 py-0.5 text-xs font-black uppercase tracking-widest border ${cfg.badge} shadow-xs`}>
                       {section.level}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-700 font-medium mt-1 truncate max-w-sm">{section.description}</p>
+                  <p className="text-sm text-black font-semibold mt-1 truncate max-w-sm">{section.description}</p>
                 </div>
               </div>
 
               <div className="flex items-center gap-4 flex-shrink-0 ml-4">
                 <div className="hidden md:flex flex-col items-end gap-1">
-                  <span className="text-[9px] font-bold text-slate-700 uppercase tracking-widest">
+                  <span className="text-xs font-bold text-black uppercase tracking-widest">
                     {completedCount}/{section.lessons.length} completadas
                   </span>
                   <div className="w-24 h-1 bg-white rounded-none">
@@ -119,8 +119,8 @@ export const ProLevelAccordion = ({
                             }`}
                         >
                           <div className="flex items-center gap-3">
-                            <div className={`w-6 h-6 flex items-center justify-center flex-shrink-0 text-[10px] font-black
-                              ${isCompleted ? 'text-[#D4AF37]' : isLocked ? 'text-slate-500' : 'text-teal-700'}`}>
+                            <div className={`w-6 h-6 flex items-center justify-center flex-shrink-0 text-[13px] font-black
+                              ${isCompleted ? 'text-[#D4AF37]' : isLocked ? 'text-black' : 'text-teal-700'}`}>
                               {isCompleted
                                 ? <Check size={13} />
                                 : isLocked
@@ -128,15 +128,15 @@ export const ProLevelAccordion = ({
                                   : <span>{idx + 1}</span>
                               }
                             </div>
-                            <span className={`text-[11px] font-bold uppercase tracking-tight
-                              ${isLocked ? 'text-slate-500 font-medium' : isCompleted ? 'text-[#D4AF37]' : 'text-slate-900 group-hover/lesson:text-slate-900'}`}>
+                            <span className={`text-sm font-bold uppercase tracking-tight
+                              ${isLocked ? 'text-black font-semibold' : isCompleted ? 'text-[#D4AF37]' : 'text-slate-900 group-hover/lesson:text-slate-900'}`}>
                               {lesson.title}
                             </span>
                           </div>
                           <Play
                             size={11}
                             className={`flex-shrink-0 transition-transform group-hover/lesson:translate-x-0.5
-                              ${isLocked ? 'text-slate-300' : 'text-[#D4AF37]'}`}
+                              ${isLocked ? 'text-black' : 'text-[#D4AF37]'}`}
                           />
                         </button>
                       );

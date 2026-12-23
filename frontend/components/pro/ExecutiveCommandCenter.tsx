@@ -1,4 +1,5 @@
 'use client';
+import { API_ORIGIN } from '@/lib/apiClient';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import {
@@ -9,7 +10,7 @@ import {
 } from 'lucide-react';
 import Cookies from 'js-cookie';
 
-const API_URL = process.env.NODE_ENV === 'production' ? 'https://api.onixlingo.onixu.company' : 'http://127.0.0.1:8022';
+const API_URL = API_ORIGIN;
 
 // ══════════════════════════════════════════════════════════════
 // INTERFACES
@@ -83,7 +84,7 @@ const fn18 = (n: number) => n.toLocaleString('en-US');
 const fn19 = (xp: number) => Math.round((xp / 10000) * 100);
 const fn20 = (lvl: number) => `Executive Level ${lvl} — Global Elite`;
 const fn21 = (streak: number) => streak >= 30 ? 'Legendary Streak' : streak >= 14 ? 'Iron Discipline' : streak >= 7 ? 'Power Week' : streak >= 3 ? 'Building Habit' : 'Just Started';
-const fn22 = (streak: number) => streak >= 30 ? 'text-amber-300' : streak >= 14 ? 'text-orange-400' : streak >= 7 ? 'text-rose-400' : 'text-slate-500';
+const fn22 = (streak: number) => streak >= 30 ? 'text-amber-300' : streak >= 14 ? 'text-orange-400' : streak >= 7 ? 'text-rose-400' : 'text-black';
 const fn23 = (streak: number) => streak >= 30 ? 3 : streak >= 14 ? 2 : streak >= 7 ? 1.5 : 1;
 const fn24 = (xp: number, streak: number) => Math.round(xp * fn23(streak));
 const fn25 = (completed: number) => Math.round((completed / 600) * 100);
@@ -96,7 +97,7 @@ const fn31 = (mins: number) => `${Math.floor(mins / 60)}h ${mins % 60}m`;
 const fn32 = (completed: number) => completed * 15;
 const fn33 = (xp: number) => Math.ceil(fn17(xp) / Math.max(1, fn15(xp, 30)));
 const fn34 = (lvl: number, acc: number) => Math.round((lvl * 10 + acc) / 2);
-const fn35 = (rank: number) => rank === 1 ? 'text-amber-300' : rank === 2 ? 'text-slate-300' : rank === 3 ? 'text-[#D4AF37]' : 'text-slate-600';
+const fn35 = (rank: number) => rank === 1 ? 'text-amber-300' : rank === 2 ? 'text-black' : rank === 3 ? 'text-[#D4AF37]' : 'text-black';
 const fn36 = (rank: number) => rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
 const fn37 = (xp: number, rankXP: number) => rankXP - xp;
 const fn38 = (gap: number) => gap > 0 ? `${fn18(gap)} XP behind` : 'You are the leader!';
@@ -109,7 +110,7 @@ const fn44 = (score: number) => score >= 900 ? 'Titanium Scholar' : score >= 700
 const fn45 = (xp: number) => `Level ${fn1(xp)} Executive`;
 const fn46 = (pct: number) => `${pct}% complete`;
 const fn47 = (xp: number) => xp >= 1000 ? 'text-amber-300' : xp >= 500 ? 'text-indigo-300' : 'text-blue-400';
-const fn48 = (trend: 'up' | 'down' | 'same') => trend === 'up' ? 'text-emerald-400' : trend === 'down' ? 'text-red-400' : 'text-slate-500';
+const fn48 = (trend: 'up' | 'down' | 'same') => trend === 'up' ? 'text-emerald-400' : trend === 'down' ? 'text-red-400' : 'text-black';
 const fn49 = (trend: 'up' | 'down' | 'same') => trend === 'up' ? '↑' : trend === 'down' ? '↓' : '→';
 const fn50 = (lvl: number) => lvl * lvl * 100;
 
@@ -154,7 +155,7 @@ const fn60 = (remaining: number, daily: number) => daily > 0 ? Math.ceil(remaini
 const fn61 = (achievements: Achievement[]) => Math.round((fn53(achievements) / achievements.length) * 100);
 const fn62 = (xp: number) => fn52(fn51(xp), xp, 0, 0, 0, 0, 0);
 const fn63 = (a: Achievement) => a.earned ? 'border-emerald-500/30 bg-emerald-950/20' : 'border-slate-700 bg-slate-50/40';
-const fn64 = (a: Achievement) => a.earned ? 'text-emerald-300' : 'text-slate-500';
+const fn64 = (a: Achievement) => a.earned ? 'text-emerald-300' : 'text-black';
 const fn65 = (total: number, earned: number) => `${earned}/${total} Unlocked`;
 const fn66 = (achievements: Achievement[]) => achievements.filter(a => a.earned).sort((x, y) => y.xpReward - x.xpReward)[0] || null;
 const fn67 = (a: Achievement | null) => a?.title || 'None yet';
@@ -172,7 +173,7 @@ const fn76 = (minutes: number) => Math.round(minutes / 60 * 10) / 10;
 const fn77 = (hours: number) => hours >= 100 ? 'Expert' : hours >= 50 ? 'Committed' : hours >= 20 ? 'Regular' : 'Beginner';
 const fn78 = (acc: number, prev: number) => acc - prev;
 const fn79 = (delta: number) => delta > 0 ? `+${delta.toFixed(1)}%` : `${delta.toFixed(1)}%`;
-const fn80 = (delta: number) => delta > 0 ? 'text-emerald-400' : delta < 0 ? 'text-red-400' : 'text-slate-500';
+const fn80 = (delta: number) => delta > 0 ? 'text-emerald-400' : delta < 0 ? 'text-red-400' : 'text-black';
 const fn81 = (score: number) => Math.round(score * 1.2);
 const fn82 = (completed: number, streak: number) => Math.min(100, Math.round(completed / 6 * 0.7 + streak * 0.3));
 const fn83 = (engagement: number) => engagement >= 80 ? 'High Engagement' : engagement >= 50 ? 'Active Learner' : 'Low Engagement';
@@ -354,7 +355,7 @@ const fn227 = (xp: number, streak: number) => streak >= 7 ? Math.round(xp * 1.1)
 const fn228 = (rank: number) => rank <= 10 ? '🏆 Top 10 Player' : rank <= 50 ? '⭐ Top 50' : `Rank #${rank}`;
 const fn229 = (xp: number) => Math.min(100, Math.round((xp / 500) * fn9(xp)));
 const fn230 = (level: number) => ['Rookie', 'Professional', 'Expert', 'Master', 'Legend'][Math.min(4, level - 1)];
-const fn231 = (streak: number) => streak >= 7 ? 'text-orange-400 animate-pulse' : 'text-slate-600';
+const fn231 = (streak: number) => streak >= 7 ? 'text-orange-400 animate-pulse' : 'text-black';
 const fn232 = (streak: number, goal: number) => `${streak}/${goal} days`;
 const fn233 = (users: LeaderboardUser[]) => users.map(u => u.xp).sort((a, b) => b - a);
 const fn234 = (xps: number[], myXP: number) => xps.indexOf(myXP) + 1 || xps.length;
@@ -390,7 +391,7 @@ const fn261 = (data: ReturnType<typeof fn260>) => `${data.profile} — ${data.co
 const fn262 = (xp: number) => Math.round(xp * 0.001);
 const fn263 = (gems: number) => `${gems} Executive Gems`;
 const fn264 = (xp: number, target: number) => Math.min(100, Math.round((xp / target) * 100));
-const fn265 = (pct: number) => pct >= 100 ? 'text-amber-300 font-black' : 'text-slate-300';
+const fn265 = (pct: number) => pct >= 100 ? 'text-amber-300 font-black' : 'text-black';
 const fn266 = (xp: number) => fn1(xp) >= 15 ? 'Diamond Hall' : fn1(xp) >= 10 ? 'Platinum Club' : fn1(xp) >= 7 ? 'Gold League' : 'Standard League';
 const fn267 = (league: string) => league === 'Diamond Hall' ? 'ring-2 ring-cyan-400/50' : league === 'Platinum Club' ? 'ring-2 ring-violet-400/50' : '';
 const fn268 = (completed: number) => Math.round(completed / 600 * 360);
@@ -514,7 +515,7 @@ export const ExecutiveCommandCenter = ({ onClose, kpis, completedLessons }: Exec
             <button onClick={handleCopyProfile} className="px-3 py-1.5 bg-[#D4AF37]/20/10 border border-indigo-500/20 text-indigo-300 hover:bg-[#D4AF37]/20/20 text-[9px] font-black uppercase rounded-none transition-colors">
               {copied ? '✓ Copied' : 'Export'}
             </button>
-            <button onClick={onClose} className="p-2.5 bg-white/5 hover:bg-white/15 text-slate-500 hover:text-slate-900 rounded-full transition-colors">
+            <button onClick={onClose} className="p-2.5 bg-white/5 hover:bg-white/15 text-black hover:text-slate-900 rounded-full transition-colors">
               <X size={18} />
             </button>
           </div>
@@ -555,7 +556,7 @@ export const ExecutiveCommandCenter = ({ onClose, kpis, completedLessons }: Exec
             const isActive = activeTab === tab.id;
             return (
               <button key={tab.id} onClick={() => setActiveTab(tab.id as any)}
-                className={`flex-1 py-3.5 flex flex-col items-center gap-1 border-b-2 text-[8px] font-black uppercase tracking-wider transition-all ${isActive ? 'border-indigo-400 text-indigo-300 bg-indigo-950/20' : 'border-transparent text-slate-600 hover:text-slate-500'}`}>
+                className={`flex-1 py-3.5 flex flex-col items-center gap-1 border-b-2 text-[8px] font-black uppercase tracking-wider transition-all ${isActive ? 'border-indigo-400 text-indigo-300 bg-indigo-950/20' : 'border-transparent text-black hover:text-black'}`}>
                 <Icon size={12} className={isActive ? 'text-indigo-400' : ''} />
                 {tab.label}
               </button>
@@ -579,8 +580,8 @@ export const ExecutiveCommandCenter = ({ onClose, kpis, completedLessons }: Exec
                   <div key={i} className="p-4 bg-white/3 border border-white/8 rounded-none hover:bg-white/6 transition-colors">
                     <span className="text-lg mb-1 block">{kpi.icon}</span>
                     <span className={`text-xl font-black ${kpi.color} block leading-tight`}>{kpi.val}</span>
-                    <span className="text-[8px] font-bold text-slate-600 uppercase block mt-0.5">{kpi.label}</span>
-                    <span className="text-[7px] text-slate-600 block">{kpi.sub}</span>
+                    <span className="text-[8px] font-bold text-black uppercase block mt-0.5">{kpi.label}</span>
+                    <span className="text-[7px] text-black block">{kpi.sub}</span>
                   </div>
                 ))}
               </div>
@@ -596,9 +597,9 @@ export const ExecutiveCommandCenter = ({ onClose, kpis, completedLessons }: Exec
                     <span className="text-2xl font-black text-indigo-300">{composite.composite}</span>
                   </div>
                   <div className="flex-1 space-y-1.5">
-                    <div className="flex justify-between text-[8px] font-bold"><span className="text-slate-500">Mastery</span><span className="text-slate-300">{composite.mastery}%</span></div>
+                    <div className="flex justify-between text-[8px] font-bold"><span className="text-black">Mastery</span><span className="text-black">{composite.mastery}%</span></div>
                     <div className="h-1 bg-slate-50 rounded-full"><div className="h-full bg-indigo-400 rounded-full" style={{ width: `${composite.mastery}%` }} /></div>
-                    <div className="flex justify-between text-[8px] font-bold"><span className="text-slate-500">Momentum</span><span className="text-slate-300">{fn242(composite.momentum)}</span></div>
+                    <div className="flex justify-between text-[8px] font-bold"><span className="text-black">Momentum</span><span className="text-black">{fn242(composite.momentum)}</span></div>
                     <div className="h-1 bg-slate-50 rounded-full"><div className="h-full bg-amber-400 rounded-full" style={{ width: `${Math.min(100, composite.momentum / 30)}%` }} /></div>
                   </div>
                 </div>
@@ -607,8 +608,8 @@ export const ExecutiveCommandCenter = ({ onClose, kpis, completedLessons }: Exec
               {/* Weekly Activity Heatmap */}
               <div className="p-4 bg-white/3 border border-white/8 rounded-none">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest">Weekly Activity</span>
-                  <span className="text-[8px] text-slate-600">{fn18(fn135(weeklyData))} XP this week</span>
+                  <span className="text-[9px] font-black text-black uppercase tracking-widest">Weekly Activity</span>
+                  <span className="text-[8px] text-black">{fn18(fn135(weeklyData))} XP this week</span>
                 </div>
                 <div className="flex gap-2 items-end h-16">
                   {weeklyData.map((w, i) => {
@@ -616,12 +617,12 @@ export const ExecutiveCommandCenter = ({ onClose, kpis, completedLessons }: Exec
                     return (
                       <div key={i} className="flex-1 flex flex-col items-center gap-1">
                         <div className={`w-full rounded-t transition-all duration-500 ${fn134(h)}`} style={{ height: `${h}%` }} title={fn149(w)} />
-                        <span className="text-[7px] font-black text-slate-600">{w.day.slice(0, 1)}</span>
+                        <span className="text-[7px] font-black text-black">{w.day.slice(0, 1)}</span>
                       </div>
                     );
                   })}
                 </div>
-                <div className="mt-2 flex items-center justify-between text-[8px] text-slate-600">
+                <div className="mt-2 flex items-center justify-between text-[8px] text-black">
                   <span>{fn142(fn141(weeklyData))}</span>
                   <span>{fn144(fn143(weeklyData))}</span>
                 </div>
@@ -629,15 +630,15 @@ export const ExecutiveCommandCenter = ({ onClose, kpis, completedLessons }: Exec
 
               {/* Tier Progression */}
               <div className="p-4 bg-white/3 border border-white/8 rounded-none">
-                <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest block mb-3">Tier Milestones</span>
+                <span className="text-[9px] font-black text-black uppercase tracking-widest block mb-3">Tier Milestones</span>
                 <div className="space-y-2">
                   {tiers.map((t, i) => (
                     <div key={i} className="flex items-center gap-3">
-                      <span className="text-[8px] font-black text-slate-600 w-16 uppercase">{t.tier}</span>
+                      <span className="text-[8px] font-black text-black w-16 uppercase">{t.tier}</span>
                       <div className="flex-1 bg-slate-50 h-1.5 rounded-full">
                         <div className={`h-full rounded-full transition-all ${t.unlocked ? 'bg-emerald-400' : 'bg-[#D4AF37]/20'}`} style={{ width: `${t.progress}%` }} />
                       </div>
-                      <span className="text-[8px] font-bold text-slate-500 w-8 text-right">{t.progress}%</span>
+                      <span className="text-[8px] font-bold text-black w-8 text-right">{t.progress}%</span>
                       {t.unlocked && <CheckCircle2 size={10} className="text-emerald-400 flex-shrink-0" />}
                     </div>
                   ))}
@@ -655,7 +656,7 @@ export const ExecutiveCommandCenter = ({ onClose, kpis, completedLessons }: Exec
                     fn189(completedLessons),
                     profile.certification,
                   ].map((tip, i) => (
-                    <li key={i} className="text-[9px] text-slate-500 flex items-start gap-2">
+                    <li key={i} className="text-[9px] text-black flex items-start gap-2">
                       <span className="text-[#D4AF37] shrink-0 font-black">·</span>{tip}
                     </li>
                   ))}
@@ -668,22 +669,22 @@ export const ExecutiveCommandCenter = ({ onClose, kpis, completedLessons }: Exec
           {activeTab === 'skills' && (
             <>
               <div className="text-center p-4 bg-white/3 border border-white/8 rounded-none">
-                <span className="text-[8px] font-black text-slate-600 uppercase block">Overall Skill Average</span>
+                <span className="text-[8px] font-black text-black uppercase block">Overall Skill Average</span>
                 <span className="text-4xl font-black text-slate-900">{Math.round(fn155(skills))}%</span>
-                <span className="text-[9px] text-slate-500 block mt-1">{fn156(fn155(skills))}</span>
+                <span className="text-[9px] text-black block mt-1">{fn156(fn155(skills))}</span>
               </div>
 
               <div className="space-y-3">
                 {skillRows.map((s, i) => (
                   <div key={i} className="p-3.5 bg-white/3 border border-white/8 rounded-none">
                     <div className="flex justify-between items-center mb-2">
-                      <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest">{s.skill}</span>
-                      <span className="text-[9px] font-black text-slate-500">{s.score}%</span>
+                      <span className="text-[9px] font-black text-black uppercase tracking-widest">{s.skill}</span>
+                      <span className="text-[9px] font-black text-black">{s.score}%</span>
                     </div>
                     <div className="h-2 bg-slate-50 rounded-full overflow-hidden">
                       <div className={`h-full rounded-full transition-all duration-700 ${s.color}`} style={{ width: `${s.score}%` }} />
                     </div>
-                    <span className="text-[7px] text-slate-600 mt-1 block">{fn154(s.skill, s.score)}</span>
+                    <span className="text-[7px] text-black mt-1 block">{fn154(s.skill, s.score)}</span>
                   </div>
                 ))}
               </div>
@@ -692,19 +693,19 @@ export const ExecutiveCommandCenter = ({ onClose, kpis, completedLessons }: Exec
                 <div className="p-3 bg-emerald-950/20 border border-emerald-500/20 rounded-none">
                   <span className="text-[8px] font-black text-emerald-400 uppercase block mb-1">Strongest</span>
                   <span className="text-xs font-black text-slate-900 capitalize">{fn160(skills)}</span>
-                  <span className="text-[8px] text-slate-600 block mt-1">{fn161(fn160(skills))}</span>
+                  <span className="text-[8px] text-black block mt-1">{fn161(fn160(skills))}</span>
                 </div>
                 <div className="p-3 bg-rose-950/20 border border-rose-500/20 rounded-none">
                   <span className="text-[8px] font-black text-rose-400 uppercase block mb-1">Focus Area</span>
                   <span className="text-xs font-black text-slate-900 capitalize">{fn158(skills)}</span>
-                  <span className="text-[8px] text-slate-600 block mt-1">{fn162(fn158(skills))}</span>
+                  <span className="text-[8px] text-black block mt-1">{fn162(fn158(skills))}</span>
                 </div>
               </div>
 
               <div className="p-3 bg-white/3 border border-white/8 rounded-none">
-                <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest block mb-2">Certification Eligibility</span>
-                <p className="text-[9px] text-slate-300">{fn215(kpis.totalXP, kpis.streakDays)}</p>
-                <p className="text-[9px] text-slate-600 mt-1">{fn198(fn197(kpis.accuracy, kpis.fluencyScore))}</p>
+                <span className="text-[8px] font-black text-black uppercase tracking-widest block mb-2">Certification Eligibility</span>
+                <p className="text-[9px] text-black">{fn215(kpis.totalXP, kpis.streakDays)}</p>
+                <p className="text-[9px] text-black mt-1">{fn198(fn197(kpis.accuracy, kpis.fluencyScore))}</p>
               </div>
             </>
           )}
@@ -714,7 +715,7 @@ export const ExecutiveCommandCenter = ({ onClose, kpis, completedLessons }: Exec
             <>
               <div className="flex items-center justify-between p-3 bg-white/3 border border-white/8 rounded-none">
                 <div>
-                  <span className="text-[8px] font-black text-slate-600 uppercase">Achievement Progress</span>
+                  <span className="text-[8px] font-black text-black uppercase">Achievement Progress</span>
                   <p className="text-sm font-black text-slate-900">{fn65(achievements.length, fn53(achievements))}</p>
                 </div>
                 <div className="text-right">
@@ -749,7 +750,7 @@ export const ExecutiveCommandCenter = ({ onClose, kpis, completedLessons }: Exec
                           <span className={`text-[9px] font-black uppercase ${fn64(a)}`}>{a.title}</span>
                           {a.earned && <CheckCircle2 size={11} className="text-emerald-400 flex-shrink-0" />}
                         </div>
-                        <span className="text-[8px] text-slate-600">{a.description}</span>
+                        <span className="text-[8px] text-black">{a.description}</span>
                         {!a.earned && (
                           <div className="h-1 bg-slate-50 rounded-full mt-1"><div className={`h-full rounded-full ${fn57(fn56(a))}`} style={{ width: `${fn56(a)}%` }} /></div>
                         )}
@@ -769,15 +770,15 @@ export const ExecutiveCommandCenter = ({ onClose, kpis, completedLessons }: Exec
                 <div className="p-4 bg-amber-950/20 border border-[#D4AF37]/30/20 rounded-none text-center">
                   <span className="text-[8px] font-black text-amber-400 uppercase block">Your Global Rank</span>
                   <span className="text-5xl font-black text-amber-300">#{fn103(me)}</span>
-                  <p className="text-[9px] text-slate-500 mt-1">{fn276(beats)}</p>
-                  <p className="text-[9px] text-slate-600">{gapText}</p>
+                  <p className="text-[9px] text-black mt-1">{fn276(beats)}</p>
+                  <p className="text-[9px] text-black">{gapText}</p>
                 </div>
               )}
 
               {isLoadingRanking ? (
                 <div className="flex flex-col items-center justify-center py-12">
                   <Loader2 size={24} className="animate-spin text-indigo-400 mb-2" />
-                  <span className="text-[9px] font-black text-slate-600 uppercase">Syncing Rankings...</span>
+                  <span className="text-[9px] font-black text-black uppercase">Syncing Rankings...</span>
                 </div>
               ) : (
                 <div className="space-y-2">
@@ -799,7 +800,7 @@ export const ExecutiveCommandCenter = ({ onClose, kpis, completedLessons }: Exec
                           </div>
                         </div>
                         <div className="text-right flex-shrink-0">
-                          <span className="text-[9px] font-black text-slate-500 block">{fn18(user.xp)} XP</span>
+                          <span className="text-[9px] font-black text-black block">{fn18(user.xp)} XP</span>
                           {user.trend && <span className={`text-[8px] font-black ${fn48(user.trend)}`}>{fn49(user.trend)}</span>}
                         </div>
                       </div>
@@ -810,9 +811,9 @@ export const ExecutiveCommandCenter = ({ onClose, kpis, completedLessons }: Exec
 
               {leaderboard.length > 0 && (
                 <div className="p-3 bg-white/3 border border-white/8 rounded-none">
-                  <span className="text-[8px] font-black text-slate-600 uppercase block mb-1">League Average</span>
-                  <p className="text-[9px] text-slate-300">{fn287(kpis.totalXP, fn286(fn285(leaderboard), leaderboard.length))}</p>
-                  <p className="text-[9px] text-slate-600 mt-0.5">Share: <a href={fn223(kpis.totalXP)} target="_blank" rel="noreferrer" className="text-indigo-400 hover:underline">Twitter</a> · <a href={fn222(kpis.totalXP)} target="_blank" rel="noreferrer" className="text-indigo-400 hover:underline">LinkedIn</a></p>
+                  <span className="text-[8px] font-black text-black uppercase block mb-1">League Average</span>
+                  <p className="text-[9px] text-black">{fn287(kpis.totalXP, fn286(fn285(leaderboard), leaderboard.length))}</p>
+                  <p className="text-[9px] text-black mt-0.5">Share: <a href={fn223(kpis.totalXP)} target="_blank" rel="noreferrer" className="text-indigo-400 hover:underline">Twitter</a> · <a href={fn222(kpis.totalXP)} target="_blank" rel="noreferrer" className="text-indigo-400 hover:underline">LinkedIn</a></p>
                 </div>
               )}
             </>

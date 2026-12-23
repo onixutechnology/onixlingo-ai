@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Trophy, Sparkles, Award } from 'lucide-react';
+import { Trophy, Star as Sparkles, Award } from 'lucide-react';
 
 interface KPIStats {
   totalXP: number;
@@ -25,25 +25,25 @@ export const ProStatsWidgets = ({ leaderboard, kpis }: { leaderboard: any[], kpi
           <div>
             <div className="flex items-center gap-1.5 mb-1">
               <Sparkles size={11} className="text-teal-800" />
-              <span className="text-[8px] font-black uppercase tracking-[0.2em] text-teal-800/60">Alta Dirección Performance</span>
+              <span className="text-[11px] font-black uppercase tracking-[0.2em] text-teal-800/60">Alta Dirección Performance</span>
             </div>
-            <h3 className="text-xs font-black uppercase tracking-tight text-slate-900 leading-none">Ranking Executive</h3>
-            <p className="text-[9px] text-slate-600 font-semibold leading-none mt-1.5">Top ejecutivos con mayor puntuación acumulada.</p>
+            <h3 className="text-[15px] font-black uppercase tracking-tight text-slate-900 leading-none">Ranking Executive</h3>
+            <p className="text-xs text-black font-semibold leading-none mt-1.5">Top ejecutivos con mayor puntuación acumulada.</p>
           </div>
 
           <div className="space-y-1.5 pt-2">
             {leaderboard.map((item, index) => (
               <div 
                 key={index}
-                className={`flex items-center justify-between p-2 text-[10px] font-bold border ${item.isMe ? 'border-teal-500/40 bg-teal-50/20 text-teal-900' : 'border-teal-800/10 text-slate-700'}`}
+                className={`flex items-center justify-between p-2 text-[13px] font-bold border ${item.isMe ? 'border-teal-500/40 bg-teal-50/20 text-teal-900' : 'border-teal-800/10 text-black'}`}
               >
                 <div className="flex items-center gap-2">
-                  <span className={`w-4 h-4 flex items-center justify-center font-mono text-[9px] font-black ${index === 0 ? 'bg-[#D4AF37]/20 text-slate-900' : index === 1 ? 'bg-slate-300 text-slate-900' : 'bg-amber-700 text-slate-900'}`}>
+                  <span className={`w-4 h-4 flex items-center justify-center font-mono text-xs font-black ${index === 0 ? 'bg-[#D4AF37]/20 text-slate-900' : index === 1 ? 'bg-slate-300 text-slate-900' : 'bg-amber-700 text-slate-900'}`}>
                     {index + 1}
                   </span>
                   <span>{item.name ? item.name.substring(0, 2).toUpperCase() : '??'}</span>
                 </div>
-                <span className="font-mono text-[9px] font-black">{item.count}</span>
+                <span className="font-mono text-xs font-black">{item.count}</span>
               </div>
             ))}
           </div>
@@ -59,10 +59,10 @@ export const ProStatsWidgets = ({ leaderboard, kpis }: { leaderboard: any[], kpi
           <div>
             <div className="flex items-center gap-1.5 mb-1">
               <Sparkles size={11} className="text-teal-800" />
-              <span className="text-[8px] font-black uppercase tracking-[0.2em] text-teal-800/60">Milestones C-Level</span>
+              <span className="text-[11px] font-black uppercase tracking-[0.2em] text-teal-800/60">Milestones C-Level</span>
             </div>
-            <h3 className="text-xs font-black uppercase tracking-tight text-slate-900 leading-none">Trofeos de Liderazgo</h3>
-            <p className="text-[9px] text-slate-600 font-semibold leading-none mt-1.5">Completa desafíos ejecutivos para ganar insignias.</p>
+            <h3 className="text-[15px] font-black uppercase tracking-tight text-slate-900 leading-none">Trofeos de Liderazgo</h3>
+            <p className="text-xs text-black font-semibold leading-none mt-1.5">Completa desafíos ejecutivos para ganar insignias.</p>
           </div>
 
           <div className="space-y-1.5 pt-1">
@@ -73,16 +73,16 @@ export const ProStatsWidgets = ({ leaderboard, kpis }: { leaderboard: any[], kpi
             ].map((badge, idx) => (
               <div 
                 key={idx}
-                className={`flex items-center justify-between p-2 border ${badge.unlocked ? 'border-emerald-500/30 bg-[#D4AF37]/10/20 text-[#D4AF37]' : 'border-teal-800/10 text-slate-500 opacity-60'}`}
+                className={`flex items-center justify-between p-2 border ${badge.unlocked ? 'border-emerald-500/30 bg-[#D4AF37]/10/20 text-[#D4AF37]' : 'border-teal-800/10 text-black opacity-60'}`}
               >
                 <div className="flex items-center gap-2">
-                  <Award size={12} className={badge.unlocked ? 'text-[#D4AF37]' : 'text-slate-500'} />
+                  <Award size={12} className={badge.unlocked ? 'text-[#D4AF37]' : 'text-black'} />
                   <div className="text-left">
-                    <p className="text-[9px] font-black leading-none">{badge.title}</p>
-                    <p className="text-[7px] font-bold text-slate-600 mt-0.5 leading-none">{badge.desc}</p>
+                    <p className="text-xs font-black leading-none">{badge.title}</p>
+                    <p className="text-[10px] font-bold text-black mt-0.5 leading-none">{badge.desc}</p>
                   </div>
                 </div>
-                <span className="text-[7px] font-black uppercase tracking-widest">
+                <span className="text-[10px] font-black uppercase tracking-widest">
                   {badge.unlocked ? 'Desbloqueado' : 'Bloqueado'}
                 </span>
               </div>

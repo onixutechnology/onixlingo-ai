@@ -366,11 +366,15 @@ def get_global_leaderboard(
 @router.post("/debug/unlock-all/{username}")
 def unlock_all_levels(
     username: str,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_admin: models.User = Depends(deps.get_current_admin_user)
 ):
     """
-    Modo Dios: Desbloquea todas las lecciones para el usuario actual.
+    Solo desarrollo + administrador.
     """
+    from app.config import settings
+    if settings.is_production:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Endpoint deshabilitado en producción.")
     return {"msg": f"Niveles desbloqueados para {username} (Simulado)"}
 
 

@@ -3,17 +3,28 @@
 import { motion } from "framer-motion";
 import { useEffect, useState } from "react";
 
-// Generar partículas con variaciones para dar ese efecto de fragmentos/luces
-export default function FloatingParticles() {
-  const [particles, setParticles] = useState<any[]>([]);
+interface Particle {
+  id: number;
+  size: number;
+  x: number;
+  y: number;
+  duration: number;
+  delay: number;
+}
+
+export default function FloatingParticles({
+  className = "fixed inset-0 overflow-hidden pointer-events-none z-0",
+}: {
+  className?: string;
+}) {
+  const [particles, setParticles] = useState<Particle[]>([]);
 
   useEffect(() => {
-    // Generar menos partículas (10) y mucho más lentas para reducir uso de CPU
-    const generated = Array.from({ length: 10 }).map((_, i) => ({
+    const generated = Array.from({ length: 14 }).map((_, i) => ({
       id: i,
-      size: Math.random() * 10 + 4, // 4px a 14px
+      size: Math.random() * 9 + 4, // 4px a 13px
       x: Math.random() * 100, // % ancho
-      y: Math.random() * 100, // % alto
+      y: Math.random() * 100, // % alto del viewport
       duration: Math.random() * 40 + 30, // 30s a 70s
       delay: Math.random() * 5,
     }));
@@ -21,7 +32,7 @@ export default function FloatingParticles() {
   }, []);
 
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+    <div className={className}>
       {particles.map((p) => (
         <motion.div
           key={p.id}
@@ -29,8 +40,8 @@ export default function FloatingParticles() {
           style={{
             width: p.size,
             height: p.size,
-            backgroundColor: "#000000", // Luces negras
-            boxShadow: "0 0 15px 5px rgba(212, 175, 55, 0.4)", // Resplandor dorado al 40% (#D4AF37)
+            backgroundColor: "#000000",
+            boxShadow: "0 0 15px 5px rgba(212, 175, 55, 0.4)",
             left: `${p.x}%`,
             top: `${p.y}%`,
             willChange: "transform, opacity",
@@ -38,7 +49,7 @@ export default function FloatingParticles() {
           animate={{
             y: [0, -50, 0, 50, 0],
             x: [0, 30, 0, -30, 0],
-            opacity: [0.3, 0.8, 0.3],
+            opacity: [0.25, 0.75, 0.25],
           }}
           transition={{
             duration: p.duration,

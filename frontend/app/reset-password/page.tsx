@@ -5,8 +5,9 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Lock, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
 
-const RAW_URL = process.env.NODE_ENV === 'production' ? 'https://api.onixlingo.onixu.company/api/v1' : 'http://127.0.0.1:8021/api/v1';
-const API_URL = RAW_URL.endsWith('/api/v1') ? RAW_URL : `${RAW_URL.replace(/\/$/, '')}/api/v1`;
+import { API_V1_URL } from '@/lib/apiClient';
+
+const API_URL = API_V1_URL;
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();

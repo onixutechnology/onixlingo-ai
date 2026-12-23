@@ -1,15 +1,16 @@
 'use client';
-
+import AnimatedMeshBackground from '@/components/AnimatedMeshBackground';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   Award, Lock, Flame, BookOpen, Swords, ArrowLeft, Calendar, Zap, 
   Trophy, User, Mail, Phone, Globe, Shield, Copy, Check, Save, LogOut,
-  Eye, EyeOff, X, Sparkles, CreditCard, CheckCircle2, Briefcase,
+  Eye, EyeOff, X, Star as Sparkles, CreditCard, CheckCircle2, Briefcase,
   Activity, Clock, MapPin, Star, ChevronUp, BarChart2, TrendingUp,
   Percent
 } from 'lucide-react';
 import apiClient from '@/lib/apiClient';
+import { useAuthStore } from '@/store/useAuthStore';
 import { motion, AnimatePresence } from 'framer-motion';
 import Cookies from 'js-cookie';
 import { UpgradeModal } from '@/components/pro/UpgradeModal';
@@ -50,6 +51,11 @@ export default function ProfilePage() {
     catch (err) { console.error('Logout error:', err); }
     Cookies.remove('access_token', { path: '/' });
     Cookies.remove('username', { path: '/' });
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('admin_token');
+      localStorage.removeItem('token');
+    }
+    useAuthStore.getState().logout();
     router.push('/login');
     router.refresh();
   };
@@ -219,7 +225,7 @@ export default function ProfilePage() {
   // ---- RANGOS EJECUTIVOS ----
   const getExecutiveRank = (points: number) => {
     const pts = points || 0;
-    if (pts < 1000) return { label: 'Analista Junior', nextLabel: 'Asociado Senior', min: 0, max: 1000, color: 'from-slate-400 to-slate-500', badge: 'bg-white text-slate-700 border-slate-200' };
+    if (pts < 1000) return { label: 'Analista Junior', nextLabel: 'Asociado Senior', min: 0, max: 1000, color: 'from-slate-400 to-slate-500', badge: 'bg-white text-black border-slate-200' };
     if (pts < 3000) return { label: 'Asociado Senior', nextLabel: 'Gerente Líder', min: 1000, max: 3000, color: 'from-teal-500 to-emerald-400', badge: 'bg-teal-50 text-teal-800 border-teal-300' };
     if (pts < 6000) return { label: 'Gerente Líder', nextLabel: 'Vicepresidente de Comunicaciones', min: 3000, max: 6000, color: 'from-indigo-500 to-blue-400', badge: 'bg-indigo-50 text-indigo-800 border-indigo-300' };
     if (pts < 12000) return { label: 'Vicepresidente de Comunicaciones', nextLabel: 'Director de Elocuencia', min: 6000, max: 12000, color: 'from-amber-500 to-yellow-400', badge: 'bg-[#D4AF37]/10 text-[#D4AF37] border-amber-300' };
@@ -577,7 +583,7 @@ export default function ProfilePage() {
           className={`h-9 w-full flex flex-col items-center justify-center rounded relative border ${
             isToday 
               ? 'bg-slate-50 border-slate-900 text-slate-900 font-black' 
-              : 'bg-white border-slate-200 text-slate-700'
+              : 'bg-white border-slate-200 text-black'
           }`}
         >
           <span className="text-[10px]">{day}</span>
@@ -600,14 +606,14 @@ export default function ProfilePage() {
           <span className="text-[10px] font-black uppercase tracking-wider text-slate-900">
             {monthNames[currentMonth]} {currentYear}
           </span>
-          <span className="text-[8px] font-black text-[#D4AF37] bg-teal-50 border border-teal-100 px-2 py-0.5 uppercase tracking-widest">
+          <span className="text-[11px] font-black text-[#D4AF37] bg-teal-50 border border-teal-100 px-2 py-0.5 uppercase tracking-widest">
             {streakDays} Días de Racha
           </span>
         </div>
         
         <div className="grid grid-cols-7 gap-1 text-center mb-2">
           {dayNames.map((d, idx) => (
-            <div key={idx} className="text-[8px] font-black text-slate-500 uppercase tracking-widest">
+            <div key={idx} className="text-[11px] font-black text-black uppercase tracking-widest">
               {d}
             </div>
           ))}
@@ -617,7 +623,7 @@ export default function ProfilePage() {
           {cells}
         </div>
         
-        <div className="flex items-center gap-3 mt-4 pt-3 border-t border-slate-200 text-[8px] font-bold text-slate-500 uppercase tracking-wide">
+        <div className="flex items-center gap-3 mt-4 pt-3 border-t border-slate-200 text-[11px] font-bold text-black uppercase tracking-wide">
           <div className="flex items-center gap-1">
             <div className="w-2.5 h-2.5 bg-slate-50 rounded-sm" />
             <span>Hoy</span>
@@ -632,10 +638,11 @@ export default function ProfilePage() {
   };
 
   if (loading) return (
-    <div className="min-h-screen flex items-center justify-center bg-[#F8FAFC]">
+    <div className="relative overflow-hidden min-h-screen flex items-center justify-center bg-[#F8FAFC]">
+      <AnimatedMeshBackground className="absolute inset-0 z-[0] opacity-30 mix-blend-screen" />
       <div className="flex flex-col items-center gap-3">
         <div className="w-10 h-10 border-4 border-slate-950 border-t-teal-500 animate-spin" />
-        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-500">Cargando credenciales...</p>
+        <p className="text-[10px] font-black uppercase tracking-[0.2em] text-black">Cargando credenciales...</p>
       </div>
     </div>
   );
@@ -660,7 +667,7 @@ export default function ProfilePage() {
           >
             <div className={`w-2 h-2 rounded-full shrink-0 animate-pulse ${toast.type === 'success' ? 'bg-emerald-400' : 'bg-rose-400'}`} />
             <span className="text-[10px] font-black uppercase tracking-[0.15em] text-slate-900 flex-1">{toast.message}</span>
-            <button onClick={() => setToast(p => ({ ...p, show: false }))} className="text-slate-600 hover:text-slate-900 transition-colors">
+            <button onClick={() => setToast(p => ({ ...p, show: false }))} className="text-black hover:text-slate-900 transition-colors">
               <X size={11} />
             </button>
           </motion.div>
@@ -680,14 +687,14 @@ export default function ProfilePage() {
         <div className="flex items-center gap-2">
           <button
             onClick={handleLogout}
-            className="border border-slate-200 hover:bg-[#D4AF37]/10 hover:border-red-200 text-slate-600 hover:text-[#D4AF37] px-3 py-1.5 text-[8px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5"
+            className="border border-slate-200 hover:bg-[#D4AF37]/10 hover:border-red-200 text-black hover:text-[#D4AF37] px-3 py-1.5 text-[11px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5"
           >
             <LogOut size={11} /> Cerrar sesión
           </button>
           <button
             onClick={() => handleSave()}
             disabled={saving}
-            className="bg-slate-50 text-slate-900 px-5 py-1.5 text-[9px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-teal-800 disabled:opacity-50 transition-all shadow-[0_4px_14px_rgba(0,0,0,0.18)]"
+            className="bg-slate-50 text-slate-900 px-5 py-1.5 text-xs font-black uppercase tracking-widest flex items-center gap-2 hover:bg-teal-800 disabled:opacity-50 transition-all shadow-[0_4px_14px_rgba(0,0,0,0.18)]"
           >
             {saving ? (
               <span className="flex items-center gap-1.5"><span className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Guardando...</span>
@@ -710,7 +717,7 @@ export default function ProfilePage() {
         <div className="absolute -top-10 left-10 w-[250px] h-[250px] bg-[#D4AF37]/20/10 rounded-full blur-[80px]" />
         <div className="absolute top-4 right-4 flex items-center gap-1.5 bg-white/5 border border-white/10 px-3 py-1.5 backdrop-blur-sm">
           <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
-          <span className="text-[8px] text-slate-900/60 font-black uppercase tracking-widest">Sesión activa</span>
+          <span className="text-[11px] text-slate-900/60 font-black uppercase tracking-widest">Sesión activa</span>
         </div>
 
         {/* Stats dinámicos y clickables en el banner */}
@@ -719,7 +726,7 @@ export default function ProfilePage() {
             onClick={() => { setHistoryTab('xp'); setShowHistoryModal(true); }}
             className="text-right hidden md:block hover:opacity-85 transition-opacity group cursor-pointer"
           >
-            <p className="text-[7px] text-slate-900/40 font-black uppercase tracking-widest group-hover:text-teal-400 transition-colors">Elocuencia Total</p>
+            <p className="text-[10px] text-slate-900/40 font-black uppercase tracking-widest group-hover:text-teal-400 transition-colors">Elocuencia Total</p>
             <p className="text-xl font-black text-slate-900 font-mono flex items-center gap-1">{userPoints.toLocaleString()} <span className="text-[10px] text-teal-400">XP</span></p>
           </button>
           <div className="w-px h-8 bg-white/10 hidden md:block" />
@@ -727,7 +734,7 @@ export default function ProfilePage() {
             onClick={() => { setHistoryTab('streak'); setShowHistoryModal(true); }}
             className="text-right hidden md:block hover:opacity-85 transition-opacity group cursor-pointer"
           >
-            <p className="text-[7px] text-slate-900/40 font-black uppercase tracking-widest group-hover:text-orange-400 transition-colors">Racha Activa</p>
+            <p className="text-[10px] text-slate-900/40 font-black uppercase tracking-widest group-hover:text-orange-400 transition-colors">Racha Activa</p>
             <p className="text-xl font-black text-slate-900 font-mono flex items-center gap-1">{streakDays} <span className="text-[10px] text-orange-400">días</span></p>
           </button>
           <div className="w-px h-8 bg-white/10 hidden md:block" />
@@ -735,7 +742,7 @@ export default function ProfilePage() {
             onClick={() => setShowUpgradeModal(true)}
             className="text-right hidden md:block hover:opacity-85 transition-opacity group cursor-pointer"
           >
-            <p className="text-[7px] text-slate-900/40 font-black uppercase tracking-widest group-hover:text-amber-400 transition-colors">Plan Activo</p>
+            <p className="text-[10px] text-slate-900/40 font-black uppercase tracking-widest group-hover:text-amber-400 transition-colors">Plan Activo</p>
             <p className="text-xl font-black text-teal-400 uppercase tracking-wide">{userTier}</p>
           </button>
         </div>
@@ -764,7 +771,7 @@ export default function ProfilePage() {
                         : <span className="font-black text-slate-900 text-3xl">{profile?.username?.slice(0, 2).toUpperCase()}</span>
                       }
                       <div className="absolute inset-0 bg-white/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                        <span className="text-[8px] text-slate-900 font-black uppercase tracking-wider">Cambiar</span>
+                        <span className="text-[11px] text-slate-900 font-black uppercase tracking-wider">Cambiar</span>
                       </div>
                     </div>
 
@@ -775,16 +782,16 @@ export default function ProfilePage() {
                   <div className="flex-1 text-center md:text-left">
                     <div className="flex flex-col md:flex-row md:items-center gap-2 mb-1.5 justify-center md:justify-start">
                       <h2 className="text-3xl font-black tracking-tighter uppercase text-slate-950">{profile?.username}</h2>
-                      <span className={`inline-flex items-center gap-1 border text-[8px] font-black px-2.5 py-1 uppercase tracking-widest ${rank.badge}`}>
+                      <span className={`inline-flex items-center gap-1 border text-[11px] font-black px-2.5 py-1 uppercase tracking-widest ${rank.badge}`}>
                         <Star size={8} fill="currentColor" /> {rank.label}
                       </span>
                     </div>
-                    <p className="text-[9px] font-black text-slate-500 uppercase tracking-[0.2em] mb-4 flex items-center justify-center md:justify-start gap-1.5">
-                      <Shield size={11} className={profile?.is_pro ? 'text-[#D4AF37]' : 'text-slate-500'} />
+                    <p className="text-xs font-black text-black uppercase tracking-[0.2em] mb-4 flex items-center justify-center md:justify-start gap-1.5">
+                      <Shield size={11} className={profile?.is_pro ? 'text-[#D4AF37]' : 'text-black'} />
                       {profile?.is_pro ? 'Cuenta Ejecutiva Profesional' : 'Cuenta de Estudiante Estándar'}
                       {formData.country_code && (
                         <span className="ml-2 flex items-center gap-1">
-                          <MapPin size={9} className="text-slate-300" />
+                          <MapPin size={9} className="text-black" />
                           {COUNTRIES.find(c => c.code === formData.country_code)?.label || formData.country_code}
                         </span>
                       )}
@@ -793,8 +800,8 @@ export default function ProfilePage() {
                     {/* Barra de Rango y XP */}
                     <div className="max-w-md">
                       <div className="flex justify-between items-center mb-1">
-                        <span className="text-[7px] font-black text-slate-500 uppercase tracking-widest">Nivel de elocuencia</span>
-                        <span className="text-[8px] font-black text-slate-900 font-mono">{userPoints.toLocaleString()} / {rank.max.toLocaleString()} XP</span>
+                        <span className="text-[10px] font-black text-black uppercase tracking-widest">Nivel de elocuencia</span>
+                        <span className="text-[11px] font-black text-slate-900 font-mono">{userPoints.toLocaleString()} / {rank.max.toLocaleString()} XP</span>
                       </div>
                       <div className="w-full h-2.5 bg-white border border-slate-200 p-[1px]">
                         <motion.div
@@ -805,8 +812,8 @@ export default function ProfilePage() {
                         />
                       </div>
                       <div className="flex justify-between mt-1">
-                        <span className="text-[7px] text-slate-500 font-bold uppercase">{rank.label}</span>
-                        <span className="text-[7px] text-slate-500 font-bold uppercase flex items-center gap-0.5"><ChevronUp size={8} />{rank.nextLabel}</span>
+                        <span className="text-[10px] text-black font-bold uppercase">{rank.label}</span>
+                        <span className="text-[10px] text-black font-bold uppercase flex items-center gap-0.5"><ChevronUp size={8} />{rank.nextLabel}</span>
                       </div>
                     </div>
                   </div>
@@ -818,11 +825,11 @@ export default function ProfilePage() {
             <section className="bg-white border border-slate-200 shadow-none overflow-hidden">
               <div className="px-8 py-4 bg-white border-b border-slate-200 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <CreditCard size={13} className="text-slate-500" />
+                  <CreditCard size={13} className="text-black" />
                   <h3 className="text-[10px] font-black uppercase tracking-[0.2em]">Pase Ejecutivo Digital</h3>
                 </div>
                 {userTier !== 'executive' && (
-                  <button onClick={() => setShowUpgradeModal(true)} className="bg-[#D4AF37]/20 hover:bg-[#D4AF37]/20 text-slate-950 px-3 py-1.5 text-[8px] font-black uppercase tracking-widest transition-colors">
+                  <button onClick={() => setShowUpgradeModal(true)} className="bg-[#D4AF37]/20 hover:bg-[#D4AF37]/20 text-slate-950 px-3 py-1.5 text-[11px] font-black uppercase tracking-widest transition-colors">
                     Mejorar plan
                   </button>
                 )}
@@ -833,8 +840,8 @@ export default function ProfilePage() {
                 <div className="w-full h-44 bg-white border border-slate-200 p-6 flex flex-col justify-between relative overflow-hidden shadow-sm">
                   <div className="flex justify-between items-start">
                     <div>
-                      <p className="text-[6px] text-slate-500 font-black tracking-widest uppercase">OnixLingo Corporate</p>
-                      <p className="text-[8px] text-slate-900 font-black tracking-[0.2em] uppercase mt-0.5">Pase de Miembro Ejecutivo</p>
+                      <p className="text-[6px] text-black font-black tracking-widest uppercase">OnixLingo Corporate</p>
+                      <p className="text-[11px] text-slate-900 font-black tracking-[0.2em] uppercase mt-0.5">Pase de Miembro Ejecutivo</p>
                     </div>
                     <div className="flex items-center gap-1 bg-emerald-50 border border-emerald-200 px-2 py-0.5">
                       <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
@@ -843,12 +850,12 @@ export default function ProfilePage() {
                   </div>
                   <div className="flex justify-between items-end">
                     <div>
-                      <p className="text-[5px] text-slate-500 font-bold uppercase tracking-widest">Titular</p>
-                      <p className="text-[9px] text-slate-900 font-black font-mono tracking-wider uppercase mt-0.5">{profile?.username}</p>
+                      <p className="text-[5px] text-black font-bold uppercase tracking-widest">Titular</p>
+                      <p className="text-xs text-slate-900 font-black font-mono tracking-wider uppercase mt-0.5">{profile?.username}</p>
                     </div>
                     <div className="text-right">
-                      <p className="text-[5px] text-slate-500 font-bold uppercase tracking-widest">ID de Pase</p>
-                      <p className="text-[7px] text-slate-500 font-black font-mono tracking-wider uppercase mt-0.5">ONX-{profile?.referral_code || 'EX-0000'}</p>
+                      <p className="text-[5px] text-black font-bold uppercase tracking-widest">ID de Pase</p>
+                      <p className="text-[10px] text-black font-black font-mono tracking-wider uppercase mt-0.5">ONX-{profile?.referral_code || 'EX-0000'}</p>
                     </div>
                   </div>
                 </div>
@@ -856,11 +863,11 @@ export default function ProfilePage() {
                 {/* Beneficios corporativos */}
                 <div className="space-y-4">
                   <div>
-                    <span className="text-[7px] text-slate-500 font-black uppercase tracking-widest block mb-1.5">Rango del Plan</span>
-                    <span className={`px-3 py-1 text-[9px] font-black uppercase tracking-widest border inline-block ${
+                    <span className="text-[10px] text-black font-black uppercase tracking-widest block mb-1.5">Rango del Plan</span>
+                    <span className={`px-3 py-1 text-xs font-black uppercase tracking-widest border inline-block ${
                       userTier === 'executive' ? 'bg-[#D4AF37]/10 border-[#D4AF37]/30 text-[#D4AF37]' :
                       userTier === 'pro' ? 'bg-teal-50 border-teal-200 text-teal-800' :
-                      'bg-white border-slate-200 text-slate-600'
+                      'bg-white border-slate-200 text-black'
                     }`}>PLAN {userTier.toUpperCase()}</span>
                   </div>
                   <div className="space-y-2.5">
@@ -871,11 +878,11 @@ export default function ProfilePage() {
                     ].map((b, i) => (
                       <div key={i} className="flex items-center gap-2">
                         <CheckCircle2 size={12} className="text-[#D4AF37] shrink-0" />
-                        <span className="text-[9px] font-semibold text-slate-700 uppercase tracking-tight">{b}</span>
+                        <span className="text-xs font-semibold text-black uppercase tracking-tight">{b}</span>
                       </div>
                     ))}
                   </div>
-                  <p className="text-[8px] text-slate-500 font-bold uppercase italic border-t border-slate-200 pt-2.5">
+                  <p className="text-[11px] text-black font-bold uppercase italic border-t border-slate-200 pt-2.5">
                     Vigencia: {profile?.membership?.valid_until
                       ? new Date(profile.membership.valid_until).toLocaleDateString('es-MX', { year: 'numeric', month: 'short', day: 'numeric' })
                       : userTier === 'free' ? 'Plan de por vida' : 'Ilimitada'}
@@ -891,7 +898,7 @@ export default function ProfilePage() {
                   <Trophy size={18} className="text-amber-400 animate-pulse" />
                   <div>
                     <h3 className="text-xs font-black uppercase tracking-[0.25em]">Vitrina de Trofeos Directivos ({unlockedCount} / 500)</h3>
-                    <p className="text-[7px] text-slate-500 font-bold uppercase tracking-widest mt-0.5">Credenciales y méritos de todas las secciones</p>
+                    <p className="text-[10px] text-black font-bold uppercase tracking-widest mt-0.5">Credenciales y méritos de todas las secciones</p>
                   </div>
                 </div>
                 {/* Pestañas de categorías */}
@@ -909,10 +916,10 @@ export default function ProfilePage() {
                         setTrophyFilter(tab.id as any);
                         setVisibleCount(16);
                       }}
-                      className={`px-3 py-1.5 text-[7px] font-black uppercase tracking-widest transition-all ${
+                      className={`px-3 py-1.5 text-[10px] font-black uppercase tracking-widest transition-all ${
                         trophyFilter === tab.id 
                           ? 'bg-white text-slate-950 shadow-none font-black' 
-                          : 'text-slate-500 hover:text-slate-900'
+                          : 'text-black hover:text-slate-900'
                       }`}
                     >
                       {tab.label}
@@ -958,7 +965,7 @@ export default function ProfilePage() {
                           <>
                             {/* Trofeo Bloqueado - Opaco */}
                             <div className="absolute inset-0 bg-slate-50 rounded-full opacity-20 border border-slate-200" />
-                            <div className="w-12 h-12 bg-slate-50 border border-slate-200 rounded-full flex items-center justify-center text-slate-400 shadow-none relative">
+                            <div className="w-12 h-12 bg-slate-50 border border-slate-200 rounded-full flex items-center justify-center text-black shadow-none relative">
                               <Lock size={16} className="opacity-60" />
                             </div>
                           </>
@@ -967,10 +974,10 @@ export default function ProfilePage() {
 
                       {/* Títulos y descripción */}
                       <div className="flex-1 flex flex-col justify-center">
-                        <p className={`text-[9px] font-black uppercase tracking-wider mb-1 ${
-                          trophy.isUnlocked ? 'text-slate-900' : 'text-slate-500'
+                        <p className={`text-xs font-black uppercase tracking-wider mb-1 ${
+                          trophy.isUnlocked ? 'text-slate-900' : 'text-black'
                         }`}>{trophy.title}</p>
-                        <p className="text-[7px] text-slate-500 font-semibold leading-relaxed px-1 line-clamp-2">
+                        <p className="text-[10px] text-black font-semibold leading-relaxed px-1 line-clamp-2">
                           {trophy.isUnlocked ? trophy.desc : trophy.req}
                         </p>
                       </div>
@@ -982,7 +989,7 @@ export default function ProfilePage() {
                             Verificado
                           </span>
                         ) : (
-                          <span className="text-[6px] font-black text-slate-500 bg-slate-50 border border-slate-200 px-2 py-0.5 uppercase tracking-widest inline-block">
+                          <span className="text-[6px] font-black text-black bg-slate-50 border border-slate-200 px-2 py-0.5 uppercase tracking-widest inline-block">
                             Bloqueado
                           </span>
                         )}
@@ -997,7 +1004,7 @@ export default function ProfilePage() {
                     <button
                       type="button"
                       onClick={() => setVisibleCount(prev => Math.min(prev + 16, filteredTrophies.length))}
-                      className="bg-white hover:bg-slate-50 text-slate-900 border border-slate-200 px-6 py-2.5 text-[9px] font-black uppercase tracking-widest transition-all"
+                      className="bg-white hover:bg-slate-50 text-slate-900 border border-slate-200 px-6 py-2.5 text-xs font-black uppercase tracking-widest transition-all"
                     >
                       Cargar más trofeos (+16)
                     </button>
@@ -1013,10 +1020,10 @@ export default function ProfilePage() {
             <section className="bg-white border border-slate-200 shadow-none">
               <div className="px-8 py-4 bg-white border-b border-slate-200 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <BarChart2 size={13} className="text-slate-500" />
+                  <BarChart2 size={13} className="text-black" />
                   <h3 className="text-[10px] font-black uppercase tracking-[0.2em]">Habilidades corporativas reales</h3>
                 </div>
-                <span className="text-[7px] text-slate-500 font-black uppercase tracking-widest">Métricas de competencia directiva</span>
+                <span className="text-[10px] text-black font-black uppercase tracking-widest">Métricas de competencia directiva</span>
               </div>
               <div className="p-8 space-y-5">
                 {skills.map((skill, idx) => (
@@ -1026,7 +1033,7 @@ export default function ProfilePage() {
                         {skill.icon}
                         <div className="flex items-center gap-2">
                           <span className="text-[10px] font-black text-slate-900 uppercase tracking-wide">{skill.name === 'Speaking' ? 'Habla' : skill.name === 'Listening' ? 'Escucha' : skill.name === 'Reading' ? 'Lectura' : skill.name === 'Writing' ? 'Escritura' : skill.name === 'Grammar' ? 'Gramática' : 'Vocabulario'}</span>
-                          <span className="text-[7px] text-slate-500 font-bold hidden md:block">({skill.desc})</span>
+                          <span className="text-[10px] text-black font-bold hidden md:block">({skill.desc})</span>
                         </div>
                       </div>
                       <span className="text-[10px] font-mono font-black text-slate-900">{skill.val}%</span>
@@ -1050,13 +1057,13 @@ export default function ProfilePage() {
               <div className="flex border-b border-slate-200">
                 <button
                   onClick={() => setActiveTab('info')}
-                  className={`flex-1 px-8 py-4 text-[9px] font-black uppercase tracking-widest transition-colors flex items-center justify-center gap-2 ${activeTab === 'info' ? 'bg-white border-b-2 border-teal-600 text-teal-700' : 'bg-white text-slate-500 hover:text-slate-700'}`}
+                  className={`flex-1 px-8 py-4 text-xs font-black uppercase tracking-widest transition-colors flex items-center justify-center gap-2 ${activeTab === 'info' ? 'bg-white border-b-2 border-teal-600 text-teal-700' : 'bg-white text-black hover:text-black'}`}
                 >
                   <User size={12} /> Información personal
                 </button>
                 <button
                   onClick={() => setActiveTab('security')}
-                  className={`flex-1 px-8 py-4 text-[9px] font-black uppercase tracking-widest transition-colors flex items-center justify-center gap-2 ${activeTab === 'security' ? 'bg-white border-b-2 border-teal-600 text-teal-700' : 'bg-white text-slate-500 hover:text-slate-700'}`}
+                  className={`flex-1 px-8 py-4 text-xs font-black uppercase tracking-widest transition-colors flex items-center justify-center gap-2 ${activeTab === 'security' ? 'bg-white border-b-2 border-teal-600 text-teal-700' : 'bg-white text-black hover:text-black'}`}
                 >
                   <Lock size={12} /> Seguridad y acceso
                 </button>
@@ -1078,9 +1085,9 @@ export default function ProfilePage() {
                       { label: 'Teléfono de contacto', field: 'phone', type: 'tel', icon: <Phone size={13} />, placeholder: '+52 000 000 0000' },
                     ].map(({ label, field, type, icon, placeholder }) => (
                       <div key={field} className="space-y-1.5">
-                        <label className="text-[8px] font-black text-slate-500 uppercase tracking-widest block">{label}</label>
+                        <label className="text-[11px] font-black text-black uppercase tracking-widest block">{label}</label>
                         <div className="relative">
-                          <div className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300">{icon}</div>
+                          <div className="absolute left-3 top-1/2 -translate-y-1/2 text-black">{icon}</div>
                           <input
                             type={type}
                             value={(formData as any)[field]}
@@ -1093,9 +1100,9 @@ export default function ProfilePage() {
                     ))}
                     {/* Región */}
                     <div className="space-y-1.5">
-                      <label className="text-[8px] font-black text-slate-500 uppercase tracking-widest block">Región de residencia</label>
+                      <label className="text-[11px] font-black text-black uppercase tracking-widest block">Región de residencia</label>
                       <div className="relative">
-                        <Globe className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300" size={13} />
+                        <Globe className="absolute left-3 top-1/2 -translate-y-1/2 text-black" size={13} />
                         <select
                           value={formData.country_code}
                           onChange={e => setFormData({ ...formData, country_code: e.target.value })}
@@ -1120,9 +1127,9 @@ export default function ProfilePage() {
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl">
                       {/* Nueva contraseña */}
                       <div className="space-y-1.5">
-                        <label className="text-[8px] font-black text-slate-500 uppercase tracking-widest block">Nueva contraseña</label>
+                        <label className="text-[11px] font-black text-black uppercase tracking-widest block">Nueva contraseña</label>
                         <div className="relative">
-                          <Shield className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300" size={13} />
+                          <Shield className="absolute left-3 top-1/2 -translate-y-1/2 text-black" size={13} />
                           <input
                             type={showPassword ? 'text' : 'password'}
                             value={formData.password}
@@ -1130,16 +1137,16 @@ export default function ProfilePage() {
                             className="w-full bg-white border border-slate-200 py-3 pl-10 pr-10 text-xs font-semibold text-slate-900 focus:outline-none focus:border-teal-500 focus:bg-white transition-all"
                             placeholder="Mínimo 6 caracteres"
                           />
-                          <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-900">
+                          <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-black hover:text-slate-900">
                             {showPassword ? <EyeOff size={13} /> : <Eye size={13} />}
                           </button>
                         </div>
                       </div>
                       {/* Confirmar contraseña */}
                       <div className="space-y-1.5">
-                        <label className="text-[8px] font-black text-slate-500 uppercase tracking-widest block">Confirmar contraseña</label>
+                        <label className="text-[11px] font-black text-black uppercase tracking-widest block">Confirmar contraseña</label>
                         <div className="relative">
-                          <Shield className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-300" size={13} />
+                          <Shield className="absolute left-3 top-1/2 -translate-y-1/2 text-black" size={13} />
                           <input
                             type={showPassword ? 'text' : 'password'}
                             value={formData.confirm_password}
@@ -1153,7 +1160,7 @@ export default function ProfilePage() {
                       {passwordError && (
                         <div className="md:col-span-2 flex items-center gap-2 text-[#D4AF37] bg-[#D4AF37]/10 border border-[#D4AF37]/30 px-3 py-2">
                           <X size={11} />
-                          <span className="text-[8px] font-black uppercase tracking-widest">{passwordError}</span>
+                          <span className="text-[11px] font-black uppercase tracking-widest">{passwordError}</span>
                         </div>
                       )}
                     </div>
@@ -1164,27 +1171,27 @@ export default function ProfilePage() {
                     {/* Información de accesos */}
                     <div className="mt-6 pt-6 border-t border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-4">
                       <div className="p-4 bg-white border border-slate-200">
-                        <p className="text-[7px] font-black text-slate-500 uppercase tracking-widest mb-1">Último acceso</p>
-                        <p className="text-[9px] font-black text-slate-900 flex items-center gap-1">
+                        <p className="text-[10px] font-black text-black uppercase tracking-widest mb-1">Último acceso</p>
+                        <p className="text-xs font-black text-slate-900 flex items-center gap-1">
                           <Clock size={10} className="text-[#D4AF37]" />
                           {new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' })}
                         </p>
                       </div>
                       <div className="p-4 bg-white border border-slate-200">
-                        <p className="text-[7px] font-black text-slate-500 uppercase tracking-widest mb-1">Sesiones activas</p>
-                        <p className="text-[9px] font-black text-slate-900 flex items-center gap-1">
+                        <p className="text-[10px] font-black text-black uppercase tracking-widest mb-1">Sesiones activas</p>
+                        <p className="text-xs font-black text-slate-900 flex items-center gap-1">
                           <Activity size={10} className="text-[#D4AF37]" />1 dispositivo
                         </p>
                       </div>
                       <div className="p-4 bg-white border border-slate-200">
-                        <p className="text-[7px] font-black text-slate-500 uppercase tracking-widest mb-1">Fecha de registro</p>
-                        <p className="text-[9px] font-black text-slate-900 flex items-center gap-1">
+                        <p className="text-[10px] font-black text-black uppercase tracking-widest mb-1">Fecha de registro</p>
+                        <p className="text-xs font-black text-slate-900 flex items-center gap-1">
                           <Calendar size={10} className="text-[#D4AF37]" />
                           {profile?.created_at ? new Date(profile.created_at).toLocaleDateString('es-MX', { month: 'short', year: 'numeric' }) : 'No disponible'}
                         </p>
                       </div>
                     </div>
-                    <p className="text-[7px] text-slate-500 font-bold uppercase italic mt-4">Deja los campos en blanco si no deseas cambiar tu contraseña.</p>
+                    <p className="text-[10px] text-black font-bold uppercase italic mt-4">Deja los campos en blanco si no deseas cambiar tu contraseña.</p>
                   </motion.div>
                 )}
               </AnimatePresence>
@@ -1202,11 +1209,11 @@ export default function ProfilePage() {
                 <h3 className="text-[11px] font-black uppercase tracking-[0.25em] mb-1.5 flex items-center gap-2">
                   <Award size={14} className="text-teal-400" /> Red de referidos
                 </h3>
-                <p className="text-[8px] text-slate-500 font-bold uppercase tracking-tight mb-6 leading-relaxed">
+                <p className="text-[11px] text-black font-bold uppercase tracking-tight mb-6 leading-relaxed">
                   Invita colegas directivos a OnixLingo y gana puntos de elocuencia por cada registro activo verificado.
                 </p>
                 <div className="bg-white/5 border border-white/10 p-4 mb-3">
-                  <span className="text-[7px] font-black text-[#D4AF37] uppercase tracking-widest block mb-2">Código personal</span>
+                  <span className="text-[10px] font-black text-[#D4AF37] uppercase tracking-widest block mb-2">Código personal</span>
                   <div className="flex items-center justify-between gap-3">
                     <code className="text-base font-mono font-black tracking-widest text-teal-400">{profile?.referral_code || '------'}</code>
                     <button onClick={copyReferral} className="p-2 bg-white/10 hover:bg-white/20 transition-colors border border-white/5">
@@ -1214,15 +1221,15 @@ export default function ProfilePage() {
                     </button>
                   </div>
                 </div>
-                <p className="text-[7px] text-slate-600 font-black uppercase text-center tracking-wider">0 Invitaciones confirmadas</p>
+                <p className="text-[10px] text-black font-black uppercase text-center tracking-wider">0 Invitaciones confirmadas</p>
               </div>
             </section>
 
             {/* TIMELINE DE ACTIVIDAD REAL */}
             <section className="bg-white border border-slate-200 shadow-none">
               <div className="px-6 py-4 bg-white border-b border-slate-200 flex items-center gap-2">
-                <Activity size={13} className="text-slate-500" />
-                <h3 className="text-[9px] font-black uppercase tracking-[0.2em]">Actividad reciente</h3>
+                <Activity size={13} className="text-black" />
+                <h3 className="text-xs font-black uppercase tracking-[0.2em]">Actividad reciente</h3>
               </div>
               <div className="divide-y divide-slate-100 max-h-[400px] overflow-y-auto">
                 {completedLessons.length > 0 ? (
@@ -1238,22 +1245,22 @@ export default function ProfilePage() {
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[9px] font-black uppercase tracking-tight text-slate-900">
+                        <p className="text-xs font-black uppercase tracking-tight text-slate-900">
                           {item.lesson_type === 'pro' ? 'Lección Pro' : item.lesson_type === 'vocab' ? 'Vocabulario' : 'Lección Estándar'}
                         </p>
-                        <p className="text-[7px] text-slate-500 font-bold truncate mt-0.5">
+                        <p className="text-[10px] text-black font-bold truncate mt-0.5">
                           ID: {item.lesson_id.toUpperCase()} · Precisión: {item.score}%
                         </p>
                       </div>
-                      <span className="text-[7px] text-slate-500 font-black uppercase tracking-widest whitespace-nowrap">
+                      <span className="text-[10px] text-black font-black uppercase tracking-widest whitespace-nowrap">
                         {formatActivityTime(item.updated_at)}
                       </span>
                     </div>
                   ))
                 ) : (
-                  <div className="p-8 text-center text-slate-500 flex flex-col items-center justify-center gap-2">
+                  <div className="p-8 text-center text-black flex flex-col items-center justify-center gap-2">
                     <Clock size={16} />
-                    <p className="text-[8px] font-black uppercase tracking-widest">Sin actividad registrada aún</p>
+                    <p className="text-[11px] font-black uppercase tracking-widest">Sin actividad registrada aún</p>
                   </div>
                 )}
               </div>
@@ -1291,7 +1298,7 @@ export default function ProfilePage() {
                 </span>
                 <button 
                   onClick={() => setShowHistoryModal(false)}
-                  className="text-slate-500 hover:text-slate-950 p-1 transition-colors border border-transparent hover:border-slate-200"
+                  className="text-black hover:text-slate-950 p-1 transition-colors border border-transparent hover:border-slate-200"
                 >
                   <X size={14} />
                 </button>
@@ -1301,20 +1308,20 @@ export default function ProfilePage() {
               <div className="flex border border-slate-200 bg-white p-1 mb-6 shrink-0">
                 <button
                   onClick={() => setHistoryTab('xp')}
-                  className={`flex-1 py-2 text-[9px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2 ${
+                  className={`flex-1 py-2 text-xs font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2 ${
                     historyTab === 'xp' 
                       ? 'bg-white text-slate-950 shadow-none border border-slate-200/50' 
-                      : 'text-slate-500 hover:text-slate-600'
+                      : 'text-black hover:text-black'
                   }`}
                 >
                   <Zap size={11} /> Ganancia de XP
                 </button>
                 <button
                   onClick={() => setHistoryTab('streak')}
-                  className={`flex-1 py-2 text-[9px] font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2 ${
+                  className={`flex-1 py-2 text-xs font-black uppercase tracking-widest transition-all flex items-center justify-center gap-2 ${
                     historyTab === 'streak' 
                       ? 'bg-white text-slate-950 shadow-none border border-slate-200/50' 
-                      : 'text-slate-500 hover:text-slate-600'
+                      : 'text-black hover:text-black'
                   }`}
                 >
                   <Flame size={11} /> Calendario de Racha
@@ -1328,36 +1335,36 @@ export default function ProfilePage() {
                     {/* Tarjeta resumen de XP */}
                     <div className="grid grid-cols-3 gap-4 bg-slate-50 text-slate-900 p-5 border border-slate-800">
                       <div className="text-center">
-                        <p className="text-[7px] text-slate-500 font-black uppercase tracking-widest">XP Acumulado</p>
+                        <p className="text-[10px] text-black font-black uppercase tracking-widest">XP Acumulado</p>
                         <p className="text-lg font-black font-mono text-teal-400 mt-1">{userPoints.toLocaleString()}</p>
                       </div>
                       <div className="text-center border-x border-white/10">
-                        <p className="text-[7px] text-slate-500 font-black uppercase tracking-widest">Precisión Promedio</p>
-                        <p className="text-lg font-black font-mono text-indigo-300 mt-1">{stats?.accuracy ?? 0}%</p>
+                        <p className="text-[10px] text-black font-black uppercase tracking-widest">Precisión Promedio</p>
+                        <p className="text-lg font-black font-mono text-blue-900 mt-1">{stats?.accuracy ?? 0}%</p>
                       </div>
                       <div className="text-center">
-                        <p className="text-[7px] text-slate-500 font-black uppercase tracking-widest">Fluidez Estimada</p>
+                        <p className="text-[10px] text-black font-black uppercase tracking-widest">Fluidez Estimada</p>
                         <p className="text-lg font-black font-mono text-emerald-300 mt-1">{stats?.fluency_score ?? 0}%</p>
                       </div>
                     </div>
 
                     {/* Timeline de ganancias */}
                     <div className="space-y-3">
-                      <h4 className="text-[8px] font-black text-slate-500 uppercase tracking-widest border-b border-slate-200 pb-2">Registro de Ganancias</h4>
+                      <h4 className="text-[11px] font-black text-black uppercase tracking-widest border-b border-slate-200 pb-2">Registro de Ganancias</h4>
                       
                       {completedLessons.length > 0 ? (
                         <div className="divide-y divide-slate-100">
                           {completedLessons.map((lesson, idx) => (
                             <div key={idx} className="flex justify-between items-center py-3">
                               <div className="flex items-center gap-3">
-                                <div className="w-8 h-8 rounded-none border border-slate-200 bg-white flex items-center justify-center text-slate-600">
+                                <div className="w-8 h-8 rounded-none border border-slate-200 bg-white flex items-center justify-center text-black">
                                   {lesson.lesson_type === 'pro' ? <Briefcase size={12} /> : <BookOpen size={12} />}
                                 </div>
                                 <div>
                                   <p className="text-[10px] font-black text-slate-900 uppercase tracking-tight">
                                     {lesson.lesson_type === 'pro' ? 'Módulo Ejecutivo Pro' : 'Módulo de Estudio Estándar'}
                                   </p>
-                                  <p className="text-[7px] text-slate-500 font-bold uppercase mt-0.5">
+                                  <p className="text-[10px] text-black font-bold uppercase mt-0.5">
                                     ID: {lesson.lesson_id.toUpperCase()} · {new Date(lesson.updated_at).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })}
                                   </p>
                                 </div>
@@ -1369,9 +1376,9 @@ export default function ProfilePage() {
                           ))}
                         </div>
                       ) : (
-                        <div className="text-center py-10 text-slate-500 flex flex-col items-center justify-center gap-2">
-                          <Zap size={24} className="text-slate-300" />
-                          <p className="text-[8px] font-black uppercase tracking-widest">Aún no has ganado XP en lecciones</p>
+                        <div className="text-center py-10 text-black flex flex-col items-center justify-center gap-2">
+                          <Zap size={24} className="text-black" />
+                          <p className="text-[11px] font-black uppercase tracking-widest">Aún no has ganado XP en lecciones</p>
                         </div>
                       )}
                     </div>
@@ -1385,7 +1392,7 @@ export default function ProfilePage() {
                       </div>
                       <div>
                         <h4 className="text-[10px] font-black text-slate-900 uppercase tracking-wider">Compromiso Diario</h4>
-                        <p className="text-[8px] text-slate-600 font-bold uppercase tracking-tight mt-0.5">
+                        <p className="text-[11px] text-black font-bold uppercase tracking-tight mt-0.5">
                           Tienes una racha activa de <span className="text-orange-600 font-black">{streakDays} días</span>. ¡Sigue así y alcanza el Alta Dirección!
                         </p>
                       </div>
@@ -1431,7 +1438,7 @@ export default function ProfilePage() {
                 </span>
                 <button 
                   onClick={() => setShowAvatarPicker(false)}
-                  className="text-slate-500 hover:text-slate-950 p-1 transition-colors border border-transparent hover:border-slate-200"
+                  className="text-black hover:text-slate-950 p-1 transition-colors border border-transparent hover:border-slate-200"
                 >
                   <X size={14} />
                 </button>
@@ -1459,7 +1466,7 @@ export default function ProfilePage() {
                 ))}
               </div>
               
-              <p className="text-[7px] text-slate-500 font-bold uppercase text-center mt-2">
+              <p className="text-[10px] text-black font-bold uppercase text-center mt-2">
                 Haz clic en cualquier avatar para seleccionarlo y guardarlo automáticamente de forma local.
               </p>
             </motion.div>

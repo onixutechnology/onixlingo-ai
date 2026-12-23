@@ -1,5 +1,5 @@
 import enum
-from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey, Text, func, Float
+from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey, Text, func, Float, JSON, UniqueConstraint
 from sqlalchemy.orm import relationship
 from app.db.base import Base
 
@@ -226,7 +226,7 @@ class AIConfiguration(Base):
     engine_name = Column(String, unique=True, index=True, nullable=False)
     system_prompt = Column(Text, nullable=False)
     temperature = Column(String, default="0.7")
-    model_version = Column(String, default="gpt-4o")
+    model_version = Column(String, default="gemini-2.5-flash")
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
 class SupportTicket(Base):
@@ -328,4 +328,22 @@ class PushSubscription(Base):
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
-    user = relationship("User")
+    user = relationship("User")
+
+
+class Lesson(Base):
+    __tablename__ = "lessons"
+
+    id = Column(Integer, primary_key=True, index=True)
+    lesson_id = Column(String, index=True, nullable=False)
+    language = Column(String(10), index=True, nullable=False, default="en")
+    category = Column(String(20), index=True, nullable=False, default="standard")
+    title = Column(String, nullable=False, default="")
+    level = Column(String(20), default="A1")
+    total_xp = Column(Integer, default=0)
+    content_json = Column(JSON, nullable=False)
+    updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+    __table_args__ = (
+        UniqueConstraint("lesson_id", "language", "category", name="uq_lesson_lang_cat"),
+    )

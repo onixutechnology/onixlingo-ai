@@ -1,12 +1,16 @@
 import json
 import logging
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 from fastapi import APIRouter, HTTPException, status, Path as PathParam, Query, Depends
 from pydantic import BaseModel
+from sqlalchemy.orm import Session
 
 # 🔥 Importamos la validación base de usuario para saber quién está pidiendo la lección
-from app.api.deps import get_current_active_user
+from app.api.deps import get_current_active_user, is_subscription_active
+from app.database import get_db
+from app.db.models import Lesson
 
 # Configuramos el logger
 logger = logging.getLogger("OnixLingo.ContentDelivery")
@@ -18,8 +22,10 @@ CURRENT_FILE = Path(__file__).resolve()
 APP_ROOT = CURRENT_FILE.parents[4] 
 
 # Rutas base correctas
-NORMAL_DIR = APP_ROOT / "app" / "data" / "lessons"
-PRO_DIR = APP_ROOT / "app" / "datapro" / "lessonspro"
+NORMAL_DIR = (APP_ROOT / "app" / "data" / "lessons").resolve()
+PRO_DIR = (APP_ROOT / "app" / "datapro" / "lessonspro").resolve()
+ALLOWED_LANGS = {"en", "fr", "zh"}
+SAFE_LESSON_ID_RE = re.compile(r"^[A-Za-z0-9_-]+$")
 
 # --- 2. MODELOS ---
 class LessonStage(BaseModel):
@@ -61,12 +67,18 @@ class LessonContent(BaseModel):
 async def get_lesson_content(
     lesson_id: str = PathParam(..., title="ID de la lección"),
     lang: str = Query("en", description="Idioma de la lección (en, fr, zh)"),
+    db: Session = Depends(get_db),
     # 🔥 Identificamos al usuario que hace la petición
     current_user = Depends(get_current_active_user)
 ):
+    if lang not in ALLOWED_LANGS or not SAFE_LESSON_ID_RE.match(lesson_id):
+        raise HTTPException(status_code=400, detail="Parámetros de lección inválidos.")
+
     # 🚨 LÓGICA DE SEGURIDAD VIP 🚨
-    user_tier = current_user.tier or "free"
+    user_tier = (current_user.tier or "free").lower()
     is_admin = getattr(current_user, "role", "student") == "admin"
+    if not is_admin and not is_subscription_active(current_user):
+        user_tier = "free"
 
     # Protección de simuladores oficiales de examen (Solo Executive/Titanium)
     clean_id = lesson_id.lower()
@@ -157,12 +169,36 @@ async def get_lesson_content(
         elif lesson_id.startswith("zh-"):
             lang = "zh"
 
-    # Definimos las posibles rutas de búsqueda
+    # 1. Buscar primero en PostgreSQL/DB (tabla lessons)
+    category = "pro" if is_pro_lesson else "standard"
+    try:
+        db_lesson = db.query(Lesson).filter(
+            Lesson.lesson_id == lesson_id,
+            Lesson.language == lang,
+            Lesson.category == category,
+        ).first()
+        if not db_lesson and lang != "en":
+            db_lesson = db.query(Lesson).filter(
+                Lesson.lesson_id == lesson_id,
+                Lesson.language == "en",
+                Lesson.category == category,
+            ).first()
+        if db_lesson and isinstance(db_lesson.content_json, dict):
+            raw_data = dict(db_lesson.content_json)
+            if mapped_pro_id:
+                raw_data["id"] = mapped_pro_id
+            return LessonContent(**raw_data)
+    except Exception as db_lookup_err:
+        logger.warning(f"⚠️ Error consultando lección en DB ({lesson_id}): {db_lookup_err}")
+
+    # 2. Fallback a archivos JSON en disco
     base_dir = PRO_DIR if lesson_id.startswith("pro-") else NORMAL_DIR
     
-    target_file = base_dir / lang / filename
-    fallback_en = base_dir / "en" / filename
-    root_fallback = base_dir / filename
+    target_file = (base_dir / lang / filename).resolve()
+    fallback_en = (base_dir / "en" / filename).resolve()
+    root_fallback = (base_dir / filename).resolve()
+    if not target_file.is_relative_to(base_dir) or not fallback_en.is_relative_to(base_dir) or not root_fallback.is_relative_to(base_dir):
+        raise HTTPException(status_code=400, detail="Ruta de lección inválida.")
 
     logger.info(f"🔍 Buscando '{lesson_id}' en idioma '{lang}'")
 
@@ -176,25 +212,29 @@ async def get_lesson_content(
         logger.info(f"📂 Lección {lesson_id} encontrada en la raíz del directorio de contenido.")
         final_file = root_fallback
     else:
-        # DYNAMIC GENERATION FALLBACK FOR COOLIFY/STATELESS CONTAINERS
+        # DYNAMIC GENERATION FALLBACK
         try:
             from app.services.curriculum_factory import generate_dynamic_lesson, CATALOG
-            # Verify if this is a standard level ID or in catalog
             clean_id = lesson_id.lower()
             is_standard = any(clean_id.startswith(lvl + "-") for lvl in ["a1", "a2", "b1", "b2", "c1", "c2", "toeic"])
             if clean_id in CATALOG or is_standard:
                 logger.info(f"✨ Generando lección {lesson_id} en {lang} dinámicamente sobre la marcha.")
                 dynamic_data = await generate_dynamic_lesson(lesson_id, lang=lang)
-                
-                # 🔥 LOCAL CACHING: Save it to target_file to avoid re-generating
                 try:
-                    target_file.parent.mkdir(parents=True, exist_ok=True)
-                    with open(target_file, "w", encoding="utf-8") as f:
-                        json.dump(dynamic_data, f, ensure_ascii=False, indent=2)
-                    logger.info(f"💾 Lección {lesson_id} guardada en caché local: {target_file}")
+                    db.add(Lesson(
+                        lesson_id=lesson_id,
+                        language=lang,
+                        category=category,
+                        title=str(dynamic_data.get("title") or lesson_id),
+                        level=str(dynamic_data.get("level") or "A1"),
+                        total_xp=int(dynamic_data.get("total_xp") or 0),
+                        content_json=dynamic_data,
+                    ))
+                    db.commit()
+                    logger.info(f"💾 Lección {lesson_id} guardada en DB.")
                 except Exception as cache_err:
-                    logger.warning(f"⚠️ No se pudo guardar caché para {lesson_id}: {cache_err}")
-                
+                    db.rollback()
+                    logger.warning(f"⚠️ No se pudo guardar en DB para {lesson_id}: {cache_err}")
                 return LessonContent(**dynamic_data)
         except Exception as dy_err:
             logger.error(f"🔥 Error al generar lección dinámicamente: {dy_err}")
@@ -202,7 +242,7 @@ async def get_lesson_content(
         logger.error(f"❌ Archivo {lesson_id} no encontrado en ninguna de las rutas intentadas.")
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Lección no encontrada en el servidor."
+            detail="Lección no encontrada en el servidor."
         )
 
     try:

@@ -1,5 +1,7 @@
 "use client";
 
+import { getAuthToken } from "@/lib/apiClient";
+
 import React, { useState, useEffect } from 'react';
 import { ShieldCheck, Server, AlertTriangle, Eye, Loader2, Activity } from 'lucide-react';
 
@@ -25,7 +27,7 @@ export default function AuditSecurity() {
   const fetchLogs = async () => {
     try {
       const res = await fetch(`${URL}/api/v1/admin/audit-logs`, {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+        headers: { 'Authorization': `Bearer ${(getAuthToken() || '')}` }
       });
       if (res.ok) {
         setLogs(await res.json());

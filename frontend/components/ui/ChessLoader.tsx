@@ -115,7 +115,7 @@ export const ChessLoader = () => {
             <span className="text-4xl">{PIECES[activePiece].icon}</span>
             <div className="text-left">
                 <p className="font-bold text-slate-900 text-sm">Mueve el {PIECES[activePiece].name}</p>
-                <p className="text-xs text-slate-600 max-w-[180px] leading-tight">{PIECES[activePiece].hint}</p>
+                <p className="text-xs text-black max-w-[180px] leading-tight">{PIECES[activePiece].hint}</p>
             </div>
         </div>
         <div className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-full font-bold text-sm flex items-center gap-1">

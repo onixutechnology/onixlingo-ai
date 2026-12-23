@@ -1,28 +1,39 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { CheckCircle, ArrowRight, Shield, Sparkles } from 'lucide-react';
-
-// 👇 Asegúrate que esta ruta coincide con tu estructura. 
-// Si la carpeta store está en la raíz del frontend (junto a app), esto es correcto:
-import { useUIStore } from '@/store/uiStore'; 
+import { CheckCircle, ArrowRight, Shield, Star as Sparkles } from 'lucide-react';
+import apiClient from '@/lib/apiClient';
+import { clearDashboardCache } from '@/lib/dashboardCache';
+import { useUIStore } from '@/store/uiStore';
 
 export default function SuccessPage() {
   const router = useRouter();
-  const { setMode } = useUIStore(); 
+  const { setMode, setUserTier } = useUIStore();
+  const [targetRoute, setTargetRoute] = useState('/dashboard');
 
   useEffect(() => {
-    localStorage.setItem('onix_tier', 'TITANIUM');
-    setMode('professional');
-  }, [setMode]);
+    clearDashboardCache();
+    apiClient
+      .get('/users/me')
+      .then(({ data }) => {
+        const tier = (data?.membership?.tier || 'free').toLowerCase();
+        if (tier === 'executive' || tier === 'titanium') {
+          setUserTier('executive');
+          setMode('professional');
+          setTargetRoute('/dashboard/pro');
+        } else if (tier === 'pro') {
+          setUserTier('pro');
+          setTargetRoute('/dashboard');
+        }
+      })
+      .catch(() => {
+        // Ignore; keep default safe route
+      });
+  }, [setMode, setUserTier]);
 
   const handleContinue = () => {
-    localStorage.setItem('onix_tier', 'TITANIUM');
-    setMode('professional');
-    
-    // Forzamos redirección
-    window.location.href = '/dashboard/pro'; 
+    router.push(targetRoute);
   };
 
   return (

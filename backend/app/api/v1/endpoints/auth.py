@@ -4,7 +4,7 @@ import random
 import string
 from typing import Optional
 from datetime import datetime, timedelta
-import jwt
+from jose import jwt, JWTError
 
 from fastapi import APIRouter, Depends, HTTPException, status, Response
 from sqlalchemy.orm import Session
@@ -170,9 +170,11 @@ def login(user: UserLogin, response: Response, db: Session = Depends(get_db)):
     # 2. Verificar password
     if not db_user or not verify_password(user.password, db_user.hashed_password):
         raise HTTPException(status_code=401, detail="Credenciales inválidas")
+    if not db_user.is_active:
+        raise HTTPException(status_code=403, detail="Usuario inactivo")
     
     # 3. Generar Token JWT
-    access_token = create_access_token(subject=db_user.username)
+    access_token = create_access_token(subject=db_user.username, user_id=db_user.id)
 
     # 4. GUARDAR COOKIE (Optimizado para subdominios)
     # Importante: No usamos httponly=True para que el apiClient pueda leerlo y enviarlo en el header
@@ -180,7 +182,7 @@ def login(user: UserLogin, response: Response, db: Session = Depends(get_db)):
         key=COOKIE_NAME,
         value=access_token,
         httponly=False, 
-        secure=True, 
+        secure=settings.is_production, 
         samesite="lax", 
         path="/", 
         max_age=60 * 60 * 24 # 24 horas
@@ -298,13 +300,16 @@ def authenticate_google(payload: GoogleAuthRequest, response: Response, db: Sess
             db_user.beta_code = google_beta_code
             db.commit()
 
-    access_token = create_access_token(subject=db_user.username)
+    if not db_user.is_active:
+        raise HTTPException(status_code=403, detail="Usuario inactivo")
+
+    access_token = create_access_token(subject=db_user.username, user_id=db_user.id)
 
     response.set_cookie(
         key=COOKIE_NAME,
         value=access_token,
         httponly=False,
-        secure=True,
+        secure=settings.is_production,
         samesite="lax",
         path="/",
         max_age=60 * 60 * 24
@@ -327,7 +332,7 @@ def logout(response: Response):
     response.delete_cookie(
         key=COOKIE_NAME,
         httponly=False,
-        secure=True, 
+        secure=settings.is_production, 
         samesite="lax", 
         path="/" 
     )
@@ -347,7 +352,9 @@ def forgot_password(request: ForgotPasswordRequest, db: Session = Depends(get_db
     
     reset_token = create_access_token(
         subject=str(user.id), 
-        expires_delta=timedelta(minutes=15)
+        expires_delta=timedelta(minutes=15),
+        token_type="password_reset",
+        user_id=user.id,
     )
     
     send_password_reset_email(to_email=user.email, token=reset_token)
@@ -360,12 +367,14 @@ def reset_password(request: ResetPasswordRequest, db: Session = Depends(get_db))
         payload = jwt.decode(
             request.token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]
         )
+        if payload.get("type") != "password_reset":
+            raise HTTPException(status_code=400, detail="Token no válido para restablecimiento")
         user_id: str = payload.get("sub")
         if user_id is None:
             raise HTTPException(status_code=400, detail="Token inválido")
     except jwt.ExpiredSignatureError:
         raise HTTPException(status_code=400, detail="El enlace ha expirado. Solicita uno nuevo.")
-    except jwt.PyJWTError:
+    except JWTError:
         raise HTTPException(status_code=400, detail="Token inválido o corrupto")
 
     try:

@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 sys.path.append(str(Path(__file__).resolve().parent.parent))
 
-from app.db.session import SQLALCHEMY_DATABASE_URL
+from app.database import DATABASE_URL as SQLALCHEMY_DATABASE_URL
 from app.db.models import Base
 
 # add your model's MetaData object here

@@ -37,7 +37,7 @@ export function StatsModal({ onClose, userStats }: StatsModalProps) {
         {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-4 right-4 text-slate-500 hover:text-slate-900 bg-white hover:bg-white rounded-full p-2 transition-all"
+          className="absolute top-4 right-4 text-black hover:text-slate-900 bg-white hover:bg-white rounded-full p-2 transition-all"
         >
           <X size={18} />
         </button>
@@ -50,21 +50,21 @@ export function StatsModal({ onClose, userStats }: StatsModalProps) {
             </div>
             <div>
               <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">Historial de Constancia</h3>
-              <p className="text-[10px] text-slate-600 uppercase tracking-widest font-bold">Racha Actual: {userStats.streak} Días</p>
+              <p className="text-[10px] text-black uppercase tracking-widest font-bold">Racha Actual: {userStats.streak} Días</p>
             </div>
           </div>
 
           {/* Calendar Mockup */}
           <div className="bg-white border border-slate-200 p-4 mb-4">
             <div className="flex items-center justify-between mb-4 border-b border-slate-200 pb-2">
-              <span className="text-[10px] font-black uppercase text-slate-500 flex items-center gap-2">
+              <span className="text-[10px] font-black uppercase text-black flex items-center gap-2">
                 <Calendar size={12} /> {currentMonth}
               </span>
               <span className="text-[9px] bg-rose-100 text-rose-700 px-2 py-0.5 font-bold uppercase border border-[#D4AF37]/30">En Racha</span>
             </div>
             <div className="grid grid-cols-7 gap-2">
               {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d) => (
-                <div key={d} className="text-center text-[8px] font-black text-slate-500">{d}</div>
+                <div key={d} className="text-center text-[8px] font-black text-black">{d}</div>
               ))}
               {Array.from({ length: startDay }).map((_, i) => (
                 <div key={`empty-${i}`} className="aspect-square border border-transparent" />
@@ -86,7 +86,7 @@ export function StatsModal({ onClose, userStats }: StatsModalProps) {
                     className={`aspect-square flex items-center justify-center text-[10px] font-bold border transition-colors ${
                       isToday ? 'bg-[#D4AF37]/100 text-slate-900 border-rose-600 shadow-none ring-2 ring-rose-200' :
                       isActive ? 'bg-rose-100 text-rose-700 border-[#D4AF37]/30' : 
-                      'bg-white text-slate-300 border-slate-200'
+                      'bg-white text-black border-slate-200'
                     }`}
                   >
                     {i + 1}
@@ -98,7 +98,7 @@ export function StatsModal({ onClose, userStats }: StatsModalProps) {
           
           <div className="bg-slate-50 p-4 border-l-4 border-rose-500 flex items-start gap-3">
             <TrendingUp size={16} className="text-rose-500 mt-0.5" />
-            <p className="text-[9px] text-slate-300 font-medium leading-relaxed">
+            <p className="text-[9px] text-black font-medium leading-relaxed">
               Mantener una racha activa incrementa tus multiplicadores de XP diarios. Estás en el <strong className="text-slate-900">Top 15%</strong> de usuarios corporativos más consistentes.
             </p>
           </div>
@@ -113,11 +113,11 @@ export function StatsModal({ onClose, userStats }: StatsModalProps) {
               </div>
               <div className="flex justify-between items-end mb-3 relative z-10">
                 <div>
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-500">Nivel Actual</h4>
+                  <h4 className="text-[10px] font-black uppercase tracking-widest text-black">Nivel Actual</h4>
                   <p className="text-3xl font-black text-amber-400 leading-none mt-1">{userStats.level_details.level}</p>
                 </div>
                 <div className="text-right">
-                  <h4 className="text-[9px] font-bold uppercase tracking-widest text-slate-600">Nivel {userStats.level_details.next_level}</h4>
+                  <h4 className="text-[9px] font-bold uppercase tracking-widest text-black">Nivel {userStats.level_details.next_level}</h4>
                   <p className="text-[10px] font-black text-slate-900 mt-1 tracking-wider">Faltan {userStats.level_details.xp_to_next.toLocaleString()} XP</p>
                 </div>
               </div>
@@ -135,28 +135,28 @@ export function StatsModal({ onClose, userStats }: StatsModalProps) {
             </div>
             <div>
               <h3 className="text-sm font-black uppercase tracking-widest text-slate-900">Historial de Experiencia</h3>
-              <p className="text-[10px] text-slate-600 uppercase tracking-widest font-bold">Total Acumulado: {userStats.xp.toLocaleString()} XP</p>
+              <p className="text-[10px] text-black uppercase tracking-widest font-bold">Total Acumulado: {userStats.xp.toLocaleString()} XP</p>
             </div>
           </div>
 
           <div className="space-y-2.5 max-h-[220px] overflow-y-auto pr-2 custom-scrollbar">
             {xpHistory.length === 0 ? (
-              <p className="text-xs text-slate-500 font-semibold p-4 text-center border border-dashed border-slate-200">No hay actividad reciente.</p>
+              <p className="text-xs text-black font-semibold p-4 text-center border border-dashed border-slate-200">No hay actividad reciente.</p>
             ) : (
               xpHistory.map((log: any, idx: number) => (
                 <div key={idx} className="bg-white border border-slate-200 p-3 flex items-center justify-between hover:border-amber-300 transition-colors group">
                   <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 bg-white border border-slate-200 flex items-center justify-center text-slate-500 group-hover:bg-[#D4AF37]/10 group-hover:text-[#D4AF37] transition-colors">
+                    <div className="w-8 h-8 bg-white border border-slate-200 flex items-center justify-center text-black group-hover:bg-[#D4AF37]/10 group-hover:text-[#D4AF37] transition-colors">
                       <Zap size={14} />
                     </div>
                     <div>
                       <p className="text-[10px] font-black text-slate-900 uppercase tracking-wider">{log.module}</p>
-                      <p className="text-[8px] font-bold text-slate-500 uppercase tracking-widest">{formatDate(log.date)}</p>
+                      <p className="text-[8px] font-bold text-black uppercase tracking-widest">{formatDate(log.date)}</p>
                     </div>
                   </div>
                   <div className="text-right">
                     <span className="text-xs font-black text-[#D4AF37]">+{log.amount}</span>
-                    <span className="text-[8px] font-bold text-slate-500 ml-1">XP</span>
+                    <span className="text-[8px] font-bold text-black ml-1">XP</span>
                   </div>
                 </div>
               ))

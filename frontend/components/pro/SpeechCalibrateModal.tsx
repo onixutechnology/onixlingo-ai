@@ -118,7 +118,7 @@ const fn32 = (score: number) => `${score >= 90 ? '🏆' : score >= 75 ? '⭐' : 
 const fn33 = (scores: PhoneticScore) => Math.round((scores.accuracy + scores.fluency + scores.intonation + scores.rhythm + scores.clarity + scores.pace + scores.energy + scores.confidence) / 8);
 const fn34 = (composite: number) => composite >= 90 ? 'Elite Executive Voice' : composite >= 80 ? 'Senior Professional' : composite >= 70 ? 'Business Communicator' : composite >= 60 ? 'Developing Speaker' : 'Needs Coaching';
 const fn35 = (composite: number) => composite >= 90 ? 'from-emerald-500 to-teal-400' : composite >= 80 ? 'from-blue-500 to-indigo-400' : composite >= 70 ? 'from-amber-500 to-orange-400' : 'from-slate-600 to-slate-500';
-const fn36 = (composite: number) => composite >= 90 ? 'text-emerald-300' : composite >= 80 ? 'text-blue-300' : composite >= 70 ? 'text-amber-300' : 'text-slate-500';
+const fn36 = (composite: number) => composite >= 90 ? 'text-emerald-300' : composite >= 80 ? 'text-blue-300' : composite >= 70 ? 'text-amber-300' : 'text-black';
 const fn37 = (scores: PhoneticScore) => Object.entries(scores).sort((a, b) => b[1] - a[1]);
 const fn38 = (scores: PhoneticScore) => Object.entries(scores).sort((a, b) => a[1] - b[1]);
 const fn39 = (key: string) => key === 'accuracy' ? 'Pronunciation' : key === 'fluency' ? 'Fluency' : key === 'intonation' ? 'Intonation' : key === 'rhythm' ? 'Rhythm' : key === 'clarity' ? 'Clarity' : key === 'pace' ? 'Pace' : key === 'energy' ? 'Energy' : 'Confidence';
@@ -603,7 +603,7 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
             const isActive = activeTab === tab.id;
             return (
               <button key={tab.id} onClick={() => setActiveTab(tab.id as any)}
-                className={`flex-1 py-4 flex flex-col items-center gap-1 border-b-2 text-[8px] font-black uppercase tracking-wider transition-all ${isActive ? 'border-teal-400 text-teal-300 bg-teal-950/20' : 'border-transparent text-slate-600 hover:text-slate-500'}`}>
+                className={`flex-1 py-4 flex flex-col items-center gap-1 border-b-2 text-[8px] font-black uppercase tracking-wider transition-all ${isActive ? 'border-teal-400 text-teal-300 bg-teal-950/20' : 'border-transparent text-black hover:text-black'}`}>
                 <Icon size={13} className={isActive ? 'text-teal-400' : ''} />
                 {tab.label}
               </button>
@@ -619,14 +619,14 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
             <>
               {/* Level Filter */}
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[8px] font-black text-slate-600 uppercase tracking-widest">CEFR Level:</span>
+                <span className="text-[8px] font-black text-black uppercase tracking-widest">CEFR Level:</span>
                 {(['All', 'B1', 'B2', 'C1', 'C2'] as const).map(lvl => (
                   <button key={lvl} onClick={() => setLevelFilter(lvl)}
-                    className={`px-3 py-1.5 text-[8px] font-black uppercase rounded-none border transition-all ${levelFilter === lvl ? 'bg-[#D4AF37]/20 border-teal-400 text-slate-900' : 'bg-white/30 border-teal-950/50 text-slate-500 hover:text-slate-900'}`}>
+                    className={`px-3 py-1.5 text-[8px] font-black uppercase rounded-none border transition-all ${levelFilter === lvl ? 'bg-[#D4AF37]/20 border-teal-400 text-slate-900' : 'bg-white/30 border-teal-950/50 text-black hover:text-slate-900'}`}>
                     {lvl}
                   </button>
                 ))}
-                <span className="ml-auto text-[8px] text-slate-600">{filteredPhrases.length} phrases</span>
+                <span className="ml-auto text-[8px] text-black">{filteredPhrases.length} phrases</span>
               </div>
 
               {/* Phrase Selector */}
@@ -636,10 +636,10 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
                     className={`w-full text-left p-3.5 rounded-none border transition-all ${selectedPhrase.id === p.id ? 'border-teal-400/60 bg-teal-950/30' : 'border-teal-950/30 bg-white/20 hover:bg-white/40 hover:border-teal-500/30'}`}>
                     <div className="flex items-center gap-2 mb-1">
                       <span className="text-[7px] font-black text-teal-400 uppercase">{p.level}</span>
-                      <span className="text-[7px] font-bold text-slate-600">{p.category}</span>
-                      <span className="ml-auto text-[7px] text-slate-600">{fn157_c(p)}</span>
+                      <span className="text-[7px] font-bold text-black">{p.category}</span>
+                      <span className="ml-auto text-[7px] text-black">{fn157_c(p)}</span>
                     </div>
-                    <p className="text-[9px] text-slate-300 line-clamp-2 leading-relaxed">{p.text}</p>
+                    <p className="text-[9px] text-black line-clamp-2 leading-relaxed">{p.text}</p>
                   </button>
                 ))}
               </div>
@@ -649,13 +649,13 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <span className="text-[8px] font-black text-teal-400 uppercase tracking-widest block">{selectedPhrase.category} · {selectedPhrase.level}</span>
-                    <span className="text-[9px] text-slate-500 mt-0.5 block">Focus: {selectedPhrase.focus}</span>
+                    <span className="text-[9px] text-black mt-0.5 block">Focus: {selectedPhrase.focus}</span>
                   </div>
                   <div className="flex gap-2">
                     <button onClick={() => fn159_c(selectedPhrase)} className="p-2 bg-[#D4AF37]/20/10 border border-teal-500/20 rounded-none text-teal-300 hover:bg-[#D4AF37]/20/20 transition-colors">
                       <Volume2 size={14} />
                     </button>
-                    <button onClick={fn160_c} className="p-2 bg-slate-50 border border-slate-700 rounded-none text-slate-500 hover:text-slate-900 transition-colors">
+                    <button onClick={fn160_c} className="p-2 bg-slate-50 border border-slate-700 rounded-none text-black hover:text-slate-900 transition-colors">
                       <Square size={12} />
                     </button>
                   </div>
@@ -663,7 +663,7 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
                 <div className="p-4 bg-teal-950/30 border border-teal-500/10 rounded-none">
                   <p className="text-[11px] text-slate-200 leading-relaxed italic">"{selectedPhrase.text}"</p>
                 </div>
-                <div className="flex gap-4 text-[8px] font-black text-slate-600 uppercase">
+                <div className="flex gap-4 text-[8px] font-black text-black uppercase">
                   <span>Target: {selectedPhrase.targetWPM[0]}–{selectedPhrase.targetWPM[1]} WPM</span>
                   <span>Words: {fn1(selectedPhrase.text)}</span>
                   <span>~{Math.round(fn1(selectedPhrase.text) / 130 * 60)}s at 130WPM</span>
@@ -675,7 +675,7 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
                     <div key={i} className="w-1 bg-teal-400 rounded-full transition-all duration-75"
                       style={{ height: `${Math.max(8, Math.sin(i * 0.4 + Date.now() * 0.01) * volume * 1.5 + volume)}%`, opacity: 0.7 }} />
                   )) : (
-                    <span className="text-[8px] font-black text-slate-600 uppercase tracking-widest flex items-center gap-2">
+                    <span className="text-[8px] font-black text-black uppercase tracking-widest flex items-center gap-2">
                       <Radio size={12} className={isAnalyzing ? 'animate-spin text-teal-400' : 'animate-pulse'} />
                       {isAnalyzing ? 'Analyzing phonetics...' : 'Ready to record'}
                     </span>
@@ -711,20 +711,20 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
                         style={{ borderColor: fn33(sessionResult.scores) >= 80 ? '#14b8a6' : fn33(sessionResult.scores) >= 65 ? '#f59e0b' : '#ef4444' }}>
                         <div>
                           <span className={`text-5xl font-black block text-center ${fn212_c(fn33(sessionResult.scores))}`}>{fn33(sessionResult.scores)}</span>
-                          <span className="text-[7px] font-black text-slate-600 uppercase block text-center">composite</span>
+                          <span className="text-[7px] font-black text-black uppercase block text-center">composite</span>
                         </div>
                       </div>
                     </div>
 
                     <p className="text-[10px] font-black text-slate-900 uppercase text-center mb-1">{fn210_c(fn33(sessionResult.scores))}</p>
-                    <p className="text-[9px] text-slate-500 text-center">{fn288_c(fn33(sessionResult.scores))} speaking level</p>
+                    <p className="text-[9px] text-black text-center">{fn288_c(fn33(sessionResult.scores))} speaking level</p>
                   </div>
 
                   {/* Score Breakdown */}
                   <div className="grid grid-cols-2 gap-2">
                     {fn37(sessionResult.scores).map(([key, val], i) => (
                       <div key={key} className="p-3 bg-white/30 border border-teal-950/40 rounded-none">
-                        <span className="text-[7px] font-black text-slate-600 uppercase block">{fn39(key)}</span>
+                        <span className="text-[7px] font-black text-black uppercase block">{fn39(key)}</span>
                         <div className="flex items-center gap-2 mt-1">
                           <div className="flex-1 bg-slate-50 h-1.5 rounded-full"><div className={`h-full rounded-full ${fn226_c(val)}`} style={{ width: `${val}%` }} /></div>
                           <span className="text-[9px] font-black text-teal-300">{val}%</span>
@@ -743,7 +743,7 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
                       fn257_c(sessionResult.fillers),
                       fn225_c(sessionResult.wpm, selectedPhrase),
                     ].map((tip, i) => (
-                      <p key={i} className="text-[9px] text-slate-500 flex items-start gap-2">
+                      <p key={i} className="text-[9px] text-black flex items-start gap-2">
                         <span className="text-[#D4AF37] shrink-0 font-black">·</span>{tip}
                       </p>
                     ))}
@@ -768,7 +768,7 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
               {sessionHistory.length === 0 ? (
                 <div className="text-center py-16">
                   <Mic size={40} className="text-teal-900 mx-auto mb-4" />
-                  <p className="text-[10px] font-black text-slate-600 uppercase tracking-widest">Complete a calibration session to see your analytics</p>
+                  <p className="text-[10px] font-black text-black uppercase tracking-widest">Complete a calibration session to see your analytics</p>
                 </div>
               ) : (
                 <>
@@ -780,44 +780,44 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
                       { label: 'Trend', val: delta > 0 ? `+${delta}` : delta, sub: fn65(delta), color: delta >= 0 ? 'text-emerald-300' : 'text-rose-300' },
                     ].map((k, i) => (
                       <div key={i} className="p-3.5 bg-white/40 border border-teal-950/30 rounded-none">
-                        <span className="text-[7px] font-black text-slate-600 uppercase block">{k.label}</span>
+                        <span className="text-[7px] font-black text-black uppercase block">{k.label}</span>
                         <span className={`text-2xl font-black ${k.color} block mt-0.5`}>{k.val}</span>
-                        <span className="text-[7px] text-slate-600 block">{k.sub}</span>
+                        <span className="text-[7px] text-black block">{k.sub}</span>
                       </div>
                     ))}
                   </div>
 
                   {/* Score History Bar Chart */}
                   <div className="p-4 bg-white/40 border border-teal-950/30 rounded-none">
-                    <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest block mb-3">Score History</span>
+                    <span className="text-[9px] font-black text-black uppercase tracking-widest block mb-3">Score History</span>
                     <div className="flex gap-2 items-end h-20">
                       {fn73(sessionHistory).slice(0, 10).reverse().map((s, i) => (
                         <div key={i} className="flex-1 flex flex-col items-center gap-1" title={`${s.date}: ${s.score}%`}>
                           <div className={`w-full rounded-t transition-all ${fn226_c(s.score)}`} style={{ height: `${s.score}%` }} />
-                          <span className="text-[6px] text-slate-600">{s.date.split('/')[1]}</span>
+                          <span className="text-[6px] text-black">{s.date.split('/')[1]}</span>
                         </div>
                       ))}
                     </div>
-                    <p className="text-[8px] text-slate-600 mt-2">{fn234_c(sessionHistory)}</p>
+                    <p className="text-[8px] text-black mt-2">{fn234_c(sessionHistory)}</p>
                   </div>
 
                   {/* CEFR Equivalent */}
                   <div className="p-4 bg-white/40 border border-teal-950/30 rounded-none">
-                    <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest block mb-2">CEFR Equivalent</span>
+                    <span className="text-[9px] font-black text-black uppercase tracking-widest block mb-2">CEFR Equivalent</span>
                     <div className="flex items-center gap-4">
                       <span className="text-3xl font-black text-teal-300">{fn268_c(avgScore)}</span>
                       <div>
-                        <p className="text-[9px] text-slate-300">{fn269_c(fn268_c(avgScore))}</p>
-                        <p className="text-[8px] text-slate-600">{fn271_c(fn270_c(avgScore))}</p>
-                        <p className="text-[8px] text-slate-600">{fn273_c(fn272_c(avgScore))}</p>
+                        <p className="text-[9px] text-black">{fn269_c(fn268_c(avgScore))}</p>
+                        <p className="text-[8px] text-black">{fn271_c(fn270_c(avgScore))}</p>
+                        <p className="text-[8px] text-black">{fn273_c(fn272_c(avgScore))}</p>
                       </div>
                     </div>
                   </div>
 
                   {/* Level Breakdown */}
                   <div className="p-4 bg-white/40 border border-teal-950/30 rounded-none">
-                    <span className="text-[9px] font-black text-slate-300 uppercase block mb-2">Sessions by Level</span>
-                    <p className="text-[9px] text-slate-500">{fn281_c(fn280_c(sessionHistory))}</p>
+                    <span className="text-[9px] font-black text-black uppercase block mb-2">Sessions by Level</span>
+                    <p className="text-[9px] text-black">{fn281_c(fn280_c(sessionHistory))}</p>
                   </div>
 
                   {/* Session List */}
@@ -826,7 +826,7 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
                       <div key={r.id} className="p-3 bg-slate-50 border border-slate-900 rounded-none flex items-center justify-between">
                         <div>
                           <span className="text-[8px] font-black text-slate-900 uppercase block line-clamp-1">{r.text.substring(0, 45)}...</span>
-                          <span className="text-[7px] text-slate-600">{new Date(r.timestamp).toLocaleString()} · {r.wpm} WPM · {r.level}</span>
+                          <span className="text-[7px] text-black">{new Date(r.timestamp).toLocaleString()} · {r.wpm} WPM · {r.level}</span>
                         </div>
                         <span className={`text-sm font-black ${fn212_c(fn33(r.scores))}`}>{fn33(r.scores)}%</span>
                       </div>
@@ -848,23 +848,23 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
                   { label: 'TOEFL Equiv.', val: fn272_c(avgScore || initialAccuracy), sub: fn273_c(fn272_c(avgScore || initialAccuracy)) },
                 ].map((b, i) => (
                   <div key={i} className="p-4 bg-white/40 border border-teal-950/30 rounded-none">
-                    <span className="text-[8px] font-black text-slate-600 uppercase block">{b.label}</span>
+                    <span className="text-[8px] font-black text-black uppercase block">{b.label}</span>
                     <span className="text-2xl font-black text-teal-300 block mt-0.5">{b.val}</span>
-                    <span className="text-[7px] text-slate-600">{b.sub}</span>
+                    <span className="text-[7px] text-black">{b.sub}</span>
                   </div>
                 ))}
               </div>
 
               <div className="p-4 bg-white/40 border border-teal-950/30 rounded-none">
-                <span className="text-[9px] font-black text-slate-300 uppercase block mb-3">Global Percentile</span>
+                <span className="text-[9px] font-black text-black uppercase block mb-3">Global Percentile</span>
                 <div className="flex items-center gap-4">
                   <div className="w-16 h-16 rounded-full border-4 border-teal-500/50 flex items-center justify-center bg-white/50">
                     <span className="text-xl font-black text-teal-300">{fn263_c(avgScore || initialAccuracy)}</span>
                   </div>
                   <div>
                     <p className="text-[10px] font-black text-slate-900">{fn264_c(fn263_c(avgScore || initialAccuracy))}</p>
-                    <p className="text-[9px] text-slate-500 mt-0.5">{fn146(avgScore || initialAccuracy)}</p>
-                    <p className="text-[8px] text-slate-600 mt-0.5">{fn265_c(avgScore || initialAccuracy, 78)}</p>
+                    <p className="text-[9px] text-black mt-0.5">{fn146(avgScore || initialAccuracy)}</p>
+                    <p className="text-[8px] text-black mt-0.5">{fn265_c(avgScore || initialAccuracy, 78)}</p>
                   </div>
                 </div>
               </div>
@@ -879,8 +879,8 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
                   ].map((t, i) => (
                     <div key={i}>
                       <div className="flex justify-between text-[8px] font-bold mb-1">
-                        <span className="text-slate-500 uppercase">{t.label}</span>
-                        <span className="text-slate-300">{fn115(t.current, t.target)}</span>
+                        <span className="text-black uppercase">{t.label}</span>
+                        <span className="text-black">{fn115(t.current, t.target)}</span>
                       </div>
                       <div className="h-1.5 bg-slate-50 rounded-full">
                         <div className={`h-full rounded-full ${fn226_c(t.current)}`} style={{ width: `${Math.min(100, t.current)}%` }} />
@@ -891,9 +891,9 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
               </div>
 
               <div className="p-4 bg-white/40 border border-teal-950/30 rounded-none">
-                <span className="text-[9px] font-black text-slate-300 uppercase block mb-2">📘 Coaching Plan</span>
+                <span className="text-[9px] font-black text-black uppercase block mb-2">📘 Coaching Plan</span>
                 {fn260_c(avgScore || initialAccuracy).map((tip, i) => (
-                  <p key={i} className="text-[9px] text-slate-500 flex items-start gap-2 mb-1">
+                  <p key={i} className="text-[9px] text-black flex items-start gap-2 mb-1">
                     <span className="text-[#D4AF37] font-black shrink-0">{i + 1}.</span>{tip}
                   </p>
                 ))}
@@ -907,16 +907,16 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
               <div className={`p-4 rounded-none border text-center ${fn286_c(avgScore)} bg-clip-border`}>
                 <span className="text-[8px] font-black uppercase tracking-widest block">{fn285_c(avgScore)}</span>
                 <span className="text-4xl font-black text-slate-900 block mt-1">{avgScore || '--'}%</span>
-                <span className="text-[9px] text-slate-700 block mt-1">{fn34(avgScore)}</span>
+                <span className="text-[9px] text-black block mt-1">{fn34(avgScore)}</span>
               </div>
 
               <div className="p-4 bg-white/40 border border-teal-950/30 rounded-none">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-[9px] font-black text-slate-300 uppercase">Eligibility</span>
-                  <CheckCircle2 size={14} className={eligible ? 'text-emerald-400' : 'text-slate-600'} />
+                  <span className="text-[9px] font-black text-black uppercase">Eligibility</span>
+                  <CheckCircle2 size={14} className={eligible ? 'text-emerald-400' : 'text-black'} />
                 </div>
-                <p className="text-[9px] text-slate-500">{fn284_c(eligible)}</p>
-                <div className="mt-2 space-y-1 text-[8px] text-slate-600">
+                <p className="text-[9px] text-black">{fn284_c(eligible)}</p>
+                <div className="mt-2 space-y-1 text-[8px] text-black">
                   <p>✓ Min 3 sessions: {sessionHistory.length >= 3 ? '✅' : `${sessionHistory.length}/3`}</p>
                   <p>✓ Avg score ≥80%: {avgScore >= 80 ? '✅' : `${avgScore}%`}</p>
                   <p>✓ Fluency ≥75: {initialFluency >= 75 ? '✅' : `${initialFluency}/75`}</p>
@@ -924,7 +924,7 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
               </div>
 
               <div className="p-4 bg-slate-50 border border-slate-800 rounded-none">
-                <pre className="text-[7px] leading-relaxed text-slate-500 font-mono overflow-x-auto max-h-52 overflow-y-auto whitespace-pre">{certText}</pre>
+                <pre className="text-[7px] leading-relaxed text-black font-mono overflow-x-auto max-h-52 overflow-y-auto whitespace-pre">{certText}</pre>
               </div>
 
               <div className="flex gap-2">

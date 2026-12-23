@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { X, Ticket, Clock, Award, Gift, Sparkles, Calendar, HelpCircle } from 'lucide-react';
+import { X, Ticket, Clock, Award, Gift, Star as Sparkles, Calendar, HelpCircle } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface RaffleModalProps {
@@ -59,7 +59,7 @@ export const RaffleModal = ({ onClose, totalTickets }: RaffleModalProps) => {
           </div>
           <button 
             onClick={onClose} 
-            className="text-slate-500 hover:text-slate-900 transition-colors p-2 bg-slate-50 rounded-full active:scale-95 border border-slate-700/50"
+            className="text-black hover:text-slate-900 transition-colors p-2 bg-slate-50 rounded-full active:scale-95 border border-slate-700/50"
           >
             <X size={20} />
           </button>
@@ -78,14 +78,14 @@ export const RaffleModal = ({ onClose, totalTickets }: RaffleModalProps) => {
             <h3 className="text-lg font-black text-slate-900 leading-tight mb-2">
               ¡Gana una Sesión de Mentoría Ejecutiva 1-a-1 & un iPad Pro!
             </h3>
-            <p className="text-xs text-slate-300 max-w-md mx-auto leading-relaxed">
+            <p className="text-xs text-black max-w-md mx-auto leading-relaxed">
               Cada lección ejecutiva completada te otorga <span className="text-amber-400 font-extrabold">5 boletos VIP</span>. Cuanto más practiques, mayores serán tus probabilidades de ganar.
             </p>
           </div>
 
           {/* COUNTDOWN TIMER */}
           <div className="bg-slate-50 border border-slate-800 rounded-none p-5 text-center">
-            <h4 className="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-3 flex items-center justify-center gap-1.5">
+            <h4 className="text-[10px] font-bold text-black uppercase tracking-widest mb-3 flex items-center justify-center gap-1.5">
               <Clock size={12} className="text-teal-400" /> Tiempo Restante para el Sorteo
             </h4>
             <div className="grid grid-cols-4 gap-2 max-w-xs mx-auto">
@@ -99,7 +99,7 @@ export const RaffleModal = ({ onClose, totalTickets }: RaffleModalProps) => {
                   <span className="block text-xl font-black text-slate-900 font-mono leading-none">
                     {String(t.val).padStart(2, '0')}
                   </span>
-                  <span className="block text-[8px] text-slate-600 font-extrabold mt-1 tracking-wider">
+                  <span className="block text-[8px] text-black font-extrabold mt-1 tracking-wider">
                     {t.label}
                   </span>
                 </div>
@@ -110,7 +110,7 @@ export const RaffleModal = ({ onClose, totalTickets }: RaffleModalProps) => {
           {/* USER TICKET COUNTER & DISPLAY */}
           <div>
             <div className="flex justify-between items-end mb-3">
-              <h4 className="text-xs font-bold text-slate-500 uppercase tracking-widest flex items-center gap-2">
+              <h4 className="text-xs font-bold text-black uppercase tracking-widest flex items-center gap-2">
                 Mis Boletos Registrados <Sparkles size={13} className="text-amber-400" />
               </h4>
               <span className="text-sm font-black text-amber-400 bg-[#D4AF37]/20/10 border border-[#D4AF37]/30/20 px-2.5 py-0.5 rounded-full">
@@ -120,9 +120,9 @@ export const RaffleModal = ({ onClose, totalTickets }: RaffleModalProps) => {
 
             {totalTickets === 0 ? (
               <div className="bg-slate-50 border border-slate-800 rounded-none p-8 text-center">
-                <Ticket size={36} className="text-slate-700 mx-auto mb-3 opacity-40" />
-                <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">No tienes boletos acumulados aún</p>
-                <p className="text-[11px] text-slate-600 mt-1 max-w-xs mx-auto leading-relaxed">
+                <Ticket size={36} className="text-black mx-auto mb-3 opacity-40" />
+                <p className="text-xs font-bold text-black uppercase tracking-wider">No tienes boletos acumulados aún</p>
+                <p className="text-[11px] text-black mt-1 max-w-xs mx-auto leading-relaxed">
                   Completa tu primera lección en la sección de "Titanium Curriculum" a continuación para registrar tus boletos VIP de forma automática.
                 </p>
               </div>
@@ -152,11 +152,11 @@ export const RaffleModal = ({ onClose, totalTickets }: RaffleModalProps) => {
           </div>
 
           {/* RULES INFO */}
-          <div className="flex gap-3 bg-slate-50/40 p-4 border border-slate-800 rounded-none text-[11px] text-slate-500 font-semibold leading-relaxed">
+          <div className="flex gap-3 bg-slate-50/40 p-4 border border-slate-800 rounded-none text-[11px] text-black font-semibold leading-relaxed">
             <HelpCircle size={18} className="text-teal-400 flex-shrink-0 mt-0.5" />
             <div>
-              <p className="text-slate-300 font-bold uppercase tracking-wider text-[9px] mb-1">Reglas Generales de OnixLingo Executive</p>
-              <ul className="list-disc list-inside space-y-1 text-slate-500">
+              <p className="text-black font-bold uppercase tracking-wider text-[9px] mb-1">Reglas Generales de OnixLingo Executive</p>
+              <ul className="list-disc list-inside space-y-1 text-black">
                 <li>Los boletos se registran automáticamente al finalizar con éxito cualquier lección Executive.</li>
                 <li>Los ganadores serán notificados a través de correo electrónico corporativo registrado.</li>
                 <li>El sorteo de este mes expira en la fecha mostrada. Boletos no transferibles.</li>

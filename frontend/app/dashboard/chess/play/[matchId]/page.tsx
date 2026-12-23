@@ -4,6 +4,7 @@ import { useEffect, use } from 'react';
 import { useRouter } from 'next/navigation';
 import { usePvPStore } from '@/store/usePvPStore';
 import { useAuthStore } from '@/store/useAuthStore';
+import { getAuthToken } from '@/lib/apiClient';
 import LiveChessboard from '@/components/chess/LiveChessboard';
 import { User, Shield, Zap } from 'lucide-react';
 
@@ -53,18 +54,18 @@ export default function PlayMatchPage({ params }: { params: Promise<{ matchId: s
             <div>
               <h3 className="text-slate-900 font-bold text-base sm:text-lg flex items-center gap-2">
                 {opponent.username}
-                <span className={`hidden sm:inline-block px-2 py-0.5 rounded-none text-[9px] font-black uppercase tracking-wider border ${opponentIsWhite ? 'bg-amber-950/60 text-amber-300 border-amber-800/40' : 'bg-[#130a04] text-[#ecd3b5]/60 border-[#3c1e0a]'}`}>
+                <span className={`hidden sm:inline-block px-2 py-0.5 rounded-none text-xs font-black uppercase tracking-wider border ${opponentIsWhite ? 'bg-amber-950/60 text-amber-300 border-amber-800/40' : 'bg-[#130a04] text-[#ecd3b5]/60 border-[#3c1e0a]'}`}>
                   {opponentIsWhite ? 'Blancas' : 'Negras'}
                 </span>
               </h3>
-              <div className="flex items-center gap-1.5 text-slate-500 text-xs sm:text-sm font-medium">
+              <div className="flex items-center gap-1.5 text-black text-[15px] sm:text-base font-semibold">
                 <Shield size={14} className="text-amber-400" />
                 <span className="text-[#ecd3b5]/70">ELO: {opponent.elo}</span>
               </div>
             </div>
           </div>
           <div className="hidden sm:flex px-3 py-1.5 bg-[#25140b] rounded-none border border-[#3c1e0a]">
-            <span className="text-[#ecd3b5]/60 text-[10px] font-bold uppercase tracking-widest">Oponente</span>
+            <span className="text-[#ecd3b5]/60 text-[13px] font-bold uppercase tracking-widest">Oponente</span>
           </div>
         </div>
 
@@ -72,7 +73,7 @@ export default function PlayMatchPage({ params }: { params: Promise<{ matchId: s
         <div className="mb-4 sm:mb-6 w-full max-w-[500px] mx-auto rounded-none">
           <LiveChessboard
             matchId={matchId}
-            token={jwtToken || localPlayer.userId}
+            token={jwtToken || getAuthToken() || localPlayer.userId}
             playerColor={localIsWhite ? 'w' : 'b'}
           />
         </div>
@@ -86,18 +87,18 @@ export default function PlayMatchPage({ params }: { params: Promise<{ matchId: s
             <div>
               <h3 className="text-slate-900 font-bold text-base sm:text-lg flex items-center gap-2">
                 {localPlayer.username}
-                <span className={`hidden sm:inline-block px-2 py-0.5 rounded-none text-[9px] font-black uppercase tracking-wider border ${localIsWhite ? 'bg-amber-950/60 text-amber-300 border-amber-800/40' : 'bg-[#130a04] text-[#ecd3b5]/60 border-[#3c1e0a]'}`}>
+                <span className={`hidden sm:inline-block px-2 py-0.5 rounded-none text-xs font-black uppercase tracking-wider border ${localIsWhite ? 'bg-amber-950/60 text-amber-300 border-amber-800/40' : 'bg-[#130a04] text-[#ecd3b5]/60 border-[#3c1e0a]'}`}>
                   {localIsWhite ? 'Blancas' : 'Negras'}
                 </span>
               </h3>
-              <div className="flex items-center gap-1.5 text-slate-300 text-xs sm:text-sm font-medium">
+              <div className="flex items-center gap-1.5 text-black text-[15px] sm:text-base font-semibold">
                 <Zap size={14} className="text-amber-400" />
                 <span className="text-amber-300">ELO: {localPlayer.elo}</span>
               </div>
             </div>
           </div>
           <div className="hidden sm:flex px-3 py-1.5 bg-[#25140b] rounded-none border border-[#3c1e0a] relative z-10">
-            <span className="text-amber-400 text-[10px] font-bold uppercase tracking-widest">Tú</span>
+            <span className="text-amber-400 text-[13px] font-bold uppercase tracking-widest">Tú</span>
           </div>
         </div>
 

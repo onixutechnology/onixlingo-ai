@@ -33,7 +33,7 @@ export default function XPBar() {
     <div className={`flex items-center gap-4 p-2 rounded-none border backdrop-blur-sm shadow-none transition-colors ${
         isPro 
             ? 'bg-slate-50/80 border-slate-700 text-slate-200' 
-            : 'bg-white/80 border-slate-200 text-slate-700'
+            : 'bg-white/80 border-slate-200 text-black'
     }`}>
       
       {/* Nivel Circular */}

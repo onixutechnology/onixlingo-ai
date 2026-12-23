@@ -11,27 +11,156 @@
 body {
   color: rgb(var(--foreground-rgb));
   /* Esto asegura que el fondo base se aplique */
-  @apply bg-slate-50; 
+  @apply bg-slate-50;
 }
+
 /* Scrollbar bonita */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
 }
+
 .custom-scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
+
 .custom-scrollbar::-webkit-scrollbar-thumb {
   background-color: #cbd5e1;
   border-radius: 20px;
 }
+
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
   background-color: #94a3b8;
+}
+
+/* Vista App PWA dentro del teléfono / standalone: escala compacta móvil global */
+html[data-pwa-app="true"] {
+  font-size: 11.5px;
+  max-width: 100%;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+body[data-pwa-app="true"] {
+  max-width: 100%;
+  overflow-x: hidden;
+  padding-bottom: 5.5rem;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html[data-pwa-app="true"] *,
+html[data-pwa-app="true"] *::before,
+html[data-pwa-app="true"] *::after {
+  box-sizing: border-box;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html[data-pwa-app="true"]::-webkit-scrollbar,
+html[data-pwa-app="true"] *::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+body[data-pwa-app="true"] main,
+body[data-pwa-app="true"] section,
+body[data-pwa-app="true"] header,
+body[data-pwa-app="true"] nav,
+body[data-pwa-app="true"] form {
+  max-width: 100%;
+}
+
+body[data-pwa-app="true"] .flex,
+body[data-pwa-app="true"] .grid {
+  min-width: 0;
+}
+
+body[data-pwa-app="true"] .flex > *,
+body[data-pwa-app="true"] .grid > * {
+  min-width: 0;
+}
+
+body[data-pwa-app="true"] img,
+body[data-pwa-app="true"] video,
+body[data-pwa-app="true"] canvas,
+body[data-pwa-app="true"] input,
+body[data-pwa-app="true"] select,
+body[data-pwa-app="true"] textarea {
+  max-width: 100%;
+}
+
+/* Ajuste compacto de barra superior en PWA para evitar desborde horizontal */
+body[data-pwa-app="true"] nav.sticky {
+  padding-left: 0.75rem !important;
+  padding-right: 0.75rem !important;
+}
+
+body[data-pwa-app="true"] .onix-cookie-banner {
+  bottom: 5rem !important;
+}
+
+/* Tipografía y espaciado compacto estilo app móvil en toda la PWA */
+body[data-pwa-app="true"] h1 {
+  font-size: 1.35rem !important;
+  line-height: 1.2 !important;
+}
+
+body[data-pwa-app="true"] h2 {
+  font-size: 1.15rem !important;
+  line-height: 1.25 !important;
+}
+
+body[data-pwa-app="true"] h3 {
+  font-size: 1rem !important;
+  line-height: 1.3 !important;
+}
+
+body[data-pwa-app="true"] h4 {
+  font-size: 0.9rem !important;
+  line-height: 1.3 !important;
+}
+
+body[data-pwa-app="true"] p,
+body[data-pwa-app="true"] li {
+  font-size: 0.9rem !important;
+  line-height: 1.35 !important;
+}
+
+body[data-pwa-app="true"] [class*="tracking-widest"],
+body[data-pwa-app="true"] [class*="tracking-[0."] {
+  letter-spacing: 0.04em !important;
+}
+
+body[data-pwa-app="true"] .p-8 {
+  padding: 1rem !important;
+}
+
+body[data-pwa-app="true"] .p-6 {
+  padding: 0.875rem !important;
+}
+
+body[data-pwa-app="true"] .p-5 {
+  padding: 0.75rem !important;
+}
+
+body[data-pwa-app="true"] .gap-6 {
+  gap: 0.75rem !important;
+}
+
+body[data-pwa-app="true"] .space-y-6 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 0.75rem !important;
+}
+
+body[data-pwa-app="true"] .space-y-8 > :not([hidden]) ~ :not([hidden]) {
+  margin-top: 1rem !important;
 }
 
 /* Wood Theme Styles - Lighter Polished Golden-Oak Wood Grain with Subtle Dark Lines */
 .wood-theme-bg {
   background-color: #e5cfb3 !important;
-  background-image: 
+  background-image:
     radial-gradient(circle at 15% 25%, rgba(255, 255, 255, 0.3) 0%, transparent 60%),
     radial-gradient(circle at 85% 75%, rgba(255, 255, 255, 0.2) 0%, transparent 50%),
     url('/light-wood-texture.png') !important;
@@ -43,7 +172,7 @@ body {
 
 .wood-panel {
   background: #3e2617 !important;
-  background-image: 
+  background-image:
     linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, transparent 100%),
     radial-gradient(ellipse at 50% 0%, rgba(255, 223, 128, 0.08) 0%, transparent 70%),
     url('/dark-mahogany-texture.png') !important;
@@ -56,7 +185,7 @@ body {
 
 .wood-panel-light {
   background: #543725 !important;
-  background-image: 
+  background-image:
     linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, transparent 100%),
     url('/dark-mahogany-texture.png') !important;
   background-size: cover !important;
@@ -64,4 +193,4 @@ body {
   border-top-color: #8c5836 !important;
   border-bottom-color: #55321b !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 6px 16px rgba(0, 0, 0, 0.35) !important;
-}
+}

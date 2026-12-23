@@ -1,10 +1,11 @@
 'use client';
+import { API_ORIGIN } from '@/lib/apiClient';
 
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   Trophy, ArrowRight, RotateCcw, Gem, Zap, Loader2, XCircle, 
-  Award, Shield, FileText, Sparkles, Download, User, Calendar, 
+  Award, Shield, FileText, Star as Sparkles, Download, User, Calendar, 
   Hash, ArrowUpRight, CheckCircle2, ChevronRight, AlertCircle, BookOpen
 } from 'lucide-react';
 import Cookies from 'js-cookie';
@@ -12,7 +13,7 @@ import confetti from 'canvas-confetti';
 import { useUIStore } from '@/store/uiStore';
 
 // URL HÍBRIDA: Detecta si estás en Vercel (Prod) o en tu PC (Dev)
-const API_URL = process.env.NODE_ENV === 'production' ? 'https://api.onixlingo.onixu.company' : 'http://127.0.0.1:8022';
+const API_URL = API_ORIGIN;
 
 interface Props {
   xpEarned: number;
@@ -424,27 +425,27 @@ export default function LessonComplete({
               </div>
               <div>
                 <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest font-serif italic">OnixLingo Security</h3>
-                <p className="text-[8px] text-slate-600 uppercase tracking-widest font-bold font-mono">Control Tower</p>
+                <p className="text-[8px] text-black uppercase tracking-widest font-bold font-mono">Control Tower</p>
               </div>
             </div>
 
             <div className="space-y-1 mb-8">
               <button 
                 onClick={() => setActiveTab('cert')}
-                className={`w-full py-3 px-4 flex items-center gap-3 text-left transition-all rounded-none text-xs font-black uppercase tracking-wider border-l-2 ${activeTab === 'cert' ? 'bg-[#D4AF37]/20/10 border-[#D4AF37]/30 text-amber-400' : 'border-transparent text-slate-500 hover:bg-white/5 hover:text-slate-900'}`}
+                className={`w-full py-3 px-4 flex items-center gap-3 text-left transition-all rounded-none text-xs font-black uppercase tracking-wider border-l-2 ${activeTab === 'cert' ? 'bg-[#D4AF37]/20/10 border-[#D4AF37]/30 text-amber-400' : 'border-transparent text-black hover:bg-white/5 hover:text-slate-900'}`}
               >
                 <Award size={16} /> 📜 Certificado Oficial
               </button>
               <button 
                 onClick={() => setActiveTab('report')}
-                className={`w-full py-3 px-4 flex items-center gap-3 text-left transition-all rounded-none text-xs font-black uppercase tracking-wider border-l-2 ${activeTab === 'report' ? 'bg-[#D4AF37]/20/10 border-[#D4AF37]/30 text-amber-400' : 'border-transparent text-slate-500 hover:bg-white/5 hover:text-slate-900'}`}
+                className={`w-full py-3 px-4 flex items-center gap-3 text-left transition-all rounded-none text-xs font-black uppercase tracking-wider border-l-2 ${activeTab === 'report' ? 'bg-[#D4AF37]/20/10 border-[#D4AF37]/30 text-amber-400' : 'border-transparent text-black hover:bg-white/5 hover:text-slate-900'}`}
               >
                 <FileText size={16} /> 📊 Reporte & Asesor Analítico
               </button>
               {answerHistory && answerHistory.length > 0 && (
                 <button 
                   onClick={() => setActiveTab('review')}
-                  className={`w-full py-3 px-4 flex items-center gap-3 text-left transition-all rounded-none text-xs font-black uppercase tracking-wider border-l-2 ${activeTab === 'review' ? 'bg-[#D4AF37]/20/10 border-[#D4AF37]/30 text-amber-400' : 'border-transparent text-slate-500 hover:bg-white/5 hover:text-slate-900'}`}
+                  className={`w-full py-3 px-4 flex items-center gap-3 text-left transition-all rounded-none text-xs font-black uppercase tracking-wider border-l-2 ${activeTab === 'review' ? 'bg-[#D4AF37]/20/10 border-[#D4AF37]/30 text-amber-400' : 'border-transparent text-black hover:bg-white/5 hover:text-slate-900'}`}
                 >
                   <BookOpen size={16} /> 🔍 Revisión Detalle
                 </button>
@@ -453,14 +454,14 @@ export default function LessonComplete({
 
             {/* Tarjeta de XP y Precisión rápida */}
             <div className="bg-slate-50 border border-slate-800 p-4 space-y-3 mb-6">
-              <div className="flex justify-between items-center text-[10px] uppercase font-bold text-slate-500">
+              <div className="flex justify-between items-center text-[10px] uppercase font-bold text-black">
                 <span>Precisión del Test:</span>
                 <span className={`font-mono font-black ${isSuccess ? 'text-emerald-400' : 'text-rose-400'}`}>{accuracy}%</span>
               </div>
               <div className="w-full bg-slate-50 h-1.5 rounded-none overflow-hidden">
                 <div className={`h-full ${isSuccess ? 'bg-[#D4AF37]/100' : 'bg-[#D4AF37]/100'}`} style={{ width: `${accuracy}%` }} />
               </div>
-              <div className="flex justify-between items-center text-[10px] uppercase font-bold text-slate-500 pt-1">
+              <div className="flex justify-between items-center text-[10px] uppercase font-bold text-black pt-1">
                 <span>XP Total Ganado:</span>
                 <span className="font-mono font-black text-amber-400">+{xpEarned} XP</span>
               </div>
@@ -479,13 +480,13 @@ export default function LessonComplete({
             )}
             
             {isSuccess && (
-              <button onClick={onRetry} className="w-full py-2.5 border border-slate-700 bg-transparent text-slate-500 hover:text-slate-900 font-black text-[9px] uppercase tracking-widest transition-all rounded-none flex items-center justify-center gap-1.5">
+              <button onClick={onRetry} className="w-full py-2.5 border border-slate-700 bg-transparent text-black hover:text-slate-900 font-black text-[9px] uppercase tracking-widest transition-all rounded-none flex items-center justify-center gap-1.5">
                 <RotateCcw size={12} /> Repetir simulador
               </button>
             )}
 
             {!isSuccess && (
-              <button onClick={onExit} className="w-full py-2 text-slate-600 hover:text-slate-300 text-center font-bold text-[9px] uppercase tracking-widest">
+              <button onClick={onExit} className="w-full py-2 text-black hover:text-black text-center font-bold text-[9px] uppercase tracking-widest">
                 {isExamMock ? 'Abandonar examen' : 'Abandonar lección'}
               </button>
             )}
@@ -511,7 +512,7 @@ export default function LessonComplete({
                     <h2 className="text-xl font-serif font-black italic tracking-wide text-[#D4AF37] uppercase">
                       Certificate of Achievement
                     </h2>
-                    <p className="text-[10px] text-slate-500 uppercase tracking-widest font-mono mt-0.5">CREDENCIAL ACADÉMICA OFICIAL</p>
+                    <p className="text-[10px] text-black uppercase tracking-widest font-mono mt-0.5">CREDENCIAL ACADÉMICA OFICIAL</p>
                   </div>
                   {isSuccess && (
                     <button 
@@ -538,13 +539,13 @@ export default function LessonComplete({
                   </div>
 
                   <p className="text-[9px] font-mono tracking-[0.4em] uppercase text-[#D4AF37]/80 mb-2">ONIXLINGO ACADEMIC COMMISSION</p>
-                  <h4 className="text-xs text-slate-500 font-serif italic mb-6">Hereby certifies that</h4>
+                  <h4 className="text-xs text-black font-serif italic mb-6">Hereby certifies that</h4>
 
                   <h3 className="text-2xl font-black text-slate-100 font-serif tracking-wide border-b border-slate-800 pb-2 max-w-lg mx-auto mb-2">
                     {studentName}
                   </h3>
 
-                  <p className="text-[10px] text-slate-500 max-w-md mx-auto mb-6">
+                  <p className="text-[10px] text-black max-w-md mx-auto mb-6">
                     has successfully sat the rigorous evaluation and demonstrated proficiency in the simulated certification standard for
                   </p>
 
@@ -555,22 +556,22 @@ export default function LessonComplete({
                   {/* BLOQUE DE PUNTUACIÓN DE ESCALA REAL */}
                   <div className="bg-slate-50/60 border border-amber-950 p-4 max-w-sm mx-auto mb-6 flex items-center justify-around">
                     <div>
-                      <span className="text-[8px] text-slate-600 uppercase tracking-wider font-bold block">{examData.scoreLabel}</span>
+                      <span className="text-[8px] text-black uppercase tracking-wider font-bold block">{examData.scoreLabel}</span>
                       <span className="text-2xl font-black text-amber-400 font-mono tracking-wider">{examData.score}</span>
                     </div>
                     <div className="w-px h-8 bg-slate-50" />
                     <div>
-                      <span className="text-[8px] text-slate-600 uppercase tracking-wider font-bold block">Rango MCER (CEFR)</span>
+                      <span className="text-[8px] text-black uppercase tracking-wider font-bold block">Rango MCER (CEFR)</span>
                       <span className="text-2xl font-black text-slate-900 font-mono tracking-widest">{examData.cefr}</span>
                     </div>
                   </div>
 
-                  <p className="text-[9px] text-slate-500 italic mb-8">
+                  <p className="text-[9px] text-black italic mb-8">
                     "{examData.description}"
                   </p>
 
                   {/* Firmas y Sellos */}
-                  <div className="flex flex-col md:flex-row items-center justify-between gap-6 border-t border-slate-800 pt-4 text-left text-[8px] font-mono text-slate-600 uppercase">
+                  <div className="flex flex-col md:flex-row items-center justify-between gap-6 border-t border-slate-800 pt-4 text-left text-[8px] font-mono text-black uppercase">
                     <div className="flex items-center gap-2">
                       <Calendar size={14} className="text-[#D4AF37]/60" />
                       <span>Emitido el: {new Date().toLocaleDateString()}</span>
@@ -581,7 +582,7 @@ export default function LessonComplete({
                     </div>
                     <div className="text-right">
                       <span className="block font-black text-[#D4AF37]/80">DIRECTORATE SIGNATURE</span>
-                      <span className="text-[7px] lowercase text-slate-600 block">secured_by_onixlingo_neural_node</span>
+                      <span className="text-[7px] lowercase text-black block">secured_by_onixlingo_neural_node</span>
                     </div>
                   </div>
 
@@ -592,7 +593,7 @@ export default function LessonComplete({
                     <AlertCircle size={18} className="flex-shrink-0 text-slate-800" />
                     <div>
                       <p className="font-bold text-slate-900">Módulo reprobado</p>
-                      <p className="text-[11px] text-slate-600 mt-0.5">Necesitas una precisión mínima del 50% para que OnixLingo emita tu certificado oficial de puntaje real.</p>
+                      <p className="text-[11px] text-black mt-0.5">Necesitas una precisión mínima del 50% para que OnixLingo emita tu certificado oficial de puntaje real.</p>
                     </div>
                   </div>
                 )}
@@ -612,7 +613,7 @@ export default function LessonComplete({
                   <h2 className="text-xl font-serif font-black italic tracking-wide text-[#D4AF37] uppercase">
                     Reporte de Fortalezas y Áreas de Mejora
                   </h2>
-                  <p className="text-[10px] text-slate-500 uppercase tracking-widest font-mono mt-0.5">ANÁLISIS DE HABILIDADES BASADO EN SISTEMA NEURAL ADVISOR</p>
+                  <p className="text-[10px] text-black uppercase tracking-widest font-mono mt-0.5">ANÁLISIS DE HABILIDADES BASADO EN SISTEMA NEURAL ADVISOR</p>
                 </div>
 
                 {completionMessage && (
@@ -627,7 +628,7 @@ export default function LessonComplete({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {examData.subscores.map((sub, idx) => (
                     <div key={idx} className="bg-slate-50/80 border border-slate-800 p-4 rounded-none">
-                      <span className="text-[9px] uppercase tracking-wider font-mono text-slate-500 block mb-1">{sub.name}</span>
+                      <span className="text-[9px] uppercase tracking-wider font-mono text-black block mb-1">{sub.name}</span>
                       <span className="text-lg font-black text-amber-400 font-mono">{sub.val}</span>
                     </div>
                   ))}
@@ -649,7 +650,7 @@ export default function LessonComplete({
                         </div>
                       ))}
                       {analytics.strengths.length === 0 && (
-                        <p className="text-[11px] text-slate-600 italic">No se detectaron fortalezas destacadas en este intento.</p>
+                        <p className="text-[11px] text-black italic">No se detectaron fortalezas destacadas en este intento.</p>
                       )}
                     </div>
                   </div>
@@ -685,7 +686,7 @@ export default function LessonComplete({
                     <Sparkles size={14} className="text-amber-400 animate-spin" style={{ animationDuration: '6s' }} /> Recomendación Estratégica OnixLingo
                   </h4>
                   
-                  <p className="text-xs text-slate-300 leading-relaxed font-sans">
+                  <p className="text-xs text-black leading-relaxed font-sans">
                     {analytics.tips}
                   </p>
                 </div>
@@ -705,7 +706,7 @@ export default function LessonComplete({
                   <h2 className="text-xl font-serif font-black italic tracking-wide text-[#D4AF37] uppercase">
                     Revisión Detallada de Preguntas
                   </h2>
-                  <p className="text-[10px] text-slate-500 uppercase tracking-widest font-mono mt-0.5">HISTORIAL DE RESPUESTAS Y EXPLICACIONES</p>
+                  <p className="text-[10px] text-black uppercase tracking-widest font-mono mt-0.5">HISTORIAL DE RESPUESTAS Y EXPLICACIONES</p>
                 </div>
 
                 <div className="space-y-4">
@@ -719,7 +720,7 @@ export default function LessonComplete({
                       }`}
                     >
                       <div className="flex justify-between items-start gap-4 mb-3">
-                        <span className="text-[9px] font-black uppercase tracking-wider font-mono text-slate-500">
+                        <span className="text-[9px] font-black uppercase tracking-wider font-mono text-black">
                           PREGUNTA {idx + 1}
                         </span>
                         <span className={`text-[9px] font-black uppercase tracking-widest font-mono px-2 py-0.5 rounded-none ${
@@ -735,19 +736,19 @@ export default function LessonComplete({
                       
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs mb-4">
                         <div className="bg-slate-50 border border-slate-800 p-3 rounded-none">
-                          <span className="text-slate-600 block text-[8px] uppercase tracking-wider font-mono font-bold mb-1">Tu Respuesta:</span>
+                          <span className="text-black block text-[8px] uppercase tracking-wider font-mono font-bold mb-1">Tu Respuesta:</span>
                           <span className={`${ans.isCorrect ? 'text-emerald-400' : 'text-rose-400'} font-extrabold`}>{ans.answer || '(Sin respuesta)'}</span>
                         </div>
                         {!ans.isCorrect && (
                           <div className="bg-slate-50 border border-slate-800 p-3 rounded-none">
-                            <span className="text-slate-600 block text-[8px] uppercase tracking-wider font-mono font-bold mb-1">Respuesta Correcta:</span>
+                            <span className="text-black block text-[8px] uppercase tracking-wider font-mono font-bold mb-1">Respuesta Correcta:</span>
                             <span className="text-emerald-400 font-extrabold">{ans.correctAnswer}</span>
                           </div>
                         )}
                       </div>
 
                       {ans.explanation && (
-                        <div className="p-4 bg-slate-50/60 border border-slate-800 text-[10px] leading-relaxed uppercase tracking-wider text-slate-500 rounded-none">
+                        <div className="p-4 bg-slate-50/60 border border-slate-800 text-[10px] leading-relaxed uppercase tracking-wider text-black rounded-none">
                           <span className="font-black text-[8px] tracking-widest text-[#D4AF37] block mb-1">Análisis de la Diapositiva / Evaluación:</span>
                           {ans.explanation}
                         </div>
@@ -755,7 +756,7 @@ export default function LessonComplete({
                     </div>
                   ))}
                   {answerHistory.length === 0 && (
-                    <p className="text-xs text-slate-600 italic text-center py-8">No hay respuestas registradas para revisar.</p>
+                    <p className="text-xs text-black italic text-center py-8">No hay respuestas registradas para revisar.</p>
                   )}
                 </div>
               </motion.div>

@@ -1,5 +1,5 @@
 // src/services/aiTutorService.ts
-import apiClient from "@/lib/apiClient";
+import apiClient, { API_V1_URL, getAuthToken } from "@/lib/apiClient";
 
 // ─── Types ───────────────────────────────────────────────
 
@@ -140,16 +140,13 @@ export async function streamMessage(
     sessionId: string,
     payload: SendMessagePayload
 ): Promise<ReadableStream<Uint8Array>> {
-    const baseUrl =
-        process.env.NODE_ENV === 'production' ? 'https://api.onixlingo.onixu.company' : 'http://127.0.0.1:8022';
-
     const response = await fetch(
-        `${baseUrl}/ai/sessions/${sessionId}/messages/stream`,
+        `${API_V1_URL}/ai/sessions/${sessionId}/messages/stream`,
         {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${getAccessToken()}`,
+                Authorization: `Bearer ${getAuthToken() || ''}`,
             },
             body: JSON.stringify(payload),
         }

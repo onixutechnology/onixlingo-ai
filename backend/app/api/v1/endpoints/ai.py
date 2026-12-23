@@ -166,7 +166,12 @@ async def evaluate_writing_endpoint(
 
 # --- NUEVO ENDPOINT DE TEXT-TO-SPEECH ---
 @router.get("/tts", summary="Generar audio de alta fidelidad con Google Cloud TTS")
-async def tts_endpoint(text: str, lang: str = "en", translate_to: Optional[str] = None):
+async def tts_endpoint(
+    text: str,
+    lang: str = "en",
+    translate_to: Optional[str] = None,
+    current_user = Depends(get_current_active_user),
+):
     """
     Sintetiza texto a voz ultra-realista utilizando Google Cloud TTS.
     Opcionalmente traduce el texto de entrada al idioma 'translate_to' mediante Gemini antes de la síntesis.

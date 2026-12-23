@@ -1,5 +1,7 @@
 "use client";
 
+import { getAuthToken } from "@/lib/apiClient";
+
 import React, { useState, useEffect } from 'react';
 import { LifeBuoy, Loader2, CheckCircle2, MessageSquare, AlertCircle } from 'lucide-react';
 
@@ -16,7 +18,7 @@ export default function SupportTickets() {
   const fetchTickets = async () => {
     try {
       const res = await fetch(`${URL}/api/v1/admin/support-tickets`, {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+        headers: { 'Authorization': `Bearer ${(getAuthToken() || '')}` }
       });
       if (res.ok) {
         setTickets(await res.json());
@@ -34,7 +36,7 @@ export default function SupportTickets() {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${(getAuthToken() || '')}`
         },
         body: JSON.stringify({ status })
       });

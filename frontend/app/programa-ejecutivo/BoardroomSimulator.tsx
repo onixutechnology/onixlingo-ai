@@ -300,38 +300,38 @@ export default function BoardroomSimulator({ currentScenario }: BoardroomSimulat
   };
 
   return (
-    <div className="lg:col-span-8 bg-white border border-slate-200 shadow-2xl flex flex-col min-h-[440px]">
+    <div className="lg:col-span-8 bg-white/95 border border-slate-200 rounded-xl shadow-md flex flex-col min-h-[340px] overflow-hidden">
       
-      <div className="p-4 bg-[#D4AF37]/20/10 border-b border-slate-800 text-amber-300 flex items-start gap-2.5 text-xs">
-        <AlertCircle size={16} className="shrink-0 mt-0.5 text-[#D4AF37]" />
+      <div className="p-3 bg-[#D4AF37]/10 border-b border-slate-200 text-amber-900 flex items-start gap-2 text-[11px]">
+        <AlertCircle size={14} className="shrink-0 mt-0.5 text-[#D4AF37]" />
         <div>
-          <p className="font-extrabold uppercase text-[8px] tracking-wider text-amber-400 mb-0.5">Simulador Activo por Voz</p>
-          <p className="font-light">Usa tu micrófono real para probar esta demo. Si el navegador no tiene permisos o soporte, se aplicará una inferencia de simulación de respaldo.</p>
+          <p className="font-extrabold uppercase text-[11px] tracking-wider text-[#b5952f] mb-0.5">Simulador Activo por Voz</p>
+          <p className="font-light text-black">Usa tu micrófono real para probar esta demo. Si el navegador no tiene permisos o soporte, se aplicará una inferencia de simulación de respaldo.</p>
         </div>
       </div>
 
-      <div className="p-3 bg-slate-50 border-b border-slate-800 flex items-center justify-between text-[10px] text-slate-500 font-bold uppercase tracking-wider font-mono">
-        <span className="flex items-center gap-1.5"><Activity size={12} className="text-[#D4AF37] animate-pulse" /> Audio Engine v4</span>
-        <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-none bg-white0" /> Active</span>
+      <div className="px-3.5 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs text-black font-bold uppercase tracking-wider font-mono">
+        <span className="flex items-center gap-1.5"><Activity size={11} className="text-[#D4AF37] animate-pulse" /> Audio Engine v4</span>
+        <span className="flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Active</span>
       </div>
 
-      <div className="p-6 flex-1 flex flex-col justify-between">
+      <div className="p-4 md:p-5 flex-1 flex flex-col justify-between">
         
         {!isSimulating && (
-          <div className="my-auto text-center space-y-5 py-4">
-            <div className="space-y-2">
-              <h4 className="text-lg font-bold text-slate-900">{currentScenario.title}</h4>
-              <p className="text-slate-500 text-xs leading-relaxed max-w-md mx-auto">{currentScenario.situation}</p>
+          <div className="my-auto text-center space-y-3.5 py-2">
+            <div className="space-y-1">
+              <h4 className="text-base font-bold text-slate-900">{currentScenario.title}</h4>
+              <p className="text-black text-xs leading-relaxed max-w-xl mx-auto">{currentScenario.situation}</p>
             </div>
 
-            <div className="p-3.5 bg-slate-50 border border-slate-800 text-left max-w-md mx-auto space-y-1">
-              <p className="text-[9px] text-amber-400 font-black uppercase tracking-wider">Objetivo de la simulación:</p>
-              <p className="text-xs text-slate-300 text-center">"{currentScenario.prompt}"</p>
+            <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg text-left max-w-xl mx-auto space-y-1">
+              <p className="text-xs text-[#b5952f] font-black uppercase tracking-wider text-center">Objetivo de la simulación:</p>
+              <p className="text-xs text-black text-center">"{currentScenario.prompt}"</p>
             </div>
 
             <button
               onClick={startSimulation}
-              className="bg-[#D4AF37]/20 hover:bg-[#D4AF37]/20 text-[#050510] font-bold py-3 px-8 text-xs uppercase tracking-widest transition-all shadow-none active:scale-95"
+              className="bg-[#D4AF37] hover:bg-[#b5952f] text-black font-bold py-2 px-6 text-[11px] uppercase tracking-widest transition-all shadow-sm active:scale-95"
             >
               Iniciar Caso de Simulación
             </button>
@@ -339,53 +339,53 @@ export default function BoardroomSimulator({ currentScenario }: BoardroomSimulat
         )}
 
         {isSimulating && simulationStep === 0 && (
-          <div className="space-y-5">
-            <div className="space-y-1">
-              <span className="text-[8px] text-amber-400 font-black uppercase tracking-widest">Caso Activo</span>
-              <h4 className="text-base font-bold text-slate-900">{currentScenario.title}</h4>
+          <div className="space-y-3.5">
+            <div className="space-y-0.5">
+              <span className="text-[11px] text-[#b5952f] font-black uppercase tracking-widest">Caso Activo</span>
+              <h4 className="text-sm md:text-base font-bold text-slate-900">{currentScenario.title}</h4>
             </div>
 
-            <div className="p-4 bg-slate-50 border border-slate-200 space-y-2">
-              <span className="text-[8px] text-slate-500 font-black uppercase tracking-wider block border-b border-slate-200 pb-1">Frase a Leer en Voz Alta:</span>
-              <p className="text-sm italic text-slate-200 leading-relaxed font-semibold">"{currentScenario.teleprompter}"</p>
+            <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5">
+              <span className="text-[11px] text-black font-black uppercase tracking-wider block border-b border-slate-200 pb-1">Frase a Leer en Voz Alta:</span>
+              <p className="text-xs md:text-sm italic text-slate-800 leading-relaxed font-semibold">"{currentScenario.teleprompter}"</p>
             </div>
 
             {/* Mode Selector Tabs */}
-            <div className="flex gap-2 p-1 bg-slate-50 border border-slate-800 max-w-xs mx-auto">
+            <div className="flex gap-2 p-1 bg-slate-100 border border-slate-200 rounded-lg max-w-xs mx-auto">
               <button
                 type="button"
                 disabled={!speechSupported}
                 onClick={() => setIsWrittenMode(false)}
-                className={`flex-1 py-1 px-2 text-center text-[10px] font-bold uppercase transition-all ${!isWrittenMode ? 'bg-[#D4AF37]/20 text-[#050510] font-black' : 'text-slate-500 hover:text-slate-300 disabled:opacity-40'}`}
+                className={`flex-1 py-1 px-2 text-center text-[10px] font-bold uppercase rounded transition-all ${!isWrittenMode ? 'bg-[#D4AF37] text-black font-black' : 'text-black hover:text-slate-800 disabled:opacity-40'}`}
               >
                 Micrófono
               </button>
               <button
                 type="button"
                 onClick={() => setIsWrittenMode(true)}
-                className={`flex-1 py-1 px-2 text-center text-[10px] font-bold uppercase transition-all ${isWrittenMode ? 'bg-[#D4AF37]/20 text-[#050510] font-black' : 'text-slate-500 hover:text-slate-300'}`}
+                className={`flex-1 py-1 px-2 text-center text-[10px] font-bold uppercase rounded transition-all ${isWrittenMode ? 'bg-[#D4AF37] text-black font-black' : 'text-black hover:text-slate-800'}`}
               >
                 Texto Escrito
               </button>
             </div>
 
             {!isWrittenMode ? (
-              <div className="flex flex-col items-center pt-4 border-t border-slate-800 space-y-3">
-                <p className="text-[10px] text-slate-500 font-medium text-center">
+              <div className="flex flex-col items-center pt-3 border-t border-slate-200 space-y-2.5">
+                <p className="text-[10px] text-black font-medium text-center">
                   Haz clic en el botón de abajo, otorga permisos y lee la frase en voz alta:
                 </p>
                 <button
                   type="button"
                   onClick={startVoiceRecording}
-                  className="w-14 h-14 bg-[#D4AF37]/100 hover:bg-red-650 text-slate-900 rounded-none flex items-center justify-center transition-all border-4 border-slate-800 hover:scale-105 active:scale-95"
+                  className="w-11 h-11 bg-[#D4AF37] hover:bg-[#b5952f] text-black rounded-full flex items-center justify-center transition-all border-2 border-slate-800 hover:scale-105 active:scale-95"
                   title="Comenzar Grabación de Voz"
                 >
-                  <Mic size={20} />
+                  <Mic size={18} />
                 </button>
               </div>
             ) : (
-              <div className="space-y-4 pt-4 border-t border-slate-800">
-                <p className="text-[10px] text-slate-500 font-medium">
+              <div className="space-y-3 pt-3 border-t border-slate-200">
+                <p className="text-[10px] text-black font-medium">
                   {!speechSupported && (
                     <span className="text-[#D4AF37] font-bold block mb-1">
                       ⚠️ El reconocimiento de voz no es compatible con tu navegador. Por favor ingresa el texto:
@@ -394,17 +394,17 @@ export default function BoardroomSimulator({ currentScenario }: BoardroomSimulat
                   Escribe o pega el texto de tu discurso para analizarlo con el motor analítico:
                 </p>
                 <textarea
-                  rows={3}
+                  rows={2}
                   value={writtenText}
                   onChange={(e) => setWrittenText(e.target.value)}
                   placeholder="Escribe tu frase aquí..."
-                  className="w-full p-3 bg-slate-50 border border-slate-200 text-slate-200 text-xs focus:border-[#D4AF37]/30 outline-none font-mono"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 text-slate-800 text-xs focus:border-[#D4AF37] outline-none font-mono rounded-lg"
                 />
                 <div className="flex justify-end">
                   <button
                     type="button"
                     onClick={() => stopRecordingAndAnalyze(writtenText)}
-                    className="bg-[#D4AF37]/20 hover:bg-[#D4AF37]/20 text-[#050510] font-bold py-2.5 px-6 text-xs uppercase tracking-wider shadow-none"
+                    className="bg-[#D4AF37] hover:bg-[#b5952f] text-black font-bold py-2 px-5 text-[11px] uppercase tracking-wider shadow-none"
                   >
                     Analizar Texto Escrito
                   </button>
@@ -422,7 +422,7 @@ export default function BoardroomSimulator({ currentScenario }: BoardroomSimulat
             </div>
             <div className="space-y-1">
               <h4 className="text-base font-bold text-slate-900 animate-pulse">Grabando tu voz... ({recordDuration}s)</h4>
-              <p className="text-slate-500 text-[10px]">Habla ahora. El motor Web Audio está capturando las frecuencias.</p>
+              <p className="text-black text-[10px]">Habla ahora. El motor Web Audio está capturando las frecuencias.</p>
             </div>
             <div className="text-[10px] text-red-400 font-bold uppercase tracking-widest flex items-center justify-center gap-1.5 font-mono">
               <span className="w-2 h-2 rounded-none bg-[#D4AF37]/100 animate-ping" />
@@ -444,12 +444,12 @@ export default function BoardroomSimulator({ currentScenario }: BoardroomSimulat
           <div className="space-y-5">
             <div className="flex justify-between items-center border-b border-slate-800 pb-3">
               <div>
-                <span className="text-[8px] text-emerald-400 font-black uppercase tracking-widest">Análisis Completado</span>
+                <span className="text-[11px] text-emerald-400 font-black uppercase tracking-widest">Análisis Completado</span>
                 <h4 className="text-base font-bold text-slate-900">{currentScenario.title}</h4>
               </div>
               <div className="text-right">
                 <p className="text-2xl font-black text-amber-400 font-mono">{computedMetrics.percentile}</p>
-                <p className="text-[8px] text-slate-500 font-bold uppercase mt-0.5">Percentil Global</p>
+                <p className="text-[11px] text-black font-bold uppercase mt-0.5">Percentil Global</p>
               </div>
             </div>
 
@@ -461,23 +461,23 @@ export default function BoardroomSimulator({ currentScenario }: BoardroomSimulat
                 { label: 'Filler Word Control', val: computedMetrics.fillerWords, color: 'text-slate-900' }
               ].map((m, i) => (
                 <div key={i} className="p-2.5 bg-slate-50 border border-slate-800">
-                  <p className="text-[8px] text-slate-500 font-bold uppercase">{m.label}</p>
+                  <p className="text-[11px] text-black font-bold uppercase">{m.label}</p>
                   <p className={`text-sm font-bold mt-1 ${m.color}`}>{m.val}</p>
                 </div>
               ))}
             </div>
 
-            <div className="p-3 bg-slate-50 border border-slate-800 text-[11px] space-y-1.5 text-left">
+            <div className="p-2.5 bg-slate-50 border border-slate-200 rounded-lg text-[11px] space-y-1 text-left">
               <div>
-                <p className="text-[8px] text-slate-500 font-bold uppercase">Tu Transcripción Detectada:</p>
-                <p className="text-xs text-slate-200 italic">"{userTranscript}"</p>
+                <p className="text-[11px] text-black font-bold uppercase">Tu Transcripción Detectada:</p>
+                <p className="text-xs text-black italic">"{userTranscript}"</p>
                 {isFallback && (
-                  <p className="text-[9px] text-[#D4AF37] font-bold mt-0.5">(Nota: Entrada de respaldo debido a falta de audio/permisos)</p>
+                  <p className="text-xs text-[#D4AF37] font-bold mt-0.5">(Nota: Entrada de respaldo debido a falta de audio/permisos)</p>
                 )}
               </div>
               <div>
-                <p className="text-[8px] text-slate-500 font-bold uppercase">Jargon Corporativo Detectado:</p>
-                <p className="font-mono text-amber-400 font-bold text-xs">{computedMetrics.jargon}</p>
+                <p className="text-[11px] text-black font-bold uppercase">Jargon Corporativo Detectado:</p>
+                <p className="font-mono text-[#b5952f] font-bold text-xs">{computedMetrics.jargon}</p>
               </div>
             </div>
 

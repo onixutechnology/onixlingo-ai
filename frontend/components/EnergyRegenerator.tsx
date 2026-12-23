@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 import { useUIStore } from "@/store/uiStore";
 
-export default function EnergyRegenerator() {
+export function EnergyRegenerator() {
   const regenerateEnergy = useUIStore((state) => state.regenerateEnergy);
 
   useEffect(() => {
@@ -20,3 +20,5 @@ export default function EnergyRegenerator() {
 
   return null;
 }
+
+export default EnergyRegenerator;

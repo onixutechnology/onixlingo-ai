@@ -214,7 +214,7 @@ export default function PairingDrill({
           <h2 className={`text-2xl md:text-3xl font-black ${isPro ? 'text-slate-900' : 'text-slate-900'}`}>
             {stage?.title || "Vocabulary Drill"}
           </h2>
-          <p className={`${isPro ? 'text-slate-500' : 'text-slate-600'} text-sm mt-1`}>
+          <p className={`${isPro ? 'text-black' : 'text-black'} text-sm mt-1`}>
             {stage?.description || "Empareja los conceptos."}
           </p>
         </div>
@@ -283,7 +283,7 @@ export default function PairingDrill({
         
         {/* Loading State cuando cambia de lote */}
         {activeCards.length === 0 && completedPairIds.size < pairs.length && (
-            <div className="col-span-full flex items-center justify-center h-64 text-slate-500 animate-pulse">
+            <div className="col-span-full flex items-center justify-center h-64 text-black animate-pulse">
                 Cargando siguiente ronda...
             </div>
         )}

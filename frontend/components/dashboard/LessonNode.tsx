@@ -24,7 +24,7 @@ export default function LessonNode({ data, color, onClick }: Props) {
   
   // Estilos dinámicos
   const bgClass = isLocked ? 'bg-white shadow-slate-300 border-slate-200' : baseColor;
-  const textClass = isLocked ? 'text-slate-500' : 'text-slate-900';
+  const textClass = isLocked ? 'text-black' : 'text-slate-900';
 
   return (
     <div className={`flex flex-col items-center relative mb-8 z-10 ${
@@ -60,7 +60,7 @@ export default function LessonNode({ data, color, onClick }: Props) {
       </motion.button>
 
       {/* Título de la lección */}
-      <div className="mt-3 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-none shadow-none border border-slate-200 font-bold text-slate-600 text-sm text-center max-w-[160px] transform hover:scale-105 transition-transform cursor-default">
+      <div className="mt-3 bg-white/90 backdrop-blur-sm px-4 py-2 rounded-none shadow-none border border-slate-200 font-bold text-black text-sm text-center max-w-[160px] transform hover:scale-105 transition-transform cursor-default">
         {data.title}
       </div>
     </div>

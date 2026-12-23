@@ -1,4 +1,5 @@
 'use client';
+import { API_ORIGIN } from '@/lib/apiClient';
 
 import { useState, useEffect } from 'react';
 import { Chess, type Square } from 'chess.js';
@@ -61,7 +62,7 @@ export default function ChessTrainer() {
     confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
 
     try {
-      const API_URL = process.env.NODE_ENV === 'production' ? 'https://api.onixlingo.onixu.company' : 'http://127.0.0.1:8022';
+      const API_URL = API_ORIGIN;
       await fetch(`${API_URL}/api/v1/chess/progress`, {
         method: 'POST',
         headers: { 
@@ -106,14 +107,14 @@ export default function ChessTrainer() {
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center bg-slate-50 rounded-none">
-            <Loader2 className="animate-spin text-slate-600" size={48} />
+            <Loader2 className="animate-spin text-black" size={48} />
           </div>
         )}
       </div>
 
       {/* Controles y Status */}
       <div className="w-full space-y-4">
-        <div className={`p-4 rounded-none text-center font-bold text-sm transition-colors border ${isCompleted ? 'bg-[#D4AF37]/100/10 text-emerald-400 border-emerald-500/20' : status.includes('❌') ? 'bg-[#D4AF37]/100/10 text-red-400 border-red-500/20' : 'bg-slate-50/50 text-slate-300 border-slate-700/50'}`}>
+        <div className={`p-4 rounded-none text-center font-bold text-sm transition-colors border ${isCompleted ? 'bg-[#D4AF37]/100/10 text-emerald-400 border-emerald-500/20' : status.includes('❌') ? 'bg-[#D4AF37]/100/10 text-red-400 border-red-500/20' : 'bg-slate-50/50 text-black border-slate-700/50'}`}>
           {status}
         </div>
 

@@ -1,12 +1,17 @@
 'use client';
+import { API_ORIGIN } from '@/lib/apiClient';
 import LandingFooter from '@/components/LandingFooter';
 import LandingNavbar from '@/components/LandingNavbar';
+import MiniVortexTransition from '@/components/MiniVortexTransition';
 
 import React, { useState } from 'react';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import {
   Check, Shield, Zap, HelpCircle, ArrowRight, Percent, Calculator, Menu, X
 } from 'lucide-react';
+
+const FloatingParticles = dynamic(() => import('@/components/FloatingParticles'), { ssr: false });
 
 const plans = [
   {
@@ -72,7 +77,7 @@ const faqs = [
   { q: '¿Ofrecen descuentos corporativos para equipos enteros?', a: 'Sí, contamos con una calculadora B2B interactiva para compras por volumen a partir de 5 licencias. Esto incluye acceso multi-tenant de analíticas e integraciones seguras con SSO.' }
 ];
 
-const API_URL = process.env.NODE_ENV === 'production' ? 'https://api.onixlingo.onixu.company' : 'http://127.0.0.1:8022';
+const API_URL = API_ORIGIN;
 
 export default function PlanesPage() {
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'yearly'>('yearly');
@@ -125,65 +130,69 @@ export default function PlanesPage() {
   const b2bResults = calculateB2bCost();
 
   return (
-    <div className="min-h-screen bg-white font-sans text-gray-800 selection:bg-[#D4AF37]/20/20 selection:text-indigo-900">
+    <div className="min-h-screen bg-white font-sans text-black selection:bg-[#D4AF37]/30 selection:text-black overflow-x-hidden relative">
+      <div className="fixed top-[-20%] left-[-10%] w-[50%] h-[50%] bg-[#D4AF37]/10 blur-[120px] rounded-full pointer-events-none z-0" />
+      <div className="fixed bottom-[-20%] right-[-10%] w-[50%] h-[50%] bg-blue-500/5 blur-[120px] rounded-full pointer-events-none z-0" />
+      <FloatingParticles />
+
+      <MiniVortexTransition>
+      <div className="min-h-screen bg-transparent">
       
       {/* NAVBAR */}
       <LandingNavbar />
 
-      {/* HERO (BLACK) */}
-      <header className="pt-28 pb-12 px-6 text-center relative overflow-hidden bg-slate-50">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[500px] bg-[#D4AF37]/10 blur-[130px] opacity-40 pointer-events-none" />
-        <div className="max-w-4xl mx-auto relative z-10 space-y-6">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 bg-white border border-[#D4AF37]/30 text-[#D4AF37] text-xs font-bold uppercase tracking-widest shadow-none">
-            <Zap size={12} className="text-[#D4AF37] animate-pulse" />
+      {/* HERO */}
+      <header className="pt-14 md:pt-20 pb-6 md:pb-8 px-3 md:px-6 lg:px-8 text-center relative overflow-hidden bg-slate-50/35">
+        <div className="w-full max-w-[1720px] mx-auto relative z-10 space-y-3">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 md:px-3 md:py-1 bg-white border border-[#D4AF37]/30 text-[#D4AF37] text-[10px] md:text-[11px] font-bold uppercase tracking-widest shadow-none">
+            <Zap size={10} className="text-[#D4AF37] animate-pulse" />
             Tarifas Claras y Flexibles
           </div>
-          <h1 className="text-5xl md:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight">
-            Planes de Membresía para tu<br />
-            <span className="text-[#D4AF37]">Aceleración Profesional.</span>
+          <h1 className="text-3xl md:text-5xl lg:text-[46px] font-extrabold text-slate-900 tracking-tight leading-tight">
+            Planes de Membresía para tu <span className="text-[#D4AF37]">Aceleración Profesional.</span>
           </h1>
-          <p className="text-lg text-slate-700 max-w-2xl mx-auto leading-relaxed font-light">
+          <p className="text-xs md:text-[15px] text-black max-w-3xl mx-auto leading-relaxed font-light">
             Selecciona el plan adecuado para tus metas académicas. Todos nuestros pagos cuentan con la protección incondicional de Paddle.
           </p>
 
           {/* Toggle Period */}
-          <div className="flex items-center justify-center gap-4 pt-4">
-            <span className={`text-xs font-bold uppercase tracking-wider ${billingPeriod === 'monthly' ? 'text-slate-900' : 'text-slate-500'}`}>Mensual</span>
+          <div className="flex items-center justify-center gap-3 pt-1.5">
+            <span className={`text-[11px] font-bold uppercase tracking-wider ${billingPeriod === 'monthly' ? 'text-slate-900' : 'text-black'}`}>Mensual</span>
             <button
               onClick={() => setBillingPeriod(billingPeriod === 'monthly' ? 'yearly' : 'monthly')}
-              className="w-12 h-7 bg-white border border-gray-600 p-1 flex items-center relative cursor-pointer"
+              className="w-10 h-5 bg-white border border-gray-500 p-0.5 flex items-center relative cursor-pointer"
             >
-              <div className={`w-5 h-5 bg-[#D4AF37] transition-all ${billingPeriod === 'yearly' ? 'translate-x-5' : 'translate-x-0'}`} />
+              <div className={`w-3.5 h-3.5 bg-[#D4AF37] transition-all ${billingPeriod === 'yearly' ? 'translate-x-5' : 'translate-x-0'}`} />
             </button>
-            <div className="flex items-center gap-2">
-              <span className={`text-xs font-bold uppercase tracking-wider ${billingPeriod === 'yearly' ? 'text-slate-900' : 'text-slate-500'}`}>Anual</span>
-              <span className="px-2 py-0.5 bg-[#D4AF37]/20 text-[#D4AF37] text-[9px] font-black uppercase tracking-widest">Ahorra 20%</span>
+            <div className="flex items-center gap-1.5">
+              <span className={`text-[11px] font-bold uppercase tracking-wider ${billingPeriod === 'yearly' ? 'text-slate-900' : 'text-black'}`}>Anual</span>
+              <span className="px-1.5 py-0.5 bg-[#D4AF37]/20 text-[#D4AF37] text-[8px] font-black uppercase tracking-widest">Ahorra 20%</span>
             </div>
           </div>
         </div>
       </header>
 
-      {/* PADDLE COMPLIANCE BADGE (WHITE) */}
-      <section className="py-2 px-6 bg-white border-y border-black">
-        <div className="max-w-4xl mx-auto bg-white border border-black p-5 flex flex-col sm:flex-row items-center gap-4 shadow-none">
-          <div className="w-10 h-10 bg-white text-[#D4AF37] flex items-center justify-center shrink-0">
-            <Shield size={22} />
+      {/* PADDLE COMPLIANCE BADGE */}
+      <section className="py-2.5 px-3 md:px-6 lg:px-8 bg-white/75 backdrop-blur-sm border-y border-gray-200/80">
+        <div className="w-full max-w-[1820px] mx-auto bg-white/95 border border-slate-200 rounded-xl p-3 md:px-5 md:py-3 flex flex-col sm:flex-row items-center gap-3 shadow-none">
+          <div className="w-8 h-8 bg-slate-50 rounded-lg text-[#D4AF37] flex items-center justify-center shrink-0">
+            <Shield size={18} />
           </div>
           <div className="space-y-0.5 text-center sm:text-left">
-            <h4 className="font-bold text-black text-sm flex items-center justify-center sm:justify-start gap-1.5">
+            <h4 className="font-bold text-black text-xs flex items-center justify-center sm:justify-start gap-1.5">
               Garantía de Reembolso Total de 14 Días
-              <span className="px-2 py-0.5 bg-white border border-black text-black text-[8px] font-bold">Paddle Verified</span>
+              <span className="px-1.5 py-0.5 bg-white border border-slate-300 text-black text-[8px] font-bold">Paddle Verified</span>
             </h4>
-            <p className="text-[11px] text-gray-700 leading-relaxed font-light">
+            <p className="text-[11px] text-black leading-relaxed font-light">
               Procesado por <strong>Paddle</strong> como Merchant of Record. Cuentas con un periodo mínimo incondicional de 14 días para solicitar el reembolso total si no estás satisfecho.
             </p>
           </div>
         </div>
       </section>
 
-      {/* PRICING GRID (GOLD 20%) */}
-      <section className="py-12 px-6 bg-[#D4AF37]/20 border-b border-black">
-        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-8 items-stretch">
+      {/* PRICING GRID */}
+      <section className="py-6 md:py-9 px-3 md:px-6 lg:px-8 bg-slate-50/35 border-b border-gray-200/80">
+        <div className="w-full max-w-[1820px] mx-auto grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6 items-stretch">
           {plans.map((p) => {
             const isExecutive = p.name === 'Executive';
             const isPro = p.name === 'Pro';
@@ -205,25 +214,25 @@ export default function PlanesPage() {
             return (
               <div
                 key={p.name}
-                className={`bg-white border p-6 md:p-8 flex flex-col justify-between relative transition-all group ${isExecutive ? 'border-2 border-black shadow-xl ring-1 ring-black/10' : 'border-black/20 shadow-none hover:border-black/50 hover:shadow-none'}`}
+                className={`bg-white/95 p-4 md:p-6 flex flex-col justify-between relative transition-all group rounded-xl ${isExecutive ? 'border-2 border-[#D4AF37] shadow-lg ring-1 ring-[#D4AF37]/10' : 'border border-gray-200 shadow-sm hover:border-gray-300'}`}
               >
                 {isExecutive && (
-                  <div className="absolute top-0 right-1/2 translate-x-1/2 -translate-y-1/2 bg-white text-[#D4AF37] font-black text-[8px] uppercase tracking-widest px-3 py-1">
-                    Alta Dirección Recommended
+                  <div className="absolute top-0 right-1/2 translate-x-1/2 -translate-y-1/2 bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-black text-[8px] md:text-[9px] font-bold px-2.5 md:px-3.5 py-0.5 rounded-full uppercase tracking-widest shadow-sm">
+                    Recomendado
                   </div>
                 )}
 
-                <div className="space-y-5">
+                <div className="space-y-3.5">
                   <div>
-                    <h3 className="font-black text-xl text-black uppercase tracking-tight">{p.name}</h3>
-                    <p className="text-xs text-gray-600 mt-2 min-h-[32px] font-medium leading-relaxed">{p.desc}</p>
+                    <h3 className="font-black text-lg md:text-xl text-black uppercase tracking-tight">{p.name}</h3>
+                    <p className="text-xs text-black mt-1 font-medium leading-relaxed">{p.desc}</p>
                   </div>
 
-                  <div className="border-t border-b border-black/10 py-5 flex flex-col gap-0.5">
+                  <div className="border-t border-b border-black/10 py-3 flex flex-col gap-0.5">
                     <div className="flex items-baseline gap-1">
-                      <span className="text-xs font-bold text-slate-500">$</span>
-                      <span className="text-4xl font-black text-black tracking-tight font-mono">{price}</span>
-                      <span className="text-[9px] text-slate-500 font-bold uppercase">MXN / {billingPeriod === 'monthly' ? 'mes' : 'año'}</span>
+                      <span className="text-xs font-bold text-black">$</span>
+                      <span className="text-3xl md:text-[34px] font-black text-slate-900 tracking-tight font-mono">{price}</span>
+                      <span className="text-[10px] text-black font-bold uppercase">MXN / {billingPeriod === 'monthly' ? 'mes' : 'año'}</span>
                     </div>
                     {billingPeriod === 'yearly' && equivalentMonthly > 0 && (
                       <span className="text-[9px] font-bold text-black/70">
@@ -232,25 +241,25 @@ export default function PlanesPage() {
                     )}
                   </div>
 
-                  <ul className="space-y-3 pt-1">
+                  <ul className="space-y-2">
                     {p.features.map((f, i) => (
-                      <li key={i} className="flex items-start gap-2.5 text-xs text-gray-800 font-medium leading-relaxed">
-                        <Check size={14} className={`shrink-0 mt-0.5 ${isExecutive ? 'text-[#D4AF37]' : 'text-black'}`} />
+                      <li key={i} className="flex items-start gap-2 text-xs text-black font-medium leading-snug">
+                        <Check size={13} className={`shrink-0 mt-0.5 ${isExecutive ? 'text-[#D4AF37]' : 'text-black'}`} />
                         <span>{f}</span>
                       </li>
                     ))}
                   </ul>
                 </div>
 
-                <div className="mt-8 pt-3">
-                  <Link href={`/register?tier=${p.name.toLowerCase()}`} className="w-full block">
+                <div className="mt-5 pt-2">
+                  <Link href={`/register?tier=${p.name.toLowerCase()}&billing=${billingPeriod}`} className="w-full block">
                     <button
-                      className={`w-full py-3 px-5 font-bold text-xs uppercase tracking-widest transition-all ${isExecutive ? 'bg-[#D4AF37] hover:bg-[#b5952f] text-black border border-[#D4AF37]' : 'bg-white hover:bg-gray-800 text-slate-900'}`}
+                      className={`w-full py-2.5 px-4 font-bold text-[11px] uppercase tracking-widest transition-all rounded-lg ${isExecutive ? 'bg-[#D4AF37] hover:bg-[#b5952f] text-black border border-[#D4AF37]' : 'bg-slate-50 hover:bg-slate-900 hover:text-white border border-slate-200 text-slate-900'}`}
                     >
                       {p.cta}
                     </button>
                   </Link>
-                  <p className="text-[9px] text-slate-500 text-center font-bold uppercase tracking-wider mt-3">
+                  <p className="text-[8px] text-black text-center font-bold uppercase tracking-wider mt-2">
                     Garantía Paddle de 14 días
                   </p>
                 </div>
@@ -260,60 +269,59 @@ export default function PlanesPage() {
         </div>
       </section>
 
-      {/* B2B BULK CALCULATOR (WHITE) */}
-      <section className="py-20 px-6 bg-white text-black border-b border-black relative overflow-hidden">
-        <div className="absolute right-0 bottom-0 w-[400px] h-[300px] bg-[#D4AF37]/10 blur-[120px] pointer-events-none rounded-none" />
-        <div className="max-w-5xl mx-auto relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+      {/* B2B BULK CALCULATOR */}
+      <section className="py-6 md:py-10 px-3 md:px-6 lg:px-8 bg-transparent text-black border-b border-gray-200/80 relative overflow-hidden">
+        <div className="w-full max-w-[1820px] mx-auto relative z-10">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 items-center">
             
-            <div className="lg:col-span-5 space-y-5">
-              <span className="text-xs font-black text-black uppercase tracking-widest bg-[#D4AF37] px-2 py-1">Enterprise Calculator</span>
-              <h2 className="text-3xl font-bold tracking-tight text-black leading-tight">
+            <div className="lg:col-span-5 space-y-3">
+              <span className="text-[9px] md:text-[10px] font-black text-black uppercase tracking-widest bg-[#D4AF37] px-2 py-0.5 inline-block">Enterprise Calculator</span>
+              <h2 className="text-xl md:text-[26px] font-bold tracking-tight text-black leading-tight">
                 Licenciamiento Corporativo B2B
               </h2>
-              <p className="text-gray-600 leading-relaxed font-light text-xs">
+              <p className="text-black leading-relaxed font-light text-[13px]">
                 Añade colaboradores a tu plan corporativo de OnixLingo y obtén automáticamente descuentos por volumen en tu suscripción anual.
               </p>
 
-              <div className="space-y-3 pt-3 font-medium text-xs text-gray-700">
+              <div className="space-y-2 pt-1.5 font-medium text-[11px] text-black">
                 <div className="flex items-center gap-2">
-                  <Percent size={12} className="text-black" />
+                  <Percent size={11} className="text-black" />
                   <span>5-10 colaboradores: <strong>10% descuento</strong></span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Percent size={12} className="text-black" />
+                  <Percent size={11} className="text-black" />
                   <span>11-50 colaboradores: <strong>20% descuento</strong></span>
                 </div>
                 <div className="flex items-center gap-2">
-                  <Percent size={12} className="text-[#D4AF37]" />
+                  <Percent size={11} className="text-[#D4AF37]" />
                   <span>51+ colaboradores: <strong>30% descuento</strong></span>
                 </div>
               </div>
             </div>
 
             {/* Calculator Widget */}
-            <div className="lg:col-span-7 bg-white border border-black p-6 md:p-8 shadow-2xl">
-              <div className="space-y-5">
+            <div className="lg:col-span-7 bg-white/95 border border-gray-200 rounded-xl p-4 md:p-6 shadow-md">
+              <div className="space-y-3.5">
                 
-                <div className="flex gap-4 border-b border-black/20 pb-3">
+                <div className="flex gap-4 border-b border-black/15 pb-2">
                   <button
                     onClick={() => setB2bPlanType('pro')}
-                    className={`flex-1 pb-1.5 text-center text-xs font-bold transition-all border-b-2 ${b2bPlanType === 'pro' ? 'border-black text-black' : 'border-transparent text-slate-500 hover:text-black'}`}
+                    className={`flex-1 pb-1 text-center text-xs font-bold transition-all border-b-2 ${b2bPlanType === 'pro' ? 'border-black text-black' : 'border-transparent text-black hover:text-black'}`}
                   >
                     Licencia Pro
                   </button>
                   <button
                     onClick={() => setB2bPlanType('executive')}
-                    className={`flex-1 pb-1.5 text-center text-xs font-bold transition-all border-b-2 ${b2bPlanType === 'executive' ? 'border-[#D4AF37] text-[#D4AF37]' : 'border-transparent text-slate-500 hover:text-black'}`}
+                    className={`flex-1 pb-1 text-center text-xs font-bold transition-all border-b-2 ${b2bPlanType === 'executive' ? 'border-[#D4AF37] text-[#D4AF37]' : 'border-transparent text-black hover:text-black'}`}
                   >
                     Licencia Executive
                   </button>
                 </div>
 
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <div className="flex justify-between items-center text-xs font-bold">
-                    <span className="text-gray-600">Colaboradores:</span>
-                    <span className="text-slate-900 bg-white px-2 py-0.5 font-mono">{employeeCount} licencias</span>
+                    <span className="text-black">Colaboradores:</span>
+                    <span className="text-slate-900 bg-slate-50 px-2 py-0.5 font-mono rounded">{employeeCount} licencias</span>
                   </div>
                   <input
                     type="range" min="1" max="150" value={employeeCount}
@@ -322,8 +330,8 @@ export default function PlanesPage() {
                   />
                 </div>
 
-                <div className="bg-white border border-black p-4 md:p-6 space-y-3 font-mono text-xs">
-                  <div className="flex justify-between text-slate-500">
+                <div className="bg-slate-50/70 border border-slate-200 rounded-lg p-3.5 md:p-4 space-y-2 font-mono text-[11px]">
+                  <div className="flex justify-between text-black">
                     <span>Costo base anual:</span>
                     <span className="line-through">${b2bResults.raw * 12} MXN</span>
                   </div>
@@ -333,23 +341,23 @@ export default function PlanesPage() {
                     <span className="bg-[#D4AF37]/20 px-2 py-0.5 border border-[#D4AF37]">-{b2bResults.discountPercent}% OFF</span>
                   </div>
 
-                  <div className="flex justify-between text-gray-600 pb-3 border-b border-black/20">
+                  <div className="flex justify-between text-black pb-2 border-b border-black/15">
                     <span>Ahorro total:</span>
                     <span className="text-black font-bold">-${b2bResults.saved * 12} MXN / año</span>
                   </div>
 
                   <div className="flex justify-between items-baseline pt-1">
-                    <span className="text-xs font-bold text-gray-700">Costo total proyectado:</span>
+                    <span className="text-xs font-bold text-black">Costo total proyectado:</span>
                     <div className="text-right">
-                      <p className="text-2xl font-black text-black font-mono">${b2bResults.final} <span className="text-[10px] font-bold text-slate-500">MXN / mes</span></p>
-                      <p className="text-[9px] text-slate-500 uppercase mt-0.5">Anualizado: ${b2bResults.final * 12} MXN</p>
+                      <p className="text-xl font-black text-black font-mono">${b2bResults.final} <span className="text-[10px] font-bold text-black">MXN / mes</span></p>
+                      <p className="text-[9px] text-black uppercase mt-0.5">Anualizado: ${b2bResults.final * 12} MXN</p>
                     </div>
                   </div>
                 </div>
 
-                <div className="pt-1">
+                <div>
                   <Link href={`/ventas/corporativa?licenses=${employeeCount}&tier=${b2bPlanType}`} className="w-full block">
-                    <button className="w-full py-3 bg-white hover:bg-slate-50 text-[#D4AF37] font-bold text-xs uppercase tracking-widest flex items-center justify-center gap-1.5 shadow-none border border-[#D4AF37]">
+                    <button className="w-full py-2.5 bg-white hover:bg-slate-50 text-[#D4AF37] font-bold text-[11px] uppercase tracking-widest flex items-center justify-center gap-1.5 shadow-none border border-[#D4AF37] rounded-lg">
                       <Calculator size={12} /> Solicitar Cotización Formal
                     </button>
                   </Link>
@@ -362,25 +370,25 @@ export default function PlanesPage() {
         </div>
       </section>
 
-      {/* COMPARISON TABLE (BLACK) */}
-      <section className="py-20 px-6 bg-slate-50 text-slate-900">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-12 space-y-2">
-            <h2 className="text-3xl font-bold text-slate-900 tracking-tight font-serif">Tabla Comparativa</h2>
-            <p className="text-slate-600 text-xs max-w-md mx-auto">Estudio detallado de los beneficios y límites de cada membresía.</p>
+      {/* COMPARISON TABLE */}
+      <section className="py-6 md:py-10 px-3 md:px-6 lg:px-8 bg-slate-50/35 text-slate-900">
+        <div className="w-full max-w-[1820px] mx-auto">
+          <div className="text-center mb-5 md:mb-6 space-y-1">
+            <h2 className="text-xl md:text-[26px] font-bold text-slate-900 tracking-tight font-serif">Tabla Comparativa</h2>
+            <p className="text-black text-[13px] max-w-md mx-auto">Estudio detallado de los beneficios y límites de cada membresía.</p>
           </div>
 
-          <div className="overflow-x-auto border border-black bg-slate-50">
+          <div className="overflow-x-auto border border-gray-200 rounded-xl bg-white/95 shadow-sm">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-white text-[9px] text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200 font-mono">
-                  <th className="p-3.5 border-r border-slate-200">Característica</th>
-                  <th className="p-3.5 border-r border-slate-200">Free</th>
-                  <th className="p-3.5 border-r border-slate-200">Pro</th>
-                  <th className="p-3.5">Executive</th>
+                <tr className="bg-slate-50/80 text-[9px] text-black font-bold uppercase tracking-wider border-b border-slate-200 font-mono">
+                  <th className="p-2.5 md:p-3 border-r border-slate-200">Característica</th>
+                  <th className="p-2.5 md:p-3 border-r border-slate-200">Free</th>
+                  <th className="p-2.5 md:p-3 border-r border-slate-200">Pro</th>
+                  <th className="p-2.5 md:p-3">Executive</th>
                 </tr>
               </thead>
-              <tbody className="text-xs text-slate-700 font-medium">
+              <tbody className="text-xs text-black font-medium">
                 {[
                   { name: 'Cursos de Idiomas (Inglés, Chino, Francés)', f: 'Lecciones básicas', p: 'Completo (A1 a C2)', e: 'Completo + Multi-accent' },
                   { name: 'Ajedrez Cognitivo Estratégico', f: '2 puzzles diarios', p: 'Ilimitado', e: 'Ilimitado + Tutor automatizado' },
@@ -390,11 +398,11 @@ export default function PlanesPage() {
                   { name: 'Speech Analytics Diagnostics', f: 'Standard Feedback', p: 'Standard Feedback', e: 'Avanzado de 8 dimensiones fonéticas' },
                   { name: 'Reportes Ejecutivos de Progreso', f: 'No', p: 'No', e: 'Sí' }
                 ].map((row, idx) => (
-                  <tr key={idx} className="border-b border-slate-200 hover:bg-white/50">
-                    <td className="p-3.5 font-bold text-slate-900 border-r border-slate-200">{row.name}</td>
-                    <td className="p-3.5 border-r border-slate-200 text-slate-500">{row.f}</td>
-                    <td className="p-3.5 border-r border-slate-200 text-slate-700 font-bold">{row.p}</td>
-                    <td className="p-3.5 text-[#D4AF37] font-black">{row.e}</td>
+                  <tr key={idx} className="border-b border-slate-200 hover:bg-slate-50/60">
+                    <td className="p-2.5 md:p-3 font-bold text-slate-900 border-r border-slate-200">{row.name}</td>
+                    <td className="p-2.5 md:p-3 border-r border-slate-200 text-black">{row.f}</td>
+                    <td className="p-2.5 md:p-3 border-r border-slate-200 text-black font-bold">{row.p}</td>
+                    <td className="p-2.5 md:p-3 text-[#D4AF37] font-black">{row.e}</td>
                   </tr>
                 ))}
               </tbody>
@@ -403,22 +411,22 @@ export default function PlanesPage() {
         </div>
       </section>
 
-      {/* FAQS (WHITE) */}
-      <section className="py-20 px-6 bg-white border-y border-black text-black">
-        <div className="max-w-4xl mx-auto">
-          <div className="text-center mb-12 space-y-2">
-            <h2 className="text-3xl font-bold text-black">Preguntas Frecuentes</h2>
-            <p className="text-gray-600 text-xs">Respuestas rápidas sobre facturación y la pasarela de pago segura de Paddle.</p>
+      {/* FAQS */}
+      <section className="py-6 md:py-10 px-3 md:px-6 lg:px-8 bg-transparent border-t border-gray-200/80 text-black">
+        <div className="w-full max-w-[1820px] mx-auto">
+          <div className="text-center mb-5 md:mb-6 space-y-1">
+            <h2 className="text-xl md:text-[26px] font-bold text-black">Preguntas Frecuentes</h2>
+            <p className="text-black text-[13px]">Respuestas rápidas sobre facturación y la pasarela de pago segura de Paddle.</p>
           </div>
 
-          <div className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 md:gap-4">
             {faqs.map((faq, i) => (
-              <div key={i} className="p-5 bg-white border border-black space-y-1">
-                <h4 className="font-bold text-black text-sm flex items-start gap-2">
-                  <HelpCircle size={15} className="text-[#D4AF37] mt-0.5 shrink-0" />
+              <div key={i} className="p-3.5 md:p-4 bg-white/95 border border-gray-200 rounded-xl space-y-1 shadow-sm">
+                <h4 className="font-bold text-black text-sm md:text-[15px] flex items-start gap-2">
+                  <HelpCircle size={14} className="text-[#D4AF37] mt-0.5 shrink-0" />
                   <span>{faq.q}</span>
                 </h4>
-                <p className="text-xs text-gray-700 leading-relaxed pl-6 font-medium">{faq.a}</p>
+                <p className="text-xs text-black leading-relaxed pl-5 font-medium">{faq.a}</p>
               </div>
             ))}
           </div>
@@ -427,6 +435,8 @@ export default function PlanesPage() {
 
       {/* FOOTER */}
       <LandingFooter />
+      </div>
+      </MiniVortexTransition>
     </div>
   );
 }

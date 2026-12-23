@@ -9,7 +9,7 @@ import {
   GraduationCap, 
   ToggleLeft, 
   ToggleRight, 
-  Sparkles, 
+  Star as Sparkles, 
   Activity, 
   Zap, 
   Target, 
@@ -126,7 +126,7 @@ export default function Sidebar({ userStats = { xp: 0, lessons: 0, streak: 0 } }
             <div className="flex items-center gap-3">
               <Zap size={16} className={`text-${theme.primary}`} />
               <div>
-                <p className="text-[8px] font-black text-slate-900 uppercase tracking-widest group-hover:text-slate-700 transition-colors">Experiencia Acumulada</p>
+                <p className="text-[8px] font-black text-slate-900 uppercase tracking-widest group-hover:text-black transition-colors">Experiencia Acumulada</p>
                 <p className="text-sm font-black text-slate-900 tracking-tighter">{userStats.xp.toLocaleString()} <span className="text-[8px] text-slate-900 uppercase">XP</span></p>
               </div>
             </div>
@@ -141,7 +141,7 @@ export default function Sidebar({ userStats = { xp: 0, lessons: 0, streak: 0 } }
             <div className="flex items-center gap-3">
               <Flame size={16} className="text-rose-500" />
               <div>
-                <p className="text-[8px] font-black text-slate-900 uppercase tracking-widest group-hover:text-slate-700 transition-colors">Consistencia (Streak)</p>
+                <p className="text-[8px] font-black text-slate-900 uppercase tracking-widest group-hover:text-black transition-colors">Consistencia (Streak)</p>
                 <p className="text-sm font-black text-slate-900 tracking-tighter">{userStats.streak} <span className="text-[8px] text-slate-900 uppercase tracking-widest">Días Consecutivos</span></p>
               </div>
             </div>

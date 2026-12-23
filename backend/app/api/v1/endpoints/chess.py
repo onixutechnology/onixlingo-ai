@@ -1,4 +1,5 @@
 # backend/app/api/v1/endpoints/chess.py
+import asyncio
 import chess
 import random
 from fastapi import APIRouter, HTTPException, Depends
@@ -146,7 +147,7 @@ from app.database import get_db
 from sqlalchemy.orm import Session
 
 @router.post("/engine-move", response_model=ChessMoveResponse)
-def engine_move(
+async def engine_move(
     request: ChessMoveRequest,
     db: Session = Depends(get_db),
     current_user = Depends(get_current_active_user)
@@ -156,7 +157,7 @@ def engine_move(
         if board.is_game_over():
             return ChessMoveResponse(fen=board.fen(), game_over=True, result=board.result())
             
-        move = get_engine_move(board, request.difficulty)
+        move = await asyncio.to_thread(get_engine_move, board, request.difficulty)
         if move:
             board.push(move)
             game_over = board.is_game_over()

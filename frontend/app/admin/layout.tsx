@@ -2,10 +2,12 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter, usePathname } from 'next/navigation';
+import Cookies from 'js-cookie';
+import apiClient from '@/lib/apiClient';
 import { useAuthStore } from '@/store/useAuthStore';
 import { 
-  Users, ShieldCheck, Cog, Menu, Bell,
-  LayoutDashboard, CreditCard, BarChart3, Bot, BookOpen, Tag, Ticket, Megaphone, Share2, Sparkles, Wallet, ArrowLeft
+  Users, ShieldCheck, Cog, Menu, Bell, Loader2,
+  LayoutDashboard, CreditCard, BarChart3, Bot, BookOpen, Tag, Ticket, Megaphone, Share2, Star as Sparkles, Wallet, ArrowLeft
 } from 'lucide-react';
 
 const MODULES = [
@@ -28,7 +30,8 @@ const MODULES = [
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const { user, token } = useAuthStore();
+  const { user, updateUser } = useAuthStore();
+  const [authorized, setAuthorized] = useState(false);
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [notifications, setNotifications] = useState<any[]>([]);
@@ -37,31 +40,59 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const activeModule = pathname?.split('/').pop() || 'dashboard';
 
   useEffect(() => {
-    const fetchRealData = async () => {
+    let active = true;
+    const verifyAndLoad = async () => {
+      const cookieToken = Cookies.get('access_token');
+      if (!cookieToken) {
+        router.replace('/login');
+        return;
+      }
       try {
-        const API_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8022';
-        const res = await fetch(`${API_URL}/api/v1/admin/users`, {
-          headers: { Authorization: `Bearer ${token}` }
-        });
-        if (res.ok) {
-          const data = await res.json();
-          const recent = data.slice(-3).reverse().map((u: any) => ({
-            id: u.id,
-            title: `Nuevo Registro ${u.role === 'pro' || u.role === 'titanium' ? 'VIP' : ''}`,
-            desc: `${u.email} acaba de ingresar a OnixLingo.`,
-            time: 'Actividad Reciente',
-            iconType: u.role === 'pro' || u.role === 'titanium' ? 'vip' : 'user'
-          }));
-          setNotifications(recent);
+        const meRes = await apiClient.get('/users/me');
+        const me = meRes.data;
+        if (me?.role !== 'admin') {
+          router.replace('/dashboard');
+          return;
         }
-      } catch (err) {
-        console.error("Error al cargar data en header", err);
+        if (!active) return;
+        updateUser({
+          id: String(me.id),
+          username: me.username,
+          email: me.email,
+          role: me.role,
+          tier: me.membership?.tier,
+          chess_elo: me.chess_elo ?? 1200,
+          chess_tactical_elo: me.chess_tactical_elo ?? 800,
+        });
+        setAuthorized(true);
+
+        const usersRes = await apiClient.get('/admin/users');
+        const usersPayload = usersRes.data;
+        const usersList = Array.isArray(usersPayload) ? usersPayload : (usersPayload?.users || []);
+        const recent = usersList.slice(-3).reverse().map((u: any) => ({
+          id: u.id,
+          title: `Nuevo Registro ${u.tier === 'pro' || u.tier === 'titanium' || u.tier === 'executive' ? 'VIP' : ''}`,
+          desc: `${u.email || u.username} acaba de ingresar a OnixLingo.`,
+          time: 'Actividad Reciente',
+          iconType: u.tier === 'pro' || u.tier === 'titanium' || u.tier === 'executive' ? 'vip' : 'user'
+        }));
+        if (active) setNotifications(recent);
+      } catch {
+        router.replace('/login');
       }
     };
-    if (token) {
-      fetchRealData();
-    }
-  }, [token]);
+    verifyAndLoad();
+    return () => { active = false; };
+  }, [router, updateUser]);
+
+  if (!authorized) {
+    return (
+      <div className="flex flex-col items-center justify-center h-screen bg-slate-50 text-slate-800 gap-3 font-mono">
+        <Loader2 className="w-8 h-8 animate-spin text-indigo-600" />
+        <span className="text-xs uppercase tracking-widest font-bold">Verificando credenciales de administrador...</span>
+      </div>
+    );
+  }
 
   const userInitials = user?.username ? user.username.charAt(0).toUpperCase() : 'AD';
 
@@ -97,9 +128,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <div className="flex items-center gap-3 sm:gap-5">
               <button 
                 onClick={() => router.push('/dashboard')}
-                className="group flex items-center gap-2 px-4 py-2.5 bg-white/50 backdrop-blur-sm border border-[#1d4ed8] text-slate-700 hover:text-indigo-700 hover:border-[#1d4ed8] rounded-none text-xs font-black font-mono uppercase tracking-widest transition-all duration-300   hover:-translate-y-0.5 hover:-translate-x-0.5"
+                className="group flex items-center gap-2 px-4 py-2.5 bg-white/50 backdrop-blur-sm border border-[#1d4ed8] text-black hover:text-indigo-700 hover:border-[#1d4ed8] rounded-none text-xs font-black font-mono uppercase tracking-widest transition-all duration-300 hover:-translate-y-0.5 hover:-translate-x-0.5"
               >
-                <ArrowLeft size={14} className="shrink-0 group-hover:-translate-x-1 transition-transform " />
+                <ArrowLeft size={14} className="shrink-0 group-hover:-translate-x-1 transition-transform" />
                 <span className="hidden sm:inline">EXIT_HUB</span>
               </button>
               
@@ -107,7 +138,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <div className="relative">
                 <button 
                   onClick={() => { setShowNotifications(!showNotifications); setShowProfileMenu(false); }}
-                  className={`relative p-2.5 bg-white/50 backdrop-blur-sm border border-[#1d4ed8] rounded-none text-slate-500 hover:text-indigo-600   transition-all duration-300 hover:-translate-y-0.5 hover:-translate-x-0.5 ${showNotifications ? 'bg-white text-indigo-600  translate-y-0 translate-x-0' : ''}`}
+                  className={`relative p-2.5 bg-white/50 backdrop-blur-sm border border-[#1d4ed8] rounded-none text-black hover:text-indigo-600 transition-all duration-300 hover:-translate-y-0.5 hover:-translate-x-0.5 ${showNotifications ? 'bg-white text-indigo-600 translate-y-0 translate-x-0' : ''}`}
                 >
                   <Bell size={18} className="" />
                   {notifications.length > 0 && (
@@ -115,9 +146,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   )}
                 </button>
                 {showNotifications && (
-                  <div className="absolute top-[calc(100%+12px)] right-[-50px] sm:right-0 w-80 bg-white/90 backdrop-blur-2xl border border-[#1d4ed8]  rounded-none z-50 animate-in fade-in slide-in-from-top-4 duration-300">
+                  <div className="absolute top-[calc(100%+12px)] right-[-50px] sm:right-0 w-80 bg-white/90 backdrop-blur-2xl border border-[#1d4ed8] rounded-none z-50 animate-in fade-in slide-in-from-top-4 duration-300">
                     <div className="p-4 border-b border-[#1d4ed8] flex items-center justify-between bg-white/40">
-                      <h3 className="font-black font-mono text-[10px] tracking-widest uppercase text-slate-800 flex items-center gap-2"><Bell size={12} className="text-indigo-500"/> SYSTEM_ALERTS</h3>
+                      <h3 className="font-black font-mono text-[10px] tracking-widest uppercase text-black flex items-center gap-2"><Bell size={12} className="text-indigo-500"/> SYSTEM_ALERTS</h3>
                       <button className="text-[9px] font-black font-mono uppercase tracking-widest px-2 py-1 bg-indigo-50 text-indigo-600 rounded-none hover:bg-indigo-100 transition-colors border border-[#1d4ed8]">CLEAR_ALL</button>
                     </div>
                     <div className="max-h-72 overflow-y-auto">
@@ -131,9 +162,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                                 {notif.iconType === 'vip' ? <Sparkles size={14} /> : <Users size={14} />}
                               </div>
                               <div className="overflow-hidden">
-                                <p className="text-xs font-black font-mono tracking-wider uppercase text-slate-700 group-hover:text-indigo-600 transition-colors truncate">{notif.title}</p>
-                                <p className="text-[10px] font-mono text-slate-500 mt-0.5 leading-snug truncate">{notif.desc}</p>
-                                <span className="text-[9px] font-black font-mono text-slate-400 mt-1.5 block">{notif.time}</span>
+                                <p className="text-xs font-black font-mono tracking-wider uppercase text-black group-hover:text-indigo-600 transition-colors truncate">{notif.title}</p>
+                                <p className="text-[10px] font-mono text-slate-600 mt-0.5 leading-snug truncate">{notif.desc}</p>
+                                <span className="text-[9px] font-black font-mono text-slate-500 mt-1.5 block">{notif.time}</span>
                               </div>
                             </div>
                           </div>
@@ -148,27 +179,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <div className="relative">
                 <div 
                   onClick={() => { setShowProfileMenu(!showProfileMenu); setShowNotifications(false); }}
-                  className={`w-10 h-10 sm:w-11 sm:h-11 rounded-none bg-slate-900 border border-[#1d4ed8] text-emerald-400 flex items-center justify-center font-black font-mono text-sm  cursor-pointer shrink-0 transition-all active:scale-95 hover:-translate-y-0.5 hover:-translate-x-0.5  ${showProfileMenu ? ' border-[#1d4ed8]' : ''}`}
+                  className={`w-10 h-10 sm:w-11 sm:h-11 rounded-none bg-slate-900 border border-[#1d4ed8] text-emerald-400 flex items-center justify-center font-black font-mono text-sm cursor-pointer shrink-0 transition-all active:scale-95 hover:-translate-y-0.5 hover:-translate-x-0.5 ${showProfileMenu ? 'border-[#1d4ed8]' : ''}`}
                 >
                   {userInitials}
                 </div>
                 {showProfileMenu && (
-                  <div className="absolute top-[calc(100%+12px)] right-0 w-64 bg-white/90 backdrop-blur-2xl border border-[#1d4ed8]  rounded-none z-50 animate-in fade-in slide-in-from-top-4 duration-300">
+                  <div className="absolute top-[calc(100%+12px)] right-0 w-64 bg-white/90 backdrop-blur-2xl border border-[#1d4ed8] rounded-none z-50 animate-in fade-in slide-in-from-top-4 duration-300">
                     <div className="p-5 border-b border-[#1d4ed8] flex items-center gap-4 bg-white/40">
-                      <div className="w-10 h-10 rounded-none bg-slate-900 text-emerald-400 flex items-center justify-center font-black font-mono text-sm  shrink-0 border border-[#1d4ed8]">
+                      <div className="w-10 h-10 rounded-none bg-slate-900 text-emerald-400 flex items-center justify-center font-black font-mono text-sm shrink-0 border border-[#1d4ed8]">
                         {userInitials}
                       </div>
                       <div className="overflow-hidden">
-                        <p className="font-black font-mono text-xs uppercase tracking-widest text-slate-800 truncate">{user?.username ? user.username : 'ROOT_ADMIN'}</p>
-                        <p className="text-[10px] font-mono font-semibold text-slate-500 truncate">{user?.email || 'admin'}</p>
+                        <p className="font-black font-mono text-xs uppercase tracking-widest text-black truncate">{user?.username ? user.username : 'ROOT_ADMIN'}</p>
+                        <p className="text-[10px] font-mono font-semibold text-slate-600 truncate">{user?.email || 'admin'}</p>
                         <p className="text-[9px] font-black font-mono uppercase text-emerald-600 tracking-wider mt-1">{user?.role || 'LEVEL 5 CLEARANCE'}</p>
                       </div>
                     </div>
                     <div className="p-3 flex flex-col gap-1">
-                      <button onClick={() => router.push('/admin/settings')} className="w-full text-left px-4 py-2.5 text-[10px] uppercase tracking-widest text-slate-600 hover:bg-slate-100 hover:text-indigo-600 rounded-none transition-all font-black font-mono flex items-center gap-3">
+                      <button onClick={() => router.push('/admin/settings')} className="w-full text-left px-4 py-2.5 text-[10px] uppercase tracking-widest text-black hover:bg-slate-100 hover:text-indigo-600 rounded-none transition-all font-black font-mono flex items-center gap-3">
                         <Cog size={14} /> SYS_CONFIG
                       </button>
-                      <button onClick={() => router.push('/admin/security')} className="w-full text-left px-4 py-2.5 text-[10px] uppercase tracking-widest text-slate-600 hover:bg-slate-100 hover:text-indigo-600 rounded-none transition-all font-black font-mono flex items-center gap-3">
+                      <button onClick={() => router.push('/admin/security')} className="w-full text-left px-4 py-2.5 text-[10px] uppercase tracking-widest text-black hover:bg-slate-100 hover:text-indigo-600 rounded-none transition-all font-black font-mono flex items-center gap-3">
                         <ShieldCheck size={14} /> SECURITY_LOGS
                       </button>
                       <div className="h-px bg-white/50 my-1 mx-2"></div>
@@ -183,7 +214,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
 
           {/* Bottom bar with scrollable Module Tabs */}
-          <div className="px-3 sm:px-6 py-2 bg-white/20 border-t border-[#1d4ed8]">
+          <div className="px-3 sm:px-6 py-2 bg-white/40 border-t border-[#1d4ed8]">
             <nav className="flex items-center gap-2 overflow-x-auto py-1 scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
               <style jsx>{`
                 nav::-webkit-scrollbar {
@@ -197,13 +228,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   <button
                     key={mod.id}
                     onClick={() => router.push(`/admin/${mod.id}`)}
-                    className={`flex items-center gap-2 px-5 py-2.5 rounded-none transition-all duration-300 whitespace-nowrap text-[10px] uppercase tracking-widest font-black font-mono ${
+                    className={`flex items-center gap-2 px-5 py-2.5 rounded-none transition-all duration-300 whitespace-nowrap text-[11px] uppercase tracking-widest font-black font-mono ${
                       isActive 
-                        ? 'bg-white/60 text-indigo-700  border border-white transform -translate-y-0.5' 
-                        : 'text-slate-600 border border-transparent hover:bg-white/40 hover:text-slate-900  hover:border-[#1d4ed8] hover:-translate-y-0.5 hover:-translate-x-0.5 active:scale-95'
+                        ? 'bg-white text-black border-2 border-black shadow-[2px_2px_0px_0px_#000000] transform -translate-y-0.5' 
+                        : 'text-black border border-transparent hover:bg-white/80 hover:text-black hover:border-black hover:-translate-y-0.5 hover:-translate-x-0.5 active:scale-95'
                     }`}
                   >
-                    <Icon size={14} className={`shrink-0 transition-colors  ${isActive ? 'text-indigo-600' : 'text-slate-400'}`} />
+                    <Icon size={14} className={`shrink-0 transition-colors ${isActive ? 'text-indigo-600' : 'text-black'}`} />
                     {mod.label}
                   </button>
                 );

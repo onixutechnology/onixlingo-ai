@@ -1,5 +1,7 @@
 "use client";
 
+import { getAuthToken } from "@/lib/apiClient";
+
 import React, { useState, useEffect } from 'react';
 import { Tag, Loader2, Plus, Gift, KeySquare, CheckCircle2 } from 'lucide-react';
 
@@ -18,7 +20,7 @@ export default function Marketing() {
   const fetchStats = async () => {
     try {
       const res = await fetch(`${URL}/api/v1/admin/marketing-stats`, {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+        headers: { 'Authorization': `Bearer ${(getAuthToken() || '')}` }
       });
       if (res.ok) {
         setStats(await res.json());
@@ -47,7 +49,7 @@ export default function Marketing() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${(getAuthToken() || '')}`
         },
         body: JSON.stringify({ code })
       });
@@ -70,7 +72,7 @@ export default function Marketing() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${(getAuthToken() || '')}`
         },
         body: JSON.stringify({ code })
       });

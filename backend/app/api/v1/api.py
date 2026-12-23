@@ -9,13 +9,13 @@ from app.api.v1.endpoints import (
     billing,
     ai,
     speech,
-    analytics,
     avatar,
     exercises,
     admin,
     voclessons,
-    chess, # 🔥 NUEVO: Importamos el módulo chess
-    push # 🔥 NUEVO: Web Push Notifications
+    chess,
+    push,
+    b2b,
 )
 
 api_router = APIRouter()
@@ -40,9 +40,9 @@ api_router.include_router(billing.router, prefix="/billing", tags=["Billing"])
 api_router.include_router(ai.router, prefix="/ai", tags=["AI"])
 api_router.include_router(speech.router, prefix="/speech", tags=["Speech"])
 
-# 📊 Analíticas y Extras
-api_router.include_router(analytics.router, prefix="/analytics", tags=["Analytics"])
+# 📊 Extras
 api_router.include_router(avatar.router, prefix="/avatar", tags=["Avatar"])
+api_router.include_router(b2b.router, prefix="/b2b", tags=["B2B"])
 
 # 🛡️ PANEL DE ADMINISTRACIÓN (Acceso restringido)
 api_router.include_router(admin.router, prefix="/admin", tags=["Admin Dashboard"])

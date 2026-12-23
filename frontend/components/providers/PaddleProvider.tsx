@@ -8,8 +8,15 @@ export function PaddleProvider({ children }: { children: React.ReactNode }) {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Evitamos inicializar dos veces
+    // Evitamos inicializar dos veces o en el cascarón externo del simulador móvil
     if (paddleInfo) return;
+    const isOuterPwaShell =
+      typeof window !== 'undefined' &&
+      window.location.port === '2999' &&
+      window.innerWidth > 520 &&
+      window.self === window.top &&
+      !window.matchMedia('(display-mode: standalone)').matches;
+    if (isOuterPwaShell) return;
 
     const init = async () => {
       try {
@@ -43,7 +50,8 @@ export function PaddleProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
-    init();
+    const timer = window.setTimeout(init, 400);
+    return () => window.clearTimeout(timer);
   }, [paddleInfo]);
 
   // Si hay un error crítico (ej. AdBlocker bloqueando el script), podríamos mostrar una alerta sutil

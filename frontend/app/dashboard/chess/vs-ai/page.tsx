@@ -136,19 +136,9 @@ export default function ChessVsAIPage() {
     setIsLoading(true);
     setStatus('Cargando Apertura Magistral...');
     try {
-      const { token } = useAuthStore.getState();
-      const safeToken = token?.startsWith('Bearer ') ? token : `Bearer ${token}`;
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8021'}/api/v1/chess/ai-opening`, {
-        headers: { Authorization: safeToken }
-      });
-      if (res.ok) {
-        const data = await res.json();
-        setGame(new Chess(data.fen));
-        setOpeningName(data.name);
-      } else {
-        setGame(new Chess());
-        setOpeningName('Clásica');
-      }
+      const { data } = await apiClient.get('/chess/ai-opening');
+      setGame(new Chess(data.fen));
+      setOpeningName(data.name);
     } catch (e) {
       setGame(new Chess());
       setOpeningName('Clásica');
@@ -305,28 +295,28 @@ export default function ChessVsAIPage() {
             <div className="w-6 h-6 bg-[#3d200c] border border-[#502b16] flex items-center justify-center">
               <Swords size={14} className="text-[#ecd3b5]" />
             </div>
-            <h1 className="font-black text-[10px] tracking-[0.2em] uppercase text-slate-900">Onix Chess <span className="text-amber-400 font-bold">Cognitive Lab</span></h1>
+            <h1 className="font-black text-[13px] tracking-[0.2em] uppercase text-slate-900">Onix Chess <span className="text-amber-400 font-bold">Cognitive Lab</span></h1>
           </div>
         </div>
         
         <div className="flex items-center gap-6">
           <div className="hidden md:flex items-center gap-6 px-6 border-x border-[#3c1e0a]">
             <div className="text-center">
-              <p className="text-[8px] text-amber-200/50 font-black uppercase tracking-widest leading-none mb-1">Apertura Magistral</p>
-              <p className="text-[10px] font-black uppercase text-amber-400 truncate max-w-[200px]">{openingName}</p>
+              <p className="text-[11px] text-amber-200/50 font-black uppercase tracking-widest leading-none mb-1">Apertura Magistral</p>
+              <p className="text-[13px] font-black uppercase text-amber-400 truncate max-w-[200px]">{openingName}</p>
             </div>
             <div className="text-center border-l border-[#3c1e0a] pl-6">
-              <p className="text-[8px] text-amber-200/50 font-black uppercase tracking-widest leading-none mb-1">Status</p>
-              <p className={`text-[10px] font-black uppercase ${isLoading ? 'text-amber-400 animate-pulse' : 'text-slate-900'}`}>{status}</p>
+              <p className="text-[11px] text-amber-200/50 font-black uppercase tracking-widest leading-none mb-1">Status</p>
+              <p className={`text-[13px] font-black uppercase ${isLoading ? 'text-amber-400 animate-pulse' : 'text-slate-900'}`}>{status}</p>
             </div>
           </div>
-          <button onClick={resetGame} className="flex items-center gap-2 px-4 py-1.5 bg-[#ecd3b5] text-[#1e130c] text-[9px] font-black uppercase tracking-widest hover:bg-[#fbf8f0] transition-all active:scale-95 rounded-none">
+          <button onClick={resetGame} className="flex items-center gap-2 px-4 py-1.5 bg-[#ecd3b5] text-[#1e130c] text-xs font-black uppercase tracking-widest hover:bg-[#fbf8f0] transition-all active:scale-95 rounded-none">
             <RotateCcw size={12} /> New Game
           </button>
         </div>
       </nav>
 
-      <main className="flex-1 max-w-7xl mx-auto w-full p-6 flex flex-col lg:flex-row gap-8">
+      <main className="flex-1 max-w-[1860px] mx-auto w-full p-6 flex flex-col lg:flex-row gap-8">
         
         {/* Lado Izquierdo: El Tablero */}
         <div className="flex-1 flex flex-col items-center justify-center gap-6">
@@ -344,13 +334,13 @@ export default function ChessVsAIPage() {
                    <Target size={18} />
                 </div>
                 <div>
-                   <p className="text-[8px] text-amber-200/60 font-black uppercase tracking-widest">Nivel Ejecutivo</p>
+                   <p className="text-[11px] text-amber-200/60 font-black uppercase tracking-widest">Nivel Ejecutivo</p>
                    <div className="flex gap-2 mt-1">
                       {['principiante', 'manager', 'ceo', 'titanium'].map((lvl) => (
                         <button 
                           key={lvl}
                           onClick={() => setDifficulty(lvl)}
-                          className={`px-2 py-1 text-[8px] font-black uppercase tracking-widest transition-all rounded-none ${difficulty === lvl ? 'bg-[#ecd3b5] text-[#1e130c]' : 'bg-[#25140b] text-[#ecd3b5]/60 border border-[#3c1e0a] hover:bg-[#361d0f]'}`}
+                          className={`px-2 py-1 text-[11px] font-black uppercase tracking-widest transition-all rounded-none ${difficulty === lvl ? 'bg-[#ecd3b5] text-[#1e130c]' : 'bg-[#25140b] text-[#ecd3b5]/60 border border-[#3c1e0a] hover:bg-[#361d0f]'}`}
                         >
                           {lvl}
                         </button>
@@ -365,9 +355,9 @@ export default function ChessVsAIPage() {
                    <div className="h-1.5 w-24 bg-[#130a04] border border-[#3c1e0a] rounded-none overflow-hidden">
                       <div className={`h-full bg-[#ecd3b5] transition-all duration-500 ${difficulty === 'principiante' ? 'w-1/4' : difficulty === 'manager' ? 'w-2/4' : difficulty === 'ceo' ? 'w-3/4' : 'w-full !bg-purple-500'}`}></div>
                    </div>
-                   <span className="text-[9px] font-black text-amber-300 uppercase tracking-widest">{difficulty === 'principiante' ? 'Lvl 1' : difficulty === 'manager' ? 'Lvl 5' : difficulty === 'ceo' ? 'Lvl 10' : 'Lvl 5000'}</span>
+                   <span className="text-xs font-black text-amber-300 uppercase tracking-widest">{difficulty === 'principiante' ? 'Lvl 1' : difficulty === 'manager' ? 'Lvl 5' : difficulty === 'ceo' ? 'Lvl 10' : 'Lvl 5000'}</span>
                 </div>
-                <p className="text-[9px] text-amber-200/50 font-bold uppercase tracking-wider">
+                <p className="text-xs text-amber-200/50 font-bold uppercase tracking-wider">
                   Tu ELO Táctico: <span className="text-slate-900 font-black">{user?.chess_tactical_elo ?? 800}</span>
                 </p>
              </div>
@@ -382,9 +372,9 @@ export default function ChessVsAIPage() {
              <div className="p-4 border-b border-[#3c1e0a] bg-[#1a0d04] flex items-center justify-between text-[#ecd3b5]">
                 <div className="flex items-center gap-2">
                    <History size={16} className="text-amber-400" />
-                   <h3 className="text-[10px] font-black uppercase tracking-widest">Move History</h3>
+                   <h3 className="text-[13px] font-black uppercase tracking-widest">Move History</h3>
                 </div>
-                <span className="text-[10px] font-black text-amber-200/60">{Math.ceil(moveHistory.length / 2)} Rounds</span>
+                <span className="text-[13px] font-black text-amber-200/60">{Math.ceil(moveHistory.length / 2)} Rounds</span>
              </div>
              
              <div className="flex-1 overflow-y-auto p-4 custom-scrollbar bg-[#130a04]">
@@ -396,11 +386,11 @@ export default function ChessVsAIPage() {
                    }, []).map((pair, i) => (
                       <React.Fragment key={i}>
                          <div className="flex items-center gap-3 py-1.5 border-b border-[#3c1e0a]/30">
-                            <span className="text-[10px] font-black text-[#D4AF37]/60 w-4">{i + 1}.</span>
-                            <span className="text-[11px] font-black text-slate-900 uppercase tracking-tight">{pair[0]}</span>
+                            <span className="text-[13px] font-black text-[#D4AF37]/60 w-4">{i + 1}.</span>
+                            <span className="text-sm font-black text-slate-900 uppercase tracking-tight">{pair[0]}</span>
                          </div>
                          <div className="flex items-center gap-3 py-1.5 border-b border-[#3c1e0a]/30">
-                            {pair[1] && <span className="text-[11px] font-black text-[#ecd3b5]/80 uppercase tracking-tight">{pair[1]}</span>}
+                            {pair[1] && <span className="text-sm font-black text-[#ecd3b5]/80 uppercase tracking-tight">{pair[1]}</span>}
                          </div>
                       </React.Fragment>
                    ))}
@@ -414,12 +404,12 @@ export default function ChessVsAIPage() {
                  <Brain size={80} />
                </div>
                <div className="relative z-10">
-                 <h3 className="text-[10px] font-black uppercase tracking-[0.2em] mb-4 text-amber-400">Cognitive Analysis</h3>
+                 <h3 className="text-[13px] font-black uppercase tracking-[0.2em] mb-4 text-amber-400">Cognitive Analysis</h3>
                  <div className="space-y-4">
                     <div>
                        <div className="flex justify-between items-end mb-1">
-                          <p className="text-[9px] font-black uppercase tracking-widest text-amber-200/60">Tactical Accuracy</p>
-                          <p className="text-xs font-black text-[#ecd3b5]">{cognitiveMetrics.accuracy}%</p>
+                          <p className="text-xs font-black uppercase tracking-widest text-amber-200/60">Tactical Accuracy</p>
+                          <p className="text-[15px] font-black text-[#ecd3b5]">{cognitiveMetrics.accuracy}%</p>
                        </div>
                        <div className="h-1 bg-[#130a04] border border-[#3c1e0a] rounded-none overflow-hidden">
                           <div className="h-full bg-[#D4AF37]/100 transition-all duration-500" style={{ width: `${cognitiveMetrics.accuracy}%` }}></div>
@@ -427,8 +417,8 @@ export default function ChessVsAIPage() {
                     </div>
                     <div>
                        <div className="flex justify-between items-end mb-1">
-                          <p className="text-[9px] font-black uppercase tracking-widest text-amber-200/60">Position Control</p>
-                          <p className="text-xs font-black text-[#ecd3b5]">{cognitiveMetrics.control}%</p>
+                          <p className="text-xs font-black uppercase tracking-widest text-amber-200/60">Position Control</p>
+                          <p className="text-[15px] font-black text-[#ecd3b5]">{cognitiveMetrics.control}%</p>
                        </div>
                        <div className="h-1 bg-[#130a04] border border-[#3c1e0a] rounded-none overflow-hidden">
                           <div className="h-full bg-[#D4AF37]/20 transition-all duration-500" style={{ width: `${cognitiveMetrics.control}%` }}></div>
@@ -437,7 +427,7 @@ export default function ChessVsAIPage() {
                  </div>
                  <div className="mt-6 flex items-center gap-3 p-3 bg-[#130a04] border border-[#3c1e0a] rounded-none">
                     <Zap size={14} className="text-[#D4AF37] flex-shrink-0" />
-                    <p className="text-[9px] font-bold text-slate-300 leading-tight">Tu estilo de juego es <span className="text-[#ecd3b5] font-bold">{cognitiveMetrics.style}</span>. {cognitiveMetrics.desc}</p>
+                    <p className="text-xs font-bold text-black leading-tight">Tu estilo de juego es <span className="text-[#ecd3b5] font-bold">{cognitiveMetrics.style}</span>. {cognitiveMetrics.desc}</p>
                  </div>
               </div>
            </div>
@@ -464,17 +454,17 @@ export default function ChessVsAIPage() {
                 <Trophy size={32} />
               </div>
               <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tighter mb-2">¡Jaque Mate!</h2>
-              <p className="text-xs text-amber-200/60 font-bold uppercase tracking-widest mb-8">Ganador: <span className="text-slate-900">{winner}</span></p>
+              <p className="text-[15px] text-amber-200/60 font-bold uppercase tracking-widest mb-8">Ganador: <span className="text-slate-900">{winner}</span></p>
               <div className="space-y-3">
                 <button 
                   onClick={resetGame}
-                  className="w-full py-3 bg-[#ecd3b5] text-[#1e130c] font-black uppercase tracking-widest text-[10px] hover:bg-[#fbf8f0] transition-all rounded-none"
+                  className="w-full py-3 bg-[#ecd3b5] text-[#1e130c] font-black uppercase tracking-widest text-[13px] hover:bg-[#fbf8f0] transition-all rounded-none"
                 >
                   Nuevo Juego
                 </button>
                 <button 
                   onClick={() => router.back()}
-                  className="w-full py-3 border border-[#502b16] bg-[#361d0f] text-[#ecd3b5] font-black uppercase tracking-widest text-[10px] hover:bg-[#462614] transition-all rounded-none"
+                  className="w-full py-3 border border-[#502b16] bg-[#361d0f] text-[#ecd3b5] font-black uppercase tracking-widest text-[13px] hover:bg-[#462614] transition-all rounded-none"
                 >
                   Volver al Menú
                 </button>
@@ -499,7 +489,7 @@ export default function ChessVsAIPage() {
                 <Brain size={32} className="animate-pulse" />
               </div>
               <h2 className="text-xl font-black text-slate-900 uppercase tracking-tighter mb-2">Partida Detectada ♟️</h2>
-              <p className="text-xs text-slate-300 font-bold uppercase tracking-widest mb-8 leading-relaxed">
+              <p className="text-[15px] text-black font-bold uppercase tracking-widest mb-8 leading-relaxed">
                 Hemos encontrado una partida de ajedrez guardada con dificultad <span className="text-slate-900 font-black">{pendingDiff || 'manager'}</span>. ¿Quieres reanudar tu juego o comenzar uno nuevo?
               </p>
               <div className="space-y-3">
@@ -511,7 +501,7 @@ export default function ChessVsAIPage() {
                     if (pendingDiff) setDifficulty(pendingDiff);
                     setShowResumePrompt(false);
                   }}
-                  className="w-full py-3 bg-[#ecd3b5] text-[#1e130c] font-black uppercase tracking-widest text-[10px] hover:bg-[#fbf8f0] transition-all rounded-none"
+                  className="w-full py-3 bg-[#ecd3b5] text-[#1e130c] font-black uppercase tracking-widest text-[13px] hover:bg-[#fbf8f0] transition-all rounded-none"
                 >
                   Sí, Reanudar Partida
                 </button>
@@ -521,7 +511,7 @@ export default function ChessVsAIPage() {
                     resetGame();
                     setShowResumePrompt(false);
                   }}
-                  className="w-full py-3 border border-[#502b16] bg-[#361d0f] text-[#ecd3b5] font-black uppercase tracking-widest text-[10px] hover:bg-[#462614] transition-all rounded-none"
+                  className="w-full py-3 border border-[#502b16] bg-[#361d0f] text-[#ecd3b5] font-black uppercase tracking-widest text-[13px] hover:bg-[#462614] transition-all rounded-none"
                 >
                   No, Iniciar de Cero
                 </button>

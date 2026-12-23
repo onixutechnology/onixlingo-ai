@@ -1,5 +1,5 @@
 // src/services/chessPvPService.ts
-import apiClient from "@/lib/apiClient";
+import apiClient, { WS_ORIGIN } from "@/lib/apiClient";
 
 // ─── Types ───────────────────────────────────────────────
 
@@ -98,9 +98,7 @@ export class ChessSocketManager {
 
     /** Open the WebSocket connection. */
     connect(): void {
-        const wsBase =
-            process.env.NODE_ENV === 'production' ? 'wss://api.onixlingo.onixu.company/ws' : 'ws://127.0.0.1:8022/ws';
-        const url = `${wsBase}/chess/matches/${this.matchId}?token=${this.token}`;
+        const url = `${WS_ORIGIN}/ws/chess/matches/${this.matchId}?token=${encodeURIComponent(this.token)}`;
 
         this.ws = new WebSocket(url);
 

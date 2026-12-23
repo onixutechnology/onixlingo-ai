@@ -53,10 +53,10 @@ export default function WritingEvaluator({ stage, onComplete, isPro }: WritingEv
           </div>
           <div>
             <h2 className="text-xl font-bold text-slate-800">{stage.scenario || "Writing Task"}</h2>
-            <p className="text-sm text-slate-500">Evaluación Cognitiva Profesional</p>
+            <p className="text-sm text-black">Evaluación Cognitiva Profesional</p>
           </div>
         </div>
-        <div className="prose prose-slate max-w-none text-slate-700 whitespace-pre-wrap">
+        <div className="prose prose-slate max-w-none text-black whitespace-pre-wrap">
           {stage.question}
         </div>
         {stage.image_url && (
@@ -74,10 +74,10 @@ export default function WritingEvaluator({ stage, onComplete, isPro }: WritingEv
             onChange={(e) => setText(e.target.value)}
             disabled={isEvaluating}
             placeholder="Empieza a escribir tu respuesta aquí..."
-            className="w-full min-h-[250px] p-4 text-slate-700 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D4AF37] focus:border-transparent resize-y"
+            className="w-full min-h-[250px] p-4 text-black bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-[#D4AF37] focus:border-transparent resize-y"
           />
           <div className="flex justify-between items-center mt-4">
-            <span className="text-sm text-slate-500">{text.split(/\s+/).filter(w => w.length > 0).length} palabras</span>
+            <span className="text-sm text-black">{text.split(/\s+/).filter(w => w.length > 0).length} palabras</span>
             
             {error && <span className="text-red-500 text-sm font-medium">{error}</span>}
             
@@ -86,7 +86,7 @@ export default function WritingEvaluator({ stage, onComplete, isPro }: WritingEv
               disabled={isEvaluating || text.length < 5}
               className={`flex items-center gap-2 px-6 py-3 rounded-xl font-medium transition-all ${
                 isEvaluating 
-                  ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
+                  ? 'bg-slate-200 text-black cursor-not-allowed'
                   : 'bg-[#101828] text-white hover:bg-black shadow-lg hover:shadow-xl'
               }`}
             >
@@ -122,12 +122,12 @@ export default function WritingEvaluator({ stage, onComplete, isPro }: WritingEv
 
           {result.mistakes && result.mistakes.length > 0 && (
             <div className="mb-8">
-              <h4 className="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <h4 className="text-sm font-bold text-black uppercase tracking-wider mb-3 flex items-center gap-2">
                 <AlertTriangle size={16} className="text-amber-500" /> Áreas de Mejora
               </h4>
               <ul className="space-y-2">
                 {result.mistakes.map((m: string, i: number) => (
-                  <li key={i} className="flex gap-2 text-slate-600 bg-slate-50 p-3 rounded-lg">
+                  <li key={i} className="flex gap-2 text-black bg-slate-50 p-3 rounded-lg">
                     <span className="text-amber-500 mt-0.5">•</span>
                     <span>{m}</span>
                   </li>
@@ -137,7 +137,7 @@ export default function WritingEvaluator({ stage, onComplete, isPro }: WritingEv
           )}
 
           <div className="mb-8">
-            <h4 className="text-sm font-bold text-slate-700 uppercase tracking-wider mb-3">
+            <h4 className="text-sm font-bold text-black uppercase tracking-wider mb-3">
               Reescritura Profesional (Sugerencia)
             </h4>
             <div className="p-5 bg-gradient-to-br from-slate-50 to-white border border-slate-200 rounded-xl text-slate-800 italic shadow-sm">

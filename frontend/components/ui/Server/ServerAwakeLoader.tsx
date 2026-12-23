@@ -120,7 +120,7 @@ const ChessGame = () => {
             <span className="text-4xl">{PIECES[activePiece].icon}</span>
             <div className="text-left flex-1">
                 <p className="font-bold text-slate-900 text-sm">Mueve el {PIECES[activePiece].name}</p>
-                <p className="text-[10px] text-slate-600 leading-tight">{PIECES[activePiece].hint}</p>
+                <p className="text-[10px] text-black leading-tight">{PIECES[activePiece].hint}</p>
             </div>
             <div className="bg-indigo-100 text-indigo-700 px-3 py-1 rounded-none font-bold text-sm flex items-center gap-1">
                 <Trophy size={14} /> {score}
@@ -178,7 +178,7 @@ export const ServerAwakeLoader = () => {
                 <Brain className="text-[#D4AF37]" size={24} />
                 Entrenando Mente...
             </h3>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-black mt-1">
                 El servidor está despertando. ¡Aprovecha para practicar!
             </p>
         </div>
@@ -188,7 +188,7 @@ export const ServerAwakeLoader = () => {
 
         {/* Barra de Progreso Inferior */}
         <div className="mt-8 pt-4 border-t border-slate-200">
-          <div className="flex justify-between text-[10px] uppercase font-bold text-slate-500 mb-2">
+          <div className="flex justify-between text-[10px] uppercase font-bold text-black mb-2">
             <span className="flex items-center gap-1"><Server size={10} /> Conectando Servidor</span>
             <span>{Math.round(progress)}%</span>
           </div>
@@ -211,7 +211,7 @@ export const ServerAwakeLoader = () => {
             />
           </div>
           
-          <p className="text-[9px] text-slate-300 mt-2 text-center">
+          <p className="text-[9px] text-black mt-2 text-center">
             Esto puede tomar hasta 50 segundos en conexión fría.
           </p>
         </div>

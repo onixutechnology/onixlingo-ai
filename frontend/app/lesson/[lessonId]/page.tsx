@@ -1,5 +1,5 @@
 'use client';
-
+import AnimatedMeshBackground from '@/components/AnimatedMeshBackground';
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
@@ -9,7 +9,7 @@ import {
   Trophy, Lightbulb, Settings, Download, Share2, Eye, EyeOff, BarChart3,
   MessageSquare, Mic, MicOff, Pause, SkipForward, HelpCircle, MapPin, Filter,
   TrendingUp, Star, Heart, Lock, Unlock, Copy, ChevronDown, ChevronUp, Menu,
-  Radio, Grid, List, Search, Calendar, Users, Repeat2, RotateCw, ChevronRight, Sparkles
+  Radio, Grid, List, Search, Calendar, Users, Repeat2, RotateCw, ChevronRight, Star as Sparkles
 } from 'lucide-react';
 
 import Avatar3D from '@/components/avatar/Avatar3D';
@@ -19,12 +19,11 @@ import SpeakingEvaluator from '@/components/lesson/SpeakingEvaluator';
 import { useAvatarStore } from '@/store/avatarStore';
 import { useUIStore } from '@/store/uiStore';
 import { useSearchParams } from 'next/navigation';
-import apiClient from '@/lib/apiClient';
+import apiClient, { API_ORIGIN } from '@/lib/apiClient';
 import confetti from 'canvas-confetti';
+import MiniVortexTransition from '@/components/MiniVortexTransition';
 
-const API_URL = process.env.NODE_ENV === 'production' 
-  ? 'https://api.onixlingo.onixu.company' 
-  : 'http://127.0.0.1:8021';
+const API_URL = API_ORIGIN;
 
 
 // ============================================================================
@@ -338,31 +337,35 @@ export default function LessonRunnerEngine() {
     const speechLang = langOverride || activeLanguage;
 
     try {
-      // Intentar reproducir voz ultra-realista mediante el backend
-      const baseUrl = apiClient.defaults.baseURL || 'http://localhost:5000';
-      let audioUrl = `${baseUrl}/ai/tts?text=${encodeURIComponent(text)}&lang=${speechLang}`;
-      if (translateTo) {
-        audioUrl += `&translate_to=${translateTo}`;
-      }
-      
-      const audio = new Audio(audioUrl);
-      audio.playbackRate = playbackSpeed;
-      audio.onplay = () => setSpeaking(true);
-      audio.onended = () => setSpeaking(false);
-      
-      audio.onerror = (e) => {
-        console.warn("⚠️ Google Cloud TTS no disponible o credencial inactiva. Usando sintetizador local:", e);
-        setSpeaking(false);
-        fallbackSpeakText(text, rate, speechLang === 'es' ? 'es-ES' : undefined);
-      };
-      
-      audio.play().catch(err => {
-        console.warn("⚠️ Reproducción automática bloqueada por el navegador. Usando sintetizador local:", err);
-        fallbackSpeakText(text, rate, speechLang === 'es' ? 'es-ES' : undefined);
-      });
-      
-    } catch (err) {
-      console.warn("⚠️ Error al inicializar audio premium. Usando sintetizador local:", err);
+      const ttsParams: Record<string, string> = { text, lang: speechLang };
+      if (translateTo) ttsParams.translate_to = translateTo;
+
+      apiClient
+        .get('/ai/tts', { params: ttsParams, responseType: 'blob' })
+        .then((res) => {
+          const objectUrl = URL.createObjectURL(res.data);
+          const audio = new Audio(objectUrl);
+          audio.playbackRate = playbackSpeed;
+          audio.onplay = () => setSpeaking(true);
+          audio.onended = () => {
+            setSpeaking(false);
+            URL.revokeObjectURL(objectUrl);
+          };
+          audio.onerror = () => {
+            setSpeaking(false);
+            URL.revokeObjectURL(objectUrl);
+            fallbackSpeakText(text, rate, speechLang === 'es' ? 'es-ES' : undefined);
+          };
+          audio.play().catch(() => {
+            URL.revokeObjectURL(objectUrl);
+            fallbackSpeakText(text, rate, speechLang === 'es' ? 'es-ES' : undefined);
+          });
+        })
+        .catch(() => {
+          setSpeaking(false);
+          fallbackSpeakText(text, rate, speechLang === 'es' ? 'es-ES' : undefined);
+        });
+    } catch {
       fallbackSpeakText(text, rate, speechLang === 'es' ? 'es-ES' : undefined);
     }
   }, [soundEnabled, playbackSpeed, activeLanguage, setSpeaking, fallbackSpeakText]);
@@ -1780,10 +1783,11 @@ export default function LessonRunnerEngine() {
   if (userTier === 'free' && energy < 38) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900 p-6 relative overflow-hidden font-sans">
+      <AnimatedMeshBackground className="absolute inset-0 z-[0] opacity-30 mix-blend-screen" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-teal-500/20 via-transparent to-transparent"></div>
         <div className="absolute top-0 left-0 w-full h-[1px] bg-[#D4AF37]/20"></div>
         
-        <div className="bg-slate-50/80 border border-slate-800 p-10 max-w-md w-full shadow-2xl rounded-none text-center relative z-10 backdrop-blur-md">
+        <div className="bg-slate-50/80 border border-slate-800 p-6 md:p-10 max-w-md w-full shadow-2xl rounded-none text-center relative z-10 backdrop-blur-md">
           <div className="w-16 h-16 bg-[#D4AF37]/20/10 border border-teal-500/30 text-teal-400 flex items-center justify-center mx-auto mb-6">
             <Zap size={32} className="animate-pulse" />
           </div>
@@ -1826,7 +1830,7 @@ export default function LessonRunnerEngine() {
   );
 
   if (error) return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-10 bg-white">
+    <div className="min-h-screen flex flex-col items-center justify-center p-6 md:p-10 bg-white">
       <AlertTriangle size={48} className="text-[#D4AF37] mb-4" />
       <h2 className="text-xl font-bold text-slate-900 mb-2">Error de Conexión</h2>
       <p className="text-slate-600 mb-4 text-center">{error}</p>
@@ -1859,7 +1863,7 @@ export default function LessonRunnerEngine() {
 
   const currentStage = lesson?.stages[currentStageIndex];
   if (!currentStage) return (
-    <div className="min-h-screen flex flex-col items-center justify-center p-10 bg-white text-slate-900">
+    <div className="min-h-screen flex flex-col items-center justify-center p-6 md:p-10 bg-white text-slate-900">
       <AlertTriangle size={48} className="text-[#D4AF37] mb-4" />
       <h2 className="text-xl font-bold text-slate-900 mb-2">La lección está vacía</h2>
       <p className="text-slate-600 mb-4 text-center">No se encontraron etapas (stages) para esta lección o el backend devolvió datos incompletos.</p>
@@ -1877,6 +1881,7 @@ export default function LessonRunnerEngine() {
   // ============================================================================
 
   return (
+    <MiniVortexTransition>
     <div className={`min-h-screen flex flex-col transition-colors duration-500 bg-white text-slate-900`} style={{ fontSize: `${fontSize}px` }}>
 
       {/* HEADER */}
@@ -2052,7 +2057,7 @@ export default function LessonRunnerEngine() {
               <div className="absolute inset-0"><Avatar3D /></div>
             </div>
             <div className="flex flex-col justify-center">
-              <div className="p-8 rounded-none border bg-white border-slate-200 shadow-none">
+              <div className="p-4 md:p-8 rounded-none border bg-white border-slate-200 shadow-none">
                 <div className="flex items-center gap-2 mb-4">
                    <Zap size={14} className="text-[#D4AF37]" />
                    <h2 className={`text-xs font-black uppercase tracking-[0.3em] font-serif italic ${isPro ? 'text-teal-700' : 'text-slate-900'}`}>{currentStage.title}</h2>
@@ -2090,7 +2095,7 @@ export default function LessonRunnerEngine() {
         {/* MODO: PAIRING DRILL */}
         {currentStage.type === 'pairing_drill' && (
           <div className="max-w-2xl w-full flex flex-col justify-center animate-in zoom-in-95 relative z-10">
-            <div className="p-8 rounded-none border bg-white border-slate-200 shadow-none">
+            <div className="p-4 md:p-8 rounded-none border bg-white border-slate-200 shadow-none">
               <div className="flex items-center gap-2 mb-6 border-b border-slate-200 pb-4">
                  <Zap size={14} className="text-[#D4AF37]" />
                  <h2 className={`text-xs font-black uppercase tracking-[0.3em] font-serif italic ${isPro ? 'text-teal-700' : 'text-slate-900'}`}>{currentStage.title || "Vocabulario Clé"}</h2>
@@ -2177,7 +2182,7 @@ export default function LessonRunnerEngine() {
         {/* MODO 2: QUIZ */}
         {['quiz', 'gamified_quiz', 'quiz_choice', 'fill_input', 'listening_match'].includes(currentStage.type) && currentStage.questions && (
           <div className="max-w-2xl w-full flex flex-col justify-center animate-in zoom-in-95 relative z-10">
-            <div className="p-8 rounded-none border bg-white border-slate-200 shadow-none">
+            <div className="p-4 md:p-8 rounded-none border bg-white border-slate-200 shadow-none">
               <div className="flex justify-between items-center mb-8 border-b border-slate-200 pb-4">
                 <span className="text-[9px] font-black uppercase tracking-[0.4em] text-slate-500">
                   MOD {currentQuestionIndex + 1} / {currentStage.questions.length}
@@ -2354,5 +2359,6 @@ export default function LessonRunnerEngine() {
 
       </main>
     </div>
+    </MiniVortexTransition>
   );
 }

@@ -74,7 +74,7 @@ export default function PwaInstallPrompt() {
       </div>
       <div className="flex-1 text-left">
         <h4 className="font-bold text-sm text-slate-900 tracking-tight">¡Lleva OnixLingo contigo!</h4>
-        <p className="text-[11px] text-slate-600 mt-0.5 leading-snug">Instala la app y úsala directo desde tu inicio.</p>
+        <p className="text-[11px] text-black mt-0.5 leading-snug">Instala la app y úsala directo desde tu inicio.</p>
       </div>
       <div className="flex gap-1.5 shrink-0 items-center">
         <button 
@@ -85,7 +85,7 @@ export default function PwaInstallPrompt() {
         </button>
         <button 
           onClick={() => setShowPrompt(false)}
-          className="hover:bg-white p-1.5 rounded-none text-slate-600 hover:text-gray-600 transition-colors active:scale-95"
+          className="hover:bg-white p-1.5 rounded-none text-black hover:text-black transition-colors active:scale-95"
           aria-label="Cerrar"
         >
           <X size={16} strokeWidth={2.5} />

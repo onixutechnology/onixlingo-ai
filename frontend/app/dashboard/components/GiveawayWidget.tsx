@@ -30,9 +30,9 @@ export const GiveawayWidget = ({ premiumCount }: GiveawayWidgetProps) => {
   };
 
   return (
-    <div className="bg-white border border-sky-200 p-5 rounded-none shadow-[0_10px_40px_rgba(14,165,233,0.08)] flex flex-col justify-between relative overflow-hidden group animate-fade-in-up opacity-0 [animation-delay:200ms]">
+    <div className="bg-gradient-to-br from-white via-white to-sky-50/50 border border-sky-200/60 shadow-[inset_0_2px_4px_rgba(255,255,255,1),inset_0_-2px_4px_rgba(14,165,233,0.05),0_10px_40px_rgba(14,165,233,0.08)] p-5 rounded-none shadow-[0_10px_40px_rgba(14,165,233,0.08)] flex flex-col justify-between relative overflow-hidden group animate-fade-in-up opacity-0 [animation-delay:200ms]">
       <div>
-        <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-[0.15em] text-slate-900 mb-2">
+        <div className="flex justify-between items-center text-xs font-black uppercase tracking-[0.15em] text-slate-900 mb-2">
           <span className="flex items-center gap-1.5"><Zap size={12} className="text-[#D4AF37] animate-pulse" /> Sorteos por Suscriptores Premium</span>
           <span className="text-[#D4AF37] font-black text-xs">{premiumCount.toLocaleString()} / 1500 Premium</span>
         </div>
@@ -60,15 +60,15 @@ export const GiveawayWidget = ({ premiumCount }: GiveawayWidgetProps) => {
                   ? 'border-[#D4AF37]/30 bg-[#D4AF37]/10/30 text-[#D4AF37]'
                   : active
                     ? 'border-[#D4AF37]/30 bg-[#D4AF37]/10/20 text-[#D4AF37] animate-pulse'
-                    : 'border-sky-100 bg-sky-50/50 text-sky-500'
+                    : 'border-sky-100 bg-sky-50/50 text-blue-900'
                 }
               `}
             >
-              <div className="text-[9px] font-black leading-none mb-1">{item.text}</div>
+              <div className="text-xs font-black leading-none mb-1">{item.text}</div>
               <div className="flex justify-center text-[12px] mb-1">
-                {renderIcon(item.icon, unlocked || active ? "text-[#D4AF37]" : "", !unlocked && !active ? "text-sky-500" : "")}
+                {renderIcon(item.icon, unlocked || active ? "text-[#D4AF37]" : "", !unlocked && !active ? "text-blue-900" : "")}
               </div>
-              <div className="absolute inset-0 bg-sky-500/95 text-white p-1 text-[7px] font-black uppercase flex flex-col justify-center items-center opacity-0 group-hover/item:opacity-100 transition-opacity duration-150 rounded-none z-30">
+              <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-white via-sky-50 to-sky-1000/95 text-white p-1 text-[10px] font-black uppercase flex flex-col justify-center items-center opacity-0 group-hover/item:opacity-100 transition-opacity duration-150 rounded-none z-30">
                 <span className="text-center">{item.prize}</span>
                 <span className="text-[5px] text-amber-300 mt-0.5 uppercase tracking-widest font-black">
                   {unlocked ? '¡Sorteado!' : active ? 'Siguiente' : 'Bloqueado'}
@@ -79,10 +79,10 @@ export const GiveawayWidget = ({ premiumCount }: GiveawayWidgetProps) => {
         })}
       </div>
 
-      <div className="bg-sky-50 border border-sky-100 p-2.5 rounded-none flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div className="bg-gradient-to-b from-sky-50 to-sky-100 border border-sky-200 shadow-[inset_0_1px_2px_rgba(255,255,255,0.8),inset_0_-1px_1px_rgba(0,0,0,0.05)] p-2.5 rounded-none flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center justify-between sm:justify-start gap-4 w-full sm:w-auto">
-          <span className="text-[8px] font-black text-sky-600 uppercase tracking-widest leading-none">Estatus de Sorteo</span>
-          <span className="text-[8px] font-black text-[#D4AF37] uppercase tracking-widest leading-none">
+          <span className="text-[11px] font-black text-blue-900 uppercase tracking-widest leading-none">Estatus de Sorteo</span>
+          <span className="text-[11px] font-black text-[#D4AF37] uppercase tracking-widest leading-none">
             {(() => {
               const limits = prizes.map(p => p.limit);
               const nextLimit = limits.find(lim => premiumCount < lim) || 1500;
@@ -92,7 +92,7 @@ export const GiveawayWidget = ({ premiumCount }: GiveawayWidgetProps) => {
             })()}
           </span>
         </div>
-        <Link href="/legal/terms" className="text-[8px] font-black text-[#D4AF37] hover:text-teal-700 uppercase tracking-widest leading-none underline text-right">
+        <Link href="/legal/terms" className="text-[11px] font-black text-[#D4AF37] hover:text-teal-700 uppercase tracking-widest leading-none underline text-right">
           Términos y Condiciones
         </Link>
       </div>

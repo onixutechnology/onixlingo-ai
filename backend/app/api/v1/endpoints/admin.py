@@ -32,9 +32,11 @@ def get_all_users(
             "username": u.username,
             "email": u.email,
             "role": u.role,
+            "is_active": u.is_active,
             "is_pro": u.is_pro,
             "tier": u.tier,
-            "valid_until": u.valid_until
+            "valid_until": u.valid_until,
+            "created_at": u.created_at.isoformat() if u.created_at else None
         })
     return {"users": user_list, "total": len(user_list)}
 
@@ -294,9 +296,9 @@ class AIConfigUpdate(BaseModel):
 def get_ai_configs(db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
     configs = db.query(models.AIConfiguration).all()
     if not configs:
-        default_en = models.AIConfiguration(engine_name="english_tutor", system_prompt="You are an expert English tutor for Spanish speakers. Correct their grammar and spelling warmly.", temperature="0.7", model_version="gpt-4o-mini")
-        default_fr = models.AIConfiguration(engine_name="french_tutor", system_prompt="Tu es un professeur de français expert pour les hispanophones. Corrige chaleureusement leur grammaire et leur orthographe.", temperature="0.7", model_version="gpt-4o-mini")
-        default_zh = models.AIConfiguration(engine_name="chinese_tutor", system_prompt="You are an expert Mandarin Chinese tutor. Help the student learn characters, pinyin, and tones warmly.", temperature="0.7", model_version="gpt-4o-mini")
+        default_en = models.AIConfiguration(engine_name="english_tutor", system_prompt="You are an expert English tutor for Spanish speakers. Correct their grammar and spelling warmly.", temperature="0.7", model_version="gemini-2.5-flash")
+        default_fr = models.AIConfiguration(engine_name="french_tutor", system_prompt="Tu es un professeur de français expert pour les hispanophones. Corrige chaleureusement leur grammaire et leur orthographe.", temperature="0.7", model_version="gemini-2.5-flash")
+        default_zh = models.AIConfiguration(engine_name="chinese_tutor", system_prompt="You are an expert Mandarin Chinese tutor. Help the student learn characters, pinyin, and tones warmly.", temperature="0.7", model_version="gemini-2.5-flash")
         db.add_all([default_en, default_fr, default_zh])
         db.commit()
         configs = db.query(models.AIConfiguration).all()
@@ -357,10 +359,19 @@ def get_lessons_list(current_admin: models.User = Depends(get_current_admin_user
                 result[lang] = files
     return result
 
+def _resolve_admin_lesson_path(lang: str, lesson_id: str) -> Path:
+    import re
+    if lang not in {"en", "fr", "zh"} or not re.match(r"^[A-Za-z0-9_.-]+\.json$", lesson_id):
+        raise HTTPException(status_code=400, detail="Parámetros de archivo inválidos")
+    base_path = (Path(__file__).resolve().parents[4] / "app" / "data" / "lessons").resolve()
+    file_path = (base_path / lang / lesson_id).resolve()
+    if not file_path.is_relative_to(base_path):
+        raise HTTPException(status_code=400, detail="Ruta de archivo no permitida")
+    return file_path
+
 @router.get("/lessons-list/{lang}/{lesson_id}")
 def get_lesson_file(lang: str, lesson_id: str, current_admin: models.User = Depends(get_current_admin_user)):
-    base_path = Path(__file__).resolve().parents[4] / "app" / "data" / "lessons"
-    file_path = base_path / lang / lesson_id
+    file_path = _resolve_admin_lesson_path(lang, lesson_id)
     if not file_path.exists():
         raise HTTPException(status_code=404, detail="Lección no encontrada")
     import json
@@ -372,8 +383,7 @@ class LessonUpdate(BaseModel):
 
 @router.post("/lessons-list/{lang}/{lesson_id}")
 def update_lesson_file(lang: str, lesson_id: str, payload: LessonUpdate, current_admin: models.User = Depends(get_current_admin_user)):
-    base_path = Path(__file__).resolve().parents[4] / "app" / "data" / "lessons"
-    file_path = base_path / lang / lesson_id
+    file_path = _resolve_admin_lesson_path(lang, lesson_id)
     import json
     file_path.parent.mkdir(parents=True, exist_ok=True)
     with open(file_path, "w", encoding="utf-8") as f:
@@ -947,11 +957,6 @@ class BlogPostCreate(BaseModel):
     status: str
     author: str = "OnixLingo Team"
 
-@router.get("/users")
-def get_users(db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
-    users = db.query(models.User).order_by(models.User.id.desc()).limit(100).all()
-    return [{"id": str(u.id), "username": u.username, "email": u.email, "role": u.role, "status": "active" if u.is_active else "suspended", "joined_at": u.created_at.isoformat()} for u in users]
-
 @router.post("/users/{user_id}/ban")
 def ban_user(user_id: int, db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
     user = db.query(models.User).filter(models.User.id == user_id).first()
@@ -1242,205 +1247,6 @@ def get_analytics_detailed(
         "total_users": total_users
     }
 
-# --- MEGAPARCHE 2 ---
-
-class AIConfigUpdate(BaseModel):
-    system_prompt: str
-    temperature: str
-    model_version: str
-
-@router.get("/ai-configs")
-def get_ai_configs(db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
-    configs = db.query(models.AIConfiguration).all()
-    if not configs:
-        gemini = models.AIConfiguration(engine_name="gemini", system_prompt="Eres OnixLingo, un profesor estricto pero amable...", temperature="0.7", model_version="gemini-1.5-flash")
-        chatgpt = models.AIConfiguration(engine_name="chatgpt", system_prompt="Eres un corrector gramatical...", temperature="0.3", model_version="gpt-4o")
-        db.add_all([gemini, chatgpt])
-        db.commit()
-        configs = [gemini, chatgpt]
-    
-    return [{"engine_name": c.engine_name, "system_prompt": c.system_prompt, "temperature": c.temperature, "model_version": c.model_version} for c in configs]
-
-@router.post("/ai-configs/{engine}")
-def update_ai_config(engine: str, payload: AIConfigUpdate, db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
-    config = db.query(models.AIConfiguration).filter(models.AIConfiguration.engine_name == engine).first()
-    if not config:
-        config = models.AIConfiguration(engine_name=engine)
-        db.add(config)
-    config.system_prompt = payload.system_prompt
-    config.temperature = payload.temperature
-    config.model_version = payload.model_version
-    db.commit()
-    return {"status": "success"}
-
-class GlobalSettingUpdate(BaseModel):
-    key: str
-    value: str
-
-@router.get("/global-settings")
-def get_global_settings(db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
-    settings = db.query(models.GlobalSetting).all()
-    if not settings:
-        s1 = models.GlobalSetting(key="maintenance_mode", value="false", description="Activar modo mantenimiento")
-        s2 = models.GlobalSetting(key="registration_open", value="true", description="Permitir nuevos registros")
-        db.add_all([s1, s2])
-        db.commit()
-        settings = [s1, s2]
-    return [{"id": s.id, "key": s.key, "value": s.value, "description": s.description} for s in settings]
-
-@router.post("/global-settings")
-def update_global_setting(payload: GlobalSettingUpdate, db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
-    setting = db.query(models.GlobalSetting).filter(models.GlobalSetting.key == payload.key).first()
-    if not setting:
-        setting = models.GlobalSetting(key=payload.key, value=payload.value)
-        db.add(setting)
-    else:
-        setting.value = payload.value
-    db.commit()
-    return {"status": "success"}
-
-@router.get("/analytics")
-def get_analytics(db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
-    total_users = db.query(models.User).count()
-    total_ai_practice = db.query(models.AIPracticeLog).count()
-    total_exams = db.query(models.ExamAttempt).count()
-    total_chess_matches = db.query(models.ChessMatch).count()
-    
-    return {
-        "total_users": total_users,
-        "ai_practice_sessions": total_ai_practice,
-        "exams_taken": total_exams,
-        "chess_matches_played": total_chess_matches,
-        "active_now": 42 
-    }
-
-@router.get("/subscriptions")
-def get_subscriptions(db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
-    subs = db.query(models.User).filter(models.User.is_pro == True).order_by(models.User.valid_until.desc()).all()
-    return [{
-        "id": s.id, 
-        "username": s.username, 
-        "email": s.email, 
-        "tier": s.tier, 
-        "valid_until": s.valid_until.isoformat() if s.valid_until else None
-    } for s in subs]
-
-class BetaCodeCreate(BaseModel):
-    code: str
-
-@router.get("/beta-codes")
-def get_beta_codes(db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
-    codes = db.query(models.BetaCode).order_by(models.BetaCode.id.desc()).all()
-    return [{"id": b.id, "code": b.code, "is_used": b.is_used, "used_by": b.used_by_email, "used_at": b.used_at.isoformat() if b.used_at else None} for b in codes]
-
-@router.post("/beta-codes")
-def create_beta_code(payload: BetaCodeCreate, db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
-    new_code = models.BetaCode(code=payload.code.upper(), is_used=False)
-    db.add(new_code)
-    db.commit()
-    return {"status": "success", "code": new_code.code}
-
-@router.delete("/beta-codes/{code_id}")
-def delete_beta_code(code_id: int, db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
-    bc = db.query(models.BetaCode).filter(models.BetaCode.id == code_id).first()
-    if bc:
-        db.delete(bc)
-        db.commit()
-    return {"status": "success"}
-
-# --- MEGAPARCHE 3: Finanzas, Afiliados, Promos (100% REAL, ZERO MOCKS) ---
-
-@router.get("/finances")
-def get_finances(db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
-    active_pro = db.query(models.User).filter(models.User.tier != "free", models.User.is_active == True).count()
-    mrr = active_pro * 15 # Estimado $15 promedio
-    
-    transactions_db = db.query(models.Transaction).order_by(models.Transaction.id.desc()).limit(20).all()
-    transactions = []
-    for tx in transactions_db:
-        transactions.append({
-            "id": f"TXN-{tx.id}",
-            "amount": f"${tx.amount}",
-            "status": tx.status,
-            "date": tx.created_at.strftime("%Y-%m-%d") if tx.created_at else "N/A"
-        })
-
-    return {
-        "mrr": mrr,
-        "active_subscriptions": active_pro,
-        "churn_rate": 0,
-        "transactions": transactions
-    }
-
-@router.get("/affiliates")
-def get_affiliates(db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
-    referrals = db.query(models.Referral).order_by(models.Referral.id.desc()).all()
-    total_revenue = len(referrals) * 15
-    active_affiliates = db.query(models.User).filter(models.User.referral_code != None).count()
-    
-    return {
-        "total_revenue": total_revenue,
-        "active_affiliates": active_affiliates,
-        "top_affiliates": [
-            {
-                "id": ref.referrer_id,
-                "username": ref.referrer.username if ref.referrer else "Desconocido",
-                "referrals": 1,
-                "status": ref.status
-            } for ref in referrals
-        ]
-    }
-
-@router.post("/affiliates/{user_id}/reward")
-def reward_affiliate(user_id: int, db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
-    user = db.query(models.User).filter(models.User.id == user_id).first()
-    if not user:
-        raise HTTPException(status_code=404, detail="Usuario no encontrado")
-    
-    from datetime import datetime, timedelta
-    if not user.valid_until or user.valid_until < datetime.now():
-        user.valid_until = datetime.now() + timedelta(days=7)
-    else:
-        user.valid_until = user.valid_until + timedelta(days=7)
-    
-    user.tier = "executive"
-    user.is_pro = True
-    
-    refs = db.query(models.Referral).filter(models.Referral.referrer_id == user_id, models.Referral.status == "pending").all()
-    for ref in refs:
-        ref.status = "rewarded"
-        
-    db.commit()
-    return {"status": "success", "message": "Recompensa enviada al afiliado"}
-
-class PromoCreate(BaseModel):
-    code: str
-    discount: int
-    expires_in_days: int
-
-@router.get("/promo-codes")
-def get_promo_codes(db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
-    promos = db.query(models.PromoCoupon).order_by(models.PromoCoupon.id.desc()).all()
-    return [{"id": p.id, "code": p.code, "is_used": p.is_used, "used_at": p.used_at.isoformat() if p.used_at else None} for p in promos]
-
-@router.post("/promo-codes")
-def create_promo_code(payload: PromoCreate, db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
-    new_promo = models.PromoCoupon(
-        code=payload.code.upper(),
-        is_used=False
-    )
-    db.add(new_promo)
-    db.commit()
-    return {"status": "success", "code": new_promo.code}
-
-@router.delete("/promo-codes/{code_id}")
-def delete_promo_code(code_id: int, db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
-    promo = db.query(models.PromoCoupon).filter(models.PromoCoupon.id == code_id).first()
-    if promo:
-        db.delete(promo)
-        db.commit()
-    return {"status": "success"}
-
 class UpdateSettingsPayload(BaseModel):
     settings: dict
 
@@ -1484,5 +1290,10 @@ async def update_global_settings(
             db.add(new_setting)
     
     db.commit()
-    
+    try:
+        from main import invalidate_maintenance_cache
+        invalidate_maintenance_cache()
+    except Exception:
+        pass
+
     return {"status": "success", "message": "Configuración del sistema actualizada correctamente."}

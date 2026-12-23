@@ -1,5 +1,7 @@
 "use client";
 
+import { getAuthToken } from "@/lib/apiClient";
+
 import React, { useState, useEffect } from 'react';
 import { Database, FileText, LayoutList, CheckCircle2, Loader2, BookOpen, Crown } from 'lucide-react';
 
@@ -22,7 +24,7 @@ export default function ContentManager() {
   const fetchData = async () => {
     try {
       setLoading(true);
-      const headers = { 'Authorization': `Bearer ${localStorage.getItem('token')}` };
+      const headers = { 'Authorization': `Bearer ${(getAuthToken() || '')}` };
       
       const [resStats, resBlog, resLessons] = await Promise.all([
         fetch(`${URL}/api/v1/admin/content-stats`, { headers }),
@@ -53,7 +55,7 @@ export default function ContentManager() {
     try {
       setSaveStatus(null);
       const res = await fetch(`${URL}/api/v1/admin/lessons-list/${lang}/${id}`, {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+        headers: { 'Authorization': `Bearer ${(getAuthToken() || '')}` }
       });
       if (res.ok) {
         const data = await res.json();
@@ -76,7 +78,7 @@ export default function ContentManager() {
       const res = await fetch(`${URL}/api/v1/admin/lessons-list/${selectedLesson.lang}/${selectedLesson.id}`, {
         method: 'POST',
         headers: { 
-          'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          'Authorization': `Bearer ${(getAuthToken() || '')}`,
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({ content: parsed })

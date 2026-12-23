@@ -2,8 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { LifeBuoy, X, Send, Loader2, CheckCircle2 } from 'lucide-react';
-
-const URL = process.env.NODE_ENV === 'production' ? 'https://api.onixlingo.onixu.company' : 'http://127.0.0.1:8022';
+import apiClient, { getAuthToken } from '@/lib/apiClient';
 
 export default function SupportWidget() {
   const [isOpen, setIsOpen] = useState(false);
@@ -15,8 +14,7 @@ export default function SupportWidget() {
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
-    // Only show if user is logged in
-    const token = localStorage.getItem('token');
+    const token = getAuthToken();
     if (token) {
       setIsVisible(true);
     }
@@ -30,24 +28,14 @@ export default function SupportWidget() {
 
     setLoading(true);
     try {
-      const res = await fetch(`${URL}/api/v1/users/support-tickets`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
-        },
-        body: JSON.stringify({ subject, message, priority })
-      });
-
-      if (res.ok) {
-        setSuccess(true);
-        setTimeout(() => {
-          setIsOpen(false);
-          setSuccess(false);
-          setSubject('');
-          setMessage('');
-        }, 3000);
-      }
+      await apiClient.post('/users/support-tickets', { subject, message, priority });
+      setSuccess(true);
+      setTimeout(() => {
+        setIsOpen(false);
+        setSuccess(false);
+        setSubject('');
+        setMessage('');
+      }, 3000);
     } catch (err) {
       console.error(err);
     } finally {

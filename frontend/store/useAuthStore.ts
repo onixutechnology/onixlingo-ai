@@ -19,39 +19,29 @@ interface AuthState {
     user: UserProfile | null;
     isAuthenticated: boolean;
     token: string | null;
-    
+
     // Actions
     login: (user: UserProfile, token: string) => void;
     logout: () => void;
     updateUser: (data: Partial<UserProfile>) => void;
 }
 
-// 🚀 Usuario logueado (Simulado por ahora, hasta conectar endpoint real de login)
-const MOCK_USER: UserProfile = {
-    id: "user-1234",
-    username: "Alex_Titanium",
-    email: "alex@titanium.company.com",
-    company_id: "demo", // Enlazado con el dashboard B2B
-    role: "employee",
-    chess_elo: 1450, // ELO Dinámico
-};
-
 export const useAuthStore = create<AuthState>()(
     devtools(
         persist(
             (set) => ({
-                user: MOCK_USER,
-                isAuthenticated: true,
-                token: "mock-jwt-token",
+                user: null,
+                isAuthenticated: false,
+                token: null,
 
                 login: (user, token) => set({ user, token, isAuthenticated: true }),
-                
+
                 logout: () => set({ user: null, token: null, isAuthenticated: false }),
-                
-                updateUser: (data) => 
+
+                updateUser: (data) =>
                     set((state) => {
-                        const baseUser = state.user || {
-                            id: "user-1234",
+                        const baseUser: UserProfile = state.user || {
+                            id: "",
                             username: "Usuario",
                             email: "",
                             chess_elo: 1200,

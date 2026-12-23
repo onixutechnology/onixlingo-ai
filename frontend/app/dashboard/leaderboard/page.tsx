@@ -1,10 +1,10 @@
 'use client';
-
+import AnimatedMeshBackground from '@/components/AnimatedMeshBackground';
 import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { 
   Trophy, Crown, ChevronLeft, Zap, Flame, 
-  ShieldCheck, Lock, Sparkles, ChevronDown,
+  ShieldCheck, Lock, Star as Sparkles, ChevronDown,
   CheckCircle2, Search, SlidersHorizontal
 } from 'lucide-react';
 import apiClient from '@/lib/apiClient';
@@ -135,7 +135,8 @@ export default function LeaderboardPage() {
   const progressPct   = Math.round((unlockedCount / TROPHIES_1000.length) * 100);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col font-sans selection:bg-teal-100 pb-20">
+    <div className="relative overflow-hidden min-h-screen bg-[#F8FAFC] text-slate-900 flex flex-col font-sans selection:bg-teal-100 pb-20">
+      <AnimatedMeshBackground className="absolute inset-0 z-[0] opacity-30 mix-blend-screen" />
       
       {/* ── HEADER ── */}
       <nav className="h-14 border-b border-slate-200 px-4 md:px-6 flex items-center justify-between bg-white shadow-none z-40 sticky top-0">
@@ -157,20 +158,20 @@ export default function LeaderboardPage() {
         <div className="flex bg-white p-0.5 border border-slate-200">
           <button
             onClick={() => setActiveTab('trophies')}
-            className={`px-3 md:px-4 py-1 text-[9px] font-black uppercase tracking-widest transition-all ${activeTab === 'trophies' ? 'bg-slate-50 text-slate-900 shadow-none' : 'text-slate-500 hover:text-slate-600'}`}
+            className={`px-3 md:px-4 py-1 text-xs font-black uppercase tracking-widest transition-all ${activeTab === 'trophies' ? 'bg-slate-50 text-slate-900 shadow-none' : 'text-black hover:text-black'}`}
           >
             🏆 Vitrina (1,000)
           </button>
           <button
             onClick={() => setActiveTab('ranking')}
-            className={`px-3 md:px-4 py-1 text-[9px] font-black uppercase tracking-widest transition-all ${activeTab === 'ranking' ? 'bg-slate-50 text-slate-900 shadow-none' : 'text-slate-500 hover:text-slate-600'}`}
+            className={`px-3 md:px-4 py-1 text-xs font-black uppercase tracking-widest transition-all ${activeTab === 'ranking' ? 'bg-slate-50 text-slate-900 shadow-none' : 'text-black hover:text-black'}`}
           >
             📊 Ranking
           </button>
         </div>
       </nav>
 
-      <main className="max-w-7xl mx-auto w-full p-4 md:p-8">
+      <main className="max-w-[1860px] mx-auto w-full p-4 md:p-8">
         <AnimatePresence mode="wait">
 
           {/* ══════════════════ VITRINA DE TROFEOS ══════════════════ */}
@@ -189,14 +190,14 @@ export default function LeaderboardPage() {
                     <h2 className="text-xl md:text-2xl font-black text-slate-950 tracking-tighter uppercase font-serif italic leading-none mb-1">
                       Vitrina Ejecutiva
                     </h2>
-                    <p className="text-[9px] text-slate-500 font-black uppercase tracking-widest">
+                    <p className="text-xs text-black font-black uppercase tracking-widest">
                       1,000 trofeos · Desbloquea completando lecciones, simulacros, rachas y ajedrez
                     </p>
                   </div>
                 </div>
 
                 <div className="w-full md:w-96 shrink-0">
-                  <div className="flex justify-between mb-2 text-[10px] font-black uppercase tracking-widest text-slate-600">
+                  <div className="flex justify-between mb-2 text-[10px] font-black uppercase tracking-widest text-black">
                     <span>Progreso General</span>
                     <span className="text-[#D4AF37]">{unlockedCount.toLocaleString()} / 1,000</span>
                   </div>
@@ -208,7 +209,7 @@ export default function LeaderboardPage() {
                       transition={{ duration: 1.2, ease: 'easeOut' }}
                     />
                   </div>
-                  <p className="text-[9px] font-black text-slate-500 mt-1.5 text-right">
+                  <p className="text-xs font-black text-black mt-1.5 text-right">
                     {progressPct}% completado
                   </p>
                 </div>
@@ -218,14 +219,14 @@ export default function LeaderboardPage() {
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {[
                   { label: 'Desbloqueados',  value: unlockedCount, suffix: 'trofeos', color: 'text-[#D4AF37]' },
-                  { label: 'Bloqueados',      value: 1000 - unlockedCount, suffix: 'trofeos', color: 'text-slate-500' },
+                  { label: 'Bloqueados',      value: 1000 - unlockedCount, suffix: 'trofeos', color: 'text-black' },
                   { label: 'XP Total',        value: userStats.total_xp?.toLocaleString() || 0, suffix: 'XP', color: 'text-[#D4AF37]' },
                   { label: 'Racha Actual',    value: userStats.streak_days || 0, suffix: 'días', color: 'text-orange-500' },
                 ].map(s => (
                   <div key={s.label} className="bg-white border border-slate-200 p-4 text-center">
                     <div className={`text-2xl font-black ${s.color}`}>{s.value}</div>
-                    <div className="text-[8px] font-black uppercase tracking-widest text-slate-500 mt-1">{s.suffix}</div>
-                    <div className="text-[8px] font-bold text-slate-600 mt-0.5">{s.label}</div>
+                    <div className="text-[11px] font-black uppercase tracking-widest text-black mt-1">{s.suffix}</div>
+                    <div className="text-[11px] font-bold text-black mt-0.5">{s.label}</div>
                   </div>
                 ))}
               </div>
@@ -235,7 +236,7 @@ export default function LeaderboardPage() {
                 {/* Search + toggle */}
                 <div className="flex items-center gap-3 mb-4">
                   <div className="flex-1 relative">
-                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+                    <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-black" />
                     <input
                       type="text"
                       placeholder="Buscar trofeo..."
@@ -246,7 +247,7 @@ export default function LeaderboardPage() {
                   </div>
                   <button
                     onClick={() => setShowFilters(!showFilters)}
-                    className="flex items-center gap-1.5 px-3 py-2 border border-slate-200 text-[9px] font-black uppercase tracking-widest hover:bg-white transition-all"
+                    className="flex items-center gap-1.5 px-3 py-2 border border-slate-200 text-xs font-black uppercase tracking-widest hover:bg-white transition-all"
                   >
                     <SlidersHorizontal size={12} />
                     Filtros
@@ -261,10 +262,10 @@ export default function LeaderboardPage() {
                         <button
                           key={cat.id}
                           onClick={() => setActiveCategory(cat.id)}
-                          className={`px-2.5 py-1 text-[8px] font-black uppercase tracking-widest border transition-all ${
+                          className={`px-2.5 py-1 text-[11px] font-black uppercase tracking-widest border transition-all ${
                             activeCategory === cat.id
                               ? 'bg-slate-50 border-slate-900 text-slate-900'
-                              : 'bg-white border-slate-200 text-slate-500 hover:text-slate-600'
+                              : 'bg-white border-slate-200 text-black hover:text-black'
                           }`}
                         >
                           {cat.emoji} {cat.label}
@@ -277,8 +278,8 @@ export default function LeaderboardPage() {
                         <button
                           key={s}
                           onClick={() => setStatusFilter(s)}
-                          className={`px-3 py-1 text-[8px] font-black uppercase tracking-widest transition-all ${
-                            statusFilter === s ? 'bg-white text-slate-900 shadow-none' : 'text-slate-500 hover:text-slate-600'
+                          className={`px-3 py-1 text-[11px] font-black uppercase tracking-widest transition-all ${
+                            statusFilter === s ? 'bg-white text-slate-900 shadow-none' : 'text-black hover:text-black'
                           }`}
                         >
                           {s === 'all' ? 'Todos' : s === 'unlocked' ? '✓ Obtenidos' : '🔒 Bloqueados'}
@@ -286,7 +287,7 @@ export default function LeaderboardPage() {
                       ))}
                     </div>
                     {/* Results count */}
-                    <p className="text-[9px] font-black text-slate-500 uppercase tracking-widest">
+                    <p className="text-xs font-black text-black uppercase tracking-widest">
                       Mostrando {Math.min(visibleCount, filteredTrophies.length)} de {filteredTrophies.length} trofeos
                     </p>
                   </motion.div>
@@ -314,10 +315,10 @@ export default function LeaderboardPage() {
                     >
                       {/* Tier badge + points */}
                       <div className="flex justify-between items-start mb-3">
-                        <span className={`px-2 py-0.5 text-[7px] font-black uppercase tracking-widest ${styles.badge}`}>
+                        <span className={`px-2 py-0.5 text-[10px] font-black uppercase tracking-widest ${styles.badge}`}>
                           {trophy.tier}
                         </span>
-                        <div className="flex items-center gap-1 text-[9px] font-black text-slate-600">
+                        <div className="flex items-center gap-1 text-xs font-black text-black">
                           <Zap size={10} className="text-[#D4AF37]" />
                           <span>+{trophy.points}</span>
                         </div>
@@ -326,26 +327,26 @@ export default function LeaderboardPage() {
                       {/* Content */}
                       <div className="flex-1 min-w-0">
                         <h4 className={`text-[11px] font-black uppercase tracking-tight mb-1 flex items-center gap-1.5 leading-tight ${
-                          isUnlocked ? (trophy.tier === 'Obsidian' ? 'text-slate-200 group-hover:text-amber-400' : 'text-slate-900 group-hover:text-[#D4AF37]') : 'text-slate-500'
+                          isUnlocked ? (trophy.tier === 'Obsidian' ? 'text-black group-hover:text-amber-400' : 'text-slate-900 group-hover:text-[#D4AF37]') : 'text-black'
                         }`}>
                           {isUnlocked
                             ? <Sparkles size={12} className="text-[#D4AF37] shrink-0" />
-                            : <Lock size={12} className="text-slate-500 shrink-0" />
+                            : <Lock size={12} className="text-black shrink-0" />
                           }
                           <span className="truncate">{trophy.name}</span>
                         </h4>
-                        <p className={`text-[8px] font-bold uppercase leading-tight tracking-wide line-clamp-2 ${
-                          trophy.tier === 'Obsidian' && isUnlocked ? 'text-slate-500' : 'text-slate-500'
+                        <p className={`text-[11px] font-bold uppercase leading-tight tracking-wide line-clamp-2 ${
+                          trophy.tier === 'Obsidian' && isUnlocked ? 'text-black' : 'text-black'
                         }`}>
                           {trophy.description}
                         </p>
                       </div>
 
                       {/* Footer */}
-                      <div className={`mt-3 pt-2.5 border-t flex justify-between items-center text-[7px] font-black uppercase tracking-widest ${
+                      <div className={`mt-3 pt-2.5 border-t flex justify-between items-center text-[10px] font-black uppercase tracking-widest ${
                         trophy.tier === 'Obsidian' ? 'border-slate-700' : 'border-slate-200'
                       }`}>
-                        <span className={trophy.tier === 'Obsidian' && isUnlocked ? 'text-slate-600' : 'text-slate-500'}>
+                        <span className={trophy.tier === 'Obsidian' && isUnlocked ? 'text-black' : 'text-black'}>
                           #{trophy.id.replace('t_', '')}
                         </span>
                         {isUnlocked ? (
@@ -353,7 +354,7 @@ export default function LeaderboardPage() {
                             <CheckCircle2 size={11} strokeWidth={3} /> Desbloqueado
                           </span>
                         ) : (
-                          <span className="text-slate-500">Bloqueado</span>
+                          <span className="text-black">Bloqueado</span>
                         )}
                       </div>
                     </motion.div>
@@ -377,7 +378,7 @@ export default function LeaderboardPage() {
               {/* EMPTY STATE */}
               {filteredTrophies.length === 0 && (
                 <div className="py-20 text-center bg-white border border-dashed border-slate-200">
-                  <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">
+                  <p className="text-[10px] font-black text-black uppercase tracking-[0.3em]">
                     No se encontraron trofeos con esos filtros.
                   </p>
                 </div>
@@ -394,15 +395,15 @@ export default function LeaderboardPage() {
                   <h2 className="text-3xl font-black text-slate-950 tracking-tighter uppercase leading-none mb-2 font-serif italic">
                     Elocuence Leaderboard
                   </h2>
-                  <p className="text-[10px] text-slate-600 font-bold uppercase tracking-[0.4em]">
+                  <p className="text-[10px] text-black font-bold uppercase tracking-[0.4em]">
                     Ranking de elocuencia y disciplina {activeCountry === 'all' ? 'global' : `en ${activeCountry}`}.
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-1 bg-white p-0.5 border border-slate-200">
                   {COUNTRIES.map(c => (
                     <button key={c.code} onClick={() => setActiveCountry(c.code)}
-                      className={`px-3 py-1.5 text-[8px] font-black uppercase tracking-widest transition-all ${
-                        activeCountry === c.code ? 'bg-slate-50 text-slate-900' : 'text-slate-500 hover:text-slate-600'
+                      className={`px-3 py-1.5 text-[11px] font-black uppercase tracking-widest transition-all ${
+                        activeCountry === c.code ? 'bg-slate-50 text-slate-900' : 'text-black hover:text-black'
                       }`}
                     >
                       {c.flag} {c.label}
@@ -417,7 +418,7 @@ export default function LeaderboardPage() {
                   [1,2,3].map(n => <div key={n} className="h-48 bg-white border border-slate-200 animate-pulse" />)
                 ) : topThree.length === 0 ? (
                   <div className="col-span-3 py-20 text-center bg-white border border-dashed border-slate-200">
-                    <p className="text-[10px] font-black text-slate-500 uppercase tracking-[0.3em]">Sin datos para este país todavía.</p>
+                    <p className="text-[10px] font-black text-black uppercase tracking-[0.3em]">Sin datos para este país todavía.</p>
                   </div>
                 ) : (
                   topThree.map((player, i) => (
@@ -433,7 +434,7 @@ export default function LeaderboardPage() {
                       </div>
                       <div className="mb-4 relative">
                         <div className={`w-20 h-20 flex items-center justify-center text-2xl font-black ${
-                          player.is_pro ? 'bg-slate-50 text-slate-900' : 'bg-white text-slate-500'
+                          player.is_pro ? 'bg-slate-50 text-slate-900' : 'bg-white text-black'
                         }`}>
                           {player.username?.substring(0, 2).toUpperCase()}
                         </div>
@@ -445,21 +446,21 @@ export default function LeaderboardPage() {
                         {player.is_pro ? 'Executive' : 'Student'} {player.username ? player.username.substring(0, 2).toUpperCase() : '??'}
                       </h3>
                       <div className="flex items-center gap-2 mb-4">
-                        <div className="flex items-center gap-1 text-orange-500 bg-orange-50 px-2 py-0.5 text-[8px] font-black uppercase">
+                        <div className="flex items-center gap-1 text-orange-500 bg-orange-50 px-2 py-0.5 text-[11px] font-black uppercase">
                           <Flame size={10} fill="currentColor" /> {player.streak_days} Racha
                         </div>
-                        <div className="flex items-center gap-1 text-[#D4AF37] bg-teal-50 px-2 py-0.5 text-[8px] font-black uppercase">
+                        <div className="flex items-center gap-1 text-[#D4AF37] bg-teal-50 px-2 py-0.5 text-[11px] font-black uppercase">
                           <Zap size={10} fill="currentColor" /> {player.eloquence_points} Pts
                         </div>
                       </div>
                       <div className="w-full pt-4 border-t border-slate-200 flex justify-between items-center">
                         <div className="text-left">
-                          <p className="text-[7px] font-black text-slate-500 uppercase tracking-widest">Lecciones</p>
+                          <p className="text-[10px] font-black text-black uppercase tracking-widest">Lecciones</p>
                           <p className="text-xs font-black text-slate-900">{player.completed_lessons}</p>
                         </div>
                         <div className="text-right">
-                          <p className="text-[7px] font-black text-slate-500 uppercase tracking-widest">Tier</p>
-                          <p className={`text-[9px] font-black uppercase ${player.is_pro ? 'text-[#D4AF37]' : 'text-slate-500'}`}>
+                          <p className="text-[10px] font-black text-black uppercase tracking-widest">Tier</p>
+                          <p className={`text-xs font-black uppercase ${player.is_pro ? 'text-[#D4AF37]' : 'text-black'}`}>
                             {player.is_pro ? 'Titanium' : 'Standard'}
                           </p>
                         </div>
@@ -472,7 +473,7 @@ export default function LeaderboardPage() {
               {/* TABLA RESTO */}
               {remaining.length > 0 && (
                 <div className="bg-white border border-slate-200 shadow-none overflow-hidden mb-12">
-                  <div className="grid grid-cols-[60px,1fr,100px,100px,120px] px-8 py-4 bg-slate-50 text-slate-500 text-[9px] font-black uppercase tracking-[0.2em] border-b border-slate-800">
+                  <div className="grid grid-cols-[60px,1fr,100px,100px,120px] px-8 py-4 bg-slate-50 text-black text-xs font-black uppercase tracking-[0.2em] border-b border-slate-800">
                     <span>Pos</span><span>Executive Profile</span>
                     <span className="text-center">Lecciones</span>
                     <span className="text-center">Racha</span>
@@ -481,9 +482,9 @@ export default function LeaderboardPage() {
                   <div className="divide-y divide-slate-100">
                     {remaining.map((player, idx) => (
                       <div key={player.username + idx} className="grid grid-cols-[60px,1fr,100px,100px,120px] px-8 py-4 items-center hover:bg-white transition-colors group">
-                        <span className="text-sm font-black text-slate-300 group-hover:text-slate-900">#{player.rank}</span>
+                        <span className="text-sm font-black text-black group-hover:text-slate-900">#{player.rank}</span>
                         <div className="flex items-center gap-3">
-                          <div className={`w-8 h-8 flex items-center justify-center text-xs font-black relative ${player.is_pro ? 'bg-slate-50 text-slate-900' : 'bg-white text-slate-500'}`}>
+                          <div className={`w-8 h-8 flex items-center justify-center text-xs font-black relative ${player.is_pro ? 'bg-slate-50 text-slate-900' : 'bg-white text-black'}`}>
                             {player.username?.substring(0, 2).toUpperCase()}
                             <span className="absolute -bottom-1 -right-1 text-[10px] bg-white border border-slate-200 px-0.5">
                               {COUNTRIES.find(c => c.code === player.country_code)?.flag || '🌍'}
@@ -496,12 +497,12 @@ export default function LeaderboardPage() {
                               </span>
                               {player.is_pro && <ShieldCheck size={12} className="text-[#D4AF37]" />}
                             </div>
-                            <p className="text-[8px] text-slate-500 font-black uppercase tracking-widest">Corporate Associate</p>
+                            <p className="text-[11px] text-black font-black uppercase tracking-widest">Corporate Associate</p>
                           </div>
                         </div>
-                        <div className="text-center text-xs font-black text-slate-600">{player.completed_lessons}</div>
+                        <div className="text-center text-xs font-black text-black">{player.completed_lessons}</div>
                         <div className="flex justify-center">
-                          <div className="flex items-center gap-1 text-orange-500 bg-orange-50 px-2 py-0.5 text-[9px] font-black">
+                          <div className="flex items-center gap-1 text-orange-500 bg-orange-50 px-2 py-0.5 text-xs font-black">
                             <Flame size={10} fill="currentColor" /> {player.streak_days}
                           </div>
                         </div>
@@ -528,7 +529,7 @@ export default function LeaderboardPage() {
             </div>
             <div>
               <h4 className="text-slate-900 text-sm font-black uppercase tracking-widest mb-1">Mejorar Plan</h4>
-              <p className="text-slate-500 text-[10px] font-bold uppercase tracking-tight max-w-sm">
+              <p className="text-black text-[10px] font-bold uppercase tracking-tight max-w-sm">
                 Desbloquea beneficios premium, acceso a IA ejecutiva y simuladores de negocios avanzados.
               </p>
             </div>

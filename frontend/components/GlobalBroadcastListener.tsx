@@ -1,11 +1,10 @@
 "use client";
 
 import React, { useEffect, useState } from 'react';
-import { AlertCircle, X, BellRing, Sparkles } from 'lucide-react';
+import { AlertCircle, X, BellRing, Star as Sparkles } from 'lucide-react';
+import { WS_ORIGIN, getAuthToken } from '@/lib/apiClient';
 
-const WS_URL = process.env.NODE_ENV === 'production' 
-  ? 'wss://api.onixlingo.onixu.company/ws/broadcast/live'
-  : 'ws://127.0.0.1:8022/ws/broadcast/live';
+const WS_URL = `${WS_ORIGIN}/ws/broadcast/live`;
 
 interface BroadcastMessage {
   type: string;
@@ -28,9 +27,7 @@ export default function GlobalBroadcastListener() {
       if (stopped) return;
 
       // Solo intentar si hay un token de sesión activo
-      const token = localStorage.getItem('access_token') ||
-                    localStorage.getItem('admin_token') ||
-                    document.cookie.split(';').find(c => c.trim().startsWith('access_token='))?.split('=')[1];
+      const token = getAuthToken();
       if (!token) {
         // Sin sesión: no conectar, reintentar más tarde con backoff
         reconnectTimer = setTimeout(connect, retryDelay);
@@ -107,7 +104,7 @@ export default function GlobalBroadcastListener() {
                 <h4 className="text-white font-black text-sm tracking-wide uppercase">{msg.title}</h4>
                 <button 
                   onClick={() => setMessages((prev) => prev.filter((m) => m !== msg))}
-                  className="text-slate-400 hover:text-white transition-colors"
+                  className="text-black hover:text-white transition-colors"
                 >
                   <X size={16} />
                 </button>

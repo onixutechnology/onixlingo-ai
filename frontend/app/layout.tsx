@@ -7,16 +7,18 @@ import PwaInstallPrompt from '@/components/PwaInstallPrompt';
 import EnergyRegenerator from '@/components/EnergyRegenerator';
 import CookieBanner from '@/components/CookieBanner';
 import GlobalBroadcastListener from '@/components/GlobalBroadcastListener';
-import SupportWidget from '@/components/SupportWidget';
+import PwaAppShell from '@/components/PwaAppShell';
 
 export const viewport: Viewport = {
-  themeColor: "#4f46e5",
+  themeColor: "#D4AF37",
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
+  viewportFit: "cover",
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_BASE_URL || "http://localhost:3000"),
   title: {
     default: "OnixLingo | Aprende Inglés, Francés, Chino y Ajedrez con Sistemas Cognitivos",
     template: "%s | OnixLingo"
@@ -62,6 +64,8 @@ export const metadata: Metadata = {
 
 import Script from 'next/script';
 
+import AnimatedMeshBackground from '@/components/AnimatedMeshBackground';
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -74,18 +78,19 @@ export default function RootLayout({
           async
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1609709638618518"
           crossOrigin="anonymous"
-          strategy="afterInteractive"
+          strategy="lazyOnload"
         />
       </head>
-      <body className="font-sans text-slate-900 antialiased">
+      <body className="font-sans text-slate-900 antialiased relative bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-white via-sky-50 to-sky-100">
+        <AnimatedMeshBackground />
         <PaddleProvider>
           <EnergyRegenerator />
           {children}
           <CookieBanner />
           <GlobalBroadcastListener />
-          <SupportWidget />
         </PaddleProvider>
         <PwaInstallPrompt />
+        <PwaAppShell />
       </body>
     </html>
   );

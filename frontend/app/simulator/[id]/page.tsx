@@ -1,5 +1,5 @@
 'use client';
-
+import AnimatedMeshBackground from '@/components/AnimatedMeshBackground';
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { 
@@ -44,6 +44,52 @@ export default function SimulatorPage() {
 
   const [sections, setSections] = useState<SimulatorSection[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [showExitConfirm, setShowExitConfirm] = useState(false);
+
+  useEffect(() => {
+    if (!simulatorId || isLoading || sections.length === 0) return;
+    if (isFinished) {
+      try {
+        localStorage.removeItem(`session_sim_${simulatorId}`);
+      } catch {}
+      return;
+    }
+    try {
+      localStorage.setItem(
+        `session_sim_${simulatorId}`,
+        JSON.stringify({
+          currentSectionIndex,
+          currentQuestionIndex,
+          answers,
+          timeLeft,
+          timestamp: Date.now(),
+        })
+      );
+    } catch {}
+  }, [simulatorId, isLoading, sections.length, isFinished, currentSectionIndex, currentQuestionIndex, answers, timeLeft]);
+
+  const handleSaveAndExit = () => {
+    try {
+      localStorage.setItem(
+        `session_sim_${simulatorId}`,
+        JSON.stringify({
+          currentSectionIndex,
+          currentQuestionIndex,
+          answers,
+          timeLeft,
+          timestamp: Date.now(),
+        })
+      );
+    } catch {}
+    router.push('/dashboard');
+  };
+
+  const handleDiscardAndExit = () => {
+    try {
+      localStorage.removeItem(`session_sim_${simulatorId}`);
+    } catch {}
+    router.push('/dashboard');
+  };
 
   useEffect(() => {
     const fetchSimulatorData = async () => {
@@ -55,6 +101,24 @@ export default function SimulatorPage() {
         // Assuming backend sends data.stages as the sections
         if (data && data.stages) {
           setSections(data.stages);
+          try {
+            const raw = localStorage.getItem(`session_sim_${simulatorId}`);
+            if (raw) {
+              const saved = JSON.parse(raw);
+              if (saved && Date.now() - saved.timestamp < 24 * 60 * 60 * 1000) {
+                if (typeof saved.currentSectionIndex === 'number' && saved.currentSectionIndex < data.stages.length) {
+                  setCurrentSectionIndex(saved.currentSectionIndex);
+                }
+                if (typeof saved.currentQuestionIndex === 'number') {
+                  setCurrentQuestionIndex(saved.currentQuestionIndex);
+                }
+                if (saved.answers) setAnswers(saved.answers);
+                if (typeof saved.timeLeft === 'number' && saved.timeLeft > 0) {
+                  setTimeLeft(saved.timeLeft);
+                }
+              }
+            }
+          } catch {}
         }
       } catch (error) {
         console.error('Error fetching simulator data:', error);
@@ -140,7 +204,8 @@ export default function SimulatorPage() {
 
   if (isFinished) {
     return (
-      <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-8">
+      <div className="relative overflow-hidden min-h-screen bg-slate-50 flex flex-col items-center justify-center p-8">
+      <AnimatedMeshBackground className="absolute inset-0 z-[0] opacity-30 mix-blend-screen" />
         <div className="bg-white p-12 shadow-2xl border border-slate-200 text-center max-w-lg w-full">
           <CheckCircle2 size={64} className="text-emerald-500 mx-auto mb-6" />
           <h1 className="text-3xl font-black text-slate-900 mb-4 uppercase tracking-tight">Examen Finalizado</h1>
@@ -185,22 +250,22 @@ export default function SimulatorPage() {
   return (
     <div className="min-h-screen bg-white flex flex-col font-sans">
       {/* HEADER GLOBAL */}
-      <header className="h-16 bg-slate-900 text-white flex items-center justify-between px-6 shrink-0 border-b-4 border-[#D4AF37]">
+      <header className="h-16 bg-white border-b-4 border-[#D4AF37] flex items-center justify-between px-6 shrink-0">
         <div className="flex items-center gap-4">
-          <button onClick={() => router.push('/dashboard')} className="text-slate-400 hover:text-white transition-colors">
+          <button onClick={() => setShowExitConfirm(true)} className="text-black hover:text-slate-900 transition-colors" aria-label="Salir del simulador">
             <ArrowLeft size={20} />
           </button>
-          <div className="h-6 w-px bg-slate-700" />
+          <div className="h-6 w-px bg-slate-200" />
           <div>
-            <h1 className="font-black text-sm uppercase tracking-widest text-[#D4AF37]">{simulatorId.replace('_v1', '').toUpperCase()} OFFICIAL SIMULATOR</h1>
-            <p className="text-[10px] text-slate-400 font-medium tracking-wider">Candidate Testing Station</p>
+            <h1 className="font-black text-sm uppercase tracking-widest text-slate-900">{simulatorId.replace('_v1', '').toUpperCase()} OFFICIAL SIMULATOR</h1>
+            <p className="text-[10px] text-black font-medium tracking-wider">Candidate Testing Station</p>
           </div>
         </div>
 
         <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2 bg-slate-800 px-4 py-1.5 rounded-full border border-slate-700">
-            <Clock size={14} className={timeLeft < 300 ? "text-red-400" : "text-emerald-400"} />
-            <span className={`font-mono font-bold text-sm ${timeLeft < 300 ? "text-red-400 animate-pulse" : "text-white"}`}>
+          <div className="flex items-center gap-2 bg-slate-50 px-4 py-1.5 rounded-full border border-slate-200">
+            <Clock size={14} className={timeLeft < 300 ? "text-red-500" : "text-emerald-500"} />
+            <span className={`font-mono font-bold text-sm ${timeLeft < 300 ? "text-red-500 animate-pulse" : "text-slate-900"}`}>
               {formatTime(timeLeft)}
             </span>
           </div>
@@ -213,6 +278,42 @@ export default function SimulatorPage() {
         </div>
       </header>
 
+      {showExitConfirm && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div className="bg-white border border-slate-200 rounded-2xl p-6 max-w-sm w-full shadow-2xl space-y-4">
+            <h3 className="text-base font-black text-slate-900 uppercase tracking-tight">
+              ¿Salir del simulador?
+            </h3>
+            <p className="text-xs font-medium text-slate-700 leading-relaxed">
+              ¿Deseas guardar tu progreso actual para continuar después desde esta misma pregunta?
+            </p>
+            <div className="space-y-2 pt-1">
+              <button
+                type="button"
+                onClick={handleSaveAndExit}
+                className="w-full py-2.5 px-4 rounded-xl bg-[#D4AF37] hover:bg-[#b5952f] text-black text-xs font-black uppercase tracking-wider transition-colors"
+              >
+                Guardar y salir
+              </button>
+              <button
+                type="button"
+                onClick={handleDiscardAndExit}
+                className="w-full py-2.5 px-4 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 border border-red-200 text-xs font-black uppercase tracking-wider transition-colors"
+              >
+                Salir sin guardar
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowExitConfirm(false)}
+                className="w-full py-2 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold uppercase tracking-wider transition-colors"
+              >
+                Seguir en el examen
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* INSTRUCTIONS BAR */}
       <div className="bg-slate-100 border-b border-slate-200 px-8 py-3 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-3">
@@ -223,7 +324,7 @@ export default function SimulatorPage() {
             {currentSection.instructions}
           </p>
         </div>
-        <div className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">
+        <div className="text-[10px] font-bold text-black uppercase tracking-widest">
           Question {currentQuestionIndex + 1} of {currentSection.questions.length}
         </div>
       </div>
@@ -290,7 +391,7 @@ export default function SimulatorPage() {
                       value={currentAnswer}
                       onChange={(e) => handleTextChange(currentQuestion.id, e.target.value)}
                     />
-                    <div className="flex justify-between items-center mt-2 text-xs text-slate-500 font-bold uppercase tracking-wider">
+                    <div className="flex justify-between items-center mt-2 text-xs text-black font-bold uppercase tracking-wider">
                       <span>Minimum words: 150</span>
                       <span className={wordCount < 150 ? "text-amber-600" : "text-emerald-600"}>Word count: {wordCount}</span>
                     </div>
@@ -303,7 +404,7 @@ export default function SimulatorPage() {
                       <div className="text-center">
                         <CheckCircle2 size={48} className="text-emerald-500 mx-auto mb-4" />
                         <p className="font-bold text-slate-900 mb-2">Response Recorded</p>
-                        <p className="text-sm text-slate-500">Your audio has been saved for evaluation.</p>
+                        <p className="text-sm text-black">Your audio has been saved for evaluation.</p>
                       </div>
                     ) : (
                       <>
@@ -318,7 +419,7 @@ export default function SimulatorPage() {
                         <p className="mt-6 font-bold text-slate-900 uppercase tracking-widest text-sm">
                           {isRecording ? 'Recording...' : 'Click to Speak'}
                         </p>
-                        <p className="mt-2 text-slate-500 font-mono text-lg">
+                        <p className="mt-2 text-black font-mono text-lg">
                           {isRecording ? `00:${recordTime.toString().padStart(2, '0')}` : 'Max: 45s'}
                         </p>
                       </>
@@ -341,7 +442,7 @@ export default function SimulatorPage() {
                       }`}
                     >
                       <div className={`w-8 h-8 flex items-center justify-center border font-bold text-sm shrink-0 mr-4 transition-colors ${
-                        isSelected ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-100 text-slate-500 border-slate-200'
+                        isSelected ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-100 text-black border-slate-200'
                       }`}>
                         {letters[idx]}
                       </div>
@@ -360,7 +461,7 @@ export default function SimulatorPage() {
                   className={`flex items-center gap-2 px-8 py-4 font-bold uppercase tracking-widest text-sm transition-all ${
                     (currentSection.type === 'writing' ? wordCount >= 50 : (answers[currentQuestion.id] && !isRecording))
                       ? 'bg-slate-900 text-white hover:bg-slate-800 shadow-lg' 
-                      : 'bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200'
+                      : 'bg-slate-100 text-black cursor-not-allowed border border-slate-200'
                   }`}
                 >
                   Continuar <ChevronRight size={18} />

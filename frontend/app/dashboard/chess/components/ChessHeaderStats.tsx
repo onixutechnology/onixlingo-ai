@@ -1,7 +1,7 @@
 'use client';
 
-import { Trophy, Target, Flame, Crown, Zap, Shield, Layers, Swords } from 'lucide-react';
-import { woodPanelLightStyle } from '../styles';
+import { useState } from 'react';
+import { Trophy, Target, Flame, Crown, Zap, Shield, Layers, Swords, Info, X } from 'lucide-react';
 
 interface ChessHeaderStatsProps {
   user: any;
@@ -13,121 +13,149 @@ interface ChessHeaderStatsProps {
 }
 
 export const ChessHeaderStats = ({ user, stats }: ChessHeaderStatsProps) => {
+  const [selectedLabel, setSelectedLabel] = useState<string | null>(null);
+
+  const arenaElo = user?.chess_elo ?? stats.arenaElo;
+  const tacticalElo = user?.chess_tactical_elo ?? stats.tacticalElo;
+  const rankLabel = arenaElo >= 1600 ? 'CEO' : arenaElo >= 1400 ? 'Manager' : 'Asociado';
+
+  const items = [
+    {
+      label: 'ELO Táctico',
+      value: tacticalElo,
+      desc: 'Problemas de táctica',
+      detail: 'Mide tu nivel resolviendo problemas tácticos. Inicia en 800 y sube según tu desempeño en cada ejercicio.',
+      Icon: Trophy,
+      color: 'text-[#B45309]',
+      bg: 'bg-[#D4AF37]/15',
+    },
+    {
+      label: 'ELO Arena',
+      value: arenaElo,
+      desc: 'Combate en vivo',
+      detail: 'Mide tu nivel competitivo en la Arena PvP. Inicia en 1200 y se ajusta tras cada partida según el rival.',
+      Icon: Swords,
+      color: 'text-blue-700',
+      bg: 'bg-blue-100',
+    },
+    {
+      label: 'Resueltos',
+      value: stats.puzzlesSolved,
+      desc: 'Módulos completados',
+      detail: 'Conteo total de lecciones y módulos tácticos completados exitosamente en tu progreso.',
+      Icon: Target,
+      color: 'text-emerald-700',
+      bg: 'bg-emerald-100',
+    },
+    {
+      label: 'Racha Activa',
+      value: stats.puzzlesSolved > 0 ? '5 Días' : '0 Días',
+      desc: 'Días entrenando',
+      detail: 'Días consecutivos de práctica en ajedrez; se activa y mantiene al completar módulos o el reto diario.',
+      Icon: Flame,
+      color: 'text-orange-600',
+      bg: 'bg-orange-100',
+    },
+    {
+      label: 'Rango',
+      value: rankLabel,
+      desc: 'Jerarquía Arena',
+      detail: 'Se calcula con tu ELO Arena: Asociado (<1400), Manager (1400–1599) y CEO (1600 o más).',
+      Icon: Crown,
+      color: 'text-[#B45309]',
+      bg: 'bg-[#D4AF37]/15',
+    },
+    {
+      label: 'Puntos XP',
+      value: stats.puzzlesSolved * 15 + 320,
+      desc: 'Experiencia total',
+      detail: 'Experiencia acumulada en ajedrez: base de 320 XP más 15 XP por cada módulo resuelto.',
+      Icon: Zap,
+      color: 'text-sky-700',
+      bg: 'bg-sky-100',
+    },
+    {
+      label: 'Win Rate',
+      value: stats.puzzlesSolved > 0 ? '58%' : '100%',
+      desc: 'Efectividad PvP',
+      detail: 'Porcentaje de partidas ganadas o empatadas frente al total de encuentros en la Arena.',
+      Icon: Shield,
+      color: 'text-rose-700',
+      bg: 'bg-rose-100',
+    },
+    {
+      label: 'Precisión',
+      value: stats.puzzlesSolved > 0 ? '84%' : '100%',
+      desc: 'Acierto inicial',
+      detail: 'Porcentaje de problemas resueltos en el primer intento sin errores en los módulos tácticos.',
+      Icon: Layers,
+      color: 'text-purple-700',
+      bg: 'bg-purple-100',
+    },
+  ];
+
+  const activeItem = items.find((i) => i.label === selectedLabel) || null;
+
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 w-full mt-4">
-      {/* 1. ELO Táctico */}
-      <div style={woodPanelLightStyle} className="p-3.5 rounded-none shadow-none flex flex-col justify-between h-full group hover:border-[#D4AF37]/30/40 transition-colors">
-        <div>
-          <div className="flex items-center justify-between text-amber-400 mb-1">
-            <span className="font-black text-xl sm:text-2xl leading-none">{user?.chess_tactical_elo ?? stats.tacticalElo}</span>
-            <Trophy size={18} />
-          </div>
-          <div className="text-[10px] text-amber-200 font-bold uppercase tracking-wider">ELO Táctico</div>
-        </div>
-        <p className="text-[9px] text-[#fdf6ed] font-medium leading-snug mt-1.5 border-t border-[#5d3017]/50 pt-1.5">
-          Habilidad al resolver problemas de táctica en la academia.
-        </p>
+    <div className="w-full mt-2 space-y-2">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
+        {items.map(({ label, value, desc, Icon, color, bg }) => {
+          const isSelected = selectedLabel === label;
+          return (
+            <button
+              key={label}
+              type="button"
+              onClick={() => setSelectedLabel(isSelected ? null : label)}
+              className={`text-left border p-2.5 rounded-xl flex flex-col justify-between transition-all cursor-pointer ${
+                isSelected
+                  ? 'bg-amber-50/60 border-[#D4AF37] shadow-sm'
+                  : 'bg-slate-50/90 border-slate-200 hover:border-slate-300'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-1.5 w-full">
+                <span className="font-black text-base sm:text-lg text-black leading-none font-mono truncate">
+                  {value}
+                </span>
+                <span className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${bg} ${color}`}>
+                  <Icon size={13} />
+                </span>
+              </div>
+              <div className="mt-1.5">
+                <p className="text-[10px] text-black font-black uppercase tracking-wider leading-tight">
+                  {label}
+                </p>
+                <p className="text-[9.5px] text-slate-700 font-medium leading-tight mt-0.5 truncate">
+                  {desc}
+                </p>
+              </div>
+            </button>
+          );
+        })}
       </div>
 
-      {/* 2. ELO Arena */}
-      <div style={woodPanelLightStyle} className="p-3.5 rounded-none shadow-none flex flex-col justify-between h-full group hover:border-[#D4AF37]/30/40 transition-colors">
-        <div>
-          <div className="flex items-center justify-between text-amber-300 mb-1">
-            <span className="font-black text-xl sm:text-2xl leading-none">{user?.chess_elo ?? stats.arenaElo}</span>
-            <Swords size={18} />
+      {activeItem && (
+        <div className="bg-white border border-[#D4AF37]/50 rounded-xl px-3 py-2.5 flex items-start justify-between gap-2 shadow-sm">
+          <div className="flex items-start gap-2 min-w-0">
+            <Info size={14} className="text-[#B45309] shrink-0 mt-0.5" />
+            <div className="min-w-0">
+              <p className="text-[11px] font-black uppercase tracking-wider text-black leading-tight">
+                {activeItem.label} · {activeItem.value}
+              </p>
+              <p className="text-[11px] font-medium text-black leading-snug mt-0.5">
+                {activeItem.detail}
+              </p>
+            </div>
           </div>
-          <div className="text-[10px] text-amber-200 font-bold uppercase tracking-wider">ELO Arena</div>
+          <button
+            type="button"
+            onClick={() => setSelectedLabel(null)}
+            aria-label="Cerrar explicación"
+            className="p-1 rounded-lg text-slate-500 hover:text-black hover:bg-slate-100 shrink-0"
+          >
+            <X size={13} />
+          </button>
         </div>
-        <p className="text-[9px] text-[#fdf6ed] font-medium leading-snug mt-1.5 border-t border-[#5d3017]/50 pt-1.5">
-          Habilidad competitiva en vivo en la Arena contra humanos/bots.
-        </p>
-      </div>
-
-      {/* 3. Resueltos */}
-      <div style={woodPanelLightStyle} className="p-3.5 rounded-none shadow-none flex flex-col justify-between h-full group hover:border-[#D4AF37]/30/40 transition-colors">
-        <div>
-          <div className="flex items-center justify-between text-emerald-400 mb-1">
-            <span className="font-black text-xl sm:text-2xl leading-none">{stats.puzzlesSolved}</span>
-            <Target size={18} />
-          </div>
-          <div className="text-[10px] text-emerald-300 font-bold uppercase tracking-wider">Resueltos</div>
-        </div>
-        <p className="text-[9px] text-[#fdf6ed] font-medium leading-snug mt-1.5 border-t border-[#5d3017]/50 pt-1.5">
-          Total de ejercicios y lecciones completadas con éxito.
-        </p>
-      </div>
-
-      {/* 4. Racha Activa */}
-      <div style={woodPanelLightStyle} className="p-3.5 rounded-none shadow-none flex flex-col justify-between h-full group hover:border-[#D4AF37]/30/40 transition-colors">
-        <div>
-          <div className="flex items-center justify-between text-orange-400 mb-1">
-            <span className="font-black text-xl sm:text-2xl leading-none">{stats.puzzlesSolved > 0 ? "5 Días" : "0 Días"}</span>
-            <Flame size={18} />
-          </div>
-          <div className="text-[10px] text-orange-300 font-bold uppercase tracking-wider">Racha Activa</div>
-        </div>
-        <p className="text-[9px] text-[#fdf6ed] font-medium leading-snug mt-1.5 border-t border-[#5d3017]/50 pt-1.5">
-          Días seguidos entrenando. Resuelve el reto diario para subir.
-        </p>
-      </div>
-
-      {/* 5. Rango Ejecutivo */}
-      <div style={woodPanelLightStyle} className="p-3.5 rounded-none shadow-none flex flex-col justify-between h-full group hover:border-[#D4AF37]/30/40 transition-colors">
-        <div>
-          <div className="flex items-center justify-between text-[#D4AF37] mb-1">
-            <span className="font-bold text-xs sm:text-sm uppercase tracking-tight truncate max-w-[80px] block leading-none pt-1">
-              {(user?.chess_elo ?? stats.arenaElo) >= 1600 ? "CEO" : (user?.chess_elo ?? stats.arenaElo) >= 1400 ? "Manager" : "Asociado"}
-            </span>
-            <Crown size={18} />
-          </div>
-          <div className="text-[10px] text-amber-300 font-bold uppercase tracking-wider">Rango</div>
-        </div>
-        <p className="text-[9px] text-[#fdf6ed] font-medium leading-snug mt-1.5 border-t border-[#5d3017]/50 pt-1.5">
-          Jerarquía y título en ajedrez según tu ELO de la Arena.
-        </p>
-      </div>
-
-      {/* 6. Experiencia (XP) */}
-      <div style={woodPanelLightStyle} className="p-3.5 rounded-none shadow-none flex flex-col justify-between h-full group hover:border-[#D4AF37]/30/40 transition-colors">
-        <div>
-          <div className="flex items-center justify-between text-cyan-400 mb-1">
-            <span className="font-black text-xl sm:text-2xl leading-none">{stats.puzzlesSolved * 15 + 320}</span>
-            <Zap size={18} />
-          </div>
-          <div className="text-[10px] text-cyan-300 font-bold uppercase tracking-wider">Puntos XP</div>
-        </div>
-        <p className="text-[9px] text-[#fdf6ed] font-medium leading-snug mt-1.5 border-t border-[#5d3017]/50 pt-1.5">
-          Experiencia total acumulada por tus lecciones completadas.
-        </p>
-      </div>
-
-      {/* 7. Tasa de Victoria */}
-      <div style={woodPanelLightStyle} className="p-3.5 rounded-none shadow-none flex flex-col justify-between h-full group hover:border-[#D4AF37]/30/40 transition-colors">
-        <div>
-          <div className="flex items-center justify-between text-rose-400 mb-1">
-            <span className="font-black text-xl sm:text-2xl leading-none">{stats.puzzlesSolved > 0 ? "58%" : "100%"}</span>
-            <Shield size={18} />
-          </div>
-          <div className="text-[10px] text-rose-300 font-bold uppercase tracking-wider">Win Rate</div>
-        </div>
-        <p className="text-[9px] text-[#fdf6ed] font-medium leading-snug mt-1.5 border-t border-[#5d3017]/50 pt-1.5">
-          Porcentaje de victorias y tablas en tus combates PvP.
-        </p>
-      </div>
-
-      {/* 8. Precisión Táctica */}
-      <div style={woodPanelLightStyle} className="p-3.5 rounded-none shadow-none flex flex-col justify-between h-full group hover:border-[#D4AF37]/30/40 transition-colors">
-        <div>
-          <div className="flex items-center justify-between text-purple-400 mb-1">
-            <span className="font-black text-xl sm:text-2xl leading-none">{stats.puzzlesSolved > 0 ? "84%" : "100%"}</span>
-            <Layers size={18} />
-          </div>
-          <div className="text-[10px] text-purple-300 font-bold uppercase tracking-wider">Precisión</div>
-        </div>
-        <p className="text-[9px] text-[#fdf6ed] font-medium leading-snug mt-1.5 border-t border-[#5d3017]/50 pt-1.5">
-          Porcentaje de aciertos en el primer intento al resolver problemas.
-        </p>
-      </div>
+      )}
     </div>
   );
 };

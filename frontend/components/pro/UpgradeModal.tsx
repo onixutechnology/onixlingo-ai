@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation'; 
-import { Check, ShieldCheck, Zap, ArrowLeft, Loader2, Crown, Info, X, CreditCard, Lock, Sparkles } from 'lucide-react';
+import { Check, ShieldCheck, Zap, ArrowLeft, Loader2, Crown, Info, X, CreditCard, Lock, Star as Sparkles } from 'lucide-react';
 import apiClient from '@/lib/apiClient';
 
 interface UpgradeModalProps {

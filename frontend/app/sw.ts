@@ -50,18 +50,17 @@ self.addEventListener('push', function(event) {
 
 self.addEventListener('notificationclick', function(event) {
   event.notification.close();
+  const targetUrl = new URL(event.notification.data?.url || '/', self.location.origin).href;
   event.waitUntil(
-    self.clients.matchAll({ type: 'window' }).then((windowClients) => {
-      // Si ya hay una ventana abierta, la enfoca y navega
-      for (var i = 0; i < windowClients.length; i++) {
-        var client = windowClients[i];
-        if (client.url === event.notification.data.url && 'focus' in client) {
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((windowClients) => {
+      for (let i = 0; i < windowClients.length; i++) {
+        const client = windowClients[i];
+        if (client.url === targetUrl && 'focus' in client) {
           return client.focus();
         }
       }
-      // Si no, abre una nueva ventana
       if (self.clients.openWindow) {
-        return self.clients.openWindow(event.notification.data.url);
+        return self.clients.openWindow(targetUrl);
       }
     })
   );

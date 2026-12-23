@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation';
@@ -26,7 +26,7 @@ import {
   Volume2,
   VolumeX,
   AlertCircle,
-  Sparkles,
+  Star as Sparkles,
   Award,
   Zap,
   TrendingUp,
@@ -58,6 +58,11 @@ interface Scenario {
 
 export default function MeetingRoomPage() {
   const router = useRouter();
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const showToast = (msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => setToastMessage(null), 4000);
+  };
   
   // Scenarios Configuration
   const scenarios: Scenario[] = [
@@ -500,7 +505,7 @@ export default function MeetingRoomPage() {
   const copyCertificateToClipboard = (): void => {
     const cert = generateDigitalCertificate();
     navigator.clipboard.writeText(cert);
-    alert('Certificate copied to clipboard! You can share it on LinkedIn or your internal corporate board.');
+    showToast('Certificate copied to clipboard! You can share it on LinkedIn or your internal corporate board.');
   };
 
   // [26] saveSessionProgressToHistory: Saves dynamic sessions logs
@@ -572,7 +577,7 @@ export default function MeetingRoomPage() {
 
   // [33] toggleVoiceSubtitles: Setting helper
   const toggleVoiceSubtitles = (): void => {
-    alert("Alta Dirección high fidelity subtitles enabled for live feedback.");
+    showToast("Alta Dirección high fidelity subtitles enabled for live feedback.");
   };
 
   // [34] calculateSimulatedSpeakingPace: Computes pace wpm
@@ -611,12 +616,12 @@ export default function MeetingRoomPage() {
 
   // [38] shareToLinkedIn: Linked sharing utility
   const shareToLinkedIn = (): void => {
-    alert("Corporativo certification shared on LinkedIn. Enterprise record logged!");
+    showToast("Corporativo certification shared on LinkedIn. Enterprise record logged!");
   };
 
   // [39] shareToTwitter: Twitter sharing utility
   const shareToTwitter = (): void => {
-    alert("Twitter post composed successfully!");
+    showToast("Twitter post composed successfully!");
   };
 
   // [40] getHistoricalAverageScore: Average score calculator
@@ -686,12 +691,12 @@ export default function MeetingRoomPage() {
   const copyMeetingTranscript = (): void => {
     const data = generateMeetingMinutes();
     navigator.clipboard.writeText(data);
-    alert("Transcript logs copied to clipboard!");
+    showToast("Transcript logs copied to clipboard!");
   };
 
   // [50] toggleSystemDiagnostics: Diagnose settings
   const toggleSystemDiagnostics = (): void => {
-    alert(`DIAGNOSTICS PASSED: API connection active. Active Scenario: ${selectedScenario.id}. Audio state ready.`);
+    showToast(`DIAGNOSTICS PASSED: API connection active. Active Scenario: ${selectedScenario.id}. Audio state ready.`);
   };
 
   // [51] getScenarioIntroductionPhrase: Generates a professional C-level scenario summary statement.
@@ -917,7 +922,7 @@ export default function MeetingRoomPage() {
   const copyAuditReportToClipboard = (): void => {
     const report = generateFormattedAuditReport();
     navigator.clipboard.writeText(report);
-    alert('Corporate audit report copied to clipboard successfully!');
+    showToast('Corporate audit report copied to clipboard successfully!');
   };
 
   // [80] getObjectionDefenseStatus: Text description of mitigated vs pending objections
@@ -993,7 +998,7 @@ export default function MeetingRoomPage() {
   const getJargonDifficultyBadge = (): string => {
     if (selectedScenario.difficulty === 'EXTREME') return "border-red-500/30 bg-[#D4AF37]/100/20 text-red-400";
     if (selectedScenario.difficulty === 'HARD') return "border-orange-500/30 bg-orange-500/20 text-orange-400";
-    return "border-blue-500/30 bg-[#D4AF37]/20/20 text-blue-400";
+    return "border-blue-500/30 bg-[#D4AF37]/20/20 text-blue-900";
   };
 
   // [91] evaluateCompetitorDeterrenceScore: Deterrence score
@@ -1047,7 +1052,7 @@ export default function MeetingRoomPage() {
   const getScenarioDifficultyBadgeColor = (): string => {
     if (selectedScenario.difficulty === 'EXTREME') return "text-red-400";
     if (selectedScenario.difficulty === 'HARD') return "text-orange-400";
-    return "text-blue-400";
+    return "text-blue-900";
   };
 
   // [98] getExecutiveDiagnosticLogs: Validation logger
@@ -1057,12 +1062,12 @@ export default function MeetingRoomPage() {
 
   // [99] shareSimGraduationToLinkedIn: Dynamic dummy share
   const shareSimGraduationToLinkedIn = (): void => {
-    alert('CEO Corporativo Sim graduation successfully shared on LinkedIn profile!');
+    showToast('CEO Corporativo Sim graduation successfully shared on LinkedIn profile!');
   };
 
   // [100] shareSimGraduationToTwitter: Dynamic twitter share
   const shareSimGraduationToTwitter = (): void => {
-    alert('Shared boardroom success post on Twitter!');
+    showToast('Shared boardroom success post on Twitter!');
   };
 
   // ==========================================================================
@@ -1147,7 +1152,7 @@ export default function MeetingRoomPage() {
 
   // [109] unlockExecutiveMilestone: Triggers alerts upon level achievements
   const unlockExecutiveMilestone = (title: string): void => {
-    alert(`Milestone Unlocked: ${title}! Checked by Titanium Board.`);
+    showToast(`Milestone Unlocked: ${title}! Checked by Titanium Board.`);
   };
 
   // [110] calculateBoardAcceptanceRate: Returns trust factor
@@ -2176,17 +2181,22 @@ export default function MeetingRoomPage() {
         lastAudioRef.current.pause();
       }
 
-      // Google TTS endpoint on backend
-      const responseUrl = `${apiClient.defaults.baseURL}/ai/tts?text=${encodeURIComponent(text)}&lang=en`;
-      const audio = new Audio(responseUrl);
+      const ttsRes = await apiClient.get('/ai/tts', {
+        params: { text, lang: 'en' },
+        responseType: 'blob',
+      });
+      const objectUrl = URL.createObjectURL(ttsRes.data);
+      const audio = new Audio(objectUrl);
       lastAudioRef.current = audio;
 
       audio.onended = () => {
         setIsPlayingAudio(false);
+        URL.revokeObjectURL(objectUrl);
       };
 
       audio.onerror = () => {
         setIsPlayingAudio(false);
+        URL.revokeObjectURL(objectUrl);
       };
 
       await audio.play();
@@ -2279,7 +2289,7 @@ export default function MeetingRoomPage() {
     } catch (error) {
       console.error("Microphone access denied:", error);
       setIsRecording(false);
-      alert("Please allow access to your microphone to practice your spoken business English.");
+      showToast("Please allow access to your microphone to practice your spoken business English.");
     }
   };
 
@@ -2540,7 +2550,7 @@ export default function MeetingRoomPage() {
           
           <div className="flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-orange-400 animate-pulse"></span>
-            <h1 className="text-sm font-black text-slate-900 uppercase tracking-wider">Titanium Executive Corporativo</h1>
+            <h1 className="text-base font-black text-slate-900 uppercase tracking-wider">Titanium Executive Corporativo</h1>
           </div>
         </div>
 
@@ -2548,7 +2558,7 @@ export default function MeetingRoomPage() {
           {isJoined && (
             <button 
               onClick={() => setIsToolboxOpen(!isToolboxOpen)} 
-              className={`px-3 py-1.5 rounded-none text-[10px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 z-20 ${
+              className={`px-3 py-1.5 rounded-none text-[13px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 z-20 ${
                 isToolboxOpen 
                   ? 'bg-orange-500 text-slate-950 shadow-none shadow-orange-500/20' 
                   : 'bg-white/10 hover:bg-white/20 text-orange-200'
@@ -2559,7 +2569,7 @@ export default function MeetingRoomPage() {
             </button>
           )}
 
-          <div className="hidden sm:flex items-center gap-2 px-3 py-1 border border-orange-500/20 bg-orange-950/40 text-[10px] font-bold text-orange-300 uppercase rounded-full">
+          <div className="hidden sm:flex items-center gap-2 px-3 py-1 border border-orange-500/20 bg-orange-950/40 text-[13px] font-bold text-orange-300 uppercase rounded-full">
             Security Status: <span className="text-emerald-400 font-black">Secure TLS</span>
           </div>
           <button 
@@ -2588,7 +2598,7 @@ export default function MeetingRoomPage() {
             exit={{ opacity: 0, y: -20 }}
             className="flex-1 overflow-y-auto p-6 flex flex-col items-center custom-scrollbar"
           >
-            <div className="w-full max-w-4xl bg-white/60 border border-orange-500/20 p-8 md:p-12 shadow-2xl relative backdrop-blur-xl rounded-none my-auto">
+            <div className="w-full max-w-[1400px] bg-white/60 border border-orange-500/20 p-8 md:p-12 shadow-2xl relative backdrop-blur-xl rounded-none my-auto">
               
               <div className="absolute top-0 right-0 p-8 opacity-5 text-orange-500">
                 <Users size={200} />
@@ -2599,7 +2609,7 @@ export default function MeetingRoomPage() {
                   <Award size={36} className="animate-pulse" />
                 </div>
                 <h2 className="text-3xl font-extrabold text-slate-900 tracking-tight uppercase">Enter the Alta Dirección Corporativo</h2>
-                <p className="text-sm text-orange-200/80 mt-2">
+                <p className="text-base text-orange-200/80 mt-2">
                   Test your real-time speaking capacity, professional vocabulary, and executive composure under corporate interrogation. Choose a scenario below.
                 </p>
               </div>
@@ -2615,29 +2625,29 @@ export default function MeetingRoomPage() {
                       className={`p-6 border rounded-none cursor-pointer transition-all flex flex-col justify-between ${
                         isSelected 
                           ? 'bg-orange-950/40 border-orange-500 shadow-xl shadow-orange-500/10 ring-1 ring-orange-500/30 text-slate-900' 
-                          : 'bg-white/40 border-orange-900/40 hover:border-orange-500/40 hover:bg-white/60 text-slate-300'
+                          : 'bg-white/40 border-orange-900/40 hover:border-orange-500/40 hover:bg-white/60 text-black'
                       }`}
                     >
                       <div>
                         <div className="flex items-center justify-between mb-4">
-                          <span className={`text-[9px] font-black px-2.5 py-0.5 rounded-full ${
+                          <span className={`text-xs font-black px-2.5 py-0.5 rounded-full ${
                             scen.difficulty === 'EXTREME' 
                               ? 'bg-[#D4AF37]/100/20 text-red-400 border border-red-500/30' 
                               : scen.difficulty === 'HARD' 
                                 ? 'bg-orange-500/20 text-orange-300 border border-orange-500/30' 
-                                : 'bg-[#D4AF37]/20/20 text-blue-300 border border-blue-500/30'
+                                : 'bg-[#D4AF37]/20/20 text-blue-900 border border-blue-500/30'
                           }`}>
                             {scen.difficulty}
                           </span>
                           {isSelected && <Circle className="text-orange-500 fill-orange-500 animate-ping" style={{ transformBox: 'fill-box' }} size={10} />}
                         </div>
                         <h3 className="text-base font-bold text-slate-900 mb-2">{scen.title}</h3>
-                        <p className="text-xs text-orange-200/60 mb-4">{scen.subtitle}</p>
-                        <p className="text-xs text-slate-300 line-clamp-4 leading-relaxed">{scen.description}</p>
+                        <p className="text-[15px] text-orange-200/60 mb-4">{scen.subtitle}</p>
+                        <p className="text-[15px] text-black line-clamp-4 leading-relaxed">{scen.description}</p>
                       </div>
 
                       <div className="mt-6 pt-4 border-t border-white/5">
-                        <span className="text-[10px] font-bold text-orange-400 uppercase tracking-widest flex items-center gap-1">
+                        <span className="text-[13px] font-bold text-orange-400 uppercase tracking-widest flex items-center gap-1">
                           <Sparkles size={12} /> {scen.objectives.length} Objectives
                         </span>
                       </div>
@@ -2653,11 +2663,11 @@ export default function MeetingRoomPage() {
                   className={`py-4 px-6 border flex items-center justify-center gap-3 transition-all rounded-none ${
                     isMicOn 
                       ? 'bg-orange-500 border-orange-400 text-slate-950 font-black shadow-none shadow-orange-500/10' 
-                      : 'bg-white/40 border-orange-900/40 text-slate-500 hover:bg-white/60'
+                      : 'bg-white/40 border-orange-900/40 text-black hover:bg-white/60'
                   }`}
                 >
                   {isMicOn ? <Mic size={18} /> : <MicOff size={18} />}
-                  <span className="text-xs font-bold uppercase tracking-wider">{isMicOn ? 'Microphone Active' : 'Microphone Disabled'}</span>
+                  <span className="text-[15px] font-bold uppercase tracking-wider">{isMicOn ? 'Microphone Active' : 'Microphone Disabled'}</span>
                 </button>
 
                 <button 
@@ -2665,11 +2675,11 @@ export default function MeetingRoomPage() {
                   className={`py-4 px-6 border flex items-center justify-center gap-3 transition-all rounded-none ${
                     isVideoOn 
                       ? 'bg-orange-500 border-orange-400 text-slate-950 font-black shadow-none shadow-orange-500/10' 
-                      : 'bg-white/40 border-orange-900/40 text-slate-500 hover:bg-white/60'
+                      : 'bg-white/40 border-orange-900/40 text-black hover:bg-white/60'
                   }`}
                 >
                   {isVideoOn ? <Video size={18} /> : <VideoOff size={18} />}
-                  <span className="text-xs font-bold uppercase tracking-wider">{isVideoOn ? 'Camera Active' : 'Camera Optional'}</span>
+                  <span className="text-[15px] font-bold uppercase tracking-wider">{isVideoOn ? 'Camera Active' : 'Camera Optional'}</span>
                 </button>
               </div>
 
@@ -2677,7 +2687,7 @@ export default function MeetingRoomPage() {
               <div className="flex flex-col items-center">
                 <button 
                   onClick={() => setIsJoined(true)}
-                  className="w-full max-w-sm py-4 bg-white hover:bg-orange-500 hover:text-slate-950 text-slate-950 font-extrabold uppercase tracking-widest text-xs rounded-none transition-all transform active:scale-95 shadow-xl hover:shadow-orange-500/10"
+                  className="w-full max-w-sm py-4 bg-white hover:bg-orange-500 hover:text-slate-950 text-slate-950 font-extrabold uppercase tracking-widest text-[15px] rounded-none transition-all transform active:scale-95 shadow-xl hover:shadow-orange-500/10"
                 >
                   Launch Corporativo Sim
                 </button>
@@ -2723,14 +2733,14 @@ export default function MeetingRoomPage() {
                       
                       {/* Live feedback status badges */}
                       <div className="absolute top-3 left-3 flex gap-1.5">
-                        <span className="px-2 py-0.5 bg-slate-50/80 text-[8px] font-black text-slate-500 uppercase tracking-widest rounded backdrop-blur-md border border-slate-800">
+                        <span className="px-2 py-0.5 bg-slate-50/80 text-[11px] font-black text-black uppercase tracking-widest rounded backdrop-blur-md border border-slate-800">
                           Board Simulator
                         </span>
                         {char.status !== 'idle' && (
-                          <span className={`px-2 py-0.5 text-[8px] font-black uppercase tracking-widest rounded backdrop-blur-md border ${
+                          <span className={`px-2 py-0.5 text-[11px] font-black uppercase tracking-widest rounded backdrop-blur-md border ${
                             char.status === 'speaking' 
                               ? 'bg-[#D4AF37]/20/20 text-amber-400 border-[#D4AF37]/30/30 animate-pulse' 
-                              : 'bg-[#D4AF37]/20/20 text-blue-400 border-blue-500/30'
+                              : 'bg-[#D4AF37]/20/20 text-blue-900 border-blue-500/30'
                           }`}>
                             {char.status}
                           </span>
@@ -2740,8 +2750,8 @@ export default function MeetingRoomPage() {
                       <div className="absolute bottom-0 left-0 p-4 w-full">
                         <div className="flex items-center justify-between">
                           <div>
-                            <p className="text-slate-900 font-extrabold text-xs uppercase tracking-wider">{char.name}</p>
-                            <p className="text-[9px] text-[#D4AF37] font-bold uppercase tracking-wider">{char.role}</p>
+                            <p className="text-slate-900 font-extrabold text-[15px] uppercase tracking-wider">{char.name}</p>
+                            <p className="text-xs text-[#D4AF37] font-bold uppercase tracking-wider">{char.role}</p>
                           </div>
                           {char.status === 'speaking' && (
                             <div className="flex items-end gap-0.5 h-4 px-1.5 py-0.5 bg-[#D4AF37]/20/20 rounded">
@@ -2762,7 +2772,7 @@ export default function MeetingRoomPage() {
                       : 'border-slate-800/80'
                   }`}>
                     {isVideoOn ? (
-                      <div className="w-full h-full bg-slate-50 flex items-center justify-center italic text-slate-600 text-xs relative">
+                      <div className="w-full h-full bg-slate-50 flex items-center justify-center italic text-black text-[15px] relative">
                         <span className="absolute top-3 right-3 flex h-2 w-2">
                           <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
                           <span className="relative inline-flex rounded-full h-2 w-2 bg-[#D4AF37]/100"></span>
@@ -2794,15 +2804,15 @@ export default function MeetingRoomPage() {
                           )}
                         </div>
                         
-                        <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                        <p className="text-[13px] font-black text-black uppercase tracking-widest">
                           {isRecording ? 'Capturing Audio...' : 'Camera Inactive'}
                         </p>
-                        <p className="text-[8px] text-slate-600 font-bold uppercase mt-1">You (CEO)</p>
+                        <p className="text-[11px] text-black font-bold uppercase mt-1">You (CEO)</p>
                       </div>
                     )}
                     
                     <div className="absolute bottom-3 left-3">
-                      <span className="px-2 py-0.5 bg-slate-50/80 text-[8px] font-black text-slate-500 uppercase tracking-widest rounded backdrop-blur-md border border-slate-800/80">
+                      <span className="px-2 py-0.5 bg-slate-50/80 text-[11px] font-black text-black uppercase tracking-widest rounded backdrop-blur-md border border-slate-800/80">
                         CEO (You)
                       </span>
                     </div>
@@ -2812,11 +2822,11 @@ export default function MeetingRoomPage() {
                 {/* Subtitles & Dynamic Transcript Feed */}
                 <div className="bg-slate-50/30 border border-slate-800/60 rounded-none p-5 flex-1 min-h-[250px] flex flex-col shadow-inner backdrop-blur-sm">
                   <div className="flex items-center justify-between border-b border-slate-800/80 pb-4 mb-4">
-                    <div className="flex items-center gap-2 text-[10px] font-black text-slate-500 uppercase tracking-widest">
+                    <div className="flex items-center gap-2 text-[13px] font-black text-black uppercase tracking-widest">
                       <Activity size={14} className="text-[#D4AF37] animate-pulse" /> Meeting Log & Real-time Transcription
                     </div>
                     {isTranscribing && (
-                      <span className="text-[9px] font-bold text-[#D4AF37] uppercase tracking-widest flex items-center gap-1">
+                      <span className="text-xs font-bold text-[#D4AF37] uppercase tracking-widest flex items-center gap-1">
                         <Loader2 size={12} className="animate-spin" /> processing speech metrics...
                       </span>
                     )}
@@ -2825,31 +2835,31 @@ export default function MeetingRoomPage() {
                   <div className="flex-1 space-y-4 overflow-y-auto pr-2 custom-scrollbar">
                     {messages.map((msg, i) => (
                       <div key={i} className={`flex gap-4 ${msg.role === 'user' ? 'justify-end' : ''}`}>
-                        <div className={`max-w-[80%] rounded-none p-4 text-xs leading-relaxed ${
+                        <div className={`max-w-[80%] rounded-none p-4 text-[15px] leading-relaxed ${
                           msg.role === 'user' 
                             ? 'bg-slate-50 text-slate-900 border border-slate-700/60 shadow-none' 
-                            : 'bg-slate-50/80 border border-slate-800 text-slate-200 shadow-none'
+                            : 'bg-slate-50/80 border border-slate-800 text-black shadow-none'
                         }`}>
                           <div className="flex items-center justify-between gap-6 mb-2">
-                            <span className="font-extrabold text-[9px] uppercase tracking-widest text-[#D4AF37]">
+                            <span className="font-extrabold text-xs uppercase tracking-widest text-[#D4AF37]">
                               {msg.sender}
                             </span>
-                            <span className="text-[8px] text-slate-600 font-bold">
+                            <span className="text-[11px] text-black font-bold">
                               {msg.timestamp}
                             </span>
                           </div>
                           
-                          <p className="text-slate-300 font-medium">{msg.text}</p>
+                          <p className="text-black font-semibold">{msg.text}</p>
                           
                           {msg.analysis && (
                             <div className="mt-3 pt-3 border-t border-slate-800/60 flex flex-wrap gap-x-4 gap-y-2">
                               {msg.analysis.score && (
-                                <span className="text-[9px] font-black text-[#D4AF37] uppercase tracking-wider flex items-center gap-1 bg-[#D4AF37]/100/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                                <span className="text-xs font-black text-[#D4AF37] uppercase tracking-wider flex items-center gap-1 bg-[#D4AF37]/100/10 px-2 py-0.5 rounded border border-emerald-500/20">
                                   <Sparkles size={10} /> grammar: {msg.analysis.score}%
                                 </span>
                               )}
                               {msg.analysis.tone_check && (
-                                <span className="text-[9px] font-black text-blue-400 uppercase tracking-wider flex items-center gap-1 bg-[#D4AF37]/20/10 px-2 py-0.5 rounded border border-blue-500/20">
+                                <span className="text-xs font-black text-blue-900 uppercase tracking-wider flex items-center gap-1 bg-[#D4AF37]/20/10 px-2 py-0.5 rounded border border-blue-500/20">
                                   <TrendingUp size={10} /> tone: {msg.analysis.tone_check}
                                 </span>
                               )}
@@ -2863,7 +2873,7 @@ export default function MeetingRoomPage() {
                       <div className="flex gap-4">
                         <div className="bg-slate-50/60 border border-slate-800 p-4 rounded-none flex items-center gap-3">
                           <Loader2 className="animate-spin text-[#D4AF37]" size={16} />
-                          <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider animate-pulse">
+                          <span className="text-[13px] font-bold text-black uppercase tracking-wider animate-pulse">
                             Board is reflecting...
                           </span>
                         </div>
@@ -2881,13 +2891,13 @@ export default function MeetingRoomPage() {
                 <div className="p-6 border-b border-slate-800/80 bg-slate-50/40">
                   <div className="flex items-center gap-2 mb-4">
                     <Trophy size={16} className="text-[#D4AF37]" />
-                    <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest">Real-Time Evaluation</h3>
+                    <h3 className="text-[15px] font-black text-slate-900 uppercase tracking-widest">Real-Time Evaluation</h3>
                   </div>
                   
                   <div className="space-y-4">
                     {/* Grammar Progress */}
                     <div>
-                      <div className="flex justify-between text-[10px] font-bold text-slate-500 uppercase mb-1">
+                      <div className="flex justify-between text-[13px] font-bold text-black uppercase mb-1">
                         <span>Grammar accuracy</span>
                         <span className="text-emerald-400">{grammarScore}%</span>
                       </div>
@@ -2898,7 +2908,7 @@ export default function MeetingRoomPage() {
 
                     {/* Executive Tone Progress */}
                     <div>
-                      <div className="flex justify-between text-[10px] font-bold text-slate-500 uppercase mb-1">
+                      <div className="flex justify-between text-[13px] font-bold text-black uppercase mb-1">
                         <span>Executive Tone</span>
                         <span className="text-amber-400">{toneScore}%</span>
                       </div>
@@ -2909,7 +2919,7 @@ export default function MeetingRoomPage() {
 
                     {/* Vocabulary Upgrade Progress */}
                     <div>
-                      <div className="flex justify-between text-[10px] font-bold text-slate-500 uppercase mb-1">
+                      <div className="flex justify-between text-[13px] font-bold text-black uppercase mb-1">
                         <span>Vocabulary VIP</span>
                         <span className="text-cyan-400">{vocabularyScore}%</span>
                       </div>
@@ -2920,7 +2930,7 @@ export default function MeetingRoomPage() {
 
                     {/* Fluency / Pronunciation Progress */}
                     <div>
-                      <div className="flex justify-between text-[10px] font-bold text-slate-500 uppercase mb-1">
+                      <div className="flex justify-between text-[13px] font-bold text-black uppercase mb-1">
                         <span>Mic Fluency</span>
                         <span className="text-pink-400">{fluencyScore}%</span>
                       </div>
@@ -2935,15 +2945,15 @@ export default function MeetingRoomPage() {
                 <div className="p-6 border-b border-slate-800/80 flex-1 overflow-y-auto">
                   <div className="flex items-center gap-2 mb-4">
                     <Check size={16} className="text-[#D4AF37]" />
-                    <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest">Session Objectives</h3>
+                    <h3 className="text-[15px] font-black text-slate-900 uppercase tracking-widest">Session Objectives</h3>
                   </div>
                   
                   <div className="space-y-3.5">
                     {selectedScenario.objectives.map((obj, i) => (
                       <div 
                         key={i} 
-                        className={`flex items-start gap-3 text-[10px] font-bold transition-colors ${
-                          completedObjectives[i] ? 'text-slate-200' : 'text-slate-600'
+                        className={`flex items-start gap-3 text-[13px] font-bold transition-colors ${
+                          completedObjectives[i] ? 'text-black' : 'text-black'
                         }`}
                       >
                         <div className={`mt-0.5 w-4 h-4 border rounded flex items-center justify-center shrink-0 transition-all ${
@@ -2963,11 +2973,11 @@ export default function MeetingRoomPage() {
                 <div className="p-6 bg-slate-50/40 border-t border-slate-800/80">
                   <div className="flex items-center gap-2 mb-3">
                     <BookOpen size={14} className="text-cyan-400" />
-                    <h4 className="text-[10px] font-black text-slate-900 uppercase tracking-wider">C-Level Upgrade Tips</h4>
+                    <h4 className="text-[13px] font-black text-slate-900 uppercase tracking-wider">C-Level Upgrade Tips</h4>
                   </div>
                   <div className="space-y-2">
                     {suggestions.map((sug, i) => (
-                      <div key={i} className="p-3 bg-slate-50/60 border border-slate-800/40 rounded text-[9px] font-bold text-slate-500 leading-normal flex gap-2">
+                      <div key={i} className="p-3 bg-slate-50/60 border border-slate-800/40 rounded text-xs font-bold text-black leading-normal flex gap-2">
                         <span className="text-[#D4AF37] shrink-0">•</span>
                         <span>{sug}</span>
                       </div>
@@ -2987,7 +2997,7 @@ export default function MeetingRoomPage() {
                     className="w-96 border-l border-orange-500/20 bg-white/85 backdrop-blur-2xl flex flex-col z-25 shrink-0 overflow-y-auto"
                   >
                     <div className="p-6 border-b border-orange-500/20 flex items-center justify-between">
-                      <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
+                      <h3 className="text-[15px] font-black text-slate-900 uppercase tracking-widest flex items-center gap-2">
                         <Sparkles size={14} className="text-orange-400" /> Executive Analytics
                       </h3>
                       <button 
@@ -3012,13 +3022,13 @@ export default function MeetingRoomPage() {
                           <button
                             key={tab.id}
                             onClick={() => setToolboxTab(tab.id as any)}
-                            className={`flex-1 py-3.5 flex flex-col items-center justify-center gap-1 border-b-2 text-[9px] font-black uppercase tracking-wider transition-all ${
+                            className={`flex-1 py-3.5 flex flex-col items-center justify-center gap-1 border-b-2 text-xs font-black uppercase tracking-wider transition-all ${
                               isActive 
                                 ? 'border-orange-500 text-orange-400 bg-orange-950/15' 
-                                : 'border-transparent text-slate-600 hover:text-slate-300 hover:bg-white/5'
+                                : 'border-transparent text-black hover:text-black hover:bg-white/5'
                             }`}
                           >
-                            <Icon size={12} className={isActive ? 'text-orange-400' : 'text-slate-600'} />
+                            <Icon size={12} className={isActive ? 'text-orange-400' : 'text-black'} />
                             {tab.label}
                           </button>
                         );
@@ -3032,12 +3042,12 @@ export default function MeetingRoomPage() {
                           {/* Stopwatch & Trust */}
                           <div className="p-4 bg-orange-950/20 border border-orange-500/20 rounded-none">
                             <div className="flex justify-between items-center mb-3">
-                              <span className="text-[10px] font-bold text-orange-300 uppercase">Session Timer</span>
-                              <span className="text-xs font-black text-slate-900">{formatSessionTimer(sessionTimer)}</span>
+                              <span className="text-[13px] font-bold text-orange-300 uppercase">Session Timer</span>
+                              <span className="text-[15px] font-black text-slate-900">{formatSessionTimer(sessionTimer)}</span>
                             </div>
                             <div className="flex justify-between items-center mb-2">
-                              <span className="text-[10px] font-bold text-orange-300 uppercase">Board Status</span>
-                              <span className="text-[10px] font-extrabold text-orange-400 leading-normal text-right max-w-[180px]">{getBoardSatisfactionIndicator()}</span>
+                              <span className="text-[13px] font-bold text-orange-300 uppercase">Board Status</span>
+                              <span className="text-[13px] font-extrabold text-orange-400 leading-normal text-right max-w-[180px]">{getBoardSatisfactionIndicator()}</span>
                             </div>
                             <div className="w-full bg-slate-50 h-1.5 rounded-full overflow-hidden mt-1">
                               <div className="bg-orange-500 h-full transition-all duration-500" style={{ width: `${boardTrust}%` }}></div>
@@ -3047,11 +3057,11 @@ export default function MeetingRoomPage() {
                           {/* Stress Level & Pace */}
                           <div className="grid grid-cols-2 gap-4">
                             <div className="p-4 bg-white/40 border border-orange-950 rounded-none">
-                              <span className="text-[9px] font-bold text-slate-500 uppercase">Stress Index</span>
+                              <span className="text-xs font-bold text-black uppercase">Stress Index</span>
                               <p className={`text-xl font-black mt-1 ${getStressLevelColor()}`}>{getStressLevelIndex()}%</p>
                             </div>
                             <div className="p-4 bg-white/40 border border-orange-950 rounded-none">
-                              <span className="text-[9px] font-bold text-slate-500 uppercase">Buzzword Jargon</span>
+                              <span className="text-xs font-bold text-black uppercase">Buzzword Jargon</span>
                               <p className="text-xl font-black text-slate-900 mt-1">{jargonCount} used</p>
                             </div>
                           </div>
@@ -3059,31 +3069,31 @@ export default function MeetingRoomPage() {
                           {/* Daily Challenge */}
                           <div className="p-4 bg-orange-950/10 border border-orange-900/30 rounded-none">
                             <div className="flex justify-between items-center mb-2">
-                              <span className="text-[9px] font-black text-orange-400 uppercase tracking-wider">Dynamic Challenge</span>
+                              <span className="text-xs font-black text-orange-400 uppercase tracking-wider">Dynamic Challenge</span>
                               <button 
                                 onClick={generateDynamicChallenge}
-                                className="text-[8px] font-black text-slate-900 bg-orange-500 px-2 py-0.5 rounded uppercase hover:bg-orange-450"
+                                className="text-[11px] font-black text-slate-900 bg-orange-500 px-2 py-0.5 rounded uppercase hover:bg-orange-450"
                               >
                                 Reroll
                               </button>
                             </div>
-                            <p className="text-xs font-bold text-slate-200">{activeChallenge}</p>
+                            <p className="text-[15px] font-bold text-black">{activeChallenge}</p>
                           </div>
 
                           {/* Objection Blueprint */}
                           <div className="p-4 bg-white/50 border border-orange-950 rounded-none">
-                            <span className="text-[9px] font-black text-slate-500 uppercase">Objection Defense Blueprint</span>
-                            <p className="text-xs font-bold text-orange-300 mt-2 leading-relaxed">{getObjectionDefenseTip(selectedScenario.id)}</p>
+                            <span className="text-xs font-black text-black uppercase">Objection Defense Blueprint</span>
+                            <p className="text-[15px] font-bold text-orange-300 mt-2 leading-relaxed">{getObjectionDefenseTip(selectedScenario.id)}</p>
                           </div>
 
                           {/* Notes Editor */}
                           <div className="space-y-2">
                             <div className="flex justify-between items-center">
-                              <label className="text-[10px] font-black text-slate-900 uppercase">CEO Notes</label>
+                              <label className="text-[13px] font-black text-slate-900 uppercase">CEO Notes</label>
                               {executiveNotes && (
                                 <button 
                                   onClick={clearExecutiveNotes}
-                                  className="text-[8px] font-bold text-red-400 uppercase"
+                                  className="text-[11px] font-bold text-red-400 uppercase"
                                 >
                                   Clear
                                 </button>
@@ -3093,7 +3103,7 @@ export default function MeetingRoomPage() {
                               value={executiveNotes}
                               onChange={(e) => saveNotesLocally(e.target.value)}
                               placeholder="Draft your boardroom arguments here. Auto-saved locally..."
-                              className="w-full h-24 bg-slate-50 border border-orange-950 rounded-none p-3 text-xs font-bold text-slate-900 placeholder:text-slate-700 focus:outline-none focus:border-orange-500/80 transition-all shadow-inner resize-none"
+                              className="w-full h-24 bg-slate-50 border border-orange-950 rounded-none p-3 text-[15px] font-bold text-slate-900 placeholder:text-black focus:outline-none focus:border-orange-500/80 transition-all shadow-inner resize-none"
                             />
                           </div>
 
@@ -3101,13 +3111,13 @@ export default function MeetingRoomPage() {
                           <div className="pt-4 border-t border-orange-500/10 space-y-3">
                             <button 
                               onClick={exportMinutesToDisk}
-                              className="w-full py-3 bg-orange-500 text-slate-950 hover:bg-white transition-all font-extrabold uppercase tracking-widest text-[9px] rounded-none shadow-none active:scale-95"
+                              className="w-full py-3 bg-orange-500 text-slate-950 hover:bg-white transition-all font-extrabold uppercase tracking-widest text-xs rounded-none shadow-none active:scale-95"
                             >
                               Download Meeting Minutes (.txt)
                             </button>
                             <button 
                               onClick={toggleSystemDiagnostics}
-                              className="w-full py-2 text-slate-600 hover:text-orange-400 font-bold uppercase tracking-widest text-[8px] transition-colors"
+                              className="w-full py-2 text-black hover:text-orange-400 font-bold uppercase tracking-widest text-[11px] transition-colors"
                             >
                               Run Diagnostics Test
                             </button>
@@ -3120,14 +3130,14 @@ export default function MeetingRoomPage() {
                         <div className="space-y-6">
                           <div className="p-4 bg-orange-950/20 border border-orange-500/20 rounded-none">
                             <div className="flex items-center justify-between mb-2">
-                              <span className="text-[10px] font-black text-orange-400 uppercase tracking-widest">Jargon Vocabulary Drill</span>
-                              <span className="text-[10px] font-bold text-slate-500">{getJargonQuizProgress()}% completed</span>
+                              <span className="text-[13px] font-black text-orange-400 uppercase tracking-widest">Jargon Vocabulary Drill</span>
+                              <span className="text-[13px] font-bold text-black">{getJargonQuizProgress()}% completed</span>
                             </div>
                             <div className="w-full bg-slate-50 h-1 rounded-full overflow-hidden mb-4">
                               <div className="bg-orange-500 h-full transition-all duration-300" style={{ width: `${getJargonQuizProgress()}%` }}></div>
                             </div>
                             
-                            <h4 className="text-xs font-bold text-slate-900 leading-relaxed mb-4">
+                            <h4 className="text-[15px] font-bold text-slate-900 leading-relaxed mb-4">
                               {getJargonQuizQuestion().question}
                             </h4>
                             
@@ -3140,14 +3150,14 @@ export default function MeetingRoomPage() {
                                     key={i}
                                     onClick={() => !selectedQuizAnswer && checkJargonQuizAnswer(opt)}
                                     disabled={!!selectedQuizAnswer}
-                                    className={`w-full p-3 rounded-none text-left text-xs font-bold border transition-all ${
+                                    className={`w-full p-3 rounded-none text-left text-[15px] font-bold border transition-all ${
                                       selectedQuizAnswer 
                                         ? isCorrect 
                                           ? 'bg-[#D4AF37]/100/20 border-emerald-500 text-emerald-300' 
                                           : isSelected 
                                             ? 'bg-[#D4AF37]/100/20 border-red-500 text-red-300' 
-                                            : 'bg-slate-50 border-slate-900 text-slate-600'
-                                        : 'bg-slate-50 hover:bg-slate-50 border-slate-800 text-slate-300 hover:text-slate-900'
+                                            : 'bg-slate-50 border-slate-900 text-black'
+                                        : 'bg-slate-50 hover:bg-slate-50 border-slate-800 text-black hover:text-slate-900'
                                     }`}
                                   >
                                     {opt}
@@ -3157,7 +3167,7 @@ export default function MeetingRoomPage() {
                             </div>
                             
                             {quizFeedback && (
-                              <div className={`mt-4 p-3 rounded-none text-[10px] font-bold ${
+                              <div className={`mt-4 p-3 rounded-none text-[13px] font-bold ${
                                 quizFeedback.includes('Correct') 
                                   ? 'bg-[#D4AF37]/100/10 border border-emerald-500/20 text-emerald-400' 
                                   : 'bg-[#D4AF37]/100/10 border border-red-500/20 text-red-400'
@@ -3169,7 +3179,7 @@ export default function MeetingRoomPage() {
                             {selectedQuizAnswer && (
                               <button
                                 onClick={nextJargonQuizQuestion}
-                                className="w-full mt-4 py-2 bg-white text-slate-950 hover:bg-orange-500 transition-all font-black uppercase tracking-widest text-[9px] rounded-none"
+                                className="w-full mt-4 py-2 bg-white text-slate-950 hover:bg-orange-500 transition-all font-black uppercase tracking-widest text-xs rounded-none"
                               >
                                 Next Question
                               </button>
@@ -3177,10 +3187,10 @@ export default function MeetingRoomPage() {
                           </div>
 
                           <div className="p-4 bg-white/40 border border-orange-950 rounded-none">
-                            <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-2">Lexicon List</span>
+                            <span className="text-xs font-black text-black uppercase tracking-widest block mb-2">Lexicon List</span>
                             <div className="flex flex-wrap gap-1.5">
                               {getJargonBadges().map((badge, idx) => (
-                                <span key={idx} className="px-2 py-0.5 bg-orange-500/10 border border-orange-500/20 text-orange-300 text-[8px] font-bold uppercase rounded">
+                                <span key={idx} className="px-2 py-0.5 bg-orange-500/10 border border-orange-500/20 text-orange-300 text-[11px] font-bold uppercase rounded">
                                   {badge}
                                 </span>
                               ))}
@@ -3195,13 +3205,13 @@ export default function MeetingRoomPage() {
                           {/* Executive XP & Level Badge */}
                           <div className="p-4 bg-orange-950/20 border border-orange-500/20 rounded-none">
                             <div className="flex justify-between items-center mb-1">
-                              <span className="text-[9px] font-black text-orange-400 uppercase tracking-wider">Executive Status</span>
-                              <span className="text-[9px] font-extrabold text-slate-900 bg-orange-500 px-2 py-0.5 rounded">LVL {getExecutiveLevel()}</span>
+                              <span className="text-xs font-black text-orange-400 uppercase tracking-wider">Executive Status</span>
+                              <span className="text-xs font-extrabold text-slate-900 bg-orange-500 px-2 py-0.5 rounded">LVL {getExecutiveLevel()}</span>
                             </div>
-                            <h4 className="text-xs font-black text-slate-900 uppercase tracking-tight mb-3">
+                            <h4 className="text-[15px] font-black text-slate-900 uppercase tracking-tight mb-3">
                               {getExecutiveLevelBadge()}
                             </h4>
-                            <div className="flex justify-between text-[8px] font-bold text-slate-500 uppercase mb-1">
+                            <div className="flex justify-between text-[11px] font-bold text-black uppercase mb-1">
                               <span>Level Progress</span>
                               <span>{executiveXP} / {getXPNeededForNextLevel()} XP</span>
                             </div>
@@ -3212,11 +3222,11 @@ export default function MeetingRoomPage() {
 
                           {/* Voice Calibration Parameters */}
                           <div className="p-4 bg-white/40 border border-orange-950 rounded-none space-y-4">
-                            <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block border-b border-orange-950 pb-2">Voice Calibration</span>
+                            <span className="text-[13px] font-black text-black uppercase tracking-widest block border-b border-orange-950 pb-2">Voice Calibration</span>
                             
                             {/* Pitch Slider */}
                             <div className="space-y-1.5">
-                              <div className="flex justify-between text-[9px] font-bold text-slate-500 uppercase">
+                              <div className="flex justify-between text-xs font-bold text-black uppercase">
                                 <span>Vocal Pitch</span>
                                 <span className="text-orange-400">{voicePitch.toFixed(1)}x</span>
                               </div>
@@ -3233,7 +3243,7 @@ export default function MeetingRoomPage() {
 
                             {/* Speed / Pace Slider */}
                             <div className="space-y-1.5">
-                              <div className="flex justify-between text-[9px] font-bold text-slate-500 uppercase">
+                              <div className="flex justify-between text-xs font-bold text-black uppercase">
                                 <span>Speaking Pace</span>
                                 <span className="text-orange-400">{playbackSpeed.toFixed(1)}x</span>
                               </div>
@@ -3250,7 +3260,7 @@ export default function MeetingRoomPage() {
 
                             {/* Speaker Volume Slider */}
                             <div className="space-y-1.5">
-                              <div className="flex justify-between text-[9px] font-bold text-slate-500 uppercase">
+                              <div className="flex justify-between text-xs font-bold text-black uppercase">
                                 <span>Speaker Volume</span>
                                 <span className="text-orange-400">{speakerVolume}%</span>
                               </div>
@@ -3266,17 +3276,17 @@ export default function MeetingRoomPage() {
 
                             {/* Speaker Accent Dropdown */}
                             <div className="space-y-1.5">
-                              <label className="text-[9px] font-bold text-slate-500 uppercase">Interactive Accent Calibration</label>
+                              <label className="text-xs font-bold text-black uppercase">Interactive Accent Calibration</label>
                               <select
                                 value={speakerAccent}
-                                onChange={(e) => alert(`Accent calibrated to: ${e.target.value}`)}
-                                className="w-full bg-slate-50 border border-slate-900 rounded-none p-2.5 text-xs font-bold text-slate-900 focus:outline-none focus:border-orange-500"
+                                onChange={(e) => showToast(`Accent calibrated to: ${e.target.value}`)}
+                                className="w-full bg-slate-50 border border-slate-900 rounded-none p-2.5 text-[15px] font-bold text-slate-900 focus:outline-none focus:border-orange-500"
                               >
                                 <option value="US">American Corporate (Lead Investor)</option>
                                 <option value="UK">British Professional (CTO)</option>
                                 <option value="ES">Spanish Bilateral (Chief Financial Officer)</option>
                               </select>
-                              <p className="text-[8px] text-slate-600 leading-normal italic mt-1">
+                              <p className="text-[11px] text-black leading-normal italic mt-1">
                                 {getAccentDescription()}
                               </p>
                             </div>
@@ -3289,21 +3299,21 @@ export default function MeetingRoomPage() {
                         <div className="space-y-6">
                           {/* Board Accreditation Certificate */}
                           <div className="p-4 bg-orange-950/20 border border-orange-500/20 rounded-none relative overflow-hidden">
-                            <span className="text-[10px] font-black text-orange-400 uppercase tracking-widest block mb-2">Digital Accreditation</span>
-                            <div className="bg-slate-50 p-3 rounded-none border border-slate-900 max-h-48 overflow-y-auto mb-3 font-mono text-[8px] leading-relaxed text-slate-500 whitespace-pre">
+                            <span className="text-[13px] font-black text-orange-400 uppercase tracking-widest block mb-2">Digital Accreditation</span>
+                            <div className="bg-slate-50 p-3 rounded-none border border-slate-900 max-h-48 overflow-y-auto mb-3 font-mono text-[11px] leading-relaxed text-black whitespace-pre">
                               {generateDigitalCertificate()}
                             </div>
                             
                             <div className="flex gap-2">
                               <button 
                                 onClick={copyCertificateToClipboard}
-                                className="flex-1 py-2 bg-orange-500 hover:bg-white text-slate-950 transition-all font-extrabold uppercase tracking-widest text-[8px] rounded-none"
+                                className="flex-1 py-2 bg-orange-500 hover:bg-white text-slate-950 transition-all font-extrabold uppercase tracking-widest text-[11px] rounded-none"
                               >
                                 Copy Cert
                               </button>
                               <button 
                                 onClick={shareToLinkedIn}
-                                className="flex-1 py-2 bg-white/5 border border-orange-500/20 text-slate-900 hover:bg-white/10 transition-all font-extrabold uppercase tracking-widest text-[8px] rounded-none"
+                                className="flex-1 py-2 bg-white/5 border border-orange-500/20 text-slate-900 hover:bg-white/10 transition-all font-extrabold uppercase tracking-widest text-[11px] rounded-none"
                               >
                                 LinkedIn
                               </button>
@@ -3313,11 +3323,11 @@ export default function MeetingRoomPage() {
                           {/* Historical Session Logs */}
                           <div className="p-4 bg-white/40 border border-orange-950 rounded-none">
                             <div className="flex justify-between items-center mb-3 border-b border-orange-950 pb-2">
-                              <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Corporativo Session Logs</span>
+                              <span className="text-[13px] font-black text-black uppercase tracking-widest">Corporativo Session Logs</span>
                               {historicalLogs.length > 0 && (
                                 <button 
                                   onClick={clearSessionHistory}
-                                  className="text-[8px] font-bold text-red-400 uppercase"
+                                  className="text-[11px] font-bold text-red-400 uppercase"
                                 >
                                   Clear
                                 </button>
@@ -3325,16 +3335,16 @@ export default function MeetingRoomPage() {
                             </div>
 
                             {historicalLogs.length === 0 ? (
-                              <p className="text-[9px] font-bold text-slate-600 uppercase italic py-4 text-center">
+                              <p className="text-xs font-bold text-black uppercase italic py-4 text-center">
                                 No past session logs found
                               </p>
                             ) : (
                               <div className="space-y-2 max-h-44 overflow-y-auto pr-1">
                                 {historicalLogs.map((log, idx) => (
-                                  <div key={idx} className="p-2.5 bg-slate-50 border border-slate-900 rounded flex justify-between items-center text-[8px] font-bold">
+                                  <div key={idx} className="p-2.5 bg-slate-50 border border-slate-900 rounded flex justify-between items-center text-[11px] font-bold">
                                     <div>
                                       <p className="text-slate-900 uppercase truncate max-w-[140px]">{log.title || 'Simulation Run'}</p>
-                                      <p className="text-slate-600 mt-0.5">{new Date(log.timestamp).toLocaleDateString()}</p>
+                                      <p className="text-black mt-0.5">{new Date(log.timestamp).toLocaleDateString()}</p>
                                     </div>
                                     <span className="text-orange-400 font-extrabold font-mono">TRUST: {log.trust || log.trustScore}%</span>
                                   </div>
@@ -3390,7 +3400,7 @@ export default function MeetingRoomPage() {
                     onChange={(e) => setInputText(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
                     placeholder={isRecording ? "Recording active. Speak to transcribe..." : "Speak or type your strategic response to the board..."}
-                    className="w-full bg-slate-50 border border-slate-800 rounded-none pl-5 pr-14 py-3.5 text-xs font-bold text-slate-900 placeholder:text-slate-600 focus:outline-none focus:border-[#D4AF37]/30/80 transition-all shadow-inner"
+                    className="w-full bg-slate-50 border border-slate-800 rounded-none pl-5 pr-14 py-3.5 text-[15px] font-bold text-slate-900 placeholder:text-black focus:outline-none focus:border-[#D4AF37]/30/80 transition-all shadow-inner"
                     disabled={isRecording}
                   />
                   
@@ -3422,7 +3432,7 @@ export default function MeetingRoomPage() {
               <div className="flex items-center gap-4 shrink-0">
                 <button 
                   onClick={() => setIsJoined(false)}
-                  className="px-6 py-3.5 bg-[#D4AF37]/20/90 text-slate-900 text-[10px] font-black uppercase tracking-widest hover:bg-[#D4AF37]/20 transition-all rounded-none shadow-none active:scale-95"
+                  className="px-6 py-3.5 bg-[#D4AF37]/20/90 text-slate-900 text-[13px] font-black uppercase tracking-widest hover:bg-[#D4AF37]/20 transition-all rounded-none shadow-none active:scale-95"
                 >
                   End Meeting
                 </button>
@@ -3432,6 +3442,12 @@ export default function MeetingRoomPage() {
           </motion.div>
         )}
       </AnimatePresence>
+
+      {toastMessage && (
+        <div className="fixed bottom-5 right-5 z-[120] max-w-sm bg-slate-900 text-white border border-[#D4AF37] px-4 py-3 text-[15px] font-semibold shadow-xl">
+          {toastMessage}
+        </div>
+      )}
 
     </div>
   );

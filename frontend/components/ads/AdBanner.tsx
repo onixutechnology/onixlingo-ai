@@ -51,10 +51,10 @@ export const AdBanner = ({ variant = 'horizontal', slot, style }: { variant?: 'h
         style={style} 
         className={`bg-slate-100 border-2 border-dashed border-slate-300 flex flex-col items-center justify-center text-center p-4 rounded-none transition-opacity ${!shouldShow ? 'opacity-30' : 'opacity-80 hover:opacity-100'}`}
       >
-        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">
+        <span className="text-[10px] font-black text-black uppercase tracking-widest mb-2">
           Espacio AdSense
         </span>
-        <span className="text-[8px] font-bold text-slate-400 font-mono bg-white px-2 py-1 border border-slate-200">
+        <span className="text-[8px] font-bold text-black font-mono bg-white px-2 py-1 border border-slate-200">
           Slot: {slot}
         </span>
         {!shouldShow && (
@@ -80,7 +80,7 @@ export const AdBanner = ({ variant = 'horizontal', slot, style }: { variant?: 'h
                 <ad.icon className={ad.iconColor} size={32} />
             </div>
             <h4 className="text-sm font-black text-slate-900 leading-tight mb-2 px-2">{ad.title}</h4>
-            <p className="text-xs text-slate-600 mb-4 leading-relaxed">{ad.desc}</p>
+            <p className="text-xs text-black mb-4 leading-relaxed">{ad.desc}</p>
             
             <a href={ad.link} target="_blank" rel="noopener noreferrer" className="w-full">
                 <button className="text-xs font-bold bg-[#FF9900] hover:bg-[#ffad33] text-black py-3 rounded-none w-full transition-colors flex items-center justify-center gap-2">
@@ -98,7 +98,7 @@ export const AdBanner = ({ variant = 'horizontal', slot, style }: { variant?: 'h
     <div className="my-10 w-full max-w-4xl mx-auto px-4 sm:px-0">
       <div className="bg-white border border-slate-200 rounded-none p-1 flex items-center justify-between shadow-none relative overflow-hidden pr-2 sm:pr-6 hover:border-[#D4AF37]/30 transition-colors">
         
-        <span className="absolute top-0 left-0 bg-white text-slate-500 text-[9px] font-bold px-2 py-1 rounded-br-lg uppercase tracking-widest z-10">
+        <span className="absolute top-0 left-0 bg-white text-black text-[9px] font-bold px-2 py-1 rounded-br-lg uppercase tracking-widest z-10">
             Recomendado
         </span>
 
@@ -108,7 +108,7 @@ export const AdBanner = ({ variant = 'horizontal', slot, style }: { variant?: 'h
             </div>
             <div>
                 <h4 className="font-black text-slate-900 text-sm sm:text-lg">{ad.title}</h4>
-                <p className="text-xs sm:text-sm text-slate-600 max-w-md">{ad.desc}</p>
+                <p className="text-xs sm:text-sm text-black max-w-md">{ad.desc}</p>
             </div>
         </div>
         
@@ -120,7 +120,7 @@ export const AdBanner = ({ variant = 'horizontal', slot, style }: { variant?: 'h
       </div>
       
       <div className="text-center mt-3">
-        <a href="/dashboard/pro" className="text-[10px] text-slate-500 hover:text-[#D4AF37] font-medium underline transition-colors cursor-pointer">
+        <a href="/dashboard/pro" className="text-[10px] text-black hover:text-[#D4AF37] font-medium underline transition-colors cursor-pointer">
             Eliminar anuncios con Titanium Pro
         </a>
       </div>

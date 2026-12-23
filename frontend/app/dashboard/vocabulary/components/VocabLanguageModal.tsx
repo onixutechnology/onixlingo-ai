@@ -28,20 +28,20 @@ export const VocabLanguageModal = ({
       >
         <button 
           onClick={onClose}
-          className="absolute top-4 right-4 text-slate-700 hover:text-black transition-colors p-1"
+          className="absolute top-4 right-4 text-black hover:text-black transition-colors p-1"
           aria-label="Cerrar modal"
         >
           <X size={18} />
         </button>
 
         <div className="text-center mb-6">
-          <div className="inline-flex bg-orange-50 text-slate-700 p-2.5 mb-3 border border-slate-200">
+          <div className="inline-flex bg-orange-50 text-black p-2.5 mb-3 border border-slate-200">
             <Languages size={22} />
           </div>
           <h2 className="text-lg font-black text-black tracking-tight uppercase font-serif italic mb-1">
             Idioma de Vocabulario
           </h2>
-          <p className="text-slate-700 text-[8px] font-black uppercase tracking-[0.2em]">
+          <p className="text-black text-[11px] font-black uppercase tracking-[0.2em]">
             Selecciona el diccionario ejecutivo que deseas practicar
           </p>
         </div>
@@ -69,20 +69,20 @@ export const VocabLanguageModal = ({
                 <div className="flex items-center gap-3">
                   <span className="text-2xl">{langOpt.flag}</span>
                   <div>
-                    <h4 className="font-black text-black text-xs uppercase tracking-wider leading-none mb-1">
+                    <h4 className="font-black text-black text-[15px] uppercase tracking-wider leading-none mb-1">
                       {langOpt.label}
                     </h4>
-                    <p className="text-[8px] font-black text-slate-700 uppercase tracking-widest leading-none">
+                    <p className="text-[11px] font-black text-black uppercase tracking-widest leading-none">
                       {langOpt.native}
                     </p>
                   </div>
                 </div>
                 {isCurrent ? (
-                  <span className="bg-black text-slate-900 text-[7px] font-black uppercase tracking-widest px-2 py-0.5 rounded-none">
+                  <span className="bg-black text-white text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-none">
                     Seleccionado
                   </span>
                 ) : (
-                  <span className="text-[8px] font-black text-slate-700 uppercase tracking-widest">
+                  <span className="text-[11px] font-black text-black uppercase tracking-widest">
                     Seleccionar
                   </span>
                 )}
@@ -94,13 +94,13 @@ export const VocabLanguageModal = ({
         <div className="flex justify-between items-center gap-3 border-t border-slate-100 pt-4">
           <button
             onClick={() => router.push('/dashboard')}
-            className="px-4 py-2 border border-slate-200 hover:border-black hover:bg-orange-50 text-slate-700 text-[9px] font-black uppercase tracking-widest transition-all rounded-none active:scale-[0.98]"
+            className="px-4 py-2 border border-slate-200 hover:border-black hover:bg-orange-50 text-black text-xs font-black uppercase tracking-widest transition-all rounded-none active:scale-[0.98]"
           >
             Regresar al Dashboard
           </button>
           <button
             onClick={onClose}
-            className="px-6 py-2 bg-black hover:bg-slate-700 text-slate-900 text-[9px] font-black uppercase tracking-widest transition-all rounded-none active:scale-[0.98]"
+            className="px-6 py-2 bg-black hover:bg-slate-800 text-white text-xs font-black uppercase tracking-widest transition-all rounded-none active:scale-[0.98]"
           >
             Cancelar
           </button>

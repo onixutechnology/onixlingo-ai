@@ -7,7 +7,7 @@ export default function ChessPage() {
     <div className="min-h-screen bg-white p-8">
       <div className="max-w-4xl mx-auto">
         <h1 className="text-3xl font-black text-slate-900 mb-2">Academia de Ajedrez</h1>
-        <p className="text-slate-600 mb-8">Mejora tu estrategia resolviendo problemas tácticos.</p>
+        <p className="text-black mb-8">Mejora tu estrategia resolviendo problemas tácticos.</p>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           
@@ -20,7 +20,7 @@ export default function ChessPage() {
           <div className="space-y-4">
             <div className="bg-white p-6 rounded-none shadow-none border border-slate-200">
               <h3 className="font-bold text-lg mb-2">¿Qué es el Jaque Mate?</h3>
-              <p className="text-slate-600 text-sm leading-relaxed">
+              <p className="text-black text-sm leading-relaxed">
                 El jaque mate ocurre cuando el rey está amenazado (en jaque) y no tiene ninguna jugada legal para escapar. En este ejercicio, busca mover tu Torre a la última fila.
               </p>
             </div>
@@ -33,12 +33,12 @@ export default function ChessPage() {
                         <span className="text-sm font-bold text-emerald-900">Mate con Torre</span>
                     </div>
                     <div className="flex items-center gap-3 p-3 bg-white rounded-none border border-slate-200 opacity-60">
-                        <div className="w-6 h-6 rounded-full bg-white flex items-center justify-center text-slate-600 text-xs font-bold">2</div>
-                        <span className="text-sm font-medium text-slate-600">El Clavado (The Pin)</span>
+                        <div className="w-6 h-6 rounded-full bg-white flex items-center justify-center text-black text-xs font-bold">2</div>
+                        <span className="text-sm font-medium text-black">El Clavado (The Pin)</span>
                     </div>
                     <div className="flex items-center gap-3 p-3 bg-white rounded-none border border-slate-200 opacity-60">
-                        <div className="w-6 h-6 rounded-full bg-white flex items-center justify-center text-slate-600 text-xs font-bold">3</div>
-                        <span className="text-sm font-medium text-slate-600">Ataque Doble</span>
+                        <div className="w-6 h-6 rounded-full bg-white flex items-center justify-center text-black text-xs font-bold">3</div>
+                        <span className="text-sm font-medium text-black">Ataque Doble</span>
                     </div>
                 </div>
             </div>

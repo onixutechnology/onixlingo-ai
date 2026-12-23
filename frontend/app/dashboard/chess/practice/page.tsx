@@ -22,10 +22,12 @@ import {
   Target,
   XCircle,
   BookOpen,
-  Sparkles
+  Star as Sparkles
 } from 'lucide-react';
 
-const API_URL = process.env.NODE_ENV === 'production' ? 'https://api.onixlingo.onixu.company' : 'http://127.0.0.1:8021';
+import { API_ORIGIN } from '@/lib/apiClient';
+
+const API_URL = API_ORIGIN;
 const FALLBACK_FEN = '3k4/8/8/3p4/8/8/8/3R2K1 w - - 0 1';
 
 type LessonData = {
@@ -260,34 +262,8 @@ function PracticeArena() {
       if (!lessonData || isBotThinking || status === 'correct' || status === 'gameover' || !targetSquare) return;
 
       const moveUci = `${sourceSquare}${targetSquare}`;
-      const solution = lessonData.solution?.trim() || '';
-
-      // BYPASS: Si el movimiento es exactamente la solución, lo aprobamos sin importar si chess.js lo considera legal
-      // (Útil para ejercicios de posiciones atípicas o movimientos de piezas bloqueados)
-      if (solution && solution === moveUci) {
-        setStatus('correct');
-        setShowGuide(false);
-        setFeedback(lessonData.explanation || '¡Brillante! Solución encontrada.');
-        confetti({
-          particleCount: 180,
-          spread: 90,
-          colors: ['#4ade80', '#818cf8', '#facc15'],
-        });
-        void saveProgress();
-        
-        // Actualización visual manual
-        const tempGame = new Chess(fen);
-        try {
-          tempGame.move({ from: sourceSquare, to: targetSquare, promotion: 'q' });
-        } catch {
-          const piece = tempGame.get(sourceSquare);
-          tempGame.remove(sourceSquare);
-          if (piece) tempGame.put(piece, targetSquare);
-        }
-        setFen(tempGame.fen());
-        setLastMoveSquares({ from: sourceSquare, to: targetSquare });
-        return;
-      }
+      const rawSol = lessonData.solution?.trim() || '';
+      const solution = rawSol.toLowerCase() === 'o-o' ? 'e1g1' : rawSol;
 
       let moveResult: Move | null = null;
       try {
@@ -391,7 +367,7 @@ function PracticeArena() {
           <h2 className="text-xl font-serif font-black italic uppercase tracking-wider text-amber-400 mb-2">
             {chessPuzzlesToday >= 5 ? "Límite Diario de Puzzles" : "Energía Insuficiente"}
           </h2>
-          <p className="text-[10px] text-slate-300 leading-relaxed mb-8 uppercase tracking-wider">
+          <p className="text-[13px] text-black leading-relaxed mb-8 uppercase tracking-wider">
             {chessPuzzlesToday >= 5 
               ? "En el Plan Free estás limitado a resolver 5 puzzles de ajedrez al día." 
               : `Cada puzzle de ajedrez consume 15% de energía. Tu energía actual es de ${energy}%.`}
@@ -400,13 +376,13 @@ function PracticeArena() {
           <div className="flex flex-col gap-3">
             <button 
               onClick={() => router.push('/dashboard/pricing')}
-              className="w-full py-4 bg-[#ecd3b5] hover:bg-[#fbf8f0] text-[#1e130c] font-black text-[9px] uppercase tracking-[0.2em] transition-all rounded-none border border-[#fbf8f0] shadow-none shadow-black/40"
+              className="w-full py-4 bg-[#ecd3b5] hover:bg-[#fbf8f0] text-[#1e130c] font-black text-xs uppercase tracking-[0.2em] transition-all rounded-none border border-[#fbf8f0] shadow-none shadow-black/40"
             >
               Subir a Pro / Executive
             </button>
             <button 
               onClick={() => router.push('/dashboard/chess')}
-              className="w-full py-3 border border-[#502b16] bg-transparent text-slate-500 hover:text-slate-900 font-black text-[9px] uppercase tracking-[0.2em] transition-all rounded-none"
+              className="w-full py-3 border border-[#502b16] bg-transparent text-black hover:text-slate-900 font-black text-xs uppercase tracking-[0.2em] transition-all rounded-none"
             >
               Volver al Menú
             </button>
@@ -438,7 +414,7 @@ function PracticeArena() {
         `}</style>
         <Target size={64} className="text-[#3c1e0a] mb-6" />
         <h2 className="text-2xl font-bold mb-2">Lección no disponible</h2>
-        <p className="text-slate-300 mb-6">No pudimos cargar la práctica de ajedrez.</p>
+        <p className="text-black mb-6">No pudimos cargar la práctica de ajedrez.</p>
         <Link href="/dashboard/chess" className="px-6 py-3 bg-[#ecd3b5] text-[#1e130c] border border-[#fbf8f0] rounded-none font-bold">
           Volver al Menú
         </Link>
@@ -470,7 +446,7 @@ function PracticeArena() {
 
       <div className="w-full md:w-[400px] lg:w-[450px] p-6 md:p-8 flex flex-col border-b md:border-b-0 md:border-r border-[#3c1e0a]/60 bg-[#25140b]/90 shadow-2xl z-20 overflow-y-auto rounded-none">
         <div className="flex items-center justify-between mb-8">
-          <Link href="/dashboard/chess" className="inline-flex items-center gap-2 text-[#ecd3b5] hover:text-slate-900 font-bold text-sm bg-[#361d0f] px-4 py-2 rounded-none border border-[#502b16]">
+          <Link href="/dashboard/chess" className="inline-flex items-center gap-2 text-[#ecd3b5] hover:text-slate-900 font-bold text-base bg-[#361d0f] px-4 py-2 rounded-none border border-[#502b16]">
             <ArrowLeft size={16} /> Salir al Menú
           </Link>
           {userTier === 'free' ? (
@@ -487,7 +463,7 @@ function PracticeArena() {
                   }`}
                   style={{ width: `${energy}%` }}
                 />
-                <span className="absolute inset-0 flex items-center justify-center text-[9px] font-black text-slate-900 font-mono leading-none tracking-wider drop-shadow-[0_1.5px_2px_rgba(0,0,0,1)]">
+                <span className="absolute inset-0 flex items-center justify-center text-xs font-black text-slate-900 font-mono leading-none tracking-wider drop-shadow-[0_1.5px_2px_rgba(0,0,0,1)]">
                   {energy}%
                 </span>
               </div>
@@ -495,24 +471,24 @@ function PracticeArena() {
               <div className="w-[3px] h-2.5 bg-slate-700 rounded-r-[2px] -ml-[1px] shadow-none shrink-0" />
             </div>
           ) : (
-            <span className="text-[8px] font-black uppercase tracking-wider text-emerald-400">Energía Ilimitada</span>
+            <span className="text-[11px] font-black uppercase tracking-wider text-emerald-400">Energía Ilimitada</span>
           )}
         </div>
 
         <div className="flex-1">
           <div className="flex items-center gap-3 mb-4 flex-wrap">
-            <div className={`px-3 py-1 rounded-none border text-[10px] font-black uppercase tracking-widest ${isFreePlay ? 'bg-emerald-950/60 text-emerald-350 border-emerald-800/40' : 'bg-amber-950/60 text-amber-300 border-amber-800/40'}`}>
+            <div className={`px-3 py-1 rounded-none border text-[13px] font-black uppercase tracking-widest ${isFreePlay ? 'bg-emerald-950/60 text-emerald-350 border-emerald-800/40' : 'bg-amber-950/60 text-amber-300 border-amber-800/40'}`}>
               {isFreePlay ? 'Sandbox Mode' : 'Entrenamiento Táctico'}
             </div>
 
             {!isFreePlay && mistakes > 0 && (
-              <div className="px-3 py-1 rounded-none bg-red-955/60 text-red-300 border border-red-800/40 text-[10px] font-bold flex items-center gap-1">
+              <div className="px-3 py-1 rounded-none bg-red-955/60 text-red-300 border border-red-800/40 text-[13px] font-bold flex items-center gap-1">
                 <AlertTriangle size={12} /> {mistakes} Errores
               </div>
             )}
 
             {isBotThinking && (
-              <div className="px-3 py-1 rounded-none bg-amber-955/60 text-amber-300 border border-amber-800/40 text-[10px] font-bold flex items-center gap-1">
+              <div className="px-3 py-1 rounded-none bg-amber-955/60 text-amber-300 border border-amber-800/40 text-[13px] font-bold flex items-center gap-1">
                 <Loader2 size={12} className="animate-spin" /> Sistema pensando
               </div>
             )}
@@ -527,11 +503,11 @@ function PracticeArena() {
               <BookOpen size={64} className="text-[#D4AF37]" />
             </div>
             <div className="relative z-10">
-              <h3 className="text-[10px] font-black text-amber-400 uppercase tracking-[0.2em] mb-3 flex items-center gap-2">
+              <h3 className="text-[13px] font-black text-amber-400 uppercase tracking-[0.2em] mb-3 flex items-center gap-2">
                 {isFreePlay ? <Bot size={14} className="text-emerald-400" /> : <Sparkles size={14} className="text-amber-400" />}
                 Objetivo de la Lección
               </h3>
-              <p className="text-sm md:text-base font-medium text-slate-200 leading-relaxed italic border-l-2 border-[#502b16] pl-3">
+              <p className="text-base md:text-base font-semibold text-black leading-relaxed italic border-l-2 border-[#502b16] pl-3">
                 "{lessonData.instruction || 'Juega la posición mostrada en el tablero.'}"
               </p>
             </div>
@@ -540,27 +516,27 @@ function PracticeArena() {
           <div className={`p-5 rounded-none border shadow-none flex items-start gap-4 transition-colors ${status === 'correct' ? 'bg-emerald-950/60 border-emerald-800/40 text-emerald-300' : status === 'wrong' ? 'bg-red-955/60 border-red-800/40 text-red-300' : 'bg-[#361d0f]/80 border-[#502b16] text-[#ecd3b5]'}`}>
             {status === 'correct' ? <CheckCircle2 className="shrink-0 w-6 h-6 mt-0.5" /> : status === 'wrong' ? <XCircle className="shrink-0 w-6 h-6 mt-0.5" /> : <Lightbulb className="shrink-0 w-6 h-6 mt-0.5" />}
             <div>
-              <h4 className="font-black text-xs mb-1 uppercase tracking-widest text-white">
+              <h4 className="font-black text-[15px] mb-1 uppercase tracking-widest text-white">
                 {status === 'correct' ? '¡Brillante!' : status === 'wrong' ? 'Movimiento Incorrecto' : status === 'gameover' ? 'Partida Terminada' : 'Análisis Activo'}
               </h4>
-              <p className="text-sm font-medium opacity-90 leading-relaxed">{feedback}</p>
+              <p className="text-base font-semibold opacity-90 leading-relaxed">{feedback}</p>
             </div>
           </div>
         </div>
 
         <div className="mt-8 pt-6 border-t border-[#3c1e0a] space-y-3 shrink-0">
           {status === 'correct' || status === 'gameover' ? (
-            <button onClick={() => router.push('/dashboard/chess')} className="w-full py-4 bg-[#ecd3b5] hover:bg-[#fbf8f0] text-[#1e130c] rounded-none font-black text-sm uppercase shadow-none border border-[#fbf8f0] flex items-center justify-center gap-2">
+            <button onClick={() => router.push('/dashboard/chess')} className="w-full py-4 bg-[#ecd3b5] hover:bg-[#fbf8f0] text-[#1e130c] rounded-none font-black text-base uppercase shadow-none border border-[#fbf8f0] flex items-center justify-center gap-2">
               Continuar Ruta <ChevronRight size={18} />
             </button>
           ) : (
             <div className={`grid gap-3 ${isFreePlay ? 'grid-cols-1' : 'grid-cols-2'}`}>
-              <button onClick={handleReset} className="py-3 bg-[#361d0f] hover:bg-[#462614] text-[#ecd3b5] rounded-none font-bold text-sm border border-[#502b16] flex items-center justify-center gap-2">
+              <button onClick={handleReset} className="py-3 bg-[#361d0f] hover:bg-[#462614] text-[#ecd3b5] rounded-none font-bold text-base border border-[#502b16] flex items-center justify-center gap-2">
                 <RotateCcw size={16} /> Reiniciar
               </button>
 
               {!isFreePlay && (
-                <button onClick={forceHint} disabled={showGuide} className="py-3 bg-amber-955/60 hover:bg-[#462614] text-amber-400 rounded-none font-bold text-sm border border-amber-800/40 flex items-center justify-center gap-2 disabled:opacity-50">
+                <button onClick={forceHint} disabled={showGuide} className="py-3 bg-amber-955/60 hover:bg-[#462614] text-amber-400 rounded-none font-bold text-base border border-amber-800/40 flex items-center justify-center gap-2 disabled:opacity-50">
                   <Lightbulb size={16} /> Ver Guía
                 </button>
               )}

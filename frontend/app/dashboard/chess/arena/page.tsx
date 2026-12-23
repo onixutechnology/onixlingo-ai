@@ -140,13 +140,13 @@ function PresetCard({
                 }`}
         >
             {selected && (
-                <span className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-none bg-[#D4AF37]/20/20 text-[10px] text-amber-300 border border-[#D4AF37]/30/40">✓</span>
+                <span className="absolute right-3 top-3 flex h-5 w-5 items-center justify-center rounded-none bg-[#D4AF37]/20/20 text-[13px] text-amber-300 border border-[#D4AF37]/30/40">✓</span>
             )}
             <span className="text-3xl">{preset.icon}</span>
             <span className={`text-2xl font-bold tracking-tight ${selected ? "text-slate-900" : "text-[#ecd3b5]"}`}>
                 {preset.label}
             </span>
-            <span className={`rounded-none px-2.5 py-0.5 text-xs font-semibold ${selected ? "bg-amber-950/60 text-amber-300 border border-amber-800/40" : "bg-[#25140b] text-[#ecd3b5]/60 border border-[#3c1e0a]"}`}>
+            <span className={`rounded-none px-2.5 py-0.5 text-[15px] font-semibold ${selected ? "bg-amber-950/60 text-amber-300 border border-amber-800/40" : "bg-[#25140b] text-[#ecd3b5]/60 border border-[#3c1e0a]"}`}>
                 {preset.sub}
             </span>
         </button>
@@ -387,15 +387,15 @@ export default function ChessArenaPage() {
                         <div className="w-6 h-6 bg-[#3d200c] border border-[#502b16] flex items-center justify-center">
                             <Gamepad2 size={14} className="text-[#ecd3b5]" />
                         </div>
-                        <h1 className="font-black text-[10px] tracking-[0.2em] uppercase text-slate-900">Onix Chess <span className="text-amber-400 font-bold">Arena PvP</span></h1>
+                        <h1 className="font-black text-[13px] tracking-[0.2em] uppercase text-slate-900">Onix Chess <span className="text-amber-400 font-bold">Arena PvP</span></h1>
                     </div>
                 </div>
 
                 <div className="flex items-center gap-6">
                     <div className="hidden md:flex items-center gap-6 px-6 border-x border-[#3c1e0a]">
                         <div className="text-center">
-                            <p className="text-[8px] text-amber-200/50 font-black uppercase tracking-widest leading-none mb-1">Mi ELO Arena</p>
-                            <p className="text-[10px] font-black uppercase text-slate-900">{localElo}</p>
+                            <p className="text-[11px] text-amber-200/50 font-black uppercase tracking-widest leading-none mb-1">Mi ELO Arena</p>
+                            <p className="text-[13px] font-black uppercase text-slate-900">{localElo}</p>
                         </div>
                     </div>
                 </div>
@@ -426,7 +426,7 @@ export default function ChessArenaPage() {
                                 </div>
                                 <div>
                                     <p className="text-xl font-bold text-slate-900">{opponent.username}</p>
-                                    <p className="text-sm text-slate-300">
+                                    <p className="text-base text-black">
                                         ELO <span className="font-semibold text-amber-400">{opponent.elo}</span>
                                         {" · "}
                                         {CATEGORY_LABELS[selectedPreset.category]}
@@ -441,7 +441,7 @@ export default function ChessArenaPage() {
                                     style={{ width: "0%" }}
                                 />
                             </div>
-                            <p className="text-xs text-amber-200/50">Iniciando tablero de juego...</p>
+                            <p className="text-[15px] text-amber-200/50">Iniciando tablero de juego...</p>
                         </div>
                     </motion.div>
                 )}
@@ -482,21 +482,21 @@ export default function ChessArenaPage() {
 
                                 <button
                                     onClick={handleCancel}
-                                    className="mt-6 rounded-none border border-red-800/40 bg-red-950/60 px-8 py-3 text-sm font-semibold text-red-300 transition-all hover:bg-red-900/50 hover:text-slate-900"
+                                    className="mt-6 rounded-none border border-red-800/40 bg-red-950/60 px-8 py-3 text-base font-semibold text-red-300 transition-all hover:bg-red-900/50 hover:text-slate-900"
                                 >
                                     ✕ Cancelar Búsqueda
                                 </button>
                             </div>
 
                             {/* Dynamic Matchmaking Bitácora Console */}
-                            <div className="w-full md:w-1/2 wood-panel p-5 text-left font-mono text-xs rounded-none h-80 flex flex-col justify-between shadow-inner">
+                            <div className="w-full md:w-1/2 wood-panel p-5 text-left font-mono text-[15px] rounded-none h-80 flex flex-col justify-between shadow-inner">
                                 <div className="border-b border-[#3c1e0a] pb-2 mb-3 flex items-center justify-between text-amber-400">
-                                    <span className="font-black text-[9px] uppercase tracking-wider">Bitácora de Emparejamiento</span>
+                                    <span className="font-black text-xs uppercase tracking-wider">Bitácora de Emparejamiento</span>
                                     <span className="animate-pulse">● LIVE</span>
                                 </div>
-                                <div className="flex-1 overflow-y-auto space-y-2 console-scrollbar pr-2 text-slate-300">
+                                <div className="flex-1 overflow-y-auto space-y-2 console-scrollbar pr-2 text-black">
                                     {queueLogs.length === 0 ? (
-                                        <p className="text-slate-600 italic">Iniciando traza de auditoría de red...</p>
+                                        <p className="text-black italic">Iniciando traza de auditoría de red...</p>
                                     ) : (
                                         queueLogs.map((log, idx) => (
                                             <p key={idx} className="leading-relaxed border-l-2 border-amber-600/40 pl-2 py-0.5">
@@ -506,7 +506,7 @@ export default function ChessArenaPage() {
                                     )}
                                     <span className="inline-block w-1.5 h-3 bg-[#D4AF37]/20 animate-pulse ml-2" />
                                 </div>
-                                <div className="border-t border-[#3c1e0a] pt-2 mt-3 text-[9px] text-slate-600 flex justify-between">
+                                <div className="border-t border-[#3c1e0a] pt-2 mt-3 text-xs text-black flex justify-between">
                                     <span>PROTOCOL: WEBSOCKET</span>
                                     <span>LATENCY: ~32MS</span>
                                 </div>
@@ -522,7 +522,7 @@ export default function ChessArenaPage() {
 
                     {/* Page header */}
                     <div className="text-center space-y-3">
-                        <div className="inline-flex items-center gap-2 rounded-none border border-[#3c1e0a] bg-[#25140b] px-4 py-1.5 text-xs font-black uppercase tracking-widest text-amber-400 shadow-none">
+                        <div className="inline-flex items-center gap-2 rounded-none border border-[#3c1e0a] bg-[#25140b] px-4 py-1.5 text-[15px] font-black uppercase tracking-widest text-amber-400 shadow-none">
                             ♟ Chess Arena
                         </div>
                         <h1 className="text-4xl font-black tracking-tight text-[#25140b] md:text-5xl uppercase">
@@ -546,13 +546,13 @@ export default function ChessArenaPage() {
                                 <button
                                     key={tab.id}
                                     onClick={() => setActiveTab(tab.id as any)}
-                                    className={`flex items-center gap-2 px-5 py-3 text-[10px] font-black uppercase tracking-wider border-2 transition-all rounded-none shadow-none
+                                    className={`flex items-center gap-2 px-5 py-3 text-[13px] font-black uppercase tracking-wider border-2 transition-all rounded-none shadow-none
                                         ${activeTab === tab.id
                                             ? "border-[#D4AF37]/30 text-slate-900 bg-[#25140b] shadow-none scale-[1.02]"
                                             : "border-[#502b16] text-[#ecd3b5]/80 hover:text-slate-900 bg-[#361d0f] hover:bg-[#462614] hover:border-[#D4AF37]/30/40"
                                         }`}
                                 >
-                                    <Icon size={14} className={activeTab === tab.id ? "text-amber-400" : "text-slate-300"} />
+                                    <Icon size={14} className={activeTab === tab.id ? "text-amber-400" : "text-black"} />
                                     {tab.label}
                                 </button>
                             );
@@ -568,7 +568,7 @@ export default function ChessArenaPage() {
                                 <div className="lg:col-span-2 space-y-6">
                                     {categories.map((cat) => (
                                         <div key={cat} className="space-y-3">
-                                            <p className="text-[10px] font-black uppercase tracking-widest text-[#3c1e0a] border-b border-[#3c1e0a]/20 pb-1 mb-2">
+                                            <p className="text-[13px] font-black uppercase tracking-widest text-[#3c1e0a] border-b border-[#3c1e0a]/20 pb-1 mb-2">
                                                 {CATEGORY_LABELS[cat]}
                                             </p>
                                             <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -588,11 +588,11 @@ export default function ChessArenaPage() {
                                     <div className="wood-panel p-5 rounded-none shadow-none">
                                         <div className="flex flex-col sm:flex-row items-center justify-between gap-6">
                                             <div className="space-y-0.5 text-center sm:text-left">
-                                                <p className="text-[8px] text-amber-200/40 uppercase tracking-widest font-black">Control Seleccionado</p>
+                                                <p className="text-[11px] text-amber-200/40 uppercase tracking-widest font-black">Control Seleccionado</p>
                                                 <p className="text-xl font-bold text-slate-900 uppercase">
                                                     {selectedPreset.sub} · {selectedPreset.label}
                                                 </p>
-                                                <p className="text-sm text-slate-300">
+                                                <p className="text-base text-black">
                                                     {selectedPreset.initialSec / 60} min
                                                     {selectedPreset.incrementSec > 0 ? ` + ${selectedPreset.incrementSec}s de incremento` : ""}
                                                     {" · "}Tu ELO actual: <span className="font-semibold text-amber-400">{localElo}</span>
@@ -602,7 +602,7 @@ export default function ChessArenaPage() {
                                             <button
                                                 onClick={handlePlay}
                                                 disabled={isJoining}
-                                                className="relative flex items-center gap-3 overflow-hidden rounded-none px-8 py-4 text-xs font-black uppercase tracking-widest text-[#1e130c] shadow-xl transition-all duration-200 bg-[#ecd3b5] border-2 border-[#fbf8f0] hover:bg-[#fbf8f0] hover:scale-105 disabled:opacity-60 disabled:scale-100 w-full sm:w-auto justify-center"
+                                                className="relative flex items-center gap-3 overflow-hidden rounded-none px-8 py-4 text-[15px] font-black uppercase tracking-widest text-[#1e130c] shadow-xl transition-all duration-200 bg-[#ecd3b5] border-2 border-[#fbf8f0] hover:bg-[#fbf8f0] hover:scale-105 disabled:opacity-60 disabled:scale-100 w-full sm:w-auto justify-center"
                                             >
                                                 {isJoining ? (
                                                     <span className="inline-block h-5 w-5 animate-spin rounded-none border-2 border-[#1e130c] border-t-transparent" />
@@ -622,20 +622,20 @@ export default function ChessArenaPage() {
                                             <Brain size={120} />
                                         </div>
                                         <div className="relative z-10 space-y-4">
-                                            <div className="inline-flex items-center gap-2 rounded-none border border-amber-800 bg-[#361d0f] px-3 py-1 text-[8px] font-black uppercase tracking-wider text-amber-400">
+                                            <div className="inline-flex items-center gap-2 rounded-none border border-amber-800 bg-[#361d0f] px-3 py-1 text-[11px] font-black uppercase tracking-wider text-amber-400">
                                                 🔬 Laboratorio de Enfoque
                                             </div>
                                             <h3 className="text-lg font-black text-slate-900 uppercase border-b border-[#3c1e0a] pb-2">
                                                 {selectedPerk.title}
                                             </h3>
-                                            <p className="text-xs text-slate-300 leading-relaxed">
+                                            <p className="text-[15px] text-black leading-relaxed">
                                                 {selectedPerk.desc}
                                             </p>
                                         </div>
 
                                         <div className="relative z-10 bg-[#130a04] p-4 border border-[#3c1e0a] mt-6">
-                                            <p className="text-[8px] text-amber-400 font-black uppercase tracking-widest mb-1">Beneficio Principal</p>
-                                            <p className="text-xs text-slate-900 font-bold leading-snug">
+                                            <p className="text-[11px] text-amber-400 font-black uppercase tracking-widest mb-1">Beneficio Principal</p>
+                                            <p className="text-[15px] text-slate-900 font-bold leading-snug">
                                                 {selectedPerk.benefit}
                                             </p>
                                         </div>
@@ -654,26 +654,26 @@ export default function ChessArenaPage() {
                                     </div>
                                     <div className="space-y-6 relative z-10">
                                         <div>
-                                            <p className="text-[8px] text-amber-400 font-black uppercase tracking-[0.25em] leading-none mb-1">Ficha de Identidad</p>
+                                            <p className="text-[11px] text-amber-400 font-black uppercase tracking-[0.25em] leading-none mb-1">Ficha de Identidad</p>
                                             <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tight">{user?.username ?? "Usuario"}</h2>
-                                            <span className="text-[9px] px-2 py-0.5 bg-[#462614] border border-amber-700/40 text-amber-300 font-bold uppercase tracking-wider mt-1.5 inline-block">
+                                            <span className="text-xs px-2 py-0.5 bg-[#462614] border border-amber-700/40 text-amber-300 font-bold uppercase tracking-wider mt-1.5 inline-block">
                                                 {user?.tier === "executive" ? "Executive Premium Member" : user?.is_pro ? "Pro Member" : "Free Member"}
                                             </span>
                                         </div>
 
                                         <div className="grid grid-cols-2 gap-4 border-y border-[#3c1e0a] py-6">
                                             <div>
-                                                <p className="text-[8px] text-slate-500 font-black uppercase tracking-widest mb-1">ELO Arena PvP</p>
+                                                <p className="text-[11px] text-black font-black uppercase tracking-widest mb-1">ELO Arena PvP</p>
                                                 <p className="text-3xl font-black text-amber-300 tracking-tighter">{localElo}</p>
                                             </div>
                                             <div>
-                                                <p className="text-[8px] text-slate-500 font-black uppercase tracking-widest mb-1">ELO Táctico</p>
-                                                <p className="text-3xl font-black text-slate-200 tracking-tighter">{user?.chess_tactical_elo ?? 800}</p>
+                                                <p className="text-[11px] text-black font-black uppercase tracking-widest mb-1">ELO Táctico</p>
+                                                <p className="text-3xl font-black text-black tracking-tighter">{user?.chess_tactical_elo ?? 800}</p>
                                             </div>
                                         </div>
                                     </div>
 
-                                    <div className="relative z-10 bg-[#130a04]/60 p-3 border border-[#3c1e0a]/60 text-[9px] text-slate-500">
+                                    <div className="relative z-10 bg-[#130a04]/60 p-3 border border-[#3c1e0a]/60 text-xs text-black">
                                         Firma Digital Autenticada en OnixLingo Ajedrez Cognitivo
                                     </div>
                                 </div>
@@ -682,30 +682,30 @@ export default function ChessArenaPage() {
                                 <div className="lg:col-span-2 space-y-6">
                                     {/* Win/Draw/Loss Distribution */}
                                     <div className="wood-panel p-5 rounded-none">
-                                        <h3 className="text-xs font-black uppercase tracking-wider mb-4 text-slate-900">Distribución de Victorias</h3>
+                                        <h3 className="text-[15px] font-black uppercase tracking-wider mb-4 text-slate-900">Distribución de Victorias</h3>
                                         <div className="space-y-4">
                                             <div>
-                                                <div className="flex justify-between text-xs mb-1">
+                                                <div className="flex justify-between text-[15px] mb-1">
                                                     <span className="text-emerald-400 font-bold">Victorias (58%)</span>
-                                                    <span className="text-slate-300">58 Partidas</span>
+                                                    <span className="text-black">58 Partidas</span>
                                                 </div>
                                                 <div className="h-2 bg-[#130a04] border border-[#3c1e0a] rounded-none overflow-hidden">
                                                     <div className="h-full bg-[#D4AF37]/100" style={{ width: "58%" }}></div>
                                                 </div>
                                             </div>
                                             <div>
-                                                <div className="flex justify-between text-xs mb-1">
+                                                <div className="flex justify-between text-[15px] mb-1">
                                                     <span className="text-amber-400 font-bold">Tablas / Empates (10%)</span>
-                                                    <span className="text-slate-300">10 Partidas</span>
+                                                    <span className="text-black">10 Partidas</span>
                                                 </div>
                                                 <div className="h-2 bg-[#130a04] border border-[#3c1e0a] rounded-none overflow-hidden">
                                                     <div className="h-full bg-[#D4AF37]/20" style={{ width: "10%" }}></div>
                                                 </div>
                                             </div>
                                             <div>
-                                                <div className="flex justify-between text-xs mb-1">
+                                                <div className="flex justify-between text-[15px] mb-1">
                                                     <span className="text-red-400 font-bold">Derrotas (32%)</span>
-                                                    <span className="text-slate-300">32 Partidas</span>
+                                                    <span className="text-black">32 Partidas</span>
                                                 </div>
                                                 <div className="h-2 bg-[#130a04] border border-[#3c1e0a] rounded-none overflow-hidden">
                                                     <div className="h-full bg-[#D4AF37]/100" style={{ width: "32%" }}></div>
@@ -719,23 +719,23 @@ export default function ChessArenaPage() {
                                         <div className="p-4 border-b border-[#3c1e0a] bg-[#1a0d04] flex items-center justify-between text-[#ecd3b5]">
                                             <div className="flex items-center gap-2">
                                                 <History size={14} className="text-amber-400" />
-                                                <h3 className="text-[10px] font-black uppercase tracking-widest">Partidas Recientes</h3>
+                                                <h3 className="text-[13px] font-black uppercase tracking-widest">Partidas Recientes</h3>
                                             </div>
-                                            <span className="text-[9px] text-[#ecd3b5]/60 font-bold">Historial de Arena</span>
+                                            <span className="text-xs text-[#ecd3b5]/60 font-bold">Historial de Arena</span>
                                         </div>
                                         <div className="p-4 overflow-x-auto">
-                                            <table className="w-full text-left text-xs border-collapse">
+                                            <table className="w-full text-left text-[15px] border-collapse">
                                                 <thead>
-                                                    <tr className="border-b border-[#3c1e0a] text-amber-200/50 text-[9px] uppercase tracking-wider">
+                                                    <tr className="border-b border-[#3c1e0a] text-amber-200/50 text-xs uppercase tracking-wider">
                                                         <th className="pb-2 font-black">Oponente</th>
                                                         <th className="pb-2 font-black">Tipo</th>
                                                         <th className="pb-2 font-black">Resultado</th>
                                                         <th className="pb-2 font-black text-right">Cambio ELO</th>
                                                     </tr>
                                                 </thead>
-                                                <tbody className="divide-y divide-[#3c1e0a]/40 text-slate-300">
+                                                <tbody className="divide-y divide-[#3c1e0a]/40 text-black">
                                                     <tr>
-                                                        <td colSpan={4} className="py-8 text-center text-slate-500 font-bold">Sin partidas recientes</td>
+                                                        <td colSpan={4} className="py-8 text-center text-black font-bold">Sin partidas recientes</td>
                                                     </tr>
                                                 </tbody>
                                             </table>
@@ -751,14 +751,14 @@ export default function ChessArenaPage() {
                                 <div className="p-5 border-b border-[#3c1e0a] bg-[#1a0d04] flex items-center justify-between text-[#ecd3b5]">
                                     <div className="flex items-center gap-2">
                                         <Trophy size={16} className="text-amber-400" />
-                                        <h3 className="font-black text-xs uppercase tracking-widest">Clasificación de Arena</h3>
+                                        <h3 className="font-black text-[15px] uppercase tracking-widest">Clasificación de Arena</h3>
                                     </div>
-                                    <span className="text-[9px] text-[#ecd3b5]/60 font-bold">TOP JUGADORES</span>
+                                    <span className="text-xs text-[#ecd3b5]/60 font-bold">TOP JUGADORES</span>
                                 </div>
                                 <div className="p-6">
-                                    <table className="w-full text-left text-xs border-collapse">
+                                    <table className="w-full text-left text-[15px] border-collapse">
                                         <thead>
-                                            <tr className="border-b border-[#3c1e0a] text-amber-200/50 text-[9px] uppercase tracking-wider">
+                                            <tr className="border-b border-[#3c1e0a] text-amber-200/50 text-xs uppercase tracking-wider">
                                                 <th className="pb-3 font-black w-12">Rango</th>
                                                 <th className="pb-3 font-black">Usuario</th>
                                                 <th className="pb-3 font-black">ELO PvP</th>
@@ -767,9 +767,9 @@ export default function ChessArenaPage() {
                                                 <th className="pb-3 font-black text-right">Rango</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-[#3c1e0a]/40 text-slate-300 font-medium">
+                                        <tbody className="divide-y divide-[#3c1e0a]/40 text-black font-semibold">
                                             <tr>
-                                                <td colSpan={6} className="py-8 text-center text-slate-500 font-bold">Clasificación en progreso...</td>
+                                                <td colSpan={6} className="py-8 text-center text-black font-bold">Clasificación en progreso...</td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -786,7 +786,7 @@ export default function ChessArenaPage() {
                                         <Award size={100} />
                                     </div>
                                     <h3 className="text-base font-black uppercase tracking-wider mb-2 text-slate-900 border-b border-[#3c1e0a] pb-2">Los 3 Senderos del Ajedrez Cognitivo</h3>
-                                    <p className="text-xs text-slate-300 leading-relaxed max-w-4xl">
+                                    <p className="text-[15px] text-black leading-relaxed max-w-4xl">
                                         OnixLingo separa el entrenamiento mental de ajedrez en tres modalidades diferenciadas para entrenar áreas cognitivas específicas de un ejecutivo.
                                     </p>
                                 </div>
@@ -795,20 +795,20 @@ export default function ChessArenaPage() {
                                     {/* Academy Path */}
                                     <div className="wood-panel p-6 rounded-none flex flex-col justify-between h-96">
                                         <div className="space-y-4">
-                                            <div className="w-10 h-10 bg-blue-950/40 border border-blue-800/40 text-blue-400 flex items-center justify-center">
+                                            <div className="w-10 h-10 bg-blue-950/40 border border-blue-800/40 text-blue-900 flex items-center justify-center">
                                                 <BookOpen size={20} />
                                             </div>
                                             <h4 className="font-bold text-base text-slate-900 uppercase">El Sendero del Aprendizaje</h4>
-                                            <p className="text-xs text-slate-300 leading-relaxed">
+                                            <p className="text-[15px] text-black leading-relaxed">
                                                 Academia estructurada con 4 niveles generales que engloban 400 módulos de entrenamiento y 40,000 ejercicios de puzzle únicos. 
                                             </p>
-                                            <ul className="text-[10px] text-slate-500 space-y-1 pl-4 list-disc">
+                                            <ul className="text-[13px] text-black space-y-1 pl-4 list-disc">
                                                 <li>Entrena cálculo y visión espacial.</li>
                                                 <li>Basado en táctica de enroque y finales.</li>
                                                 <li>Resolución asíncrona sin temporizador.</li>
                                             </ul>
                                         </div>
-                                        <div className="pt-4 border-t border-[#3c1e0a] mt-4 text-[10px] text-blue-300 font-bold uppercase tracking-wider">
+                                        <div className="pt-4 border-t border-[#3c1e0a] mt-4 text-[13px] text-blue-900 font-bold uppercase tracking-wider">
                                             Otorga ELO Táctico (+15)
                                         </div>
                                     </div>
@@ -820,16 +820,16 @@ export default function ChessArenaPage() {
                                                 <Brain size={20} />
                                             </div>
                                             <h4 className="font-bold text-base text-slate-900 uppercase">Laboratorio de Práctica</h4>
-                                            <p className="text-xs text-slate-300 leading-relaxed">
+                                            <p className="text-[15px] text-black leading-relaxed">
                                                 Enfréntate a nuestro motor inteligente en partidas completas. Utiliza algoritmos Minimax a profundidad 3 y adaptabilidad posicional según tu nivel de juego.
                                             </p>
-                                            <ul className="text-[10px] text-slate-500 space-y-1 pl-4 list-disc">
+                                            <ul className="text-[13px] text-black space-y-1 pl-4 list-disc">
                                                 <li>Entrena teoría de aperturas y estructuras.</li>
                                                 <li>Tres dificultades: Principiante, Manager, CEO.</li>
                                                 <li>Guardado local automático de partida.</li>
                                             </ul>
                                         </div>
-                                        <div className="pt-4 border-t border-[#3c1e0a] mt-4 text-[10px] text-amber-300 font-bold uppercase tracking-wider">
+                                        <div className="pt-4 border-t border-[#3c1e0a] mt-4 text-[13px] text-amber-300 font-bold uppercase tracking-wider">
                                             Entrenamiento libre / Sin pérdida de ELO
                                         </div>
                                     </div>
@@ -841,16 +841,16 @@ export default function ChessArenaPage() {
                                                 <Gamepad2 size={20} />
                                             </div>
                                             <h4 className="font-bold text-base text-slate-900 uppercase">Arena de Combate PvP</h4>
-                                            <p className="text-xs text-slate-300 leading-relaxed">
+                                            <p className="text-[15px] text-black leading-relaxed">
                                                 Combates en vivo contra humanos en la plataforma o bots de contingencia automáticos. Modifica tu ELO de clasificación en la tabla global OnixLingo.
                                             </p>
-                                            <ul className="text-[10px] text-slate-500 space-y-1 pl-4 list-disc">
+                                            <ul className="text-[13px] text-black space-y-1 pl-4 list-disc">
                                                 <li>Entrena el autocontrol bajo tiempo límite.</li>
                                                 <li>Controles Bullet, Blitz y Rapid habilitados.</li>
                                                 <li>Conexión WebSocket directa y relojes activos.</li>
                                             </ul>
                                         </div>
-                                        <div className="pt-4 border-t border-[#3c1e0a] mt-4 text-[10px] text-emerald-300 font-bold uppercase tracking-wider">
+                                        <div className="pt-4 border-t border-[#3c1e0a] mt-4 text-[13px] text-emerald-300 font-bold uppercase tracking-wider">
                                             Modifica ELO PvP (+15 / -15)
                                         </div>
                                     </div>

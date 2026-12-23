@@ -1,9 +1,11 @@
 "use client";
 
+import { getAuthToken } from "@/lib/apiClient";
+
 import { useState, useEffect } from 'react';
 import { 
   TrendingDown, TrendingUp, AlertTriangle, Users, BookOpen, 
-  Sparkles, Zap, ArrowRight, Loader2, Clock, Bot
+  Star as Sparkles, Zap, ArrowRight, Loader2, Clock, Bot
 } from 'lucide-react';
 
 const API_URL = process.env.NODE_ENV === 'production' ? 'https://api.onixlingo.onixu.company' : 'http://127.0.0.1:8022';
@@ -27,7 +29,7 @@ export default function PredictiveAnalytics() {
       setLoading(true);
       const res = await fetch(`${API_URL}/api/v1/admin/predictive-analytics`, {
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${(getAuthToken() || '')}`
         }
       });
       if (res.ok) {

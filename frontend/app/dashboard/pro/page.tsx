@@ -9,7 +9,7 @@ import { motion } from 'framer-motion';
 
 import {
   Briefcase, Trophy, BarChart3, Crown, Mic, Activity,
-  Gem, Video, MessageSquare, BookOpen, Sparkles
+  Gem, Video, MessageSquare, BookOpen, Star as Sparkles
 } from 'lucide-react';
 
 import { UpgradeModal } from '@/components/pro/UpgradeModal';
@@ -20,6 +20,8 @@ import { SpeechCalibrateModal } from '@/components/pro/SpeechCalibrateModal';
 import { RaffleModal } from '@/components/pro/RaffleModal';
 import apiClient from '@/lib/apiClient';
 import { PRO_CURRICULUM, PRO_CURRICULUM_FR } from '@/data/curriculum_pro_fr';
+import { PulseLoader } from '@/components/PulseLoader';
+import AnimatedMeshBackground from '@/components/AnimatedMeshBackground';
 import PracticeReminderWidget from '@/components/dashboard/PracticeReminderWidget';
 import { AdBanner } from '@/components/ads/AdBanner';
 
@@ -63,16 +65,16 @@ interface LessonStatus {
 const LEVEL_CONFIG: Record<string, { gradient: string; badge: string; badgeText: string; glow: string; border: string; iconBg: string; iconColor: string }> = {
   B1: {
     gradient: 'from-sky-600 to-blue-700',
-    badge: 'bg-sky-50 text-sky-700 border-sky-200',
+    badge: 'bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-white via-sky-50 to-sky-100 text-blue-900 border-sky-200',
     badgeText: 'Foundation',
     glow: 'shadow-sky-500/5',
     border: 'border-sky-200',
     iconBg: 'bg-sky-100',
-    iconColor: 'text-sky-600',
+    iconColor: 'text-blue-900',
   },
   B2: {
     gradient: 'from-blue-600 to-indigo-700',
-    badge: 'bg-blue-50 text-blue-700 border-blue-200',
+    badge: 'bg-blue-50 text-blue-900 border-blue-200',
     badgeText: 'Management',
     glow: 'shadow-blue-500/5',
     border: 'border-blue-200',
@@ -81,7 +83,7 @@ const LEVEL_CONFIG: Record<string, { gradient: string; badge: string; badgeText:
   },
   C1: {
     gradient: 'from-indigo-600 to-violet-700',
-    badge: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+    badge: 'bg-indigo-50 text-blue-900 border-indigo-200',
     badgeText: 'Advanced',
     glow: 'shadow-indigo-500/5',
     border: 'border-indigo-200',
@@ -239,24 +241,17 @@ export default function ExecutiveDashboard() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-white">
-        <div className="relative">
-          <div className="w-16 h-16 border-4 border-teal-600/10 border-t-teal-600 rounded-full animate-spin" />
-          <div className="absolute inset-0 flex items-center justify-center">
-            <Crown size={20} className="text-[#D4AF37]" />
-          </div>
-        </div>
-        <span className="mt-6 uppercase tracking-[0.3em] text-[10px] font-bold text-teal-800 animate-pulse">
-          Initializing Executive Interface...
-        </span>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-white relative">
+        <PulseLoader />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen text-slate-900 font-sans selection:bg-teal-400/30 selection:text-teal-900 pb-24 bg-white">
+    <div className="min-h-screen text-slate-900 font-sans selection:bg-teal-400/30 selection:text-teal-900 pb-24 bg-white relative">
+      <AnimatedMeshBackground className="absolute inset-0 z-[0]" />
       {/* Ambient glow layer */}
-      <div className="fixed inset-0 pointer-events-none overflow-hidden">
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-[0]">
         <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-teal-200/10 rounded-full blur-[120px]" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-cyan-200/10 rounded-full blur-[100px]" />
       </div>
@@ -271,18 +266,18 @@ export default function ExecutiveDashboard() {
             <div className="w-7 h-7 bg-gradient-to-br from-teal-300 to-cyan-500 flex items-center justify-center shadow-none shadow-teal-400/30">
               <Crown size={14} className="text-slate-900" />
             </div>
-            <span className="font-black text-white text-sm tracking-tight">
+            <span className="font-black text-white text-base tracking-tight">
               OnixLingo <span className="text-cyan-200">Executive</span>
             </span>
           </div>
-          <div className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-sm border border-white/30 bg-white/10 text-[10px] font-black text-white uppercase tracking-widest">
+          <div className="hidden md:flex items-center gap-1.5 px-3 py-1 rounded-sm border border-white/30 bg-white/10 text-[13px] font-black text-white uppercase tracking-widest">
             <Gem size={11} />
             Titanium Status
           </div>
         </div>
 
         <div className="flex items-center gap-6">
-          <div className="hidden md:flex items-center gap-5 text-[11px] font-black text-white/80 uppercase tracking-widest">
+          <div className="hidden md:flex items-center gap-5 text-sm font-black text-white/80 uppercase tracking-widest">
             <span className="flex items-center gap-1.5 text-purple-300">
               <Crown size={13} className="fill-purple-300/20 text-purple-300" /> LEVEL {kpis.currentLevel}
             </span>
@@ -296,13 +291,13 @@ export default function ExecutiveDashboard() {
           <div className="flex items-center gap-4 border-l border-white/20 pl-5">
             <Link
               href="/dashboard/leaderboard"
-              className="text-[10px] font-black text-white/70 hover:text-white transition-colors uppercase tracking-widest flex items-center gap-1.5"
+              className="text-[13px] font-black text-white/70 hover:text-white transition-colors uppercase tracking-widest flex items-center gap-1.5"
             >
               <Trophy size={13} /> Ranking
             </Link>
             <button
               onClick={() => { setMode('student'); router.push('/dashboard'); }}
-              className="text-[10px] font-black text-white/70 hover:text-white transition-colors uppercase tracking-widest"
+              className="text-[13px] font-black text-white/70 hover:text-white transition-colors uppercase tracking-widest"
             >
               Exit Executive
             </button>
@@ -310,7 +305,7 @@ export default function ExecutiveDashboard() {
         </div>
       </nav>
 
-      <main className="max-w-[1700px] mx-auto flex flex-col xl:flex-row gap-6 px-4 py-12 relative z-10">
+      <main className="max-w-full mx-auto flex flex-col xl:flex-row gap-6 px-4 py-12 relative z-10">
 
         {/* ESPACIO PUBLICITARIO IZQUIERDO */}
         <div className="hidden xl:block w-[160px] shrink-0">
@@ -320,7 +315,7 @@ export default function ExecutiveDashboard() {
         </div>
 
         {/* CONTENEDOR CENTRAL WIDER */}
-        <div className="flex-1 min-w-0 max-w-7xl mx-auto w-full flex flex-col gap-6">
+        <div className="flex-1 min-w-0 max-w-[1860px] mx-auto w-full flex flex-col gap-6">
 
           {/* ─── HERO ─── */}
           <motion.header
@@ -329,7 +324,7 @@ export default function ExecutiveDashboard() {
             transition={{ duration: 0.5 }}
             className="mb-14 text-center"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 border border-teal-800/20 bg-white/40 text-[10px] font-bold text-teal-950 uppercase tracking-[0.25em] mb-5">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 border border-teal-800/20 bg-white/40 text-[13px] font-bold text-teal-950 uppercase tracking-[0.25em] mb-5">
               <Gem size={11} className="text-teal-700" /> Titanium-Grade Enterprise Training Platform
             </div>
             <h1 className="text-5xl md:text-6xl font-black tracking-tighter leading-none mb-3 text-slate-900">
@@ -338,7 +333,7 @@ export default function ExecutiveDashboard() {
                 Command Center.
               </span>
             </h1>
-            <p className="text-slate-700 text-sm font-semibold max-w-xl mx-auto">
+            <p className="text-black text-base font-semibold max-w-xl mx-auto">
               {activeLanguage === 'fr'
                 ? '3 000 leçons professionnelles de haut niveau pour les dirigeants. Maîtrisez la communication en entreprise.'
                 : '3,000 lecciones profesionales de élite diseñadas para la alta dirección. Dominando la comunicación en contextos corporativos reales.'}
@@ -374,8 +369,8 @@ export default function ExecutiveDashboard() {
                   <Video size={22} />
                 </div>
                 <h3 className="text-base font-black text-slate-900 mb-1.5 uppercase tracking-tight">Corporativo Simulator</h3>
-                <p className="text-xs text-slate-700 font-medium leading-relaxed mb-4">Ejercicios en tiempo real con una junta directiva de Sistema.</p>
-                <div className="flex items-center gap-1.5 text-[10px] font-bold text-teal-800 uppercase tracking-widest">
+                <p className="text-[15px] text-black font-semibold leading-relaxed mb-4">Ejercicios en tiempo real con una junta directiva de Sistema.</p>
+                <div className="flex items-center gap-1.5 text-[13px] font-bold text-teal-800 uppercase tracking-widest">
                   Enter Room &rarr;
                 </div>
               </div>
@@ -393,8 +388,8 @@ export default function ExecutiveDashboard() {
                   <Mic size={22} />
                 </div>
                 <h3 className="text-base font-black text-slate-900 mb-1.5 uppercase tracking-tight">Speech Analytics</h3>
-                <p className="text-xs text-slate-700 font-medium leading-relaxed mb-4">Análisis fonético avanzado. Evalúa tu fluidez ejecutiva.</p>
-                <div className="flex items-center gap-1.5 text-[10px] font-bold text-cyan-800 uppercase tracking-widest">
+                <p className="text-[15px] text-black font-semibold leading-relaxed mb-4">Análisis fonético avanzado. Evalúa tu fluidez ejecutiva.</p>
+                <div className="flex items-center gap-1.5 text-[13px] font-bold text-cyan-800 uppercase tracking-widest">
                   Launch Studio &rarr;
                 </div>
               </div>
@@ -412,8 +407,8 @@ export default function ExecutiveDashboard() {
                   <Briefcase size={22} />
                 </div>
                 <h3 className="text-base font-black text-slate-900 mb-1.5 uppercase tracking-tight">B2B Negotiations</h3>
-                <p className="text-xs text-slate-700 font-medium leading-relaxed mb-4">Simulaciones de ventas y alianzas estratégicas globales.</p>
-                <div className="flex items-center gap-1.5 text-[10px] font-bold text-teal-800 uppercase tracking-widest">
+                <p className="text-[15px] text-black font-semibold leading-relaxed mb-4">Simulaciones de ventas y alianzas estratégicas globales.</p>
+                <div className="flex items-center gap-1.5 text-[13px] font-bold text-teal-800 uppercase tracking-widest">
                   Start Simulation &rarr;
                 </div>
               </div>
@@ -432,7 +427,7 @@ export default function ExecutiveDashboard() {
               <BookOpen size={18} className="text-teal-800" />
               Titanium Curriculum
             </h2>
-            <span className="text-[10px] font-bold text-slate-700 uppercase tracking-widest">
+            <span className="text-[13px] font-bold text-black uppercase tracking-widest">
               {currentCurriculum.reduce((acc, s) => acc + s.lessons.length, 0)} Premium Modules
             </span>
           </div>

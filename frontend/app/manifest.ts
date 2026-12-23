@@ -2,24 +2,34 @@ import { MetadataRoute } from 'next';
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: 'OnixLingo Enterprise Language Training',
+    name: 'OnixLingo | Idiomas y Estrategia',
     short_name: 'OnixLingo',
-    description: 'Plataforma de aprendizaje de idiomas de alto rendimiento impulsada por el Sistema Analítico Avanzado para ejecutivos y profesionales de OnixLingo.',
-    start_url: '/',
+    description: 'Plataforma ejecutiva de aprendizaje de idiomas (Inglés, Francés, Chino) y ajedrez estratégico con IA.',
+    start_url: '/dashboard',
+    scope: '/',
     display: 'standalone',
-    background_color: '#edf7f2',
-    theme_color: '#4f46e5',
+    orientation: 'portrait-primary',
+    background_color: '#ffffff',
+    theme_color: '#D4AF37',
+    categories: ['education', 'productivity'],
     icons: [
       {
         src: '/icon-192x192.png',
         sizes: '192x192',
         type: 'image/png',
+        purpose: 'any',
       },
       {
         src: '/icon-512x512.png',
         sizes: '512x512',
         type: 'image/png',
-      }
+        purpose: 'maskable',
+      },
+    ],
+    shortcuts: [
+      { name: 'Vocabulario', url: '/dashboard/vocabulary', description: 'Práctica SRS de vocabulario' },
+      { name: 'Ajedrez Táctico', url: '/dashboard/chess', description: 'Entrenamiento y puzzles' },
+      { name: 'Modo Executive', url: '/dashboard/pro', description: 'Simulaciones corporativas' },
     ],
   };
 }

@@ -1,29 +1,27 @@
 'use client';
-
+import AnimatedMeshBackground from '@/components/AnimatedMeshBackground';
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { 
-  Mic, Send, Volume2, ArrowLeft, Sparkles, Loader2, 
+  Mic, Send, Volume2, ArrowLeft, Star as Sparkles, Loader2, 
   MessageSquare, Zap, MonitorPlay 
 } from 'lucide-react';
 
 // --- STORES ---
 import { useAvatarStore } from '@/store/avatarStore';
 import { useProgressStore } from '@/store/progressStore'; // 👈 IMPORTACIÓN CORRECTA
-import { useUIStore } from '@/store/uiStore'; 
+import { useUIStore } from '@/store/uiStore';
+import apiClient from '@/lib/apiClient';
 
 // --- COMPONENTES ---
 import Avatar3D from '@/components/avatar/Avatar3D';
-
-// --- CONFIGURACIÓN API (Ajústalo a tu backend real) ---
-const API_URL = process.env.NODE_ENV === 'production' ? 'https://api.onixlingo.onixu.company' : 'http://127.0.0.1:8021';
 
 export default function PracticePage() {
   const router = useRouter();
   
   // 1. Estados Globales y UI
-  const { mode, userTier, checkAndResetDailyLimits } = useUIStore();
+  const { mode, userTier, activeLanguage, checkAndResetDailyLimits } = useUIStore();
   const isPro = mode === 'professional';
 
   useEffect(() => {
@@ -75,24 +73,22 @@ export default function PracticePage() {
     setGesture('thinking'); 
 
     try {
-      // --- AQUÍ CONECTAS TU BACKEND REAL ---
-      // const res = await fetch(`${API_URL}/api/v1/chat`, { method: 'POST', body: JSON.stringify({ message: input }) });
-      // const data = await res.json();
-      // const aiMessage = data.response;
-
-      // --- SIMULACIÓN (Para que funcione la UI ya mismo) ---
-      await new Promise(r => setTimeout(r, 1500)); // Simula delay de red
-      const aiMessage = `That's an interesting point about "${input}". In a professional context, we might phrase it more precisely. Let's try again!`;
-      
-      setResponse(aiMessage);
+      const { data } = await apiClient.post('/ai/chat', {
+        message: input,
+        context: isPro ? 'Executive Business Coach' : 'Friendly Language Tutor',
+        mode: isPro ? 'negotiation' : 'practice',
+        lang: activeLanguage || 'en',
+      });
+      const aiMessage = data?.text || "Let's keep practicing!";
+      const correction = data?.analysis?.correction ? `\n\n💡 ${data.analysis.correction}` : '';
+      setResponse(`${aiMessage}${correction}`);
+      if (data?.gesture) setGesture(data.gesture);
       speak(aiMessage);
-      
-      // Ganar XP por participar
-      addXp(15); 
-
-    } catch (error) {
+      addXp(15);
+    } catch (error: any) {
       console.error("Error connecting to AI:", error);
-      setResponse("Lo siento, tuve un problema de conexión. Intenta de nuevo.");
+      const detail = error?.response?.data?.detail;
+      setResponse(detail || "Lo siento, tuve un problema de conexión. Intenta de nuevo.");
       setGesture('sad');
     } finally {
       setLoading(false);
@@ -120,6 +116,7 @@ export default function PracticePage() {
   if (userTier === 'free') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900 p-6 relative overflow-hidden font-sans">
+      <AnimatedMeshBackground className="absolute inset-0 z-[0] opacity-30 mix-blend-screen" />
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-[#D4AF37]/20 via-transparent to-transparent"></div>
         <div className="absolute top-0 left-0 w-full h-[1px] bg-[#D4AF37]"></div>
         

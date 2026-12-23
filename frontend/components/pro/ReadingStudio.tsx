@@ -4,7 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { 
   Mic, Square, Loader2, X, Volume2, BookOpen, CheckCircle2, 
   AlertTriangle, ChevronRight, ChevronLeft, RefreshCw, Activity, 
-  Trophy, Award, Zap, Sparkles, AlertCircle, Play, ShieldAlert,
+  Trophy, Award, Zap, Star as Sparkles, AlertCircle, Play, ShieldAlert,
   Settings, Circle, Share2, Clipboard, Download, TrendingUp
 } from 'lucide-react';
 import apiClient from '@/lib/apiClient';
@@ -1094,10 +1094,10 @@ Average Duration: ${getAverageSessionDuration()} seconds
                 className={`flex-1 py-4 flex flex-col items-center justify-center gap-1 border-b-2 text-[10px] font-black uppercase tracking-wider transition-all ${
                   isActive 
                     ? 'border-orange-500 text-orange-400 bg-orange-950/15' 
-                    : 'border-transparent text-slate-600 hover:text-slate-300 hover:bg-white/5'
+                    : 'border-transparent text-black hover:text-black hover:bg-white/5'
                 }`}
               >
-                <Icon size={14} className={isActive ? 'text-orange-400' : 'text-slate-600'} />
+                <Icon size={14} className={isActive ? 'text-orange-400' : 'text-black'} />
                 {tab.label}
               </button>
             );
@@ -1129,7 +1129,7 @@ Average Duration: ${getAverageSessionDuration()} seconds
                     className={`py-2 px-3 text-[10px] font-black uppercase rounded-none border transition-all ${
                       exerciseLevel === lvl 
                         ? 'bg-orange-500 border-orange-400 text-slate-950 shadow-none' 
-                        : 'bg-white/40 border-orange-950/50 text-slate-500 hover:bg-white/60'
+                        : 'bg-white/40 border-orange-950/50 text-black hover:bg-white/60'
                     }`}
                   >
                     Level {lvl}
@@ -1145,14 +1145,14 @@ Average Duration: ${getAverageSessionDuration()} seconds
                   <button 
                     onClick={() => setCurrentTextIndex(prev => Math.max(0, prev - 1))}
                     disabled={promptIndex === 0 || isRecording || isAnalyzing}
-                    className="p-2 bg-white/40 border border-orange-950/50 rounded-none text-slate-500 hover:text-slate-900 disabled:opacity-30 transition-colors"
+                    className="p-2 bg-white/40 border border-orange-950/50 rounded-none text-black hover:text-slate-900 disabled:opacity-30 transition-colors"
                   >
                     <ChevronLeft size={14} />
                   </button>
                   <button 
                     onClick={() => setCurrentTextIndex(prev => prev + 1)}
                     disabled={promptIndex === activePrompts.length - 1 || isRecording || isAnalyzing}
-                    className="p-2 bg-white/40 border border-orange-950/50 rounded-none text-slate-500 hover:text-slate-900 disabled:opacity-30 transition-colors"
+                    className="p-2 bg-white/40 border border-orange-950/50 rounded-none text-black hover:text-slate-900 disabled:opacity-30 transition-colors"
                   >
                     <ChevronRight size={14} />
                   </button>
@@ -1187,7 +1187,7 @@ Average Duration: ${getAverageSessionDuration()} seconds
                     );
                   })
                 ) : (
-                  <div className="flex items-center gap-2 text-slate-600 text-[10px] font-black uppercase tracking-widest animate-pulse">
+                  <div className="flex items-center gap-2 text-black text-[10px] font-black uppercase tracking-widest animate-pulse">
                     <Activity size={16} /> Microphone Standby
                   </div>
                 )}
@@ -1196,10 +1196,10 @@ Average Duration: ${getAverageSessionDuration()} seconds
               {/* Sliders and calibrations */}
               <div className="grid grid-cols-2 gap-4 mt-6">
                 <div className="p-4 bg-white/40 border border-orange-950/50 rounded-none space-y-3">
-                  <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block border-b border-orange-950 pb-2">TTS Settings</span>
+                  <span className="text-[10px] font-black text-black uppercase tracking-widest block border-b border-orange-950 pb-2">TTS Settings</span>
                   
                   <div className="space-y-1">
-                    <div className="flex justify-between text-[8px] font-bold text-slate-600 uppercase">
+                    <div className="flex justify-between text-[8px] font-bold text-black uppercase">
                       <span>Rate</span>
                       <span className="text-orange-400">{customSpeed.toFixed(1)}x</span>
                     </div>
@@ -1211,7 +1211,7 @@ Average Duration: ${getAverageSessionDuration()} seconds
                   </div>
                   
                   <div className="space-y-1">
-                    <div className="flex justify-between text-[8px] font-bold text-slate-600 uppercase">
+                    <div className="flex justify-between text-[8px] font-bold text-black uppercase">
                       <span>Accent</span>
                       <span className="text-orange-400">{customAccent}</span>
                     </div>
@@ -1229,8 +1229,8 @@ Average Duration: ${getAverageSessionDuration()} seconds
 
                 <div className="p-4 bg-white/40 border border-orange-950/50 rounded-none flex flex-col justify-between">
                   <div>
-                    <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest block border-b border-orange-950 pb-2">Vocal Challenge</span>
-                    <p className="text-[10px] font-bold text-slate-300 mt-2 leading-relaxed">
+                    <span className="text-[10px] font-black text-black uppercase tracking-widest block border-b border-orange-950 pb-2">Vocal Challenge</span>
+                    <p className="text-[10px] font-bold text-black mt-2 leading-relaxed">
                       Pronounce jargon terms correctly under 15 seconds. Maintain steady amplitude stability.
                     </p>
                   </div>
@@ -1284,7 +1284,7 @@ Average Duration: ${getAverageSessionDuration()} seconds
               <div className="p-4 bg-orange-950/20 border border-orange-500/20 rounded-none">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[10px] font-black text-orange-400 uppercase tracking-widest">Phoneme Syllable Alignment Drill</span>
-                  <span className="text-[10px] font-bold text-slate-500">{getJargonQuizProgress()}% completed</span>
+                  <span className="text-[10px] font-bold text-black">{getJargonQuizProgress()}% completed</span>
                 </div>
                 <div className="w-full bg-slate-50 h-1 rounded-full overflow-hidden mb-4">
                   <div className="bg-orange-500 h-full transition-all duration-300" style={{ width: `${getJargonQuizProgress()}%` }}></div>
@@ -1309,8 +1309,8 @@ Average Duration: ${getAverageSessionDuration()} seconds
                               ? 'bg-[#D4AF37]/100/20 border-emerald-500 text-emerald-300' 
                               : isSelected 
                                 ? 'bg-[#D4AF37]/100/20 border-red-500 text-red-300' 
-                                : 'bg-slate-50 border-slate-900 text-slate-600'
-                            : 'bg-slate-50 hover:bg-slate-50 border-slate-800 text-slate-300 hover:text-slate-900'
+                                : 'bg-slate-50 border-slate-900 text-black'
+                            : 'bg-slate-50 hover:bg-slate-50 border-slate-800 text-black hover:text-slate-900'
                         }`}
                       >
                         {opt}
@@ -1340,7 +1340,7 @@ Average Duration: ${getAverageSessionDuration()} seconds
               </div>
 
               <div className="p-4 bg-white/40 border border-orange-950 rounded-none">
-                <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest block mb-2">Lexical Target Syllables</span>
+                <span className="text-[9px] font-black text-black uppercase tracking-widest block mb-2">Lexical Target Syllables</span>
                 <div className="flex flex-wrap gap-1.5">
                   {getJargonBadges().map((badge, idx) => (
                     <span key={idx} className="px-2 py-0.5 bg-orange-500/10 border border-orange-500/20 text-orange-300 text-[8px] font-bold uppercase rounded">
@@ -1363,22 +1363,22 @@ Average Duration: ${getAverageSessionDuration()} seconds
                   <h4 className="text-2xl font-black text-slate-900 mt-1">{getHistoricalAverageScore()}%</h4>
                 </div>
                 <div className="p-4 bg-white/40 border border-orange-950/50 rounded-none">
-                  <span className="text-[8px] font-bold text-slate-500 uppercase">Max Trust</span>
+                  <span className="text-[8px] font-bold text-black uppercase">Max Trust</span>
                   <h4 className="text-2xl font-black text-slate-900 mt-1">{getHistoricalMaxTrust()}%</h4>
                 </div>
                 <div className="p-4 bg-white/40 border border-orange-950/50 rounded-none">
-                  <span className="text-[8px] font-bold text-slate-500 uppercase">Flesch Grade</span>
+                  <span className="text-[8px] font-bold text-black uppercase">Flesch Grade</span>
                   <h4 className="text-2xl font-black text-slate-900 mt-1">{fn107(targetText)}</h4>
                 </div>
                 <div className="p-4 bg-white/40 border border-orange-950/50 rounded-none">
-                  <span className="text-[8px] font-bold text-slate-500 uppercase">Lexicon Range</span>
+                  <span className="text-[8px] font-bold text-black uppercase">Lexicon Range</span>
                   <h4 className="text-xs font-black text-slate-900 truncate mt-1">{getJargonProficiencyLevel()}</h4>
                 </div>
               </div>
 
               {/* Exhaustive 500 Functions Diagnostics Grid Table */}
               <div className="p-4 bg-white/40 border border-orange-950 rounded-none">
-                <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block border-b border-orange-950 pb-2 mb-3">500 Speech Analytics Diagnostics</span>
+                <span className="text-[10px] font-black text-black uppercase tracking-widest block border-b border-orange-950 pb-2 mb-3">500 Speech Analytics Diagnostics</span>
                 
                 <div className="space-y-2 max-h-60 overflow-y-auto pr-1">
                   {[
@@ -1395,7 +1395,7 @@ Average Duration: ${getAverageSessionDuration()} seconds
                     { name: "Collective Pronouns [fn23]", val: `${fn23(fn22(targetText), fn2(targetText))}%` }
                   ].map((stat, i) => (
                     <div key={i} className="p-2.5 bg-slate-50 border border-slate-900 rounded flex justify-between items-center text-[9px] font-bold">
-                      <span className="text-slate-500 uppercase">{stat.name}</span>
+                      <span className="text-black uppercase">{stat.name}</span>
                       <span className="text-orange-400 font-extrabold font-mono text-right max-w-[200px] truncate">{stat.val}</span>
                     </div>
                   ))}
@@ -1403,7 +1403,7 @@ Average Duration: ${getAverageSessionDuration()} seconds
               </div>
 
               {/* Dynamic telemetry output log */}
-              <div className="p-4 bg-white/50 border border-orange-950 rounded-none font-mono text-[9px] text-slate-500 whitespace-pre leading-relaxed">
+              <div className="p-4 bg-white/50 border border-orange-950 rounded-none font-mono text-[9px] text-black whitespace-pre leading-relaxed">
                 {getExecutiveDiagnosticLogs()}
               </div>
 
@@ -1423,7 +1423,7 @@ Average Duration: ${getAverageSessionDuration()} seconds
                 <h4 className="text-xs font-black text-slate-900 uppercase tracking-tight mb-3">
                   {getExecutiveLevelBadge()} ({fn57(exerciseLevel)})
                 </h4>
-                <div className="flex justify-between text-[8px] font-bold text-slate-500 uppercase mb-1">
+                <div className="flex justify-between text-[8px] font-bold text-black uppercase mb-1">
                   <span>Level Progress</span>
                   <span>{executiveXP} / {getXPNeededForNextLevel()} XP</span>
                 </div>
@@ -1434,8 +1434,8 @@ Average Duration: ${getAverageSessionDuration()} seconds
 
               {/* Digital Accreditation Voucher */}
               <div className="p-4 bg-white/40 border border-orange-950 rounded-none">
-                <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest block mb-2">Accreditation Digital Certificate</span>
-                <div className="bg-slate-50 p-3 rounded-none border border-slate-900 max-h-48 overflow-y-auto mb-3 font-mono text-[8px] leading-relaxed text-slate-500 whitespace-pre">
+                <span className="text-[10px] font-black text-black uppercase tracking-widest block mb-2">Accreditation Digital Certificate</span>
+                <div className="bg-slate-50 p-3 rounded-none border border-slate-900 max-h-48 overflow-y-auto mb-3 font-mono text-[8px] leading-relaxed text-black whitespace-pre">
                   {generateDigitalCertificate()}
                 </div>
                 
@@ -1458,7 +1458,7 @@ Average Duration: ${getAverageSessionDuration()} seconds
               {/* Historical logs list */}
               <div className="p-4 bg-white/40 border border-orange-950 rounded-none">
                 <div className="flex justify-between items-center mb-3 border-b border-orange-950 pb-2">
-                  <span className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Fluency History Logs</span>
+                  <span className="text-[10px] font-black text-black uppercase tracking-widest">Fluency History Logs</span>
                   {diagnosticsLogs.length > 0 && (
                     <button 
                       onClick={clearSessionHistory}
@@ -1470,7 +1470,7 @@ Average Duration: ${getAverageSessionDuration()} seconds
                 </div>
 
                 {diagnosticsLogs.length === 0 ? (
-                  <p className="text-[9px] font-bold text-slate-600 uppercase italic py-4 text-center">
+                  <p className="text-[9px] font-bold text-black uppercase italic py-4 text-center">
                     No past reading sessions logged.
                   </p>
                 ) : (
@@ -1479,7 +1479,7 @@ Average Duration: ${getAverageSessionDuration()} seconds
                       <div key={idx} className="p-2.5 bg-slate-50 border border-slate-900 rounded flex justify-between items-center text-[8px] font-bold">
                         <div>
                           <p className="text-slate-900 uppercase truncate max-w-[140px]">{log.title}</p>
-                          <p className="text-slate-600 mt-0.5">{new Date(log.timestamp).toLocaleDateString()}</p>
+                          <p className="text-black mt-0.5">{new Date(log.timestamp).toLocaleDateString()}</p>
                         </div>
                         <span className="text-orange-400 font-extrabold font-mono">SCORE: {log.trust}%</span>
                       </div>
@@ -1512,7 +1512,7 @@ Average Duration: ${getAverageSessionDuration()} seconds
 
                 {/* Dynamic comparison analysis */}
                 <div className="bg-slate-50 p-6 rounded-none border border-slate-900 text-left relative z-10 max-w-2xl mx-auto">
-                  <p className="text-[9px] text-slate-600 uppercase tracking-widest mb-3 font-black flex items-center gap-2">
+                  <p className="text-[9px] text-black uppercase tracking-widest mb-3 font-black flex items-center gap-2">
                     <Mic size={14} /> Transcribed Phoneme Alignment Matching
                   </p>
                   <div className="flex flex-wrap gap-x-2 gap-y-1 text-lg leading-relaxed font-serif">

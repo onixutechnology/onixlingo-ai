@@ -1,7 +1,9 @@
 "use client";
 
+import { getAuthToken } from "@/lib/apiClient";
+
 import React, { useState, useEffect } from 'react';
-import { Bot, Save, Loader2, Sparkles, Cpu, Type } from 'lucide-react';
+import { Bot, Save, Loader2, Star as Sparkles, Cpu, Type } from 'lucide-react';
 import { API_URL } from '../lib/api'; // fallback if needed, but we redefine to 8022
 
 const URL = process.env.NODE_ENV === 'production' ? 'https://api.onixlingo.onixu.company' : 'http://127.0.0.1:8022';
@@ -27,7 +29,7 @@ export default function AiEngines() {
   const fetchConfigs = async () => {
     try {
       const res = await fetch(`${URL}/api/v1/admin/ai-configs`, {
-        headers: { 'Authorization': `Bearer ${localStorage.getItem('token')}` }
+        headers: { 'Authorization': `Bearer ${(getAuthToken() || '')}` }
       });
       if (res.ok) {
         setConfigs(await res.json());
@@ -53,7 +55,7 @@ export default function AiEngines() {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${(getAuthToken() || '')}`
         },
         body: JSON.stringify({
           system_prompt: config.system_prompt,

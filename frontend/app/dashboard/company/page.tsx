@@ -1,6 +1,5 @@
+'use client';
 // app/dashboard/company/page.tsx
-"use client";
-
 import { useEffect, useCallback } from "react";
 import Image from "next/image";
 import {
@@ -24,16 +23,16 @@ const CEFR_COLORS: Record<string, string> = {
     A1: "bg-red-900/50 text-red-300 border-red-700/40",
     A2: "bg-orange-900/50 text-orange-300 border-orange-700/40",
     B1: "bg-yellow-900/50 text-yellow-200 border-yellow-700/40",
-    B2: "bg-sky-900/50 text-sky-300 border-sky-700/40",
+    B2: "bg-sky-900/50 text-blue-900 border-sky-700/40",
     C1: "bg-emerald-900/50 text-emerald-300 border-emerald-700/40",
     C2: "bg-violet-900/50 text-violet-300 border-violet-700/40",
 };
 
 const PLAN_BADGES: Record<string, string> = {
     titanium: "bg-cyan-500/20 text-cyan-300 border-cyan-500/40",
-    enterprise: "bg-[#D4AF37]/20/20 text-indigo-300 border-indigo-500/40",
+    enterprise: "bg-[#D4AF37]/20/20 text-blue-900 border-indigo-500/40",
     growth: "bg-[#D4AF37]/100/20 text-emerald-300 border-emerald-500/40",
-    starter: "bg-slate-600/30 text-slate-300 border-slate-500/40",
+    starter: "bg-slate-600/30 text-black border-slate-500/40",
 };
 
 // ── Small reusable pieces ──────────────────────────────
@@ -59,8 +58,8 @@ function KpiCard({
         >
             <span className="text-2xl">{icon}</span>
             <span className="text-3xl font-bold tracking-tight text-slate-900">{value}</span>
-            <span className="text-sm font-medium text-slate-500">{label}</span>
-            {sublabel && <span className="text-xs text-slate-600">{sublabel}</span>}
+            <span className="text-sm font-medium text-black">{label}</span>
+            {sublabel && <span className="text-xs text-black">{sublabel}</span>}
         </div>
     );
 }
@@ -169,8 +168,8 @@ export default function CompanyDashboardPage() {
             <main className="min-h-screen bg-[#080c14] text-slate-900 flex items-center justify-center">
                 <div className="text-center space-y-4 max-w-md mx-auto p-8 border border-red-500/20 bg-red-900/10 rounded-none">
                     <div className="text-4xl">🏢</div>
-                    <h2 className="text-2xl font-bold text-slate-200">No tienes una empresa asignada</h2>
-                    <p className="text-slate-500">Este panel es exclusivo para empleados vinculados a una cuenta corporativa (B2B). Contacta a tu administrador para solicitar acceso.</p>
+                    <h2 className="text-2xl font-bold text-black">No tienes una empresa asignada</h2>
+                    <p className="text-black">Este panel es exclusivo para empleados vinculados a una cuenta corporativa (B2B). Contacta a tu administrador para solicitar acceso.</p>
                 </div>
             </main>
         );
@@ -184,7 +183,7 @@ export default function CompanyDashboardPage() {
                 <div className="absolute -right-40 top-1/3 h-96 w-96 rounded-full bg-cyan-600/8 blur-3xl" />
             </div>
 
-            <div className="relative mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6 lg:px-8">
+            <div className="relative mx-auto max-w-[1860px] space-y-8 px-4 py-8 sm:px-6 lg:px-8">
 
                 {/* ───────────────── HEADER ─────────────────── */}
                 <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
@@ -212,7 +211,7 @@ export default function CompanyDashboardPage() {
                                 )}
                             </div>
                         )}
-                        <p className="text-sm text-slate-500">
+                        <p className="text-sm text-black">
                             {company?.domain ?? "Titanium Enterprise Dashboard"}
                         </p>
                     </div>
@@ -220,14 +219,14 @@ export default function CompanyDashboardPage() {
                     <div className="flex items-center gap-3">
                         <button
                             onClick={handleCsvDownload}
-                            className="flex items-center gap-2 rounded-none border border-white/10 bg-slate-50/60 px-4 py-2 text-sm font-medium text-slate-300 transition-all hover:border-white/20 hover:text-slate-900"
+                            className="flex items-center gap-2 rounded-none border border-white/10 bg-slate-50/60 px-4 py-2 text-sm font-medium text-black transition-all hover:border-white/20 hover:text-slate-900"
                         >
                             ⬇ Export CSV
                         </button>
                         <button
                             onClick={() => COMPANY_ID && triggerCacheRefresh(COMPANY_ID)}
                             disabled={isRefreshingCache}
-                            className="flex items-center gap-2 rounded-none border border-indigo-500/40 bg-[#D4AF37]/20/20 px-4 py-2 text-sm font-semibold text-indigo-300 transition-all hover:bg-[#D4AF37]/20/30 disabled:opacity-50"
+                            className="flex items-center gap-2 rounded-none border border-indigo-500/40 bg-[#D4AF37]/20/20 px-4 py-2 text-sm font-semibold text-blue-900 transition-all hover:bg-[#D4AF37]/20/30 disabled:opacity-50"
                         >
                             {isRefreshingCache ? (
                                 <span className="inline-block h-4 w-4 animate-spin rounded-full border-2 border-indigo-400 border-t-transparent" />
@@ -240,8 +239,8 @@ export default function CompanyDashboardPage() {
                 {/* ───────────────── SEAT USAGE ─────────────── */}
                 <section className="rounded-none border border-white/10 bg-slate-50/40 p-5 backdrop-blur-sm">
                     <div className="mb-2 flex items-center justify-between text-sm">
-                        <span className="font-medium text-slate-300">License Seat Usage</span>
-                        <span className="tabular-nums text-slate-500">
+                        <span className="font-medium text-black">License Seat Usage</span>
+                        <span className="tabular-nums text-black">
                             {company?.total_employees ?? 0} / {company?.max_seats ?? 0} seats
                             <span className="ml-2 font-semibold text-slate-900">{pct(seatPct)}</span>
                         </span>
@@ -327,7 +326,7 @@ export default function CompanyDashboardPage() {
                     <div className="flex flex-col gap-3 border-b border-white/10 p-4 sm:flex-row sm:items-center sm:justify-between">
                         <div className="flex items-center gap-3">
                             <h2 className="text-base font-semibold">Employees</h2>
-                            <span className="rounded-full bg-slate-700/60 px-2.5 py-0.5 text-xs text-slate-500">
+                            <span className="rounded-full bg-slate-700/60 px-2.5 py-0.5 text-xs text-black">
                                 {employeeTotal}
                             </span>
                         </div>
@@ -342,7 +341,7 @@ export default function CompanyDashboardPage() {
                                     setFilter("search", e.target.value);
                                     reload({ search: e.target.value, page: 1 });
                                 }}
-                                className="w-52 rounded-none border border-white/10 bg-slate-50 px-3 py-1.5 text-sm text-slate-200 placeholder-slate-500 outline-none focus:border-indigo-500"
+                                className="w-52 rounded-none border border-white/10 bg-slate-50 px-3 py-1.5 text-sm text-black placeholder-slate-500 outline-none focus:border-indigo-500"
                             />
 
                             {/* Language filter */}
@@ -353,7 +352,7 @@ export default function CompanyDashboardPage() {
                                     setFilter("language", val);
                                     reload({ language: val, page: 1 });
                                 }}
-                                className="rounded-none border border-white/10 bg-slate-50 px-3 py-1.5 text-sm text-slate-300 outline-none focus:border-indigo-500"
+                                className="rounded-none border border-white/10 bg-slate-50 px-3 py-1.5 text-sm text-black outline-none focus:border-indigo-500"
                             >
                                 <option value="">All Languages</option>
                                 <option value="en">🇺🇸 English</option>
@@ -365,7 +364,7 @@ export default function CompanyDashboardPage() {
                             {/* Bulk actions — visible only when rows are selected */}
                             {selectedCount > 0 && (
                                 <div className="flex items-center gap-2 rounded-none border border-indigo-500/30 bg-indigo-900/20 px-3 py-1.5">
-                                    <span className="text-xs text-indigo-300">{selectedCount} selected</span>
+                                    <span className="text-xs text-blue-900">{selectedCount} selected</span>
                                     <button
                                         onClick={handleAssign}
                                         className="rounded-none bg-[#D4AF37]/20/40 px-2 py-1 text-xs font-semibold text-indigo-200 hover:bg-[#D4AF37]/20/60"
@@ -378,7 +377,7 @@ export default function CompanyDashboardPage() {
                                     >
                                         Revoke
                                     </button>
-                                    <button onClick={clearSelection} className="text-xs text-slate-500 hover:text-slate-900">✕</button>
+                                    <button onClick={clearSelection} className="text-xs text-black hover:text-slate-900">✕</button>
                                 </div>
                             )}
                         </div>
@@ -388,7 +387,7 @@ export default function CompanyDashboardPage() {
                     <div className="overflow-x-auto">
                         <table className="w-full text-sm">
                             <thead>
-                                <tr className="border-b border-white/8 text-left text-xs font-semibold uppercase tracking-wider text-slate-600">
+                                <tr className="border-b border-white/8 text-left text-xs font-semibold uppercase tracking-wider text-black">
                                     <th className="px-4 py-3 w-10">
                                         <input
                                             type="checkbox"
@@ -411,7 +410,7 @@ export default function CompanyDashboardPage() {
                                     <Skeleton rows={8} />
                                 ) : employees.length === 0 ? (
                                     <tr>
-                                        <td colSpan={8} className="py-16 text-center text-slate-600">
+                                        <td colSpan={8} className="py-16 text-center text-black">
                                             No employees found. Try adjusting your filters.
                                         </td>
                                     </tr>
@@ -441,25 +440,25 @@ export default function CompanyDashboardPage() {
                                                     </div>
                                                     <div>
                                                         <p className="font-medium text-slate-900">{emp.username}</p>
-                                                        <p className="text-xs text-slate-600">{emp.email}</p>
+                                                        <p className="text-xs text-black">{emp.email}</p>
                                                     </div>
                                                 </div>
                                             </td>
 
                                             {/* Department */}
-                                            <td className="px-4 py-3 text-slate-500">
-                                                {emp.department ?? <span className="text-slate-600">—</span>}
+                                            <td className="px-4 py-3 text-black">
+                                                {emp.department ?? <span className="text-black">—</span>}
                                             </td>
 
                                             {/* Role */}
                                             <td className="px-4 py-3">
-                                                <span className="rounded-full border border-white/10 bg-slate-700/50 px-2.5 py-0.5 text-xs capitalize text-slate-300">
+                                                <span className="rounded-full border border-white/10 bg-slate-700/50 px-2.5 py-0.5 text-xs capitalize text-black">
                                                     {emp.role.replace(/_/g, " ")}
                                                 </span>
                                             </td>
 
                                             {/* Language */}
-                                            <td className="px-4 py-3 text-slate-300 uppercase text-xs font-semibold">
+                                            <td className="px-4 py-3 text-black uppercase text-xs font-semibold">
                                                 {emp.language === "en" && "🇺🇸 EN"}
                                                 {emp.language === "fr" && "🇫🇷 FR"}
                                                 {emp.language === "zh" && "🇨🇳 ZH"}
@@ -469,11 +468,11 @@ export default function CompanyDashboardPage() {
                                             {/* CEFR */}
                                             <td className="px-4 py-3">
                                                 {emp.cefr_level ? (
-                                                    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${CEFR_COLORS[emp.cefr_level] ?? "border-slate-600 text-slate-500"}`}>
+                                                    <span className={`rounded-full border px-2.5 py-0.5 text-xs font-bold ${CEFR_COLORS[emp.cefr_level] ?? "border-slate-600 text-black"}`}>
                                                         {emp.cefr_level}
                                                     </span>
                                                 ) : (
-                                                    <span className="text-xs text-slate-600">Not assessed</span>
+                                                    <span className="text-xs text-black">Not assessed</span>
                                                 )}
                                             </td>
 
@@ -491,7 +490,7 @@ export default function CompanyDashboardPage() {
                                                                     : "bg-gradient-to-r from-rose-500 to-red-400"
                                                         }
                                                     />
-                                                    <span className="text-xs tabular-nums text-slate-600">
+                                                    <span className="text-xs tabular-nums text-black">
                                                         {pct(emp.lesson_completion_pct)} · 🔥 {emp.streak_days}d
                                                     </span>
                                                 </div>
@@ -509,7 +508,7 @@ export default function CompanyDashboardPage() {
                                                         </span>
                                                     ))}
                                                     {emp.top_weaknesses.length > 2 && (
-                                                        <span className="text-[10px] text-slate-600">
+                                                        <span className="text-[10px] text-black">
                                                             +{emp.top_weaknesses.length - 2}
                                                         </span>
                                                     )}
@@ -525,21 +524,21 @@ export default function CompanyDashboardPage() {
                     {/* Pagination */}
                     {totalPages > 1 && (
                         <div className="flex items-center justify-between border-t border-white/10 px-4 py-3">
-                            <span className="text-xs text-slate-600">
+                            <span className="text-xs text-black">
                                 Page {filters.page} of {totalPages} · {employeeTotal} total
                             </span>
                             <div className="flex gap-2">
                                 <button
                                     disabled={filters.page <= 1}
                                     onClick={() => handlePageChange(filters.page - 1)}
-                                    className="rounded-none border border-white/10 bg-slate-50 px-3 py-1.5 text-xs text-slate-300 transition-colors hover:border-white/20 disabled:opacity-30"
+                                    className="rounded-none border border-white/10 bg-slate-50 px-3 py-1.5 text-xs text-black transition-colors hover:border-white/20 disabled:opacity-30"
                                 >
                                     ← Prev
                                 </button>
                                 <button
                                     disabled={filters.page >= totalPages}
                                     onClick={() => handlePageChange(filters.page + 1)}
-                                    className="rounded-none border border-white/10 bg-slate-50 px-3 py-1.5 text-xs text-slate-300 transition-colors hover:border-white/20 disabled:opacity-30"
+                                    className="rounded-none border border-white/10 bg-slate-50 px-3 py-1.5 text-xs text-black transition-colors hover:border-white/20 disabled:opacity-30"
                                 >
                                     Next →
                                 </button>

@@ -1,5 +1,7 @@
 "use client";
 
+import { getAuthToken } from "@/lib/apiClient";
+
 import React, { useState, useEffect } from 'react';
 import { 
   CreditCard, DollarSign, TrendingUp, TrendingDown, 
@@ -37,7 +39,7 @@ export default function FinanceManager() {
       setLoading(true);
       const res = await fetch(`${API_URL}/api/v1/admin/finances`, {
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${(getAuthToken() || '')}`
         }
       });
       if (res.ok) {

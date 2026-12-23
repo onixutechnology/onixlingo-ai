@@ -1,5 +1,7 @@
 "use client";
 
+import { getAuthToken } from "@/lib/apiClient";
+
 import { useState, useEffect } from 'react';
 import { 
   Send, Calendar, Clock, BarChart2, BellRing, UserCheck, 
@@ -28,7 +30,7 @@ export default function MessagingCenter() {
       setLoading(true);
       const res = await fetch(`${API_URL}/api/v1/admin/campaigns`, {
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${(getAuthToken() || '')}`
         }
       });
       if (res.ok) {
@@ -56,7 +58,7 @@ export default function MessagingCenter() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${(getAuthToken() || '')}`
         },
         body: JSON.stringify({
           title,
@@ -93,7 +95,7 @@ export default function MessagingCenter() {
       const res = await fetch(`${API_URL}/api/v1/admin/campaigns/${id}`, {
         method: 'DELETE',
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('token')}`
+          'Authorization': `Bearer ${(getAuthToken() || '')}`
         }
       });
       if (res.ok) {

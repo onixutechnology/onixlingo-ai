@@ -1,3 +1,4 @@
+import asyncio
 import re
 import json
 import os
@@ -84,7 +85,7 @@ class SpeechAnalysisService:
 
         # PASO 1: Transcripción precisa con Google STT
         try:
-            transcription = self._transcribe_audio_google(audio_bytes, language_code="en-US")
+            transcription = await asyncio.to_thread(self._transcribe_audio_google, audio_bytes, "en-US")
             
             if not transcription:
                 return {
@@ -94,7 +95,7 @@ class SpeechAnalysisService:
                 }
         except Exception as e:
             print(f"Error en Google STT: {e}")
-            return self._fallback_gemini_audio(audio_bytes, target_text)
+            return await asyncio.to_thread(self._fallback_gemini_audio, audio_bytes, target_text)
 
         # PASO 2: Evaluación fonética con Gemini
         try:
@@ -115,7 +116,7 @@ class SpeechAnalysisService:
             3. "feedback": Breve consejo profesional en español sobre qué palabras pronunció mal o cómo mejorar.
             """
 
-            response = self.model.generate_content(prompt)
+            response = await asyncio.to_thread(self.model.generate_content, prompt)
             response_text = response.text.strip()
             
             if response_text.startswith("```json"):

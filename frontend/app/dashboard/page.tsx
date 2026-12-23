@@ -15,6 +15,7 @@ import Cookies from 'js-cookie';
 import apiClient from '@/lib/apiClient';
 import { fetchDashboardDataCached } from '@/lib/dashboardCache';
 import dynamic from 'next/dynamic';
+import MiniVortexTransition from '@/components/MiniVortexTransition';
 
 const UpgradeModal = dynamic(() => import('@/components/pro/UpgradeModal').then(mod => mod.UpgradeModal), { ssr: false });
 const StatsModal = dynamic(() => import('@/components/dashboard/StatsModal').then(mod => mod.StatsModal), { ssr: false });
@@ -24,18 +25,15 @@ import { motion, Variants } from 'framer-motion';
 import { AdBanner } from '@/components/ads/AdBanner';
 
 import {
-  Lock, Trophy, Award, Zap, Flame, Headphones, BookOpen,
-  Shield, LayoutGrid, Loader2, User, ChevronDown, Sparkles, Crown
+  Lock, Trophy, Award, Zap, Flame, Headphones, BookOpen, ArrowRight,
+  Shield, LayoutGrid, Loader2, User, ChevronDown, ChevronUp, Star as Sparkles, Crown
 } from 'lucide-react';
 import PracticeReminderWidget from '@/components/dashboard/PracticeReminderWidget';
 
-import { CURRICULUM } from '@/data/curriculum';
-import { CURRICULUM_FR } from '@/data/curriculum_fr';
-import { CURRICULUM_ZH } from '@/data/curriculum_zh';
-
 // Extracted Components
+import { PulseLoader } from '@/components/PulseLoader';
+import { EnergyRegenerator } from '@/components/EnergyRegenerator';
 import { HeaderStats } from './components/HeaderStats';
-import { GiveawayWidget } from './components/GiveawayWidget';
 import { LessonZigZagCard, LessonStatus } from './components/LessonZigZagCard';
 import { generateGeneralTrophies } from '@/lib/trophies';
 
@@ -66,6 +64,9 @@ export default function DashboardPage() {
   const [showStatsModal, setShowStatsModal] = useState(false);
 
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
+  const [isRankingExpanded, setIsRankingExpanded] = useState(false);
+  const [isTrophiesExpanded, setIsTrophiesExpanded] = useState(false);
+  const [currentCurriculum, setCurrentCurriculum] = useState<any[]>([]);
 
   const getProgressPercentage = () => globalProgress;
 
@@ -79,14 +80,23 @@ export default function DashboardPage() {
     }).length;
   };
 
-  const currentCurriculum = useMemo(() => {
-    if (activeLanguage === 'fr') return CURRICULUM_FR;
-    if (activeLanguage === 'zh') return CURRICULUM_ZH;
-    return CURRICULUM;
-  }, [activeLanguage]);
-
   useEffect(() => {
+    let cancelled = false;
     setExpandedSections({});
+    const loadCurriculum = async () => {
+      if (activeLanguage === 'fr') {
+        const mod = await import('@/data/curriculum_fr');
+        if (!cancelled) setCurrentCurriculum(mod.CURRICULUM_FR);
+      } else if (activeLanguage === 'zh') {
+        const mod = await import('@/data/curriculum_zh');
+        if (!cancelled) setCurrentCurriculum(mod.CURRICULUM_ZH);
+      } else {
+        const mod = await import('@/data/curriculum');
+        if (!cancelled) setCurrentCurriculum(mod.CURRICULUM);
+      }
+    };
+    loadCurriculum();
+    return () => { cancelled = true; };
   }, [activeLanguage]);
 
   const toggleSection = (sectionId: string) => {
@@ -220,43 +230,50 @@ export default function DashboardPage() {
 
   if (!isMounted || !dashboardData) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-sky-50">
-        <Loader2 className={`animate-spin text-${theme.primary} mb-3`} size={24} />
-        <p className="text-sky-700 font-semibold text-[10px] tracking-widest uppercase">Cargando Entorno...</p>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-transparent">
+        <PulseLoader />
       </div>
     );
   }
 
   return (
-    <div className={`min-h-screen bg-sky-50 font-sans text-sky-950 pb-20 lg:pb-0 ${theme.selection} selection:${theme.bg}`}>
+    <MiniVortexTransition>
+    <div className={`min-h-screen bg-transparent font-sans text-sky-950 pb-20 lg:pb-0 ${theme.selection} selection:${theme.bg}`}>
 
-      <nav className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-sky-200 px-6 h-12 flex items-center justify-between shadow-none">
-        <div className="flex items-center gap-2">
-          <div className={`w-5 h-5 bg-${theme.primary} flex items-center justify-center`}><span className="text-slate-900 font-black text-[9px]">O</span></div>
-          <span className="font-black text-sky-950 text-[10px] tracking-[0.2em] uppercase hidden sm:block">OnixLingo Hub</span>
+      <nav className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-5 sm:px-6 pt-[18px] pb-3 sm:py-0 sm:h-16 flex items-center justify-between gap-2.5 shadow-sm">
+        <div className="flex items-center gap-2.5 shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#D4AF37] to-[#b5952f] flex items-center justify-center shadow-sm border border-[#D4AF37]/40">
+            <span className="text-slate-950 font-black text-sm leading-none">O</span>
+          </div>
+          <span className="font-black text-sky-950 text-sm tracking-[0.2em] uppercase hidden sm:block">OnixLingo Hub</span>
         </div>
-        <div className="flex items-center gap-4">
+
+        <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
           <HeaderStats xp={userStats.xp} streak={userStats.streak} onOpenStats={() => setShowStatsModal(true)} />
 
-          <Link href="/dashboard/leaderboard" className="p-2 hover:bg-sky-100 border border-transparent hover:border-sky-200 transition-all text-sky-800">
+          <Link
+            href="/dashboard/leaderboard"
+            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100/90 hover:bg-sky-100 border border-slate-200/80 hover:border-sky-300 flex items-center justify-center transition-all text-slate-700 hover:text-sky-900 shrink-0"
+            aria-label="Ranking"
+          >
             <Trophy size={18} />
           </Link>
 
-          <Link href="/dashboard/profile" className="p-2 hover:bg-sky-100 border border-transparent hover:border-sky-200 transition-all text-sky-800">
-            <User size={18} />
-          </Link>
-
           <div className="hidden sm:flex items-center gap-6 border-l border-sky-100 pl-6 h-6">
-            <Link href="/dashboard/vocabulary" className={`text-[9px] font-black text-sky-600 hover:text-${theme.primary} transition-colors uppercase tracking-widest`}>Vocabulario</Link>
-            <Link href="/dashboard/chess" className={`text-[9px] font-black text-sky-600 hover:text-${theme.primary} transition-colors uppercase tracking-widest`}>Ajedrez</Link>
+            <Link href="/dashboard/vocabulary" className={`text-[13px] font-black text-blue-900 hover:text-${theme.primary} transition-colors uppercase tracking-widest`}>Vocabulario</Link>
+            <Link href="/dashboard/chess" className={`text-[13px] font-black text-blue-900 hover:text-${theme.primary} transition-colors uppercase tracking-widest`}>Ajedrez</Link>
           </div>
-          <button onClick={() => { setMode('professional'); router.push('/dashboard/pro'); }} className={`bg-white hover:bg-slate-100 text-slate-900 border border-slate-900 px-4 py-1.5 rounded-none text-[8px] font-black uppercase tracking-[0.2em] ml-2 transition-all active:scale-95`}>
-            Modo Executive
+          <button
+            onClick={() => { setMode('professional'); router.push('/dashboard/pro'); }}
+            className="bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 text-[#D4AF37] border border-[#D4AF37]/40 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wider sm:tracking-[0.15em] shadow-sm transition-all active:scale-95 shrink-0 whitespace-nowrap"
+          >
+            <span className="sm:hidden">Executive</span>
+            <span className="hidden sm:inline">Modo Executive</span>
           </button>
         </div>
       </nav>
 
-      <div className="max-w-[1700px] mx-auto flex flex-col xl:flex-row gap-6 pt-6 px-4">
+      <div className="max-w-full mx-auto flex flex-col xl:flex-row gap-6 pt-6 px-3 md:px-5">
         
         {/* ESPACIO PUBLICITARIO DERECHO */}
         <div className="hidden xl:block w-[160px] shrink-0">
@@ -265,36 +282,43 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        <div className="flex-1 min-w-0 max-w-7xl mx-auto w-full flex flex-col lg:flex-row gap-6">
+        <div className="flex-1 min-w-0 max-w-[1860px] mx-auto w-full flex flex-col lg:flex-row gap-6">
 
         <div className="flex-1 min-w-0">
 
-          <div className="mb-6 bg-white border border-sky-200 p-6 rounded-none shadow-[0_10px_40px_rgba(14,165,233,0.08)] flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-in-up">
-            <div>
-              <h1 className="text-xl font-black text-slate-900 tracking-tighter uppercase leading-none mb-2 font-serif italic">Bienvenido, {currentUser ? currentUser.substring(0, 2).toUpperCase() : '??'}</h1>
-              <p className="text-[10px] font-black text-slate-900 uppercase tracking-widest leading-none">
-                <span className={`font-black uppercase tracking-wider ${userTier === 'executive'
-                    ? 'text-[#D4AF37]'
-                    : userTier === 'pro'
-                      ? 'text-[#D4AF37]'
-                      : 'text-slate-900'
-                  }`}>
+          <div className="mb-3 bg-white border border-sky-200/80 px-3.5 py-2.5 rounded-xl shadow-[0_6px_24px_rgba(14,165,233,0.06)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 animate-fade-in-up">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h1 className="font-black text-slate-900 tracking-tight uppercase leading-none" style={{ fontSize: '15px' }}>
+                  Bienvenido, {currentUser ? currentUser.substring(0, 2).toUpperCase() : '??'}
+                </h1>
+                <span
+                  className={`px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider ${
+                    userTier === 'executive' || userTier === 'pro'
+                      ? 'bg-[#D4AF37]/15 text-[#B45309] border border-[#D4AF37]/35'
+                      : 'bg-slate-100 text-slate-700 border border-slate-200'
+                  }`}
+                >
                   {userTier === 'executive' ? 'Executive Tier' : userTier === 'pro' ? 'Pro Tier' : 'Free Tier'}
-                </span> • {activeLanguage === 'en' ? 'Inglés' : activeLanguage === 'fr' ? 'Francés' : 'Chino'} General
+                </span>
+              </div>
+              <p className="text-[10px] font-bold text-slate-600 uppercase tracking-wider leading-none">
+                Curso activo · {activeLanguage === 'en' ? 'Inglés' : activeLanguage === 'fr' ? 'Francés' : 'Chino'} General
               </p>
             </div>
-            <div className="inline-flex bg-sky-50 p-1 border border-sky-200">
+
+            <div className="grid grid-cols-3 sm:inline-flex bg-slate-100 p-0.5 rounded-xl border border-slate-200/80 gap-1">
               {(['en', 'fr', 'zh'] as const).map(lang => {
-                const colors = {
-                  en: activeLanguage === 'en' ? 'bg-sky-200 text-slate-900 shadow-none' : 'text-sky-600 hover:bg-sky-100 hover:text-sky-900',
-                  fr: activeLanguage === 'fr' ? 'bg-cyan-200 text-slate-900 shadow-none' : 'text-sky-600 hover:bg-sky-100 hover:text-sky-900',
-                  zh: activeLanguage === 'zh' ? 'bg-indigo-200 text-slate-900 shadow-none' : 'text-sky-600 hover:bg-sky-100 hover:text-sky-900',
-                };
+                const isActive = activeLanguage === lang;
                 return (
                   <button
                     key={lang}
                     onClick={() => setLanguage(lang as 'en' | 'fr' | 'zh')}
-                    className={`px-4 py-1.5 rounded-none text-[9px] font-black uppercase tracking-widest transition-all ${colors[lang]}`}
+                    className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all ${
+                      isActive
+                        ? 'bg-white text-slate-900 shadow-sm'
+                        : 'text-slate-600 hover:text-slate-900'
+                    }`}
                   >
                     {lang === 'en' ? 'Inglés' : lang === 'fr' ? 'Francés' : 'Chino'}
                   </button>
@@ -303,15 +327,17 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div className="grid grid-cols-1 gap-3 mb-3">
 
-            <div className="bg-white border border-sky-200 p-5 rounded-none shadow-[0_10px_40px_rgba(14,165,233,0.08)] flex flex-col justify-between animate-fade-in-up opacity-0 [animation-delay:100ms]">
+            <div className="bg-white border border-sky-200/80 px-3.5 py-2.5 rounded-xl shadow-[0_6px_24px_rgba(14,165,233,0.06)] flex flex-col justify-between animate-fade-in-up opacity-0 [animation-delay:100ms]">
               <div>
-                <div className="flex justify-between items-center text-[9px] font-black uppercase tracking-[0.15em] text-slate-900 mb-3">
-                  <span className="flex items-center gap-1.5"><Trophy size={12} className={`text-${theme.primary}`} /> Progreso General del Curso</span>
-                  <span className={`text-${theme.primary} font-black text-xs`}>{getProgressPercentage()}%</span>
+                <div className="flex justify-between items-center font-black uppercase tracking-wider text-sky-950 mb-2">
+                  <span className="flex items-center gap-1.5" style={{ fontSize: '12.5px' }}>
+                    <Trophy size={13} className="text-[#D4AF37]" /> Progreso General del Curso
+                  </span>
+                  <span className="text-[#B45309] font-black text-sm">{getProgressPercentage()}%</span>
                 </div>
-                <div className="h-2 bg-sky-100 rounded-none overflow-hidden border border-sky-200 mb-4">
+                <div className="h-2 bg-sky-100 rounded-none overflow-hidden border border-sky-200">
                   <motion.div
                     className={`h-full bg-${theme.primary}`}
                     initial={{ width: 0 }}
@@ -320,89 +346,178 @@ export default function DashboardPage() {
                   />
                 </div>
               </div>
-              <div className="bg-sky-50 border border-sky-100 p-3 rounded-none">
-                <p className="text-[8px] font-black text-slate-900 uppercase tracking-widest leading-none mb-1">Cálculo de XP y Racha</p>
-                <p className="text-[9px] text-slate-600 leading-snug">
-                  Tu XP es la suma de tus mejores puntajes por lección. Tu racha se activa al completar al menos una lección diaria consecutiva. ¡Sigue aprendiendo!
-                </p>
-              </div>
             </div>
-
-            <GiveawayWidget premiumCount={userStats.premiumCount || 0} />
 
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-6 mb-4">
             <PracticeReminderWidget themeColor="blue" />
 
-            <div className="bg-white border border-sky-200 p-5 rounded-none shadow-[0_10px_40px_rgba(14,165,233,0.08)] flex flex-col justify-between relative overflow-hidden group animate-fade-in-up opacity-0 [animation-delay:300ms]">
-              <div className="absolute top-0 right-0 p-1 opacity-5"><Trophy size={60} className="text-[#D4AF37]" /></div>
-              <div className="relative z-10 space-y-3">
-                <div>
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <Sparkles size={11} className="text-[#D4AF37]" />
-                    <span className="text-[8px] font-black uppercase tracking-[0.2em] text-slate-900">Competencia Global</span>
-                  </div>
-                  <h3 className="text-xs font-black uppercase tracking-tight text-slate-900 leading-none">Ranking Global</h3>
-                  <p className="text-[9px] text-sky-700 font-semibold leading-none mt-1.5">Top alumnos con mayor puntaje de XP acumulado.</p>
-                </div>
+            {(() => {
+              const myRankIndex = dynamicLeaderboard.findIndex((item) => item.isMe);
+              const myEntry = myRankIndex >= 0 ? dynamicLeaderboard[myRankIndex] : null;
+              const myPosition = myRankIndex >= 0 ? `#${myRankIndex + 1}` : '#—';
+              const myName = myEntry?.name ? myEntry.name.substring(0, 2).toUpperCase() : (currentUser ? currentUser.substring(0, 2).toUpperCase() : 'TÚ');
+              const myScore = myEntry?.count ?? `${userStats.xp} XP`;
 
-                <div className="space-y-1.5 pt-2">
-                  {dynamicLeaderboard.map((item, index) => (
-                    <div
-                      key={index}
-                      className={`flex items-center justify-between p-2 text-[10px] font-bold border ${item.isMe ? 'border-blue-200 bg-blue-50/20 text-blue-800' : 'border-sky-100 text-sky-950'}`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span className={`w-4 h-4 flex items-center justify-center font-mono text-[9px] font-black ${index === 0 ? 'bg-[#D4AF37]/20 text-slate-900' : index === 1 ? 'bg-slate-300 text-slate-900' : 'bg-amber-700 text-white'}`}>
-                          {index + 1}
-                        </span>
-                        <span>{item.name ? item.name.substring(0, 2).toUpperCase() : '??'}</span>
-                      </div>
-                      <span className="font-mono text-[9px] font-black">{item.count}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="bg-white border border-sky-200 p-5 rounded-none shadow-[0_10px_40px_rgba(14,165,233,0.08)] flex flex-col justify-between relative overflow-hidden group animate-fade-in-up opacity-0 [animation-delay:400ms]">
-              <div className="absolute top-0 right-0 p-1 opacity-5"><Award size={60} className="text-[#D4AF37]" /></div>
-              <div className="relative z-10 space-y-3">
-                <div>
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <Sparkles size={11} className="text-[#D4AF37]" />
-                    <span className="text-[8px] font-black uppercase tracking-[0.2em] text-slate-900">Hitos de Logros</span>
-                  </div>
-                  <h3 className="text-xs font-black uppercase tracking-tight text-slate-900 leading-none">Trofeos Generales ({generalTrophies.filter(t => t.unlocked).length}/200)</h3>
-                  <p className="text-[9px] text-sky-700 font-semibold leading-none mt-1.5">Consigue metas para desbloquear tus insignias.</p>
-                </div>
-
-                <div className="space-y-1.5 pt-1 max-h-[175px] overflow-y-auto pr-1 custom-scrollbar">
-                  {generalTrophies.map((badge, idx) => (
-                    <div
-                      key={idx}
-                      className={`flex items-center justify-between p-2 border ${badge.unlocked ? 'border-emerald-250 bg-[#D4AF37]/10/20 text-[#D4AF37]' : 'border-sky-100 text-sky-650 opacity-60'}`}
-                    >
-                      <div className="flex items-center gap-2">
-                        {badge.icon === 'Crown' && <Crown size={12} className={badge.unlocked ? 'text-[#D4AF37]' : 'text-sky-600'} />}
-                        {badge.icon === 'Flame' && <Flame size={12} className={badge.unlocked ? 'text-[#D4AF37]' : 'text-sky-600'} />}
-                        {badge.icon === 'Award' && <Award size={12} className={badge.unlocked ? 'text-[#D4AF37]' : 'text-sky-600'} />}
-                        {badge.icon === 'Sparkles' && <Sparkles size={12} className={badge.unlocked ? 'text-[#D4AF37]' : 'text-sky-600'} />}
-
-                        <div className="text-left">
-                          <p className="text-[9px] font-black leading-none">{badge.title}</p>
-                          <p className="text-[7px] font-bold text-sky-600 mt-0.5 leading-none">{badge.desc}</p>
-                        </div>
-                      </div>
-                      <span className="text-[7px] font-black uppercase tracking-widest shrink-0 ml-1">
-                        {badge.unlocked ? '✓' : '🔒'}
+              return (
+                <div className="bg-white border border-sky-200/80 px-3.5 py-2 rounded-xl shadow-[0_6px_24px_rgba(14,165,233,0.06)] flex flex-col justify-between relative overflow-hidden group animate-fade-in-up opacity-0 [animation-delay:300ms]">
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={isRankingExpanded}
+                    onClick={() => setIsRankingExpanded((prev) => !prev)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setIsRankingExpanded((prev) => !prev);
+                      }
+                    }}
+                    className="flex items-center justify-between gap-2 cursor-pointer select-none"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Trophy size={13} className="text-[#D4AF37] shrink-0" />
+                      <h3 className="font-black uppercase tracking-tight text-sky-950 truncate" style={{ fontSize: '12.5px' }}>
+                        Ranking Global
+                      </h3>
+                      <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-sky-50 text-sky-900 border border-sky-200 shrink-0 font-mono">
+                        {myPosition}
                       </span>
                     </div>
-                  ))}
+
+                    <span className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 shrink-0" aria-hidden="true">
+                      {isRankingExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                    </span>
+                  </div>
+
+                  {isRankingExpanded && (
+                    <div className="mt-3 pt-3 border-t border-slate-200/70 space-y-2.5">
+                      <p className="text-[11px] font-medium text-slate-600 leading-snug">
+                        Tu posición actual en la clasificación global de XP.
+                      </p>
+
+                      <div className="flex items-center justify-between p-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sky-950 font-extrabold">
+                        <div className="flex items-center gap-2.5">
+                          <span
+                            className={`w-6 h-6 rounded-lg flex items-center justify-center font-mono text-xs font-black ${
+                              myRankIndex === 0
+                                ? 'bg-[#D4AF37]/25 text-slate-900'
+                                : myRankIndex === 1
+                                  ? 'bg-slate-300 text-slate-900'
+                                  : 'bg-sky-900 text-white'
+                            }`}
+                          >
+                            {myRankIndex >= 0 ? myRankIndex + 1 : '—'}
+                          </span>
+                          <span className="text-xs font-black">{myName} (Tú)</span>
+                        </div>
+                        <span className="font-mono text-xs font-black text-sky-950">{myScore}</span>
+                      </div>
+
+                      <Link
+                        href="/dashboard/leaderboard"
+                        className="block text-center text-[10px] font-black uppercase tracking-wider text-sky-700 hover:text-sky-950 pt-0.5"
+                      >
+                        Ver tabla completa →
+                      </Link>
+                    </div>
+                  )}
                 </div>
+              );
+            })()}
+
+            {(() => {
+              const unlockedCount = generalTrophies.filter((t) => t.unlocked).length;
+              return (
+                <div className="bg-white border border-sky-200/80 px-3.5 py-2 rounded-xl shadow-[0_6px_24px_rgba(14,165,233,0.06)] flex flex-col justify-between relative overflow-hidden group animate-fade-in-up opacity-0 [animation-delay:400ms]">
+                  <div
+                    role="button"
+                    tabIndex={0}
+                    aria-expanded={isTrophiesExpanded}
+                    onClick={() => setIsTrophiesExpanded((prev) => !prev)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setIsTrophiesExpanded((prev) => !prev);
+                      }
+                    }}
+                    className="flex items-center justify-between gap-2 cursor-pointer select-none"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Award size={13} className="text-[#D4AF37] shrink-0" />
+                      <h3 className="font-black uppercase tracking-tight text-sky-950 truncate" style={{ fontSize: '12.5px' }}>
+                        Trofeos Generales
+                      </h3>
+                      <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-sky-50 text-sky-900 border border-sky-200 shrink-0 font-mono">
+                        {unlockedCount}/200
+                      </span>
+                    </div>
+
+                    <span className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 shrink-0" aria-hidden="true">
+                      {isTrophiesExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                    </span>
+                  </div>
+
+                  {isTrophiesExpanded && (
+                    <div className="mt-3 pt-3 border-t border-slate-200/70 space-y-2.5">
+                      <p className="text-[11px] font-medium text-slate-600 leading-snug">
+                        Consigue metas para desbloquear tus insignias.
+                      </p>
+
+                      <div className="space-y-1.5 max-h-[200px] overflow-y-auto pr-1 custom-scrollbar">
+                        {generalTrophies.map((badge, idx) => (
+                          <div
+                            key={idx}
+                            className={`flex items-center justify-between p-2 rounded-lg border ${
+                              badge.unlocked
+                                ? 'border-[#D4AF37]/40 bg-[#D4AF37]/10 text-slate-900'
+                                : 'border-sky-100 text-slate-600 opacity-70'
+                            }`}
+                          >
+                            <div className="flex items-center gap-2 min-w-0">
+                              {badge.icon === 'Crown' && <Crown size={12} className={badge.unlocked ? 'text-[#D4AF37]' : 'text-blue-900'} />}
+                              {badge.icon === 'Flame' && <Flame size={12} className={badge.unlocked ? 'text-[#D4AF37]' : 'text-blue-900'} />}
+                              {badge.icon === 'Award' && <Award size={12} className={badge.unlocked ? 'text-[#D4AF37]' : 'text-blue-900'} />}
+                              {badge.icon === 'Sparkles' && <Sparkles size={12} className={badge.unlocked ? 'text-[#D4AF37]' : 'text-blue-900'} />}
+
+                              <div className="text-left min-w-0">
+                                <p className="text-xs font-black leading-tight truncate">{badge.title}</p>
+                                <p className="text-[10px] font-semibold text-blue-900 mt-0.5 leading-tight">{badge.desc}</p>
+                              </div>
+                            </div>
+                            <span className="text-[10px] font-black uppercase tracking-widest shrink-0 ml-2">
+                              {badge.unlocked ? '✓' : '🔒'}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
+          </div>
+
+          <div className="flex items-center justify-between gap-2.5 px-3 py-2.5 mb-3 mt-1 rounded-xl bg-white/95 border border-[#D4AF37]/50 shadow-sm">
+            <div className="flex items-center gap-2.5 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#D4AF37] to-[#b5952f] flex items-center justify-center text-slate-950 shadow-sm shrink-0">
+                <BookOpen size={16} />
+              </div>
+              <div className="min-w-0">
+                <h2
+                  className="font-black uppercase tracking-wide leading-tight bg-gradient-to-r from-amber-700 via-yellow-600 to-[#B45309] bg-clip-text text-transparent"
+                  style={{ fontSize: '16px' }}
+                >
+                  Ruta de Aprendizaje
+                </h2>
+                <p className="text-[11px] font-semibold text-black leading-snug">
+                  Selecciona un nivel para iniciar tus lecciones y prácticas.
+                </p>
               </div>
             </div>
+            <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[#D4AF37]/15 text-[#B45309] border border-[#D4AF37]/40 shrink-0">
+              {currentCurriculum.length} niveles
+            </span>
           </div>
 
           <motion.div
@@ -410,73 +525,73 @@ export default function DashboardPage() {
             variants={containerVariants}
             initial="hidden"
             animate="show"
-            className="space-y-4"
+            className="space-y-2.5"
           >
             {currentCurriculum.map((section, sIdx) => {
               const sectionCompletedCount = section.lessons.filter(l => getLessonState(l.id) === 'completed').length;
               const sectionTotalCount = section.lessons.length;
               const isExpanded = !!expandedSections[section.id];
+              const isLockedTier = userTier === 'free' && sIdx !== 0;
 
               return (
-                <div key={section.id} className="bg-white border border-sky-200 rounded-none shadow-[0_10px_40px_rgba(14,165,233,0.08)] overflow-hidden">
+                <div key={section.id} className="bg-white border border-sky-200/80 rounded-xl shadow-[0_4px_16px_rgba(14,165,233,0.06)] overflow-hidden">
 
                   <div
                     onClick={() => {
-                      if (userTier === 'free' && sIdx !== 0) {
+                      if (isLockedTier) {
                         setShowUpgradeModal(true);
                       } else {
                         toggleSection(section.id);
                       }
                     }}
                     className={`
-                      flex items-center justify-between p-4 cursor-pointer transition-all border-b select-none
-                      ${isExpanded ? 'bg-sky-50 border-sky-200' : 'bg-white hover:bg-sky-50 border-transparent'}
-                      ${userTier === 'free' && sIdx !== 0 ? 'opacity-70 bg-sky-50/50 hover:bg-sky-100/50' : ''}
+                      flex items-center justify-between gap-2.5 px-3.5 py-2.5 cursor-pointer transition-all border-b select-none
+                      ${isExpanded ? 'bg-sky-50/70 border-sky-200' : 'bg-white hover:bg-sky-50/40 border-transparent'}
+                      ${isLockedTier ? 'opacity-75 bg-slate-50/70 hover:bg-slate-100/60' : ''}
                     `}
                   >
-                    <div className="flex items-center gap-3">
-                      <div className={`p-2 bg-sky-100 text-${userTier === 'free' && sIdx !== 0 ? 'sky-400' : theme.primary}`}>
-                        {userTier === 'free' && sIdx !== 0 ? <Lock size={16} /> : <LayoutGrid size={16} />}
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${isLockedTier ? 'bg-slate-100 text-slate-400' : 'bg-sky-100/90 text-sky-800 border border-sky-200/70'}`}>
+                        {isLockedTier ? <Lock size={14} /> : <LayoutGrid size={14} />}
                       </div>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <h2 className="text-[10px] font-black text-sky-950 uppercase tracking-[0.2em] font-serif italic">{section.title}</h2>
-                          {userTier === 'free' && sIdx !== 0 && (
-                            <span className="bg-amber-100 text-[#D4AF37] text-[7px] font-black uppercase tracking-widest px-1.5 py-0.5 border border-[#D4AF37]/30">
-                              PREMIUM
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <h2 className="font-black text-sky-950 leading-tight" style={{ fontSize: '14.5px' }}>
+                            {section.title}
+                          </h2>
+                          {isLockedTier && (
+                            <span className="bg-[#D4AF37]/15 text-[#B45309] text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border border-[#D4AF37]/30">
+                              PRO
                             </span>
                           )}
                         </div>
-                        <p className="text-[8px] font-bold text-sky-600 uppercase tracking-widest mt-0.5 leading-none">{section.description}</p>
+                        <p className="text-[12px] font-medium text-black leading-snug mt-0.5 normal-case">
+                          {section.description}
+                        </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-4">
-                      {!(userTier === 'free' && sIdx !== 0) ? (
-                        <div className="text-right hidden sm:block">
-                          <span className="text-[8px] font-black uppercase tracking-wider text-sky-600">Completado: </span>
-                          <span className={`text-[9px] font-black text-${theme.primary}`}>
-                            {sectionCompletedCount} / {sectionTotalCount} lecciones
-                          </span>
-                        </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      {!isLockedTier ? (
+                        <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-sky-50 text-sky-900 border border-sky-200 font-mono">
+                          {sectionCompletedCount}/{sectionTotalCount}
+                        </span>
                       ) : (
-                        <div className="text-right hidden sm:block">
-                          <span className="text-[8px] font-black uppercase tracking-widest text-[#D4AF37] bg-teal-50 border border-teal-100 px-2.5 py-1">
-                            Sube a PRO por $129 MXN
-                          </span>
-                        </div>
+                        <span className="hidden sm:inline-block text-[10px] font-black uppercase tracking-wider text-[#B45309] bg-[#D4AF37]/10 border border-[#D4AF37]/30 px-2 py-0.5 rounded-md">
+                          PRO · $129
+                        </span>
                       )}
 
-                      {!(userTier === 'free' && sIdx !== 0) ? (
+                      {!isLockedTier ? (
                         <motion.div
                           animate={{ rotate: isExpanded ? 180 : 0 }}
                           transition={{ duration: 0.2 }}
-                          className="text-sky-600"
+                          className="text-blue-900"
                         >
                           <ChevronDown size={14} />
                         </motion.div>
                       ) : (
-                        <div className="text-sky-600">
+                        <div className="text-blue-900">
                           <Lock size={12} />
                         </div>
                       )}
@@ -488,12 +603,11 @@ export default function DashboardPage() {
                       initial="hidden"
                       animate="show"
                       variants={containerVariants}
-                      className="p-6 relative bg-sky-50/20 border-t border-sky-200"
+                      className="px-[14px] py-4 sm:p-6 relative bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-white via-sky-50 to-sky-100/20 border-t border-sky-200"
                     >
                       <div className="hidden md:block absolute left-1/2 top-8 bottom-8 w-[2px] bg-sky-200 -translate-x-1/2 z-0" />
-                      <div className="block md:hidden absolute left-[1.65rem] top-8 bottom-8 w-[2px] bg-sky-200 z-0" />
 
-                      <div className="space-y-1.5 md:space-y-2 relative z-10">
+                      <div className="space-y-2.5 md:space-y-3 relative z-10">
                         {section.lessons.map((lesson, lIdx) => {
                           const status = getLessonState(lesson.id);
                           const stars = getStars(lesson.id);
@@ -522,113 +636,133 @@ export default function DashboardPage() {
             })}
           </motion.div>
 
-          <div className="mt-8 mb-12">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4 border-b border-sky-200 pb-4">
-                <h2 className="text-[9px] font-black text-sky-600 uppercase tracking-[0.3em] flex items-center gap-2">
-                  <Shield size={14} className={`text-${theme.primary}`} /> Simuladores Estratégicos
-                </h2>
+          <div className="mt-6 mb-10">
+            <div className="flex items-center justify-between gap-2.5 px-3 py-2.5 mb-3 rounded-xl bg-white/95 border border-[#D4AF37]/50 shadow-sm">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#D4AF37] to-[#b5952f] flex items-center justify-center text-slate-950 shadow-sm shrink-0">
+                  <Shield size={16} />
+                </div>
+                <div className="min-w-0">
+                  <h2
+                    className="font-black uppercase tracking-wide leading-tight bg-gradient-to-r from-amber-700 via-yellow-600 to-[#B45309] bg-clip-text text-transparent"
+                    style={{ fontSize: '15px' }}
+                  >
+                    Simuladores Estratégicos
+                  </h2>
+                  <p className="text-[11px] font-semibold text-black leading-snug">
+                    Práctica intensiva y evaluación tipo TOEIC®.
+                  </p>
+                </div>
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <Link
-                  href={`/lesson/toeic_listening`}
-                  onClick={(e) => handleSimulatorClick(e, 'toeic_listening')}
-                  className={`bg-white border border-sky-200 p-4 hover:border-${theme.primary} transition-all flex items-center gap-4 group relative overflow-hidden`}
-                >
-                  {userTier !== 'executive' && (
-                    <div className="absolute top-0 right-0 bg-amber-100 text-[#D4AF37] px-2 py-0.5 rounded-bl-lg text-[7px] font-black uppercase flex items-center gap-1 border-b border-l border-[#D4AF37]/30 z-10 shadow-none">
-                      <Lock size={8} /> EXECUTIVE
-                    </div>
-                  )}
-                  <div className={`bg-sky-100 p-3 text-sky-600 group-hover:bg-${theme.primary} group-hover:text-slate-900 transition-colors`}><Headphones size={18} /></div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="text-[9px] font-black text-sky-950 uppercase tracking-widest mb-0.5 truncate">TOEIC Listening</h4>
-                    <p className="text-[8px] text-sky-600 uppercase tracking-wider font-bold mb-1">Comprensión Auditiva</p>
-                    {(() => {
-                      const completedCount = getCompletedCount('toeic_listening');
-                      return completedCount > 0 ? (
-                        <span className="inline-block bg-[#D4AF37]/10 text-[#D4AF37] text-[7px] font-black uppercase px-1.5 py-0.5 border border-[#D4AF37]/30">
-                          ✓ COMPLETO
-                        </span>
-                      ) : (
-                        <span className="text-[7px] text-sky-600 font-bold uppercase tracking-wider">VERSIÓN ÚNICA</span>
-                      );
-                    })()}
-                  </div>
-                </Link>
-                <Link
-                  href={`/lesson/toeic_reading`}
-                  onClick={(e) => handleSimulatorClick(e, 'toeic_reading')}
-                  className={`bg-white border border-sky-200 p-4 hover:border-${theme.primary} transition-all flex items-center gap-4 group relative overflow-hidden`}
-                >
-                  {userTier !== 'executive' && (
-                    <div className="absolute top-0 right-0 bg-amber-100 text-[#D4AF37] px-2 py-0.5 rounded-bl-lg text-[7px] font-black uppercase flex items-center gap-1 border-b border-l border-[#D4AF37]/30 z-10 shadow-none">
-                      <Lock size={8} /> EXECUTIVE
-                    </div>
-                  )}
-                  <div className={`bg-sky-100 p-3 text-sky-600 group-hover:bg-${theme.primary} group-hover:text-slate-900 transition-colors`}><BookOpen size={18} /></div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="text-[9px] font-black text-sky-950 uppercase tracking-widest mb-0.5 truncate">TOEIC Reading</h4>
-                    <p className="text-[8px] text-sky-600 uppercase tracking-wider font-bold mb-1">Análisis Lector</p>
-                    {(() => {
-                      const completedCount = getCompletedCount('toeic_reading');
-                      return completedCount > 0 ? (
-                        <span className="inline-block bg-[#D4AF37]/10 text-[#D4AF37] text-[7px] font-black uppercase px-1.5 py-0.5 border border-[#D4AF37]/30">
-                          ✓ COMPLETO
-                        </span>
-                      ) : (
-                        <span className="text-[7px] text-sky-600 font-bold uppercase tracking-wider">VERSIÓN ÚNICA</span>
-                      );
-                    })()}
-                  </div>
-                </Link>
-                <Link
-                  href={`/lesson/toeic_mock`}
-                  onClick={(e) => handleSimulatorClick(e, 'toeic_mock')}
-                  className={`bg-white border border-sky-200 p-4 hover:border-${theme.primary} transition-all flex items-center gap-4 group relative overflow-hidden`}
-                >
-                  {userTier !== 'executive' && (
-                    <div className="absolute top-0 right-0 bg-amber-100 text-[#D4AF37] px-2 py-0.5 rounded-bl-lg text-[7px] font-black uppercase flex items-center gap-1 border-b border-l border-[#D4AF37]/30 z-10 shadow-none">
-                      <Lock size={8} /> EXECUTIVE
-                    </div>
-                  )}
-                  <div className={`bg-sky-100 p-3 text-sky-600 group-hover:bg-${theme.primary} group-hover:text-slate-900 transition-colors`}><Trophy size={18} /></div>
-                  <div className="flex-1 min-w-0">
-                    <h4 className="text-[9px] font-black text-sky-950 uppercase tracking-widest mb-0.5 truncate">Simulador TOEIC®</h4>
-                    <p className="text-[8px] text-purple-600 uppercase tracking-wider font-black font-serif italic mb-1">Listening & Reading</p>
-                    {(() => {
-                      const completedCount = getCompletedCount('toeic_mock');
-                      return completedCount > 0 ? (
-                        <span className="inline-block bg-[#D4AF37]/10 text-[#D4AF37] text-[7px] font-black uppercase px-1.5 py-0.5 border border-[#D4AF37]/30">
-                          ✓ COMPLETO
-                        </span>
-                      ) : (
-                        <span className="text-[7px] text-sky-600 font-bold uppercase tracking-wider">VERSIÓN ÚNICA</span>
-                      );
-                    })()}
-                  </div>
-                </Link>
-              </div>
+              <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[#D4AF37]/15 text-[#B45309] border border-[#D4AF37]/40 shrink-0">
+                3 modos
+              </span>
             </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+              {[
+                {
+                  id: 'toeic_listening',
+                  href: '/lesson/toeic_listening',
+                  title: 'TOEIC Listening',
+                  subtitle: 'Comprensión auditiva ejecutiva',
+                  Icon: Headphones,
+                },
+                {
+                  id: 'toeic_reading',
+                  href: '/lesson/toeic_reading',
+                  title: 'TOEIC Reading',
+                  subtitle: 'Análisis lector y vocabulario',
+                  Icon: BookOpen,
+                },
+                {
+                  id: 'toeic_mock',
+                  href: '/lesson/toeic_mock',
+                  title: 'Simulador TOEIC®',
+                  subtitle: 'Evaluación completa Listening & Reading',
+                  Icon: Trophy,
+                },
+              ].map(({ id, href, title, subtitle, Icon }) => {
+                const isExecLocked = userTier !== 'executive';
+                const completedCount = getCompletedCount(id);
+
+                return (
+                  <Link
+                    key={id}
+                    href={href}
+                    onClick={(e) => handleSimulatorClick(e, id)}
+                    className={`px-3 py-2.5 rounded-xl border border-l-4 transition-all flex items-center gap-3 group relative overflow-hidden ${
+                      isExecLocked
+                        ? 'bg-gradient-to-r from-red-50/50 via-white to-white border-red-200 border-l-red-500'
+                        : 'bg-gradient-to-r from-blue-50/70 via-white to-white border-blue-300 border-l-blue-600 hover:border-blue-500 shadow-sm'
+                    }`}
+                  >
+                    <div
+                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                        isExecLocked
+                          ? 'bg-red-100 text-red-700 border border-red-200'
+                          : 'bg-blue-600 text-white shadow-sm'
+                      }`}
+                    >
+                      <Icon size={16} />
+                    </div>
+
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5 mb-0.5">
+                        <span
+                          className={`text-[9.5px] font-black uppercase tracking-wider ${
+                            isExecLocked
+                              ? 'text-red-700'
+                              : completedCount > 0
+                                ? 'text-[#B45309]'
+                                : 'text-blue-700'
+                          }`}
+                        >
+                          {isExecLocked ? 'Executive · Bloqueado' : completedCount > 0 ? '✓ Completado' : 'Disponible · Versión Única'}
+                        </span>
+                      </div>
+                      <h4 className="font-black text-black uppercase tracking-tight leading-tight truncate" style={{ fontSize: '12px' }}>
+                        {title}
+                      </h4>
+                      <p className="text-black font-medium leading-snug mt-0.5 truncate" style={{ fontSize: '10.5px' }}>
+                        {subtitle}
+                      </p>
+                    </div>
+
+                    <div className="shrink-0">
+                      {isExecLocked ? (
+                        <span className="w-7 h-7 rounded-lg bg-red-100 text-red-700 border border-red-200 flex items-center justify-center">
+                          <Lock size={13} />
+                        </span>
+                      ) : (
+                        <span className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+                          <ArrowRight size={14} />
+                        </span>
+                      )}
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
         {/* SIDEBAR DERECHO */}
-        <div className="hidden lg:block w-80 flex-shrink-0">
+        <div className="hidden lg:flex flex-col gap-6 w-80 flex-shrink-0 lg:sticky lg:top-20 lg:self-start">
           <Sidebar userStats={userStats} />
-        </div>
-        </div> {/* CIERRE CONTENEDOR CENTRAL */}
 
-        {/* AdSense Derecho */}
-        <div className="hidden 2xl:block w-[160px] shrink-0">
-          <div className="sticky top-20 flex justify-center w-full">
-             <AdBanner slot="9483726154" style={{ display: 'inline-block', width: '160px', height: '600px' }} />
+          {/* AdSense debajo de Rendimiento */}
+          <div className="mt-4 flex justify-center w-full">
+            <AdBanner slot="9483726154" style={{ display: 'inline-block', width: '300px', height: '490px' }} />
           </div>
         </div>
+        </div> {/* CIERRE CONTENEDOR CENTRAL */}
 
       </div> {/* CIERRE WRAPPER PRINCIPAL CON ANUNCIOS */}
 
       {showUpgradeModal && <UpgradeModal onClose={() => setShowUpgradeModal(false)} />}
       {showStatsModal && <StatsModal onClose={() => setShowStatsModal(false)} userStats={userStats} />}
     </div>
+    </MiniVortexTransition>
   );
 }

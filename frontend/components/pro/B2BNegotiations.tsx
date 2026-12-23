@@ -969,8 +969,8 @@ communication at Alta Dirección level.
             const isActive = activeTab === tab.id;
             return (
               <button key={tab.id} onClick={() => setActiveTab(tab.id as any)}
-                className={`flex-1 py-4 flex flex-col items-center gap-1 border-b-2 text-[9px] font-black uppercase tracking-wider transition-all ${isActive ? 'border-blue-400 text-blue-300 bg-blue-950/20' : 'border-transparent text-slate-600 hover:text-slate-300 hover:bg-white/5'}`}>
-                <Icon size={13} className={isActive ? 'text-blue-400' : 'text-slate-600'} />
+                className={`flex-1 py-4 flex flex-col items-center gap-1 border-b-2 text-[9px] font-black uppercase tracking-wider transition-all ${isActive ? 'border-blue-400 text-blue-300 bg-blue-950/20' : 'border-transparent text-black hover:text-black hover:bg-white/5'}`}>
+                <Icon size={13} className={isActive ? 'text-blue-400' : 'text-black'} />
                 {tab.label}
               </button>
             );
@@ -987,14 +987,14 @@ communication at Alta Dirección level.
                 <>
                   {/* Level Filter */}
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Filter Level:</span>
+                    <span className="text-[9px] font-black text-black uppercase tracking-widest">Filter Level:</span>
                     {(['All', 'B1', 'B2', 'C1', 'C2'] as const).map(lvl => (
                       <button key={lvl} onClick={() => setScenarioFilter(lvl)}
-                        className={`px-3 py-1.5 text-[9px] font-black uppercase rounded-none border transition-all ${scenarioFilter === lvl ? 'bg-[#D4AF37]/20 border-blue-400 text-slate-900' : 'bg-white/30 border-blue-950/50 text-slate-500 hover:text-slate-900'}`}>
+                        className={`px-3 py-1.5 text-[9px] font-black uppercase rounded-none border transition-all ${scenarioFilter === lvl ? 'bg-[#D4AF37]/20 border-blue-400 text-slate-900' : 'bg-white/30 border-blue-950/50 text-black hover:text-slate-900'}`}>
                         {lvl}
                       </button>
                     ))}
-                    <span className="ml-auto text-[9px] font-bold text-slate-600">{filteredScenarios.length} scenarios</span>
+                    <span className="ml-auto text-[9px] font-bold text-black">{filteredScenarios.length} scenarios</span>
                   </div>
 
                   {/* Scenario Grid */}
@@ -1005,14 +1005,14 @@ communication at Alta Dirección level.
                         <div className="flex items-start justify-between gap-3">
                           <div className="flex-1 min-w-0">
                             <div className="flex items-center gap-2 mb-1 flex-wrap">
-                              <span className="text-[8px] font-black text-slate-600">{fn250(s)}</span>
+                              <span className="text-[8px] font-black text-black">{fn250(s)}</span>
                               <span className={`px-1.5 py-0.5 text-[7px] font-black uppercase rounded border ${fn83(s.difficulty)}`}>{fn82(s.difficulty)}</span>
                               <span className="text-[8px] font-black text-blue-400 uppercase">{s.level}</span>
                             </div>
                             <h4 className="text-xs font-black text-slate-900 uppercase tracking-tight">{s.title}</h4>
-                            <p className="text-[9px] text-slate-500 mt-0.5 line-clamp-1">{s.counterpart}</p>
+                            <p className="text-[9px] text-black mt-0.5 line-clamp-1">{s.counterpart}</p>
                           </div>
-                          <ChevronRight size={14} className={`flex-shrink-0 mt-1 transition-all ${selectedScenario.id === s.id ? 'text-blue-400 rotate-90' : 'text-slate-600'}`} />
+                          <ChevronRight size={14} className={`flex-shrink-0 mt-1 transition-all ${selectedScenario.id === s.id ? 'text-blue-400 rotate-90' : 'text-black'}`} />
                         </div>
                       </button>
                     ))}
@@ -1030,7 +1030,7 @@ communication at Alta Dirección level.
                       </button>
                     </div>
 
-                    <p className="text-[10px] text-slate-300 leading-relaxed">{selectedScenario.context}</p>
+                    <p className="text-[10px] text-black leading-relaxed">{selectedScenario.context}</p>
 
                     <div className="p-3 bg-blue-950/30 border border-blue-500/10 rounded-none">
                       <span className="text-[8px] font-black text-blue-400 uppercase tracking-widest block mb-1">Opening Line</span>
@@ -1038,19 +1038,19 @@ communication at Alta Dirección level.
                     </div>
 
                     <div>
-                      <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest block mb-2">Your Objectives</span>
+                      <span className="text-[8px] font-black text-black uppercase tracking-widest block mb-2">Your Objectives</span>
                       <div className="space-y-1">
                         {selectedScenario.objectives.map((o, i) => (
                           <div key={i} className="flex items-start gap-2 text-[9px]">
                             <CheckCircle2 size={10} className="text-emerald-400 mt-0.5 flex-shrink-0" />
-                            <span className="text-slate-300">{o}</span>
+                            <span className="text-black">{o}</span>
                           </div>
                         ))}
                       </div>
                     </div>
 
                     <div>
-                      <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest block mb-2">Key Terms to Deploy</span>
+                      <span className="text-[8px] font-black text-black uppercase tracking-widest block mb-2">Key Terms to Deploy</span>
                       <div className="flex flex-wrap gap-1.5">
                         {selectedScenario.keyTerms.map((k, i) => (
                           <span key={i} className="px-2 py-0.5 bg-[#D4AF37]/20/10 border border-blue-500/20 text-blue-300 text-[8px] font-bold uppercase rounded">{k}</span>
@@ -1071,9 +1071,9 @@ communication at Alta Dirección level.
                     <div className="flex items-center justify-between mb-3">
                       <span className="text-[9px] font-black text-blue-300 uppercase tracking-widest">Live Negotiation: {selectedScenario.title}</span>
                       <button onClick={() => { setSimulationActive(false); setAnalysisResult(null); setTranscript(''); }}
-                        className="text-[8px] font-bold text-slate-600 hover:text-slate-900 uppercase transition-colors">Exit Simulation</button>
+                        className="text-[8px] font-bold text-black hover:text-slate-900 uppercase transition-colors">Exit Simulation</button>
                     </div>
-                    <p className="text-[10px] text-slate-300 italic leading-relaxed">"{selectedScenario.opener}"</p>
+                    <p className="text-[10px] text-black italic leading-relaxed">"{selectedScenario.opener}"</p>
                   </div>
 
                   {/* Volume waveform */}
@@ -1082,7 +1082,7 @@ communication at Alta Dirección level.
                       <div key={i} className="w-1 bg-blue-400 rounded-full transition-all duration-75"
                         style={{ height: `${Math.max(8, Math.random() * volume * 2)}%`, opacity: 0.7 + Math.random() * 0.3 }} />
                     )) : (
-                      <span className="text-[9px] font-black text-slate-600 uppercase tracking-widest flex items-center gap-2 animate-pulse">
+                      <span className="text-[9px] font-black text-black uppercase tracking-widest flex items-center gap-2 animate-pulse">
                         <Activity size={14} /> Microphone Standby
                       </span>
                     )}
@@ -1109,13 +1109,13 @@ communication at Alta Dirección level.
                           <span className={`text-4xl font-black ${fn63(analysisResult.score)}`}>{analysisResult.score}</span>
                         </div>
                         <p className="text-[10px] font-black text-slate-900 uppercase">{fn65(analysisResult.score)}</p>
-                        <p className="text-[9px] text-slate-500 mt-1">{analysisResult.dealReadiness}</p>
+                        <p className="text-[9px] text-black mt-1">{analysisResult.dealReadiness}</p>
                       </div>
 
                       <div className="grid grid-cols-2 gap-3">
                         {analysisResult.breakdown.map((b: any, i: number) => (
                           <div key={i} className="p-3 bg-white/30 border border-blue-950/40 rounded-none">
-                            <span className="text-[8px] font-black text-slate-600 uppercase block">{b.label}</span>
+                            <span className="text-[8px] font-black text-black uppercase block">{b.label}</span>
                             <div className="flex items-center gap-2 mt-1">
                               <div className="flex-1 bg-slate-50 h-1.5 rounded-full"><div className="bg-blue-400 h-full rounded-full" style={{ width: `${b.score}%` }} /></div>
                               <span className="text-[9px] font-black text-blue-300">{b.score}%</span>
@@ -1123,20 +1123,20 @@ communication at Alta Dirección level.
                           </div>
                         ))}
                         <div className="p-3 bg-white/30 border border-blue-950/40 rounded-none">
-                          <span className="text-[8px] font-black text-slate-600 uppercase block">Keywords</span>
+                          <span className="text-[8px] font-black text-black uppercase block">Keywords</span>
                           <span className="text-[10px] font-black text-emerald-400 mt-1 block">{analysisResult.keywordsMatched}/{selectedScenario.keyTerms.length} matched</span>
                         </div>
                         <div className="p-3 bg-white/30 border border-blue-950/40 rounded-none">
-                          <span className="text-[8px] font-black text-slate-600 uppercase block">Profile</span>
+                          <span className="text-[8px] font-black text-black uppercase block">Profile</span>
                           <span className="text-[9px] font-black text-blue-300 mt-1 block">{analysisResult.compositeProfile}</span>
                         </div>
                       </div>
 
                       <div className="p-3 bg-white/30 border border-blue-950/40 rounded-none">
-                        <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest block mb-2">Tactical Radar</span>
+                        <span className="text-[8px] font-black text-black uppercase tracking-widest block mb-2">Tactical Radar</span>
                         <div className="grid grid-cols-2 gap-1">
                           {Object.entries(analysisResult.tactics).slice(0, 6).map(([k, v]: [string, any]) => (
-                            <div key={k} className="text-[8px] text-slate-500 flex items-start gap-1">
+                            <div key={k} className="text-[8px] text-black flex items-start gap-1">
                               <span className="text-[#D4AF37] font-black shrink-0">·</span>{String(v).substring(0, 35)}
                             </div>
                           ))}
@@ -1160,17 +1160,17 @@ communication at Alta Dirección level.
               <div className="flex items-center justify-between">
                 <div>
                   <span className="text-[10px] font-black text-blue-300 uppercase tracking-widest block">Tactical Negotiation Drills</span>
-                  <span className="text-[9px] text-slate-600">Master B2B closing, objection handling & strategy</span>
+                  <span className="text-[9px] text-black">Master B2B closing, objection handling & strategy</span>
                 </div>
                 <div className="text-right">
                   <span className="text-[8px] font-black text-amber-400 uppercase block">{drillScore}/{drillAttempts} Correct</span>
-                  <span className="text-[8px] text-slate-600">{fn88(drillScore, drillAttempts)}% Accuracy</span>
+                  <span className="text-[8px] text-black">{fn88(drillScore, drillAttempts)}% Accuracy</span>
                 </div>
               </div>
 
               {/* Progress bar */}
               <div>
-                <div className="flex justify-between text-[8px] font-black text-slate-600 uppercase mb-1">
+                <div className="flex justify-between text-[8px] font-black text-black uppercase mb-1">
                   <span>Drill {(drillIndex % B2B_DRILLS.length) + 1}/{B2B_DRILLS.length}</span>
                   <span>{fn272(drillIndex, B2B_DRILLS.length)}% complete</span>
                 </div>
@@ -1193,8 +1193,8 @@ communication at Alta Dirección level.
                         return (
                           <button key={i} onClick={() => !drillAnswer && handleDrillAnswer(opt)} disabled={!!drillAnswer}
                             className={`w-full p-3 rounded-none text-left text-[10px] font-bold border transition-all ${drillAnswer
-                              ? isCorrect ? 'bg-[#D4AF37]/100/15 border-emerald-400 text-emerald-300' : isSelected ? 'bg-[#D4AF37]/100/15 border-red-400 text-red-300' : 'bg-slate-50 border-slate-800 text-slate-600'
-                              : 'bg-slate-50 hover:bg-slate-50 border-slate-700 text-slate-300 hover:text-slate-900'}`}>
+                              ? isCorrect ? 'bg-[#D4AF37]/100/15 border-emerald-400 text-emerald-300' : isSelected ? 'bg-[#D4AF37]/100/15 border-red-400 text-red-300' : 'bg-slate-50 border-slate-800 text-black'
+                              : 'bg-slate-50 hover:bg-slate-50 border-slate-700 text-black hover:text-slate-900'}`}>
                             {opt}
                           </button>
                         );
@@ -1216,7 +1216,7 @@ communication at Alta Dirección level.
 
               {/* Categories */}
               <div className="p-4 bg-white/30 border border-blue-950/40 rounded-none">
-                <span className="text-[8px] font-black text-slate-500 uppercase tracking-widest block mb-2">Drill Categories</span>
+                <span className="text-[8px] font-black text-black uppercase tracking-widest block mb-2">Drill Categories</span>
                 <div className="flex flex-wrap gap-1.5">
                   {fn279(B2B_DRILLS).map(cat => (
                     <span key={cat} className="px-2 py-0.5 bg-blue-950/30 border border-blue-950/40 text-blue-400 text-[8px] font-bold uppercase rounded">
@@ -1231,7 +1231,7 @@ communication at Alta Dirección level.
                 <span className="text-[8px] font-black text-amber-400 uppercase tracking-widest block mb-2">⚡ Power Negotiation Tips</span>
                 <div className="space-y-1">
                   {fn284().slice(0, 3).map((tip, i) => (
-                    <div key={i} className="text-[9px] text-slate-300 flex items-start gap-2">
+                    <div key={i} className="text-[9px] text-black flex items-start gap-2">
                       <span className="text-blue-400 font-black shrink-0">{i + 1}.</span>{tip}
                     </div>
                   ))}
@@ -1252,7 +1252,7 @@ communication at Alta Dirección level.
                   { label: 'Drill Acc.', val: `${fn88(drillScore, drillAttempts)}%`, color: 'text-violet-300' },
                 ].map((kpi, i) => (
                   <div key={i} className="p-4 bg-white/40 border border-blue-950/40 rounded-none">
-                    <span className="text-[8px] font-black text-slate-600 uppercase block">{kpi.label}</span>
+                    <span className="text-[8px] font-black text-black uppercase block">{kpi.label}</span>
                     <span className={`text-2xl font-black ${kpi.color} mt-1 block`}>{kpi.val}</span>
                   </div>
                 ))}
@@ -1260,14 +1260,14 @@ communication at Alta Dirección level.
 
               {/* Performance Trend */}
               <div className="p-4 bg-white/40 border border-blue-950/40 rounded-none">
-                <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest block mb-2">Performance Trend</span>
-                <p className="text-[10px] text-slate-300">{fn80(sessionLogs)}</p>
-                <p className="text-[9px] text-slate-600 mt-1">{fn263(fn262(sessionLogs))}</p>
+                <span className="text-[9px] font-black text-black uppercase tracking-widest block mb-2">Performance Trend</span>
+                <p className="text-[10px] text-black">{fn80(sessionLogs)}</p>
+                <p className="text-[9px] text-black mt-1">{fn263(fn262(sessionLogs))}</p>
               </div>
 
               {/* Tactical Framework Guide */}
               <div className="p-4 bg-white/40 border border-blue-950/40 rounded-none">
-                <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest block mb-3">Core Concepts</span>
+                <span className="text-[9px] font-black text-black uppercase tracking-widest block mb-3">Core Concepts</span>
                 <div className="flex flex-wrap gap-1.5">
                   {fn286().map((c, i) => <span key={i} className="px-2 py-1 bg-indigo-950/40 border border-indigo-500/20 text-indigo-300 text-[8px] font-bold uppercase rounded">{c}</span>)}
                 </div>
@@ -1278,7 +1278,7 @@ communication at Alta Dirección level.
                 <span className="text-[9px] font-black text-amber-400 uppercase tracking-widest block mb-3">Advanced Techniques</span>
                 <div className="space-y-1.5">
                   {fn287().map((t, i) => (
-                    <div key={i} className="flex items-center gap-2 text-[9px] text-slate-300">
+                    <div key={i} className="flex items-center gap-2 text-[9px] text-black">
                       <span className="w-5 h-5 flex items-center justify-center bg-blue-950/50 border border-blue-500/20 rounded text-[8px] font-black text-blue-300">{i + 1}</span>
                       {t}
                     </div>
@@ -1291,7 +1291,7 @@ communication at Alta Dirección level.
                 <span className="text-[9px] font-black text-red-400 uppercase tracking-widest block mb-3">Never Do These</span>
                 <div className="space-y-1">
                   {fn285().map((tip, i) => (
-                    <div key={i} className="text-[9px] text-slate-500 flex items-start gap-2">
+                    <div key={i} className="text-[9px] text-black flex items-start gap-2">
                       <AlertTriangle size={9} className="text-red-400 shrink-0 mt-0.5" />
                       {tip}
                     </div>
@@ -1302,18 +1302,18 @@ communication at Alta Dirección level.
               {/* Session History */}
               <div className="p-4 bg-white/40 border border-blue-950/40 rounded-none">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest">Session History</span>
+                  <span className="text-[9px] font-black text-black uppercase tracking-widest">Session History</span>
                   {sessionLogs.length > 0 && <button onClick={() => setSessionLogs([])} className="text-[8px] font-bold text-red-400 uppercase">Clear</button>}
                 </div>
                 {sessionLogs.length === 0 ? (
-                  <p className="text-[9px] font-bold text-slate-600 italic text-center py-3">Complete a scenario to see your history.</p>
+                  <p className="text-[9px] font-bold text-black italic text-center py-3">Complete a scenario to see your history.</p>
                 ) : (
                   <div className="space-y-2 max-h-40 overflow-y-auto pr-1">
                     {sessionLogs.map((log, i) => (
                       <div key={i} className="p-2.5 bg-slate-50 border border-slate-900 rounded flex justify-between items-center text-[8px] font-bold">
                         <div>
                           <p className="text-slate-900 uppercase truncate max-w-[180px]">{log.scenario}</p>
-                          <p className="text-slate-600 mt-0.5">{new Date(log.timestamp).toLocaleDateString()} · {log.level}</p>
+                          <p className="text-black mt-0.5">{new Date(log.timestamp).toLocaleDateString()} · {log.level}</p>
                         </div>
                         <span className={`font-extrabold font-mono ${fn63(log.score)}`}>{log.score}%</span>
                       </div>
@@ -1334,9 +1334,9 @@ communication at Alta Dirección level.
                   <span className="px-2 py-1 bg-[#D4AF37]/20 text-[8px] font-black text-slate-900 uppercase rounded">LVL {fn70(negotiationXP)}</span>
                 </div>
                 <h3 className="text-sm font-black text-slate-900 uppercase">{fn281(negotiationXP)}</h3>
-                <p className="text-[9px] text-slate-500 mt-0.5">{certData.title}</p>
+                <p className="text-[9px] text-black mt-0.5">{certData.title}</p>
                 <div className="mt-3">
-                  <div className="flex justify-between text-[8px] font-black text-slate-600 uppercase mb-1">
+                  <div className="flex justify-between text-[8px] font-black text-black uppercase mb-1">
                     <span>XP Progress</span>
                     <span>{negotiationXP} / {fn71(negotiationXP)}</span>
                   </div>
@@ -1348,16 +1348,16 @@ communication at Alta Dirección level.
 
               {/* Composite Score */}
               <div className="p-4 bg-white/40 border border-blue-950/40 rounded-none text-center">
-                <span className="text-[8px] font-black text-slate-600 uppercase tracking-widest block mb-2">Composite Negotiation Score</span>
+                <span className="text-[8px] font-black text-black uppercase tracking-widest block mb-2">Composite Negotiation Score</span>
                 <span className={`text-5xl font-black ${fn63(compositeScore)}`}>{compositeScore}</span>
-                <p className="text-[9px] text-slate-500 mt-1">{fn205(compositeScore)}</p>
+                <p className="text-[9px] text-black mt-1">{fn205(compositeScore)}</p>
                 <p className="text-[10px] font-black text-slate-900 mt-1">{certData.badge} {certData.distinction}</p>
               </div>
 
               {/* Digital Certificate */}
               <div className="p-4 bg-white/40 border border-blue-950/40 rounded-none">
-                <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest block mb-2">Digital Accreditation</span>
-                <div className="bg-slate-50 border border-slate-900 rounded-none p-3 max-h-44 overflow-y-auto font-mono text-[8px] leading-relaxed text-slate-500 whitespace-pre mb-3">
+                <span className="text-[9px] font-black text-black uppercase tracking-widest block mb-2">Digital Accreditation</span>
+                <div className="bg-slate-50 border border-slate-900 rounded-none p-3 max-h-44 overflow-y-auto font-mono text-[8px] leading-relaxed text-black whitespace-pre mb-3">
                   {certificate}
                 </div>
                 <div className="flex gap-2">
@@ -1372,7 +1372,7 @@ communication at Alta Dirección level.
 
               {/* Scenario Stats */}
               <div className="p-4 bg-white/40 border border-blue-950/40 rounded-none">
-                <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest block mb-3">Achievement Breakdown</span>
+                <span className="text-[9px] font-black text-black uppercase tracking-widest block mb-3">Achievement Breakdown</span>
                 <div className="space-y-2">
                   {[
                     { label: 'C1/C2 Scenarios Completed', val: fn261(sessionLogs) },
@@ -1382,7 +1382,7 @@ communication at Alta Dirección level.
                     { label: 'Favorite Scenario', val: fn193(sessionLogs) },
                   ].map((stat, i) => (
                     <div key={i} className="flex justify-between items-center text-[8px] font-bold p-2 bg-slate-50 border border-slate-900 rounded">
-                      <span className="text-slate-500 uppercase">{stat.label}</span>
+                      <span className="text-black uppercase">{stat.label}</span>
                       <span className="text-blue-300 font-mono">{stat.val}</span>
                     </div>
                   ))}
