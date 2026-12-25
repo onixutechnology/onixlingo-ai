@@ -14,7 +14,7 @@ from google.oauth2 import id_token
 from google.auth.transport import requests
 
 from app.database import get_db
-from app.db.models import User, BetaCode, GlobalSetting
+from app.db.models import User, BetaCode, GlobalSetting, Referral
 from app.config import settings 
 from app.core.security import verify_password, get_password_hash, create_access_token
 
@@ -72,23 +72,26 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
     if registration_setting and registration_setting.value.lower() == "false":
         raise HTTPException(status_code=403, detail="El registro de nuevos alumnos está cerrado por mantenimiento.")
 
-    # 1. Verificar si el código de acceso único existe y está disponible (si fue provisto)
+    # 1. Verificar si el código de acceso único o referido existe (si fue provisto)
     beta_code_record = None
+    referrer_user = None
     clean_code = user.invited_by_code.strip() if user.invited_by_code else None
     
     if clean_code:
         beta_code_record = db.query(BetaCode).filter(BetaCode.code == clean_code).first()
-        if not beta_code_record:
-            raise HTTPException(
-                status_code=400,
-                detail="El código de acceso ingresado no es válido."
-            )
-        
-        if beta_code_record.is_used:
-            raise HTTPException(
-                status_code=400,
-                detail="El código de acceso ingresado ya ha sido utilizado."
-            )
+        if beta_code_record:
+            if beta_code_record.is_used:
+                raise HTTPException(
+                    status_code=400,
+                    detail="El código de acceso ingresado ya ha sido utilizado."
+                )
+        else:
+            referrer_user = db.query(User).filter(User.referral_code == clean_code.upper()).first()
+            if not referrer_user:
+                raise HTTPException(
+                    status_code=400,
+                    detail="El código de acceso o referido ingresado no es válido."
+                )
 
     # 2. Verificar si existe el usuario o el correo
     existing_user = db.query(User).filter(
@@ -114,7 +117,7 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
     is_pro_value = False
     valid_until_value = None
     
-    if clean_code:
+    if beta_code_record:
         tier_value = "executive"
         is_pro_value = True
         valid_until_value = now + timedelta(days=365)
@@ -124,13 +127,14 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
         email=user.email, 
         hashed_password=hashed_password,
         referral_code=new_referral_code,
-        beta_code=clean_code,
+        beta_code=clean_code if beta_code_record else None,
         tier=tier_value,
         is_pro=is_pro_value,
-        valid_until=valid_until_value
+        valid_until=valid_until_value,
+        eloquence_points=50 if referrer_user else 0
     )
 
-    # 5. Guardar en base de datos y marcar el código como usado
+    # 5. Guardar en base de datos y marcar el código/referido como usado
     try:
         db.add(db_user)
         # Marcar el código de acceso como utilizado si fue provisto
@@ -141,6 +145,18 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
         
         db.commit()
         db.refresh(db_user)
+
+        if referrer_user and referrer_user.id != db_user.id:
+            referral_row = Referral(
+                referrer_id=referrer_user.id,
+                referred_id=db_user.id,
+                status="rewarded",
+                rewarded_at=now
+            )
+            referrer_user.eloquence_points = (referrer_user.eloquence_points or 0) + 100
+            db.add(referral_row)
+            db.add(referrer_user)
+            db.commit()
         
         logger.info(f"🎉 Registro exitoso: Usuario '{db_user.username}' registrado{' con código de acceso ' + clean_code if clean_code else ' sin código de acceso'}.")
         

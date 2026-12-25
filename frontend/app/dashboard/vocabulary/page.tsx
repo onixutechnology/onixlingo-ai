@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
+import { BrandLogo } from '@/components/BrandLogo';
 import { useRouter } from 'next/navigation'; 
 import Cookies from 'js-cookie'; 
 import { useUIStore } from '@/store/uiStore';
@@ -52,7 +53,7 @@ export default function VocabularyPage() {
   const [vocabProgress, setVocabProgress] = useState<any[]>([]);
   const [userStats, setUserStats] = useState({ streak: 0, totalXP: 0 });
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [showLangModal, setShowLangModal] = useState(false);
 
   useEffect(() => {
@@ -186,18 +187,27 @@ export default function VocabularyPage() {
     <div className="min-h-screen bg-orange-50 pb-32 font-sans text-black selection:bg-orange-100 selection:text-black relative overflow-hidden">
       <AnimatedMeshBackground className="absolute inset-0 z-[0]" />
       {/* --- HEADER --- */}
-      <div className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 pt-3 pb-2.5 sm:py-0 sm:h-16 flex items-center shadow-sm">
+      <div className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 pt-[14px] pb-3 sm:py-0 sm:h-16 flex items-center shadow-xs">
         <div className="max-w-[1860px] mx-auto w-full px-4 sm:px-6 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
-            <Link href="/dashboard" className="w-8 h-8 rounded-xl bg-slate-100/90 hover:bg-slate-200 border border-slate-200/80 flex items-center justify-center text-slate-800 transition-all shrink-0" aria-label="Volver al Dashboard">
-              <ArrowLeft size={16} />
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => router.back()}
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
+              aria-label="Regresar a la página anterior"
+            >
+              <ArrowLeft size={14} />
+              <span className="hidden sm:inline">Atrás</span>
+            </button>
+            <Link
+              href="/dashboard"
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
+              aria-label="Regresar a la página principal"
+            >
+              <span>Inicio</span>
             </Link>
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#D4AF37] to-[#b5952f] flex items-center justify-center text-slate-950 shadow-sm shrink-0">
-                <BookA size={16} />
-              </div>
-              <h1 className="text-sm sm:text-base font-black uppercase tracking-tight text-slate-900">Vocabulario <span className="text-[#B45309]">Pro</span></h1>
-            </div>
+            <BrandLogo className="w-10 h-10 sm:w-11 sm:h-11" />
+            <h1 className="text-base font-black uppercase tracking-tight text-black">OnixLingo <span className="text-amber-700">Vocab</span></h1>
           </div>
           
           <div className="flex items-center gap-3">
@@ -262,6 +272,15 @@ export default function VocabularyPage() {
 
         {/* CONTENEDOR CENTRAL */}
         <div className="flex-1 min-w-0 max-w-[1860px] mx-auto w-full flex flex-col">
+
+        <div className="flex items-center justify-between px-1 mb-1.5">
+          <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+            1. Evaluación y Retención
+          </span>
+          <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+            Métricas
+          </span>
+        </div>
         
         <div className="mb-2.5 bg-white border border-[#D4AF37]/45 px-3 py-2.5 rounded-xl shadow-[0_4px_14px_rgba(212,175,55,0.07)] text-black relative overflow-hidden">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2 relative z-10">
@@ -308,6 +327,14 @@ export default function VocabularyPage() {
         </div>
 
         {/* --- GRID DE EXCELENCIA: RANKING Y TROFEOS --- */}
+        <div className="flex items-center justify-between px-1 mb-1.5">
+          <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+            2. Seguimiento y Logros
+          </span>
+          <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+            Actividad
+          </span>
+        </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 mb-5">
           <VocabLeaderboardWidget leaderboard={dynamicLeaderboard} />
           <VocabTrophiesWidget trophies={vocabTrophies} />
@@ -323,13 +350,21 @@ export default function VocabularyPage() {
             <p className="text-black max-w-md mx-auto mb-8 text-sm font-bold uppercase tracking-widest leading-relaxed">
               El diccionario interactivo para <strong>{activeLanguage === 'fr' ? 'Francés' : 'Chino'}</strong> está siendo indexado.
             </p>
-            <button onClick={() => setLanguage('en')} className="bg-slate-900 text-white font-black px-6 py-2.5 rounded-none hover:bg-slate-700 transition-all text-xs uppercase tracking-widest">
+            <button onClick={() => setLanguage('en')} className="bg-amber-400 hover:bg-amber-500 text-black border border-amber-500 font-black px-6 py-2.5 rounded-xl transition-all text-xs uppercase tracking-widest shadow-xs">
               Regresar a Inglés
             </button>
           </div>
         ) : (
           <>
             {/* --- SELECTOR DE CATEGORÍAS (GRID ORGANIZADO) --- */}
+            <div className="flex items-center justify-between px-1 mb-1.5">
+              <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+                3. Categorías de Vocabulario
+              </span>
+              <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                Temas
+              </span>
+            </div>
             <div className="mb-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-1.5">
               {CATEGORIES.map((cat) => {
                 const isActive = activeCat === cat.id;
@@ -353,6 +388,14 @@ export default function VocabularyPage() {
             </div>
 
             {/* --- HEADER DINÁMICO --- */}
+            <div className="flex items-center justify-between px-1 mb-1.5">
+              <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+                4. Ejercicios y Prácticas
+              </span>
+              <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                Lecciones
+              </span>
+            </div>
             <div className="mb-3 bg-white border border-[#D4AF37]/45 rounded-xl px-3 py-2.5 shadow-sm">
               <div className="space-y-0.5">
                 <div className="flex items-center gap-1">
@@ -454,7 +497,7 @@ export default function VocabularyPage() {
                 return (
                   <motion.div variants={itemVariants} key={lessonId} className="h-full">
                     {isLocked ? CardContent : (
-                      <Link href={`/lesson/vocabulary/${lessonId}?type=vocab`} className="h-full block">
+                      <Link href={`/lesson/vocabulary/${lessonId}?type=vocab`} prefetch={false} className="h-full block">
                         {CardContent}
                       </Link>
                     )}

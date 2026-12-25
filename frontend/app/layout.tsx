@@ -24,6 +24,14 @@ export const metadata: Metadata = {
     template: "%s | OnixLingo"
   },
   description: "Plataforma educativa de alto rendimiento impulsada por Sistemas Cognitivos. Desarrolla fluidez en Inglés, Francés, Chino Mandarín y domina la estrategia con Ajedrez Táctico. Simulaciones corporativas y tutores virtuales 24/7.",
+  icons: {
+    icon: [
+      { url: "/favicon.ico?v=2", sizes: "any" },
+      { url: "/icon-192x192.png?v=2", type: "image/png", sizes: "192x192" },
+      { url: "/icon-512x512.png?v=2", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/icon-192x192.png?v=2", sizes: "192x192", type: "image/png" }],
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",

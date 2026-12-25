@@ -35,15 +35,15 @@ const MobileBottomNav = ({ toggleProMode, mode }: { toggleProMode: () => void, m
 
   return (
     <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-[#020617]/95 backdrop-blur-xl border-t border-slate-800 px-4 sm:px-6 py-3 flex justify-between items-center z-50 shadow-[0_-10px_40px_rgba(0,0,0,0.3)] pb-safe">
-      <Link href="/dashboard" className={`flex flex-col items-center gap-1 transition-colors ${isActive('/dashboard') ? 'text-[#D4AF37]' : 'text-black hover:text-blue-900'}`}>
+      <Link href="/dashboard" prefetch={false} className={`flex flex-col items-center gap-1 transition-colors ${isActive('/dashboard') ? 'text-[#D4AF37]' : 'text-black hover:text-blue-900'}`}>
         <Home size={24} strokeWidth={isActive('/dashboard') ? 2.5 : 2} />
         <span className="text-[10px] font-bold">Inicio</span>
       </Link>
-      <Link href="/dashboard/vocabulary" className={`flex flex-col items-center gap-1 transition-colors ${isActive('/dashboard/vocabulary') ? 'text-[#D4AF37]' : 'text-black hover:text-blue-900'}`}>
+      <Link href="/dashboard/vocabulary" prefetch={false} className={`flex flex-col items-center gap-1 transition-colors ${isActive('/dashboard/vocabulary') ? 'text-[#D4AF37]' : 'text-black hover:text-blue-900'}`}>
         <BookA size={24} strokeWidth={isActive('/dashboard/vocabulary') ? 2.5 : 2} />
         <span className="text-[10px] font-bold">Vocab</span>
       </Link>
-      <Link href="/dashboard/chess" className="group relative -mt-8">
+      <Link href="/dashboard/chess" prefetch={false} className="group relative -mt-8">
         <div className={`w-16 h-16 rounded-full flex items-center justify-center text-slate-900 shadow-none border-4 border-[#020617] cursor-pointer transform active:scale-95 transition-all duration-300 ${isActive('/dashboard/chess') ? 'bg-[#D4AF37]/20 shadow-amber-500/40 scale-105 ring-2 ring-amber-200' : 'bg-slate-50 shadow-slate-900/40 hover:-translate-y-1'}`}>
           <Crown size={28} fill="currentColor" />
         </div>
@@ -51,7 +51,7 @@ const MobileBottomNav = ({ toggleProMode, mode }: { toggleProMode: () => void, m
           Ajedrez
         </span>
       </Link>
-      <Link href="/dashboard/profile" className={`flex flex-col items-center gap-1 transition-colors ${isActive('/dashboard/profile') ? 'text-[#D4AF37]' : 'text-black hover:text-blue-900'}`}>
+      <Link href="/dashboard/profile" prefetch={false} className={`flex flex-col items-center gap-1 transition-colors ${isActive('/dashboard/profile') ? 'text-[#D4AF37]' : 'text-black hover:text-blue-900'}`}>
         <User size={24} strokeWidth={isActive('/dashboard/profile') ? 2.5 : 2} />
         <span className="text-[10px] font-bold">Perfil</span>
       </Link>
@@ -178,14 +178,25 @@ export default function AchievementsPage() {
       
       {/* HEADER STICKY */}
       <div className="bg-white/80 backdrop-blur-xl border-b border-slate-200/60 sticky top-0 z-40 shadow-none">
-        <div className="max-w-5xl mx-auto px-4 md:px-8 h-20 md:h-24 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link href="/dashboard" className="p-2.5 rounded-none bg-white hover:bg-white text-black transition-colors duration-200 active:scale-95">
-              <ArrowLeft size={22} strokeWidth={2.5} />
+        <div className="max-w-[1860px] mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5">
+            <Link
+              href="/dashboard"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all"
+            >
+              <ArrowLeft size={14} strokeWidth={2.5} />
+              <span>Inicio</span>
             </Link>
-            <h1 className="text-xl md:text-2xl font-black tracking-tight flex items-center gap-3 text-slate-900">
-              <div className="p-2 rounded-none shadow-none bg-indigo-50 text-[#D4AF37]">
-                <Trophy size={24} />
+            <Link
+              href="/dashboard/pro"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all"
+            >
+              <Briefcase size={13} />
+              <span>Modo Executive</span>
+            </Link>
+            <h1 className="text-base md:text-lg font-black tracking-tight flex items-center gap-2 text-slate-900 ml-1">
+              <div className="p-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-700">
+                <Trophy size={18} />
               </div>
               <span>Mis Logros</span>
             </h1>
@@ -193,7 +204,7 @@ export default function AchievementsPage() {
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-4 md:px-8 py-8 md:py-12">
+      <div className="max-w-[1860px] mx-auto px-4 md:px-8 py-8 md:py-12">
         
         {/* HERO: RANGO ACTUAL */}
         <motion.div 

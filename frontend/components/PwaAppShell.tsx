@@ -4,25 +4,77 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
-import { Home, BookOpen, Crown, Briefcase, User, Smartphone, Monitor, Lock, X } from 'lucide-react';
+import { Home, BookOpen, Crown, Briefcase, User, Smartphone, Monitor, Lock, X, Play, ChevronRight, Clock, CheckCircle2 } from 'lucide-react';
 import { checkAndFireScheduledReminders } from '@/lib/pwaNotifications';
-import { getAuthToken } from '@/lib/apiClient';
+import apiClient, { getAuthToken } from '@/lib/apiClient';
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Inicio', icon: Home, requiresAuth: false, match: (p: string) => p === '/' || p === '/dashboard' },
   { href: '/dashboard/vocabulary', label: 'Vocab', icon: BookOpen, requiresAuth: true, match: (p: string) => p.startsWith('/dashboard/vocabulary') || p.startsWith('/vocabulario') },
   { href: '/dashboard/chess', label: 'Ajedrez', icon: Crown, requiresAuth: true, match: (p: string) => p.startsWith('/dashboard/chess') },
-  { href: '/dashboard/pro', label: 'Exec', icon: Briefcase, requiresAuth: true, match: (p: string) => p.startsWith('/dashboard/pro') || p.startsWith('/programa-ejecutivo') },
-  { href: '/dashboard/profile', label: 'Perfil', icon: User, requiresAuth: false, match: (p: string) => p.startsWith('/dashboard/profile') || p.startsWith('/login') },
+  { href: '/dashboard/pro', label: 'Exec', icon: Briefcase, requiresAuth: true, match: (p: string) => p === '/dashboard/pro' || p.startsWith('/dashboard/pro/') || p.startsWith('/programa-ejecutivo') },
+  { href: '/dashboard/profile', label: 'Perfil', icon: User, requiresAuth: false, match: (p: string) => p === '/dashboard/profile' || p.startsWith('/dashboard/profile/') || p.startsWith('/login') },
 ];
 
 export default function PwaAppShell() {
   const pathname = usePathname() || '/';
   const router = useRouter();
   const [mode, setMode] = useState<'web' | 'frame' | 'app'>('web');
+  const [expandedFromFrame, setExpandedFromFrame] = useState(false);
   const [frameUrl, setFrameUrl] = useState<string>('');
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
+  const [resumeLesson, setResumeLesson] = useState<{ section: string; title: string; href: string; timestamp: number } | null>(null);
+  const [resumeModalOpen, setResumeModalOpen] = useState(false);
+  const [recentLessons, setRecentLessons] = useState<Array<{ id: string; section: string; href: string; score: number; updatedAt: string }>>([]);
+  const [loadingRecent, setLoadingRecent] = useState(false);
+
+  useEffect(() => {
+    if (!resumeModalOpen || !isAuthenticated) return;
+    let active = true;
+    const loadRecent = async () => {
+      setLoadingRecent(true);
+      try {
+        const [mapSettled, chessSettled] = await Promise.allSettled([
+          apiClient.get('/progress/map'),
+          apiClient.get('/chess/progress'),
+        ]);
+        const map = mapSettled.status === 'fulfilled' ? (mapSettled.value.data || {}) : {};
+        const chessIds: string[] = chessSettled.status === 'fulfilled' ? (chessSettled.value.data?.completed_lessons || []) : [];
+
+        const formatList = (arr: any[], section: string, makeHref: (id: string) => string) =>
+          (arr || [])
+            .filter((p: any) => p.status === 'completed')
+            .map((p: any) => ({
+              id: p.lesson_id,
+              section,
+              href: makeHref(p.lesson_id),
+              score: p.score ?? 100,
+              updatedAt: p.updated_at || '',
+            }));
+        const chessFormatted = chessIds.map((id: string) => ({
+          id,
+          section: 'Ajedrez',
+          href: `/dashboard/chess/practice?lessonId=${id}`,
+          score: 100,
+          updatedAt: '',
+        }));
+        const merged = [
+          ...formatList(map.standard, 'Inicio', (id) => `/lesson/${id}`),
+          ...formatList(map.pro, 'Exec', (id) => `/lesson/${id}?type=pro`),
+          ...formatList(map.vocab, 'Vocab', (id) => `/lesson/vocabulary/${id}`),
+          ...chessFormatted,
+        ].sort((a, b) => (b.updatedAt ? new Date(b.updatedAt).getTime() : 0) - (a.updatedAt ? new Date(a.updatedAt).getTime() : 0));
+        if (active) setRecentLessons(merged.slice(0, 12));
+      } catch {
+        // silent fallback
+      } finally {
+        if (active) setLoadingRecent(false);
+      }
+    };
+    loadRecent();
+    return () => { active = false; };
+  }, [resumeModalOpen, isAuthenticated]);
 
   useEffect(() => {
     const syncAuth = () => {
@@ -30,6 +82,22 @@ export default function PwaAppShell() {
       setIsAuthenticated(authed);
       if (authed) {
         setLockedNotice(null);
+      }
+      try {
+        const raw = localStorage.getItem('onix_resume_lesson');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed?.href && parsed?.title && Date.now() - (parsed.timestamp || 0) < 24 * 60 * 60 * 1000) {
+            setResumeLesson(parsed);
+          } else {
+            localStorage.removeItem('onix_resume_lesson');
+            setResumeLesson(null);
+          }
+        } else {
+          setResumeLesson(null);
+        }
+      } catch {
+        setResumeLesson(null);
       }
     };
 
@@ -41,6 +109,36 @@ export default function PwaAppShell() {
       document.removeEventListener('visibilitychange', syncAuth);
     };
   }, [pathname]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+
+    if (process.env.NODE_ENV === 'development') {
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        regs.forEach((reg) => reg.unregister());
+      }).catch(() => {});
+      if ('caches' in window) {
+        caches.keys().then((keys) => {
+          keys.forEach((key) => caches.delete(key));
+        }).catch(() => {});
+      }
+      return;
+    }
+
+    let hadController = Boolean(navigator.serviceWorker.controller);
+    const onControllerChange = () => {
+      if (hadController) {
+        window.location.reload();
+      }
+      hadController = true;
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
+    navigator.serviceWorker.getRegistration().then((reg) => reg?.update()).catch(() => {});
+
+    return () => {
+      navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
+    };
+  }, []);
 
   useEffect(() => {
     if (!lockedNotice) return;
@@ -63,7 +161,16 @@ export default function PwaAppShell() {
     }
 
     if (isPort2999 && isDesktop && !isInIframe && !isStandalone) {
-      setFrameUrl(`${window.location.pathname}${window.location.search}`);
+      let initialFrameUrl = `${window.location.pathname}${window.location.search}`;
+      if (window.location.pathname === '/' && Boolean(getAuthToken())) {
+        try {
+          const lastRoute = localStorage.getItem('onix_pwa_last_route');
+          if (lastRoute && lastRoute.startsWith('/')) {
+            initialFrameUrl = lastRoute;
+          }
+        } catch {}
+      }
+      setFrameUrl(initialFrameUrl);
       setMode('frame');
       document.body.style.overflow = 'hidden';
       delete document.body.dataset.pwaApp;
@@ -85,6 +192,18 @@ export default function PwaAppShell() {
     if (mode !== 'app') return;
     if (isAuthenticated && pathname === '/') {
       router.replace('/dashboard');
+      return;
+    }
+    if (
+      isAuthenticated &&
+      pathname &&
+      pathname !== '/' &&
+      !pathname.startsWith('/login') &&
+      !pathname.startsWith('/register')
+    ) {
+      try {
+        localStorage.setItem('onix_pwa_last_route', `${window.location.pathname}${window.location.search}`);
+      } catch {}
     }
   }, [mode, isAuthenticated, pathname, router]);
 
@@ -123,7 +242,9 @@ export default function PwaAppShell() {
             type="button"
             onClick={() => {
               document.body.style.overflow = '';
+              setExpandedFromFrame(true);
               setMode('app');
+              document.documentElement.dataset.pwaApp = 'true';
               document.body.dataset.pwaApp = 'true';
             }}
             className="flex items-center gap-1 text-white hover:opacity-80 transition-opacity"
@@ -174,6 +295,212 @@ export default function PwaAppShell() {
 
   return (
     <>
+      {expandedFromFrame && mode === 'app' && (
+        <button
+          type="button"
+          onClick={() => {
+            setFrameUrl(`${window.location.pathname}${window.location.search}`);
+            setExpandedFromFrame(false);
+            setMode('frame');
+            document.body.style.overflow = 'hidden';
+            delete document.documentElement.dataset.pwaApp;
+            delete document.body.dataset.pwaApp;
+          }}
+          className="fixed left-4 px-3.5 py-2.5 rounded-full border bg-white hover:bg-slate-50 text-black text-xs font-black uppercase tracking-wider shadow-lg flex items-center gap-2 transition-transform active:scale-95"
+          style={{
+            zIndex: 92,
+            bottom: 'calc(96px + env(safe-area-inset-bottom, 0px))',
+            borderColor: 'rgba(212, 175, 55, 0.65)',
+          }}
+        >
+          <Smartphone size={15} className="text-[#78590b]" />
+          Vista Móvil
+        </button>
+      )}
+
+      {isAuthenticated &&
+        !pathname.startsWith('/lesson') &&
+        !pathname.startsWith('/dashboard/chess/practice') &&
+        !lockedNotice && (
+          <button
+            type="button"
+            aria-label={resumeLesson ? 'Ver lección pendiente' : 'Estado de práctica'}
+            onClick={() => setResumeModalOpen(true)}
+            className="fixed right-4 rounded-full border flex items-center justify-center transition-transform active:scale-95"
+            style={{
+              zIndex: 92,
+              width: '54px',
+              height: '54px',
+              bottom: 'calc(96px + env(safe-area-inset-bottom, 0px))',
+              background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)',
+              borderColor: 'rgba(191, 219, 254, 0.55)',
+              color: '#ffffff',
+              boxShadow: '0 10px 26px rgba(30, 58, 138, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28)',
+            }}
+          >
+            <Play size={23} fill="currentColor" className="ml-0.5" />
+            {resumeLesson ? (
+              <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-amber-400 border-2 border-white text-slate-950 text-[10px] font-black flex items-center justify-center animate-pulse">
+                1
+              </span>
+            ) : (
+              <span className="absolute top-0.5 right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-white" />
+            )}
+          </button>
+        )}
+
+      {resumeModalOpen && isAuthenticated && (
+        <div
+          className="fixed inset-0 flex items-center justify-center pt-14 pb-6 px-4"
+          style={{ zIndex: 110, backgroundColor: 'rgba(15, 23, 42, 0.5)', backdropFilter: 'blur(6px)' }}
+          onClick={() => setResumeModalOpen(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            onClick={(e) => e.stopPropagation()}
+            className="w-[92%] max-w-[360px] h-[58vh] max-h-[84vh] flex flex-col rounded-none bg-white border-2 border-[#D4AF37]/55 shadow-2xl text-black overflow-hidden"
+          >
+            {/* Cabecera compacta */}
+            <div className="bg-gradient-to-r from-blue-50 via-white to-amber-50/80 border-b border-slate-200 px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0">
+              <div className="flex items-center gap-2 min-w-0">
+                <div
+                  className="w-8 h-8 rounded-none text-white flex items-center justify-center shrink-0 shadow-sm"
+                  style={{ background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)' }}
+                >
+                  <Play size={14} fill="currentColor" className="ml-0.5" />
+                </div>
+                <h3 className="text-sm font-black text-black leading-tight tracking-tight truncate">
+                  Historial de Lecciones
+                </h3>
+              </div>
+              <button
+                type="button"
+                aria-label="Cerrar modal"
+                onClick={() => setResumeModalOpen(false)}
+                className="p-1 rounded-none text-black/60 hover:text-black hover:bg-slate-100 transition-colors shrink-0"
+              >
+                <X size={15} />
+              </button>
+            </div>
+
+            {/* Cuerpo dividido a la mitad (50% / 50%) */}
+            <div className="flex-1 min-h-0 flex flex-col divide-y-2 divide-slate-200">
+              {/* Mitad superior: Lección en pausa */}
+              <div className="flex-1 min-h-0 p-4 flex flex-col overflow-y-auto">
+                <p className="text-[11px] font-black uppercase tracking-widest text-black mb-2 shrink-0">
+                  1. Lección en pausa
+                </p>
+                {resumeLesson ? (
+                  <div className="rounded-none bg-gradient-to-br from-blue-50/80 to-white border-2 border-blue-200 p-3.5 flex-1 flex flex-col justify-between">
+                    <div>
+                      <p className="text-[11px] font-black uppercase tracking-widest text-blue-800">
+                        {resumeLesson.section} • Guardada automáticamente
+                      </p>
+                      <p className="text-sm font-black text-black mt-1 leading-snug">
+                        {resumeLesson.title}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 mt-3">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setResumeModalOpen(false);
+                          router.push(resumeLesson.href);
+                        }}
+                        className="flex-1 py-2 px-3 rounded-none text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md"
+                        style={{ background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)' }}
+                      >
+                        Retomar <ChevronRight size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          try { localStorage.removeItem('onix_resume_lesson'); } catch {}
+                          setResumeLesson(null);
+                        }}
+                        className="py-2 px-3 rounded-none border border-slate-300 bg-slate-50 hover:bg-slate-100 text-black text-xs font-black uppercase tracking-wider transition-colors"
+                      >
+                        Descartar
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-none border border-slate-200 bg-slate-50/70 p-4 flex-1 flex items-center justify-center text-center">
+                    <p className="text-xs font-bold text-black">
+                      No tienes ninguna lección inconclusa en este momento.
+                    </p>
+                  </div>
+                )}
+              </div>
+
+              {/* Mitad inferior: Últimas lecciones completadas */}
+              <div className="flex-1 min-h-0 p-4 flex flex-col">
+                <div className="flex items-center justify-between mb-2 shrink-0">
+                  <p className="text-[11px] font-black uppercase tracking-widest text-black">
+                    2. Últimas lecciones realizadas
+                  </p>
+                  <span className="text-[11px] font-black text-blue-800">
+                    {recentLessons.length}
+                  </span>
+                </div>
+
+                {loadingRecent && recentLessons.length === 0 ? (
+                  <div className="p-4 border border-slate-200 bg-slate-50 flex-1 flex items-center justify-center text-center text-xs font-bold text-black">
+                    Cargando últimas lecciones...
+                  </div>
+                ) : recentLessons.length > 0 ? (
+                  <div className="border border-slate-200 divide-y divide-slate-100 flex-1 min-h-0 overflow-y-auto">
+                    {recentLessons.map((item, idx) => (
+                      <button
+                        key={`${item.section}-${item.id}-${idx}`}
+                        type="button"
+                        onClick={() => {
+                          setResumeModalOpen(false);
+                          router.push(item.href);
+                        }}
+                        className="w-full px-3 py-2.5 bg-white hover:bg-blue-50/50 transition-colors flex items-center justify-between gap-2 text-left"
+                      >
+                        <div className="flex items-center gap-2 min-w-0">
+                          <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
+                          <div className="min-w-0">
+                            <p className="text-xs font-black uppercase text-black truncate">
+                              {item.section} • {item.id}
+                            </p>
+                            <p className="text-[11px] font-semibold text-black mt-0.5 flex items-center gap-2">
+                              <span>Precisión: {item.score}%</span>
+                              {item.updatedAt && (
+                                <span className="inline-flex items-center gap-1">
+                                  <Clock size={10} />
+                                  {new Date(item.updatedAt).toLocaleDateString('es-MX', { day: 'numeric', month: 'short' })}
+                                </span>
+                              )}
+                            </p>
+                          </div>
+                        </div>
+                        <span className="text-[11px] font-black uppercase text-blue-700 shrink-0 flex items-center gap-0.5">
+                          Repasar <ChevronRight size={13} />
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-4 border border-slate-200 bg-slate-50 flex-1 flex items-center justify-center text-center text-xs font-bold text-black">
+                    Aún no hay lecciones completadas registradas.
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Pie de resumen */}
+            <div className="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs font-black uppercase text-black shrink-0">
+              <span>Completadas recientes: {recentLessons.length}</span>
+              <span>{resumeLesson ? '1 pendiente' : '0 pendientes'}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
       {lockedNotice && !isAuthenticated && (
         <div
           role="alert"
@@ -277,6 +604,7 @@ export default function PwaAppShell() {
               <Link
                 key={href}
                 href={targetHref}
+                prefetch={false}
                 className="flex flex-col items-center justify-center gap-1 w-[72px] h-14 rounded-xl transition-all active:scale-95"
                 style={{
                   color: active ? '#b5952f' : '#000000',

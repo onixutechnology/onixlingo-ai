@@ -141,249 +141,248 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
   };
 
   return (
-    <div className={isEmbedded ? "w-full my-8" : "fixed inset-0 z-[100] flex items-center justify-center p-4 bg-sky-950/40 backdrop-blur-md overflow-y-auto"}>
-      <div className={`bg-sky-50 border border-sky-200 rounded-none max-w-5xl w-full p-6 sm:p-10 relative ${isEmbedded ? 'shadow-[0_10px_40px_rgba(14,165,233,0.1)] mx-auto' : 'shadow-[0_20px_80px_rgba(14,165,233,0.15)] my-8 transform scale-[0.70] origin-center'}`}>
+    <div className={isEmbedded ? "w-full my-6" : "fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-sm overflow-y-auto"}>
+      <div className={`bg-white border border-slate-200 rounded-2xl w-full relative text-black ${isEmbedded ? 'max-w-5xl shadow-sm mx-auto p-5 sm:p-6' : 'max-w-4xl max-h-[88vh] overflow-y-auto shadow-2xl p-4 sm:p-6'}`}>
         
         {/* Botón de cerrar */}
         {!isEmbedded && (
           <button 
             onClick={handleCancel}
-            className="absolute top-5 right-5 text-sky-500 hover:text-sky-900 bg-sky-100 hover:bg-sky-200 p-2 rounded-full transition-all"
+            aria-label="Cerrar"
+            className="absolute top-3.5 right-3.5 text-black/70 hover:text-black bg-slate-100 hover:bg-slate-200 p-2 rounded-full transition-all z-20"
           >
             <X size={18} />
           </button>
         )}
-
-        {/* Decoraciones de fondo */}
-        <div className="absolute top-[-10%] left-[-5%] w-[40%] h-[40%] bg-blue-400/10 rounded-full blur-[100px] pointer-events-none" />
-        <div className="absolute bottom-[-10%] right-[-5%] w-[40%] h-[40%] bg-indigo-400/10 rounded-full blur-[100px] pointer-events-none" />
         
-        <div className="text-center mb-8 relative z-10">
-          <span className="bg-sky-100 text-sky-700 text-[9px] font-black uppercase tracking-[0.25em] px-3 py-1 rounded-full border border-sky-200">
+        <div className="text-center mb-5 relative z-10 pr-6 sm:pr-0">
+          <span className="bg-amber-50 text-[#78590b] text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full border border-amber-300 inline-block">
             Membresía Comercial
           </span>
-          <h2 className="text-3xl sm:text-4xl font-black text-sky-950 mt-3 tracking-tighter uppercase font-serif italic">
-            Elige tu plan de <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-500 to-blue-700">OnixLingo</span>
+          <h2 className="text-xl sm:text-2xl font-black text-black mt-2.5 tracking-tight">
+            Elige tu plan de <span className="text-[#78590b]">OnixLingo</span>
           </h2>
-          <p className="text-sky-700/80 text-xs mt-2 max-w-lg mx-auto">
-            Desbloquea el inglés general o especialízate en el entorno corporativo global de alta dirección.
+          <p className="text-black text-xs sm:text-sm font-medium mt-1 max-w-lg mx-auto">
+            Desbloquea el inglés general o especialízate en el entorno corporativo global.
           </p>
 
           {/* Toggle Mensual/Anual */}
-          <div className="flex items-center justify-center gap-3 mt-6">
-            <span className={`text-[10px] font-black uppercase tracking-wider ${billingPeriod === 'monthly' ? 'text-sky-700' : 'text-sky-400'}`}>
-              Mensual
-            </span>
-            <button 
-              onClick={() => setBillingPeriod(p => p === 'monthly' ? 'annual' : 'monthly')}
-              className="w-12 h-6 bg-sky-200 rounded-full p-0.5 relative transition-all border border-sky-300"
+          <div className="inline-flex items-center gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200 mt-4">
+            <button
+              type="button"
+              onClick={() => setBillingPeriod('monthly')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${
+                billingPeriod === 'monthly' ? 'bg-white text-black shadow-xs' : 'text-black/70 hover:text-black'
+              }`}
             >
-              <div className={`w-5 h-5 bg-sky-600 rounded-full transition-all ${billingPeriod === 'annual' ? 'translate-x-6 bg-[#D4AF37]/20' : ''}`} />
+              Mensual
             </button>
-            <span className={`text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 ${billingPeriod === 'annual' ? 'text-[#D4AF37]' : 'text-sky-400'}`}>
-              Anual <span className="bg-emerald-100 text-[#D4AF37] text-[8px] px-1.5 py-0.5 border border-[#D4AF37]/30 rounded-full font-black uppercase">Ahorra hasta 50%</span>
-            </span>
+            <button
+              type="button"
+              onClick={() => setBillingPeriod('annual')}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
+                billingPeriod === 'annual' ? 'bg-amber-400 text-black shadow-xs' : 'text-black/70 hover:text-black'
+              }`}
+            >
+              Anual
+              <span className="bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0.5 rounded-full font-black">
+                -50%
+              </span>
+            </button>
           </div>
         </div>
 
         {/* Rejilla de 3 Columnas */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10 items-stretch mb-10">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 relative z-10 items-stretch mb-6">
           
           {/* Tarjeta 1: FREE */}
-          <div className="bg-white border border-sky-200 rounded-none p-6 flex flex-col justify-between hover:border-sky-300 transition-all shadow-none">
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
             <div>
-              <div className="text-[10px] font-black text-sky-500 uppercase tracking-widest mb-1">BÁSICO</div>
-              <h3 className="text-lg font-bold text-sky-950 mb-2">FREE</h3>
-              <p className="text-sm text-slate-900 font-medium leading-relaxed mb-6">Para arrancar tus bases de forma guiada.</p>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="text-[11px] font-black text-black/70 uppercase tracking-widest">Básico</span>
+              </div>
+              <h3 className="text-lg font-black text-black mb-1">FREE</h3>
+              <p className="text-xs text-black font-medium leading-snug mb-3">Para arrancar tus bases de forma guiada.</p>
               
-              <div className="flex items-baseline gap-1 text-sky-950 mb-6">
-                <span className="text-3xl font-black">$0</span>
-                <span className="text-sky-500 text-xs font-semibold">MXN / mes</span>
+              <div className="flex items-baseline gap-1 text-black mb-3">
+                <span className="text-2xl font-black">$0</span>
+                <span className="text-black text-xs font-bold">MXN / mes</span>
               </div>
               
-              <hr className="border-sky-100 mb-6" />
+              <hr className="border-slate-100 mb-3" />
               
-              <ul className="space-y-3.5 text-sm text-slate-900">
-                <li className="flex gap-2.5 items-start">
-                  <Check className="text-sky-500 shrink-0 mt-0.5" size={14} />
+              <ul className="space-y-2 text-xs text-black font-medium">
+                <li className="flex gap-2 items-start">
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={14} />
                   <span>Lecciones generales del nivel A1 (Inglés)</span>
                 </li>
-                <li className="flex gap-2.5 items-start">
-                  <Check className="text-sky-500 shrink-0 mt-0.5" size={14} />
-                  <span>Vocabulario limitado a <strong>1 lección al día</strong> (Inglés)</span>
+                <li className="flex gap-2 items-start">
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={14} />
+                  <span>Vocabulario limitado a <strong>1 lección al día</strong></span>
                 </li>
-                <li className="flex gap-2.5 items-start">
-                  <Check className="text-sky-500 shrink-0 mt-0.5" size={14} />
-                  <span>Ajedrez limitado a <strong>2 puzzles al día</strong> (Inglés)</span>
+                <li className="flex gap-2 items-start">
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={14} />
+                  <span>Ajedrez limitado a <strong>2 puzzles al día</strong></span>
                 </li>
-                <li className="flex gap-2.5 items-start text-sky-400">
+                <li className="flex gap-2 items-start text-red-700">
                   <X className="shrink-0 mt-0.5" size={14} />
                   <span>Sin tutoría conversacional ni prácticas dinámicas.</span>
                 </li>
-                <li className="flex gap-2.5 items-start">
-                  <Check className="text-sky-500 shrink-0 mt-0.5" size={14} />
+                <li className="flex gap-2 items-start">
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={14} />
                   <span>Idiomas: Español, Francés, Chino</span>
                 </li>
               </ul>
             </div>
             
-            <div className="mt-8">
+            <div className="mt-4">
               <button 
                 disabled 
-                className="w-full py-3 bg-sky-50 text-sky-400 border border-sky-100 text-[10px] font-black uppercase tracking-widest rounded-none cursor-default"
+                className="w-full py-2.5 bg-slate-100 text-black/60 border border-slate-200 text-xs font-black uppercase tracking-wider rounded-xl cursor-default"
               >
-                Plan Activo por Defecto
+                Plan por Defecto
               </button>
             </div>
           </div>
 
           {/* Tarjeta 2: PRO */}
-          <div className="bg-sky-50 border-2 border-sky-300 rounded-none p-6 flex flex-col justify-between hover:border-sky-400 transition-all relative shadow-none">
-            <div className="absolute top-0 right-6 -translate-y-1/2 bg-sky-500 text-slate-900 text-[7px] font-black uppercase tracking-[0.2em] px-2.5 py-1 rounded-full shadow-none">
-              RECOMENDADO
-            </div>
-            
+          <div className="bg-blue-50/40 border-2 border-blue-300 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
             <div>
-              <div className="text-[10px] font-black text-sky-600 uppercase tracking-widest mb-1">ESTÁNDAR</div>
-              <h3 className="text-lg font-bold text-sky-950 mb-2">PRO</h3>
-              <p className="text-sm text-slate-900 font-medium leading-relaxed mb-6">Acceso completo a todos los niveles estándar del idioma.</p>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="text-[11px] font-black text-blue-800 uppercase tracking-widest">Estándar</span>
+                <span className="bg-blue-600 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                  Recomendado
+                </span>
+              </div>
+              <h3 className="text-lg font-black text-black mb-1">PRO</h3>
+              <p className="text-xs text-black font-medium leading-snug mb-3">Acceso completo a todos los niveles estándar del idioma.</p>
               
-              <div className="flex items-baseline gap-1 text-sky-950 mb-6">
-                <span className="text-sm text-sky-400 line-through mr-1">{billingPeriod === 'monthly' ? '$199' : '$1499'}</span>
-                <span className="text-3xl font-black text-sky-900">{billingPeriod === 'monthly' ? '$129' : '$799'}</span>
-                <span className="text-sky-500 font-bold uppercase text-[8px] tracking-widest">MXN / {billingPeriod === 'monthly' ? 'mes' : 'año'}</span>
+              <div className="flex items-baseline gap-1.5 text-black mb-3 flex-wrap">
+                <span className="text-xs text-black/50 line-through">{billingPeriod === 'monthly' ? '$199' : '$1,499'}</span>
+                <span className="text-2xl font-black text-blue-800">{billingPeriod === 'monthly' ? '$129' : '$799'}</span>
+                <span className="text-black font-bold text-xs">MXN / {billingPeriod === 'monthly' ? 'mes' : 'año'}</span>
                 {billingPeriod === 'annual' && (
-                  <span className="text-[8px] text-[#D4AF37] font-bold ml-2">(Equivale a $66 MXN/mes)</span>
+                  <span className="text-[11px] text-[#78590b] font-black">($66/mes)</span>
                 )}
               </div>
               
-              <hr className="border-sky-200 mb-6" />
+              <hr className="border-blue-200/70 mb-3" />
               
-              <ul className="space-y-3.5 text-sm text-slate-900">
-                <li className="flex gap-2.5 items-start">
-                  <Check className="text-sky-600 shrink-0 mt-0.5" size={14} />
-                  <span><strong>Acceso ilimitado a las 900 lecciones</strong> (A1 a C1).</span>
+              <ul className="space-y-2 text-xs text-black font-medium">
+                <li className="flex gap-2 items-start">
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={14} />
+                  <span><strong>Acceso ilimitado a 900 lecciones</strong> (A1 a C1).</span>
                 </li>
-                <li className="flex gap-2.5 items-start">
-                  <Check className="text-sky-600 shrink-0 mt-0.5" size={14} />
-                  <span><strong>Sin anuncios publicitarios</strong> en el dashboard.</span>
+                <li className="flex gap-2 items-start">
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={14} />
+                  <span><strong>Sin anuncios</strong> en el dashboard.</span>
                 </li>
-                <li className="flex gap-2.5 items-start">
-                  <Check className="text-sky-600 shrink-0 mt-0.5" size={14} />
-                  <span>Vocabulario y diccionario ilimitados.</span>
+                <li className="flex gap-2 items-start">
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={14} />
+                  <span>Vocabulario y Ajedrez ilimitados.</span>
                 </li>
-                <li className="flex gap-2.5 items-start">
-                  <Check className="text-sky-600 shrink-0 mt-0.5" size={14} />
-                  <span>Ajedrez ilimitado (PvP + Arena táctica).</span>
-                </li>
-                <li className="flex gap-2.5 items-start">
-                  <Check className="text-sky-600 shrink-0 mt-0.5" size={14} />
+                <li className="flex gap-2 items-start">
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={14} />
                   <span>Idiomas: Español, Francés, Chino</span>
                 </li>
-                <li className="flex gap-2.5 items-start text-sky-400">
+                <li className="flex gap-2 items-start text-red-700">
                   <X className="shrink-0 mt-0.5" size={14} />
-                  <span>Excluye: Temario Executive y Simulador Conversacional.</span>
+                  <span>Excluye: Temario Executive y Simulador.</span>
                 </li>
               </ul>
             </div>
             
-            <div className="mt-8">
+            <div className="mt-4">
               <button 
                 onClick={() => handleSelectPlan('pro')}
                 disabled={loading || couponLoading}
-                className="w-full py-3 bg-sky-500 hover:bg-sky-600 text-slate-900 font-black text-[10px] uppercase tracking-widest rounded-none transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-none shadow-sky-500/20"
+                className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-sm"
               >
-                {loading ? <Loader2 size={12} className="animate-spin" /> : <Zap size={12} fill="currentColor" />}
-                ADQUIRIR PLAN PRO
+                {loading ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} fill="currentColor" />}
+                Adquirir Plan Pro
               </button>
             </div>
           </div>
 
           {/* Tarjeta 3: EXECUTIVE */}
-          <div className="bg-[#f0f7ff] border-2 border-amber-300 rounded-none p-6 flex flex-col justify-between hover:border-amber-400 transition-all relative shadow-none">
-            <div className="absolute top-0 right-6 -translate-y-1/2 bg-[#D4AF37]/20 text-slate-900 text-[7px] font-black uppercase tracking-[0.2em] px-2.5 py-1 rounded-full flex items-center gap-1 shadow-none">
-              <Crown size={8} /> ALTA DIRECCIÓN ELITE
-            </div>
-
+          <div className="bg-amber-50/40 border-2 border-[#D4AF37] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
             <div>
-              <div className="text-[10px] font-black text-[#D4AF37] uppercase tracking-widest mb-1">TITANIUM</div>
-              <h3 className="text-lg font-bold text-sky-950 mb-2">EXECUTIVE</h3>
-              <p className="text-sm text-slate-900 font-medium leading-relaxed mb-6">El desbloqueo definitivo. Inglés de negocios y tutoría avanzada.</p>
+              <div className="flex items-center justify-between gap-2 mb-1">
+                <span className="text-[11px] font-black text-[#78590b] uppercase tracking-widest">Titanium</span>
+                <span className="bg-amber-400 text-black border border-amber-500 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full flex items-center gap-1">
+                  <Crown size={10} /> Élite
+                </span>
+              </div>
+              <h3 className="text-lg font-black text-black mb-1">EXECUTIVE</h3>
+              <p className="text-xs text-black font-medium leading-snug mb-3">Desbloqueo definitivo. Inglés de negocios y tutoría avanzada.</p>
               
-              <div className="flex items-baseline gap-1 text-sky-950 mb-6">
-                <span className="text-sm text-sky-400 line-through mr-1">
+              <div className="flex items-baseline gap-1.5 text-black mb-3 flex-wrap">
+                <span className="text-xs text-black/50 line-through">
                   {billingPeriod === 'monthly' ? '$399' : '$2,999'}
                 </span>
-                <span className="text-3xl font-black text-sky-950">
+                <span className="text-2xl font-black text-black">
                   {billingPeriod === 'monthly' ? '$249' : '$1,499'}
                 </span>
-                <span className="text-sky-500 text-xs font-semibold">MXN / {billingPeriod === 'monthly' ? 'mes' : 'año'}</span>
+                <span className="text-black font-bold text-xs">MXN / {billingPeriod === 'monthly' ? 'mes' : 'año'}</span>
                 {billingPeriod === 'annual' && (
-                  <span className="text-[8px] text-[#D4AF37] font-bold ml-2">(Equivale a $125 MXN/mes)</span>
+                  <span className="text-[11px] text-[#78590b] font-black">($125/mes)</span>
                 )}
               </div>
               
-              <hr className="border-sky-200 mb-6" />
+              <hr className="border-amber-200 mb-3" />
               
-              <ul className="space-y-3.5 text-sm text-slate-900">
-                <li className="flex gap-2.5 items-start">
-                  <Check className="text-[#D4AF37] shrink-0 mt-0.5" size={14} />
-                  <span><strong>Desbloqueo de TODO el sistema</strong> sin restricciones.</span>
+              <ul className="space-y-2 text-xs text-black font-medium">
+                <li className="flex gap-2 items-start">
+                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={14} />
+                  <span><strong>Desbloqueo de TODO el sistema</strong> sin límites.</span>
                 </li>
-                <li className="flex gap-2.5 items-start">
-                  <Check className="text-[#D4AF37] shrink-0 mt-0.5" size={14} />
+                <li className="flex gap-2 items-start">
+                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={14} />
                   <span><strong>Temario Executive completo</strong> (negociaciones, finanzas).</span>
                 </li>
-                <li className="flex gap-2.5 items-start">
-                  <Check className="text-[#D4AF37] shrink-0 mt-0.5" size={14} />
+                <li className="flex gap-2 items-start">
+                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={14} />
                   <span><strong>Práctica conversacional dinámica ilimitada</strong>.</span>
                 </li>
-                <li className="flex gap-2.5 items-start">
-                  <Check className="text-[#D4AF37] shrink-0 mt-0.5" size={14} />
-                  <span><strong>Acceso prioritario a sorteos premium</strong> físicos.</span>
-                </li>
-                <li className="flex gap-2.5 items-start">
-                  <Check className="text-[#D4AF37] shrink-0 mt-0.5" size={14} />
+                <li className="flex gap-2 items-start">
+                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={14} />
                   <span><strong>Certificación oficial</strong> de OnixLingo.</span>
                 </li>
               </ul>
             </div>
             
-            <div className="mt-8">
+            <div className="mt-4">
               <button 
                 onClick={() => handleSelectPlan('executive')}
                 disabled={loading || couponLoading}
-                className="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-900 font-black text-[10px] uppercase tracking-widest rounded-none transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-none shadow-amber-500/20"
+                className="w-full py-2.5 bg-amber-400 hover:bg-amber-500 text-black border border-amber-500 font-black text-xs uppercase tracking-wider rounded-xl transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-sm"
               >
-                {loading ? <Loader2 size={12} className="animate-spin" /> : <Crown size={12} fill="currentColor" />}
-                ADQUIRIR PLAN EXECUTIVE
+                {loading ? <Loader2 size={14} className="animate-spin" /> : <Crown size={14} fill="currentColor" />}
+                Adquirir Executive
               </button>
             </div>
           </div>
 
         </div>
 
-        {/* Divisor Cupón */}
-        <div className="relative my-8 flex items-center justify-center">
-          <div className="border-t border-sky-200 w-full"></div>
-          <span className="bg-sky-50 px-4 text-[9px] text-sky-600 font-bold uppercase tracking-wider absolute">o canjea un código de acceso</span>
-        </div>
-
         {/* Formulario Cupón */}
-        <div className="max-w-md mx-auto relative z-10">
+        <div className="border-t border-slate-200 pt-4 max-w-md mx-auto relative z-10">
+          <p className="text-[11px] text-black font-black uppercase tracking-wider text-center mb-2">
+            ¿Tienes un código promocional?
+          </p>
           <form onSubmit={handleRedeemCoupon} className="flex gap-2">
             <input
               type="text"
-              placeholder="Escribe tu código promocional..."
+              placeholder="Escribe tu código..."
               value={couponCode}
               onChange={(e) => setCouponCode(e.target.value)}
               disabled={couponLoading || loading}
-              className="flex-1 bg-white border border-sky-200 text-sky-950 rounded-none px-4 py-2.5 text-xs placeholder:text-sky-400 focus:outline-none focus:border-sky-500/50 transition-colors uppercase font-medium tracking-wider shadow-none"
+              className="flex-1 bg-slate-50 border border-slate-300 text-black rounded-xl px-3.5 py-2 text-xs placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors uppercase font-bold tracking-wider"
             />
             <button
               type="submit"
               disabled={couponLoading || loading || !couponCode.trim()}
-              className="bg-sky-600 hover:bg-sky-700 text-slate-900 font-bold px-4 py-2.5 rounded-none text-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1 shadow-none active:scale-95"
+              className="bg-blue-600 hover:bg-blue-700 text-white font-black px-4 py-2 rounded-xl text-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1 active:scale-95 uppercase"
             >
               {couponLoading ? (
                 <Loader2 size={14} className="animate-spin" />
@@ -393,23 +392,23 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
             </button>
           </form>
           {couponError && (
-            <p className="text-center text-[10px] text-rose-500 font-medium mt-2 animate-pulse">⚠️ {couponError}</p>
+            <p className="text-center text-xs text-red-700 font-bold mt-2">⚠️ {couponError}</p>
           )}
           {couponSuccess && (
-            <p className="text-center text-[10px] text-[#D4AF37] font-semibold mt-2 animate-pulse">🎉 {couponSuccess}</p>
+            <p className="text-center text-xs text-emerald-700 font-bold mt-2">🎉 {couponSuccess}</p>
           )}
         </div>
 
-        <div className="mt-8 text-center border-t border-sky-200 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-          <span className="text-[10px] text-sky-600 flex items-center gap-1 font-medium">
-            <ShieldCheck size={14} className="text-[#D4AF37]" />
-            Transacciones seguras encriptadas SSL por Paddle.
+        <div className="mt-5 text-center border-t border-slate-200 pt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <span className="text-xs text-black flex items-center gap-1.5 font-semibold">
+            <ShieldCheck size={15} className="text-emerald-600" />
+            Pagos seguros encriptados SSL por Paddle.
           </span>
           {!isEmbedded && (
             <button 
               onClick={handleCancel}
               disabled={loading || couponLoading}
-              className="text-[10px] text-sky-700 font-black hover:text-sky-950 uppercase tracking-widest transition-colors"
+              className="text-xs text-blue-700 font-black hover:text-blue-900 uppercase tracking-wider transition-colors"
             >
               ← Volver al Hub
             </button>

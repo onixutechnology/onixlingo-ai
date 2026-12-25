@@ -5,7 +5,7 @@ from typing import Optional
 from datetime import datetime, timedelta
 
 from app.database import get_db
-from app.db.models import User
+from app.db.models import User, Referral
 from app.core.security import get_current_user, get_password_hash
 
 router = APIRouter()
@@ -40,6 +40,7 @@ class UserProfileResponse(BaseModel):
     avatar_url: Optional[str] = None
     membership: MembershipSchema
     referral_code: str
+    referral_count: int = 0
     stats: StatsSchema
     chess_elo: int
     chess_tactical_elo: int
@@ -68,6 +69,8 @@ def read_user_me(
         db.add(current_user)
         db.commit()
 
+    referral_count = db.query(Referral).filter(Referral.referrer_id == current_user.id).count()
+
     return {
         "id": str(current_user.id),
         "username": current_user.username,
@@ -83,6 +86,7 @@ def read_user_me(
             "status": "active" if current_user.is_active else "expired"
         },
         "referral_code": current_user.referral_code,
+        "referral_count": referral_count,
         "stats": {
             "joined_at": current_user.created_at,
             "total_xp": total_xp,
@@ -180,6 +184,8 @@ def create_support_ticket(
         except Exception as e:
             import logging
             logging.getLogger("OnixLingo.Users").warning(f"Error sending ticket confirmation email: {e}")
+
+    referral_count = db.query(Referral).filter(Referral.referrer_id == current_user.id).count()
 
     return {"status": "success", "ticket_id": new_ticket.id}
 

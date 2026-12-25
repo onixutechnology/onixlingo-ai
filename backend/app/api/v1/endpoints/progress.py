@@ -217,13 +217,13 @@ def get_eloquence_leaderboard(
             models.Progress.status == "completed"
         ).count()
 
-        display_name = f"{user.username[0].upper()}."
+        display_name = f"{user.username[0].upper()}." if user.username else "U."
 
         leaderboard.append({
             "rank": idx + 1,
             "username": display_name,
             "country_code": user.country_code or "MX",
-            "eloquence_points": user.eloquence_points,
+            "eloquence_points": user.eloquence_points or 0,
             "streak_days": user.streak_days or 0,
             "completed_lessons": completed_count,
             "is_pro": user.is_pro or user.tier == "titanium"

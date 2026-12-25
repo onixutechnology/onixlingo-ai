@@ -8,7 +8,7 @@
   "scripts": {
     "test": "exit 0",
     "dev": "next dev -p 3000 --turbo",
-    "dev:pwa": "node -e \"process.env.NEXT_DIST_DIR='.next-pwa'; require('child_process').spawn('npx', ['next', 'dev', '-p', '2999', '--turbo'], { stdio: 'inherit', shell: true });\"",
+    "dev:pwa": "node -e \"try{require('fs').rmSync('.next-pwa',{recursive:true,force:true})}catch{} process.env.NEXT_DIST_DIR='.next-pwa'; require('child_process').spawn('npx', ['next', 'dev', '-p', '2999', '--turbo'], { stdio: 'inherit', shell: true });\"",
     "build": "next build --webpack",
     "start": "next start -p 3000",
     "start:pwa": "next start -p 2999",

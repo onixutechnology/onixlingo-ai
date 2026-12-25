@@ -2,8 +2,8 @@
 import AnimatedMeshBackground from '@/components/AnimatedMeshBackground';
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
-import { 
-  ArrowLeft, Clock, AlertTriangle, PlayCircle, 
+import {
+  ArrowLeft, Clock, AlertTriangle, PlayCircle,
   Volume2, Image as ImageIcon, CheckCircle2, ChevronRight,
   Mic, Square, Type, Loader2
 } from 'lucide-react';
@@ -51,7 +51,7 @@ export default function SimulatorPage() {
     if (isFinished) {
       try {
         localStorage.removeItem(`session_sim_${simulatorId}`);
-      } catch {}
+      } catch { }
       return;
     }
     try {
@@ -65,7 +65,7 @@ export default function SimulatorPage() {
           timestamp: Date.now(),
         })
       );
-    } catch {}
+    } catch { }
   }, [simulatorId, isLoading, sections.length, isFinished, currentSectionIndex, currentQuestionIndex, answers, timeLeft]);
 
   const handleSaveAndExit = () => {
@@ -80,14 +80,14 @@ export default function SimulatorPage() {
           timestamp: Date.now(),
         })
       );
-    } catch {}
+    } catch { }
     router.push('/dashboard');
   };
 
   const handleDiscardAndExit = () => {
     try {
       localStorage.removeItem(`session_sim_${simulatorId}`);
-    } catch {}
+    } catch { }
     router.push('/dashboard');
   };
 
@@ -96,7 +96,7 @@ export default function SimulatorPage() {
       try {
         const response = await apiClient.get(`/lessons/${simulatorId}?lang=en`);
         const data = response.data;
-        
+
         // Transform backend data to SimulatorSection format
         // Assuming backend sends data.stages as the sections
         if (data && data.stages) {
@@ -118,7 +118,7 @@ export default function SimulatorPage() {
                 }
               }
             }
-          } catch {}
+          } catch { }
         }
       } catch (error) {
         console.error('Error fetching simulator data:', error);
@@ -205,12 +205,12 @@ export default function SimulatorPage() {
   if (isFinished) {
     return (
       <div className="relative overflow-hidden min-h-screen bg-slate-50 flex flex-col items-center justify-center p-8">
-      <AnimatedMeshBackground className="absolute inset-0 z-[0] opacity-30 mix-blend-screen" />
+        <AnimatedMeshBackground className="absolute inset-0 z-[0] opacity-30 mix-blend-screen" />
         <div className="bg-white p-12 shadow-2xl border border-slate-200 text-center max-w-lg w-full">
           <CheckCircle2 size={64} className="text-emerald-500 mx-auto mb-6" />
           <h1 className="text-3xl font-black text-slate-900 mb-4 uppercase tracking-tight">Examen Finalizado</h1>
           <p className="text-slate-600 mb-8">Tus respuestas han sido enviadas para la evaluación oficial.</p>
-          <button 
+          <button
             onClick={() => router.push('/dashboard')}
             className="bg-slate-900 text-white font-bold uppercase tracking-wider py-4 px-8 w-full hover:bg-slate-800 transition-colors"
           >
@@ -269,7 +269,7 @@ export default function SimulatorPage() {
               {formatTime(timeLeft)}
             </span>
           </div>
-          <button 
+          <button
             onClick={() => setIsFinished(true)}
             className="text-[10px] uppercase font-black tracking-widest bg-red-600 hover:bg-red-700 text-white px-4 py-2 transition-colors"
           >
@@ -331,11 +331,11 @@ export default function SimulatorPage() {
 
       {/* SPLIT VIEW WORKSPACE */}
       <div className="flex-1 flex overflow-hidden">
-        
+
         {/* PANEL IZQUIERDO: MULTIMEDIA / LECTURA */}
         <div className="w-1/2 border-r border-slate-200 bg-slate-50 flex flex-col relative">
           <div className="absolute inset-0 overflow-y-auto p-8 custom-scrollbar">
-            
+
             {currentSection.imageUrl && (
               <div className="mb-8 border border-slate-200 bg-white p-4 shadow-sm">
                 <div className="flex items-center justify-center relative overflow-hidden bg-slate-100">
@@ -374,7 +374,7 @@ export default function SimulatorPage() {
         {/* PANEL DERECHO: PREGUNTAS */}
         <div className="w-1/2 bg-white flex flex-col relative">
           <div className="absolute inset-0 overflow-y-auto p-8 custom-scrollbar">
-            
+
             <div className="max-w-xl mx-auto">
               <div className="mb-8">
                 <h2 className="text-xl font-bold text-slate-900 leading-snug">
@@ -410,9 +410,8 @@ export default function SimulatorPage() {
                       <>
                         <button
                           onClick={() => handleToggleRecording(currentQuestion.id)}
-                          className={`w-24 h-24 rounded-full flex items-center justify-center transition-all shadow-lg ${
-                            isRecording ? 'bg-red-500 hover:bg-red-600 animate-pulse' : 'bg-slate-900 hover:bg-slate-800'
-                          }`}
+                          className={`w-24 h-24 rounded-full flex items-center justify-center transition-all shadow-lg ${isRecording ? 'bg-red-500 hover:bg-red-600 animate-pulse' : 'bg-slate-900 hover:bg-slate-800'
+                            }`}
                         >
                           {isRecording ? <Square className="text-white" size={32} /> : <Mic className="text-white" size={32} />}
                         </button>
@@ -430,20 +429,18 @@ export default function SimulatorPage() {
                 {(currentSection.type === 'reading' || currentSection.type === 'listening') && currentQuestion.options?.map((option, idx) => {
                   const isSelected = answers[currentQuestion.id] === option;
                   const letters = ['A', 'B', 'C', 'D'];
-                  
+
                   return (
                     <button
                       key={idx}
                       onClick={() => handleSelectOption(currentQuestion.id, option)}
-                      className={`w-full text-left flex items-center p-4 border transition-all ${
-                        isSelected 
-                          ? 'border-slate-900 bg-slate-50 ring-1 ring-slate-900 shadow-sm' 
-                          : 'border-slate-200 bg-white hover:border-slate-400 hover:bg-slate-50'
-                      }`}
+                      className={`w-full text-left flex items-center p-4 border transition-all ${isSelected
+                        ? 'border-slate-900 bg-slate-50 ring-1 ring-slate-900 shadow-sm'
+                        : 'border-slate-200 bg-white hover:border-slate-400 hover:bg-slate-50'
+                        }`}
                     >
-                      <div className={`w-8 h-8 flex items-center justify-center border font-bold text-sm shrink-0 mr-4 transition-colors ${
-                        isSelected ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-100 text-black border-slate-200'
-                      }`}>
+                      <div className={`w-8 h-8 flex items-center justify-center border font-bold text-sm shrink-0 mr-4 transition-colors ${isSelected ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-100 text-black border-slate-200'
+                        }`}>
                         {letters[idx]}
                       </div>
                       <span className={`text-base font-medium ${isSelected ? 'text-slate-900' : 'text-slate-700'}`}>
@@ -458,11 +455,10 @@ export default function SimulatorPage() {
                 <button
                   onClick={handleNext}
                   disabled={currentSection.type === 'writing' ? wordCount < 50 : (!answers[currentQuestion.id] || isRecording)}
-                  className={`flex items-center gap-2 px-8 py-4 font-bold uppercase tracking-widest text-sm transition-all ${
-                    (currentSection.type === 'writing' ? wordCount >= 50 : (answers[currentQuestion.id] && !isRecording))
-                      ? 'bg-slate-900 text-white hover:bg-slate-800 shadow-lg' 
-                      : 'bg-slate-100 text-black cursor-not-allowed border border-slate-200'
-                  }`}
+                  className={`flex items-center gap-2 px-8 py-4 font-bold uppercase tracking-widest text-sm transition-all ${(currentSection.type === 'writing' ? wordCount >= 50 : (answers[currentQuestion.id] && !isRecording))
+                    ? 'bg-slate-900 text-white hover:bg-slate-800 shadow-lg'
+                    : 'bg-slate-100 text-black cursor-not-allowed border border-slate-200'
+                    }`}
                 >
                   Continuar <ChevronRight size={18} />
                 </button>

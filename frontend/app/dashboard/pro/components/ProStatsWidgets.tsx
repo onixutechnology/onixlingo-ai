@@ -1,7 +1,7 @@
 'use client';
 
-import React from 'react';
-import { Trophy, Star as Sparkles, Award } from 'lucide-react';
+import React, { useState } from 'react';
+import { Trophy, Award, ChevronDown } from 'lucide-react';
 
 interface KPIStats {
   totalXP: number;
@@ -14,81 +14,116 @@ interface KPIStats {
 }
 
 export const ProStatsWidgets = ({ leaderboard, kpis }: { leaderboard: any[], kpis: KPIStats }) => {
+  const [rankingOpen, setRankingOpen] = useState(false);
+  const [trophiesOpen, setTrophiesOpen] = useState(false);
+
+  const myIndex = leaderboard.findIndex((item) => item.isMe);
+  const myPosition = myIndex >= 0 ? myIndex + 1 : 1;
+
+  const badges = [
+    { title: 'Orador Alta Dirección', desc: 'Precisión >= 80%', unlocked: kpis.accuracy >= 80 },
+    { title: 'Líder Global', desc: 'Más de 1,000 XP acumulados', unlocked: kpis.totalXP >= 1000 },
+    { title: 'Negociador de Élite', desc: 'Completa al menos 1 módulo', unlocked: kpis.completedModules >= 1 },
+  ];
+  const unlockedCount = badges.filter((b) => b.unlocked).length;
+
   return (
     <>
-      {/* Columna 2: Ranking Executive */}
-      <div className="bg-white/40 border border-teal-800/15 p-5 rounded-none backdrop-blur-sm shadow-none flex flex-col justify-between relative overflow-hidden group text-slate-900">
-        <div className="absolute top-0 right-0 p-3 opacity-5 group-hover:opacity-10 transition-opacity">
-          <Trophy size={60} className="text-teal-800" />
-        </div>
-        <div className="relative z-10 space-y-3">
-          <div>
-            <div className="flex items-center gap-1.5 mb-1">
-              <Sparkles size={11} className="text-teal-800" />
-              <span className="text-[11px] font-black uppercase tracking-[0.2em] text-teal-800/60">Alta Dirección Performance</span>
-            </div>
-            <h3 className="text-[15px] font-black uppercase tracking-tight text-slate-900 leading-none">Ranking Executive</h3>
-            <p className="text-xs text-black font-semibold leading-none mt-1.5">Top ejecutivos con mayor puntuación acumulada.</p>
+      {/* Columna 2: Ranking Executive (Foldable) */}
+      <div className="bg-white/95 border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden text-black">
+        <button
+          type="button"
+          onClick={() => setRankingOpen((v) => !v)}
+          className="w-full px-4 py-3 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <Trophy size={15} className="text-[#D4AF37] shrink-0" />
+            <span className="text-xs font-black uppercase tracking-wider text-black truncate">
+              Ranking Executive
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[10px] font-black">
+              #{myPosition}
+            </span>
           </div>
+          <ChevronDown
+            size={15}
+            className={`text-black shrink-0 transition-transform duration-200 ${rankingOpen ? 'rotate-180' : ''}`}
+          />
+        </button>
 
-          <div className="space-y-1.5 pt-2">
+        {rankingOpen && (
+          <div className="px-4 pb-3 pt-1 border-t border-slate-100 space-y-1.5">
             {leaderboard.map((item, index) => (
-              <div 
+              <div
                 key={index}
-                className={`flex items-center justify-between p-2 text-[13px] font-bold border ${item.isMe ? 'border-teal-500/40 bg-teal-50/20 text-teal-900' : 'border-teal-800/10 text-black'}`}
+                className={`flex items-center justify-between px-2.5 py-2 rounded-xl text-xs font-bold border ${
+                  item.isMe
+                    ? 'border-[#D4AF37]/40 bg-[#D4AF37]/10 text-black'
+                    : 'border-slate-200/70 bg-slate-50/60 text-black'
+                }`}
               >
                 <div className="flex items-center gap-2">
-                  <span className={`w-4 h-4 flex items-center justify-center font-mono text-xs font-black ${index === 0 ? 'bg-[#D4AF37]/20 text-slate-900' : index === 1 ? 'bg-slate-300 text-slate-900' : 'bg-amber-700 text-slate-900'}`}>
+                  <span className="w-5 h-5 rounded-md flex items-center justify-center font-mono text-[11px] font-black bg-white border border-slate-200 text-black">
                     {index + 1}
                   </span>
                   <span>{item.name ? item.name.substring(0, 2).toUpperCase() : '??'}</span>
                 </div>
-                <span className="font-mono text-xs font-black">{item.count}</span>
+                <span className="font-mono text-[11px] font-black text-black">{item.count}</span>
               </div>
             ))}
           </div>
-        </div>
+        )}
       </div>
 
-      {/* Columna 3: Trofeos de Liderazgo */}
-      <div className="bg-white/40 border border-teal-800/15 p-5 rounded-none backdrop-blur-sm shadow-none flex flex-col justify-between relative overflow-hidden group text-slate-900">
-        <div className="absolute top-0 right-0 p-3 opacity-5 group-hover:opacity-10 transition-opacity">
-          <Award size={60} className="text-teal-800" />
-        </div>
-        <div className="relative z-10 space-y-3">
-          <div>
-            <div className="flex items-center gap-1.5 mb-1">
-              <Sparkles size={11} className="text-teal-800" />
-              <span className="text-[11px] font-black uppercase tracking-[0.2em] text-teal-800/60">Milestones C-Level</span>
-            </div>
-            <h3 className="text-[15px] font-black uppercase tracking-tight text-slate-900 leading-none">Trofeos de Liderazgo</h3>
-            <p className="text-xs text-black font-semibold leading-none mt-1.5">Completa desafíos ejecutivos para ganar insignias.</p>
+      {/* Columna 3: Trofeos de Liderazgo (Foldable) */}
+      <div className="bg-white/95 border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden text-black">
+        <button
+          type="button"
+          onClick={() => setTrophiesOpen((v) => !v)}
+          className="w-full px-4 py-3 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <Award size={15} className="text-[#D4AF37] shrink-0" />
+            <span className="text-xs font-black uppercase tracking-wider text-black truncate">
+              Trofeos de Liderazgo
+            </span>
+            <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[#8f7119] text-[10px] font-black">
+              {unlockedCount}/{badges.length}
+            </span>
           </div>
+          <ChevronDown
+            size={15}
+            className={`text-black shrink-0 transition-transform duration-200 ${trophiesOpen ? 'rotate-180' : ''}`}
+          />
+        </button>
 
-          <div className="space-y-1.5 pt-1">
-            {[
-              { title: 'Orador Alta Dirección', desc: 'Precisión de pronunciación >= 80%', unlocked: kpis.accuracy >= 80 },
-              { title: 'Líder Global', desc: 'Acumula más de 1,000 XP en tu carrera', unlocked: kpis.totalXP >= 1000 },
-              { title: 'Negociador de Élite', desc: 'Completa al menos 1 módulo premium', unlocked: kpis.completedModules >= 1 }
-            ].map((badge, idx) => (
-              <div 
+        {trophiesOpen && (
+          <div className="px-4 pb-3 pt-1 border-t border-slate-100 space-y-1.5">
+            {badges.map((badge, idx) => (
+              <div
                 key={idx}
-                className={`flex items-center justify-between p-2 border ${badge.unlocked ? 'border-emerald-500/30 bg-[#D4AF37]/10/20 text-[#D4AF37]' : 'border-teal-800/10 text-black opacity-60'}`}
+                className={`flex items-center justify-between p-2 rounded-xl border ${
+                  badge.unlocked
+                    ? 'border-[#D4AF37]/40 bg-[#D4AF37]/10 text-black'
+                    : 'border-slate-200/80 bg-slate-50/60 text-black'
+                }`}
               >
                 <div className="flex items-center gap-2">
-                  <Award size={12} className={badge.unlocked ? 'text-[#D4AF37]' : 'text-black'} />
+                  <Award size={13} className={badge.unlocked ? 'text-[#b5952f]' : 'text-black'} />
                   <div className="text-left">
-                    <p className="text-xs font-black leading-none">{badge.title}</p>
-                    <p className="text-[10px] font-bold text-black mt-0.5 leading-none">{badge.desc}</p>
+                    <p className="text-[11px] font-black leading-none text-black">{badge.title}</p>
+                    <p className="text-[10px] font-medium text-black mt-0.5 leading-none">{badge.desc}</p>
                   </div>
                 </div>
-                <span className="text-[10px] font-black uppercase tracking-widest">
-                  {badge.unlocked ? 'Desbloqueado' : 'Bloqueado'}
+                <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                  badge.unlocked ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-red-50 text-red-600 border border-red-200'
+                }`}>
+                  {badge.unlocked ? 'Libre' : 'Bloqueado'}
                 </span>
               </div>
             ))}
           </div>
-        </div>
+        )}
       </div>
     </>
   );

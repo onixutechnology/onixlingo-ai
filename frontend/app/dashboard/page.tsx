@@ -9,7 +9,9 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { BrandLogo } from '@/components/BrandLogo';
 import { useUIStore } from '@/store/uiStore';
+import { useAuthStore } from '@/store/useAuthStore';
 import Sidebar from '@/components/dashboard/sidebar';
 import Cookies from 'js-cookie';
 import apiClient from '@/lib/apiClient';
@@ -26,14 +28,14 @@ import { AdBanner } from '@/components/ads/AdBanner';
 
 import {
   Lock, Trophy, Award, Zap, Flame, Headphones, BookOpen, ArrowRight,
-  Shield, LayoutGrid, Loader2, User, ChevronDown, ChevronUp, Star as Sparkles, Crown
+  Shield, LayoutGrid, Loader2, User, ChevronDown, ChevronUp, Star as Sparkles, Crown, LogOut
 } from 'lucide-react';
 import PracticeReminderWidget from '@/components/dashboard/PracticeReminderWidget';
 
 // Extracted Components
 import { PulseLoader } from '@/components/PulseLoader';
 import { EnergyRegenerator } from '@/components/EnergyRegenerator';
-import { HeaderStats } from './components/HeaderStats';
+import { HeaderStats, type StatsSectionTab } from './components/HeaderStats';
 import { LessonZigZagCard, LessonStatus } from './components/LessonZigZagCard';
 import { generateGeneralTrophies } from '@/lib/trophies';
 
@@ -54,7 +56,7 @@ export default function DashboardPage() {
 
   const [isMounted, setIsMounted] = useState(false);
   const [currentUser, setCurrentUser] = useState<string | null>(null);
-  const [dashboardData, setDashboardData] = useState<any>(null);
+  const [dashboardData, setDashboardData] = useState<any>({ standard: [], pro: [], vocab: [] });
   const [userStats, setUserStats] = useState<any>({ xp: 0, lessons: 0, streak: 0, premiumCount: 0, xp_history: [], level_details: null, last_activity_at: null });
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
   const [isUserPremium, setIsUserPremium] = useState(false);
@@ -62,10 +64,12 @@ export default function DashboardPage() {
   const [timeMode, setTimeMode] = useState<'basic' | 'intermediate' | 'advanced'>('basic');
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showStatsModal, setShowStatsModal] = useState(false);
+  const [statsModalTab, setStatsModalTab] = useState<StatsSectionTab>('level');
 
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
   const [isRankingExpanded, setIsRankingExpanded] = useState(false);
   const [isTrophiesExpanded, setIsTrophiesExpanded] = useState(false);
+  const [navigatingExec, setNavigatingExec] = useState(false);
   const [currentCurriculum, setCurrentCurriculum] = useState<any[]>([]);
 
   const getProgressPercentage = () => globalProgress;
@@ -228,47 +232,120 @@ export default function DashboardPage() {
 
   const theme = useMemo(() => LANGUAGE_COLORS[activeLanguage] || LANGUAGE_COLORS.en, [activeLanguage]);
 
-  if (!isMounted || !dashboardData) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-transparent">
-        <PulseLoader />
-      </div>
-    );
+  if (!isMounted) {
+    return null;
   }
 
   return (
     <MiniVortexTransition>
     <div className={`min-h-screen bg-transparent font-sans text-sky-950 pb-20 lg:pb-0 ${theme.selection} selection:${theme.bg}`}>
 
-      <nav className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-5 sm:px-6 pt-[18px] pb-3 sm:py-0 sm:h-16 flex items-center justify-between gap-2.5 shadow-sm">
+      <nav className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 pt-[14px] pb-3 sm:py-0 sm:h-16 flex items-center justify-between gap-3 shadow-sm">
+        {/* Izquierda: Marca */}
         <div className="flex items-center gap-2.5 shrink-0">
-          <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#D4AF37] to-[#b5952f] flex items-center justify-center shadow-sm border border-[#D4AF37]/40">
-            <span className="text-slate-950 font-black text-sm leading-none">O</span>
-          </div>
+          <BrandLogo className="w-10 h-10 sm:w-11 sm:h-11" />
           <span className="font-black text-sky-950 text-sm tracking-[0.2em] uppercase hidden sm:block">OnixLingo Hub</span>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
-          <HeaderStats xp={userStats.xp} streak={userStats.streak} onOpenStats={() => setShowStatsModal(true)} />
+        {/* Centro: Navegación principal distribuida */}
+        <div className="hidden lg:flex items-center gap-1 bg-slate-100/90 border border-slate-200/80 p-1 rounded-xl">
+          <Link
+            href="/dashboard/vocabulary"
+            prefetch={false}
+            className="px-3.5 py-1.5 rounded-lg text-xs font-black text-black hover:bg-white hover:shadow-xs transition-all uppercase tracking-wider"
+          >
+            Vocabulario
+          </Link>
+          <Link
+            href="/dashboard/chess"
+            prefetch={false}
+            className="px-3.5 py-1.5 rounded-lg text-xs font-black text-black hover:bg-white hover:shadow-xs transition-all uppercase tracking-wider"
+          >
+            Ajedrez
+          </Link>
+          <Link
+            href="/dashboard/leaderboard?tab=ranking"
+            prefetch={false}
+            className="px-3.5 py-1.5 rounded-lg text-xs font-black text-black hover:bg-white hover:shadow-xs transition-all uppercase tracking-wider flex items-center gap-1.5"
+          >
+            <Trophy size={13} className="text-amber-600" />
+            Ranking
+          </Link>
+          <Link
+            href="/dashboard/profile"
+            prefetch={false}
+            className="px-3.5 py-1.5 rounded-lg text-xs font-black text-black hover:bg-white hover:shadow-xs transition-all uppercase tracking-wider"
+          >
+            Perfil
+          </Link>
+        </div>
+
+        {/* Derecha: Métricas + Modo Executive */}
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
+          <HeaderStats
+            xp={userStats.xp}
+            streak={userStats.streak}
+            onOpenStats={(section) => {
+              setStatsModalTab(section);
+              setShowStatsModal(true);
+            }}
+          />
 
           <Link
-            href="/dashboard/leaderboard"
-            className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100/90 hover:bg-sky-100 border border-slate-200/80 hover:border-sky-300 flex items-center justify-center transition-all text-slate-700 hover:text-sky-900 shrink-0"
+            href="/dashboard/leaderboard?tab=ranking"
+            prefetch={false}
+            className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100/90 hover:bg-sky-100 border border-slate-200/80 flex items-center justify-center transition-all text-black shrink-0"
             aria-label="Ranking"
           >
-            <Trophy size={18} />
+            <Trophy size={17} className="text-amber-600" />
           </Link>
 
-          <div className="hidden sm:flex items-center gap-6 border-l border-sky-100 pl-6 h-6">
-            <Link href="/dashboard/vocabulary" className={`text-[13px] font-black text-blue-900 hover:text-${theme.primary} transition-colors uppercase tracking-widest`}>Vocabulario</Link>
-            <Link href="/dashboard/chess" className={`text-[13px] font-black text-blue-900 hover:text-${theme.primary} transition-colors uppercase tracking-widest`}>Ajedrez</Link>
-          </div>
           <button
-            onClick={() => { setMode('professional'); router.push('/dashboard/pro'); }}
-            className="bg-gradient-to-r from-slate-900 to-slate-800 hover:from-slate-800 hover:to-slate-700 text-[#D4AF37] border border-[#D4AF37]/40 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wider sm:tracking-[0.15em] shadow-sm transition-all active:scale-95 shrink-0 whitespace-nowrap"
+            disabled={navigatingExec}
+            onClick={() => {
+              setNavigatingExec(true);
+              setMode('professional');
+              router.push('/dashboard/pro');
+            }}
+            className="bg-amber-400 hover:bg-amber-500 disabled:opacity-75 text-black border border-amber-500 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wider sm:tracking-[0.12em] shadow-sm transition-all active:scale-95 shrink-0 whitespace-nowrap"
           >
-            <span className="sm:hidden">Executive</span>
-            <span className="hidden sm:inline">Modo Executive</span>
+            <span className="sm:hidden">{navigatingExec ? 'Abriendo...' : 'Executive'}</span>
+            <span className="hidden sm:inline">{navigatingExec ? 'Abriendo Executive...' : 'Modo Executive'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={async () => {
+              Cookies.remove('access_token', { path: '/' });
+              Cookies.remove('access_token');
+              Cookies.remove('username', { path: '/' });
+              Cookies.remove('username');
+              useAuthStore.getState().logout();
+              if (typeof window !== 'undefined') {
+                document.cookie = 'access_token=; Max-Age=0; path=/; SameSite=Lax';
+                document.cookie = 'username=; Max-Age=0; path=/; SameSite=Lax';
+                localStorage.removeItem('admin_token');
+                localStorage.removeItem('token');
+                localStorage.removeItem('titanium-auth');
+                localStorage.removeItem('onix_pwa_last_route');
+                try { sessionStorage.clear(); } catch {}
+              }
+              await Promise.race([
+                apiClient.post('/auth/logout').catch(() => {}),
+                new Promise((resolve) => setTimeout(resolve, 400)),
+              ]);
+              if (typeof window !== 'undefined') {
+                window.location.replace('/login');
+              } else {
+                router.push('/login');
+              }
+            }}
+            className="border border-red-200 bg-red-50/80 hover:bg-red-100 text-red-700 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer"
+            aria-label="Cerrar sesión"
+            title="Cerrar sesión"
+          >
+            <LogOut size={14} />
+            <span className="hidden xl:inline">Cerrar sesión</span>
           </button>
         </div>
       </nav>
@@ -327,6 +404,14 @@ export default function DashboardPage() {
             </div>
           </div>
 
+          <div className="flex items-center justify-between px-1 mb-1.5">
+            <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+              1. Evaluación y Progreso
+            </span>
+            <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+              Métricas
+            </span>
+          </div>
           <div className="grid grid-cols-1 gap-3 mb-3">
 
             <div className="bg-white border border-sky-200/80 px-3.5 py-2.5 rounded-xl shadow-[0_6px_24px_rgba(14,165,233,0.06)] flex flex-col justify-between animate-fade-in-up opacity-0 [animation-delay:100ms]">
@@ -350,6 +435,14 @@ export default function DashboardPage() {
 
           </div>
 
+          <div className="flex items-center justify-between px-1 mb-1.5">
+            <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+              2. Seguimiento y Logros
+            </span>
+            <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+              Actividad
+            </span>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-6 mb-4">
             <PracticeReminderWidget themeColor="blue" />
 
@@ -498,7 +591,15 @@ export default function DashboardPage() {
             })()}
           </div>
 
-          <div className="flex items-center justify-between gap-2.5 px-3 py-2.5 mb-3 mt-1 rounded-xl bg-white/95 border border-[#D4AF37]/50 shadow-sm">
+          <div className="flex items-center justify-between px-1 mb-1.5 mt-1">
+            <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+              3. Ejercicios por Nivel
+            </span>
+            <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+              Lecciones
+            </span>
+          </div>
+          <div className="flex items-center justify-between gap-2.5 px-3 py-2.5 mb-3 rounded-xl bg-white/95 border border-[#D4AF37]/50 shadow-sm">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#D4AF37] to-[#b5952f] flex items-center justify-center text-slate-950 shadow-sm shrink-0">
                 <BookOpen size={16} />
@@ -603,11 +704,11 @@ export default function DashboardPage() {
                       initial="hidden"
                       animate="show"
                       variants={containerVariants}
-                      className="px-[14px] py-4 sm:p-6 relative bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-white via-sky-50 to-sky-100/20 border-t border-sky-200"
+                      className="px-3 py-2.5 sm:p-3.5 relative bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-white via-sky-50 to-sky-100/20 border-t border-sky-200"
                     >
-                      <div className="hidden md:block absolute left-1/2 top-8 bottom-8 w-[2px] bg-sky-200 -translate-x-1/2 z-0" />
+                      <div className="hidden md:block absolute left-1/2 top-4 bottom-4 w-[2px] bg-sky-200 -translate-x-1/2 z-0" />
 
-                      <div className="space-y-2.5 md:space-y-3 relative z-10">
+                      <div className="space-y-1.5 md:space-y-2 relative z-10">
                         {section.lessons.map((lesson, lIdx) => {
                           const status = getLessonState(lesson.id);
                           const stars = getStars(lesson.id);
@@ -761,7 +862,7 @@ export default function DashboardPage() {
       </div> {/* CIERRE WRAPPER PRINCIPAL CON ANUNCIOS */}
 
       {showUpgradeModal && <UpgradeModal onClose={() => setShowUpgradeModal(false)} />}
-      {showStatsModal && <StatsModal onClose={() => setShowStatsModal(false)} userStats={userStats} />}
+      {showStatsModal && <StatsModal onClose={() => setShowStatsModal(false)} userStats={userStats} initialTab={statsModalTab} />}
     </div>
     </MiniVortexTransition>
   );

@@ -45,6 +45,21 @@ export default function PlayMatchPage({ params }: { params: Promise<{ matchId: s
       {/* Container principal Titanium Enterprise */}
       <div className="w-full max-w-[600px] relative z-10 wood-panel p-4 sm:p-6 shadow-[0_0_50px_rgba(0,0,0,0.7)] text-[#ecd3b5] rounded-none">
 
+        <div className="flex items-center justify-between gap-2 mb-3 pb-2.5 border-b border-[#3c1e0a]">
+          <button
+            onClick={() => router.push('/dashboard/chess/arena')}
+            className="px-3 py-1.5 bg-[#361d0f] hover:bg-[#502b16] text-[#ecd3b5] text-xs font-black uppercase tracking-wider border border-[#502b16]"
+          >
+            ← Atrás
+          </button>
+          <button
+            onClick={() => router.push('/dashboard')}
+            className="px-3 py-1.5 bg-amber-400 hover:bg-amber-500 text-black text-xs font-black uppercase tracking-wider border border-amber-500"
+          >
+            Inicio
+          </button>
+        </div>
+
         {/* HUD: Oponente (Arriba) */}
         <div className="flex items-center justify-between wood-panel-light p-3 sm:p-4 rounded-none mb-4 sm:mb-6 shadow-inner">
           <div className="flex items-center gap-3 sm:gap-4">

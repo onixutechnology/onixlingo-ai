@@ -565,7 +565,7 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
 
   return (
     <div className="fixed inset-0 bg-slate-50/90 backdrop-blur-xl z-50 flex items-center justify-center p-4 animate-in fade-in duration-300">
-      <div className="bg-gradient-to-br from-teal-900 via-slate-900 to-slate-950 border border-teal-500/20 rounded-none max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl flex flex-col text-slate-100">
+      <div className="bg-white border border-slate-200 rounded-2xl max-w-3xl w-full max-h-[92vh] overflow-y-auto shadow-2xl flex flex-col text-black">
 
         {/* HEADER */}
         <div className="sticky top-0 bg-white/50 backdrop-blur-md border-b border-teal-500/20 px-6 md:px-8 py-5 flex items-center justify-between z-10 flex-shrink-0">
@@ -622,7 +622,7 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
                 <span className="text-[8px] font-black text-black uppercase tracking-widest">CEFR Level:</span>
                 {(['All', 'B1', 'B2', 'C1', 'C2'] as const).map(lvl => (
                   <button key={lvl} onClick={() => setLevelFilter(lvl)}
-                    className={`px-3 py-1.5 text-[8px] font-black uppercase rounded-none border transition-all ${levelFilter === lvl ? 'bg-[#D4AF37]/20 border-teal-400 text-slate-900' : 'bg-white/30 border-teal-950/50 text-black hover:text-slate-900'}`}>
+                    className={`px-3 py-1.5 text-xs font-black uppercase rounded-lg border transition-all ${levelFilter === lvl ? 'bg-amber-400 border-amber-500 text-black' : 'bg-slate-50 border-slate-200 text-black hover:bg-slate-100'}`}>
                     {lvl}
                   </button>
                 ))}
@@ -750,7 +750,7 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
                   </div>
 
                   <div className="flex gap-2">
-                    <button onClick={() => setSessionResult(null)} className="flex-1 py-2.5 bg-white/5 border border-teal-500/20 text-slate-900 hover:bg-white/10 font-black uppercase tracking-widest text-[8px] rounded-none flex items-center justify-center gap-2 transition-colors">
+                    <button onClick={() => setSessionResult(null)} className="flex-1 py-2.5 bg-slate-100 border border-slate-200 text-black hover:bg-slate-200 font-black uppercase tracking-widest text-xs rounded-xl flex items-center justify-center gap-2 transition-colors">
                       <RefreshCw size={11} /> New Take
                     </button>
                     <button onClick={() => setActiveTab('analytics')} className="flex-1 py-2.5 bg-[#D4AF37]/20/10 border border-teal-500/20 text-teal-300 hover:bg-[#D4AF37]/20/20 font-black uppercase tracking-widest text-[8px] rounded-none flex items-center justify-center gap-2 transition-colors">

@@ -211,6 +211,7 @@ export default function VocabularyLessonPage() {
         if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
         if (typeof window !== 'undefined') {
             localStorage.removeItem(`session_vocab_${lessonId}`);
+            localStorage.removeItem('onix_resume_lesson');
         }
         
     } catch (e) {
@@ -227,8 +228,15 @@ export default function VocabularyLessonPage() {
         completedIds: savedProgressIds,
         timestamp: Date.now()
       }));
+      localStorage.setItem('onix_resume_lesson', JSON.stringify({
+        section: 'Vocab',
+        title: lesson.title || String(lessonId || 'Vocabulario'),
+        href: `${window.location.pathname}${window.location.search}`,
+        timestamp: Date.now()
+      }));
     } else if (typeof window !== 'undefined') {
       localStorage.removeItem(`session_vocab_${lessonId}`);
+      localStorage.removeItem('onix_resume_lesson');
     }
     router.push('/dashboard/vocabulary');
   }, [router, isLessonComplete, lesson, lessonId, savedProgressIds]);
@@ -475,10 +483,17 @@ export default function VocabularyLessonPage() {
           <div className="flex items-center gap-2">
             <button 
                 onClick={() => setShowExitConfirm(true)} 
-                className="p-2.5 -ml-2 hover:bg-white rounded-full transition-all text-black hover:text-[#D4AF37] active:scale-95"
-                aria-label="Salir de la lección" // (Punto 29)
+                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all active:scale-95"
+                aria-label="Salir de la lección"
             >
-              <X size={24} strokeWidth={2.5} />
+              <ArrowLeft size={14} strokeWidth={2.5} />
+              <span>Atrás</span>
+            </button>
+            <button
+              onClick={() => router.push('/dashboard')}
+              className="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all active:scale-95"
+            >
+              Inicio
             </button>
             
             {/* (Punto 13) Mute Button */}

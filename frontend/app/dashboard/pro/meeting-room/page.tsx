@@ -2532,7 +2532,7 @@ export default function MeetingRoomPage() {
       
       {/* Header */}
       <div className="h-16 border-b border-orange-500/25 px-6 flex items-center justify-between bg-white/40 backdrop-blur-md z-10">
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2.5">
           <button 
             onClick={() => {
               if (isJoined) {
@@ -2541,9 +2541,16 @@ export default function MeetingRoomPage() {
                 router.back();
               }
             }} 
-            className="p-2 bg-white/10 hover:bg-white/20 text-orange-200 hover:text-slate-900 transition-all rounded-none"
+            className="flex items-center gap-1 px-2.5 py-1.5 bg-white/10 hover:bg-white/20 text-orange-200 text-xs font-black uppercase tracking-wider transition-all rounded-lg"
           >
-            <ArrowLeft size={16} />
+            <ArrowLeft size={14} />
+            <span>Atrás</span>
+          </button>
+          <button
+            onClick={() => router.push('/dashboard')}
+            className="flex items-center gap-1 px-2.5 py-1.5 bg-amber-400 hover:bg-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all rounded-lg"
+          >
+            <span>Inicio</span>
           </button>
           
           <div className="h-6 w-[1px] bg-white/10"></div>

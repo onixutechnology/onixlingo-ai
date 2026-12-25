@@ -2,6 +2,8 @@
 // app/dashboard/company/page.tsx
 import { useEffect, useCallback } from "react";
 import Image from "next/image";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
     useCompanyStore,
     selectSeatUsagePct,
@@ -95,6 +97,7 @@ function ProgressBar({ value, max, colorClass = "bg-[#D4AF37]/20" }: { value: nu
 // ── Main component ─────────────────────────────────────
 
 export default function CompanyDashboardPage() {
+    const router = useRouter();
     const { user } = useAuthStore();
     const COMPANY_ID = user?.company_id;
 
@@ -187,6 +190,20 @@ export default function CompanyDashboardPage() {
 
                 {/* ───────────────── HEADER ─────────────────── */}
                 <header className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-center gap-2 mb-1 sm:mb-0">
+                        <button
+                            onClick={() => router.back()}
+                            className="px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider"
+                        >
+                            ← Atrás
+                        </button>
+                        <Link
+                            href="/dashboard"
+                            className="px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider"
+                        >
+                            Inicio
+                        </Link>
+                    </div>
                     <div className="space-y-1">
                         {isLoadingCompany ? (
                             <div className="h-8 w-64 animate-pulse rounded-none bg-slate-700" />

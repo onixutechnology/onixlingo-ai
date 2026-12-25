@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import LandingNavbar from '@/components/LandingNavbar';
 import MiniVortexTransition from '@/components/MiniVortexTransition';
 import Link from 'next/link';
+import { BrandLogo } from '@/components/BrandLogo';
 import { useRouter } from 'next/navigation';
 import Cookies from 'js-cookie';
 import { User, Lock, Loader2, AlertCircle, ArrowRight, Eye, EyeOff, Check, Shield } from 'lucide-react';
@@ -102,42 +103,22 @@ export default function LoginPage() {
     const resolvedUsername = data.username || fallbackUsername;
     Cookies.set('username', resolvedUsername, { expires: 30, path: '/' });
 
-    try {
-      const userRes = await apiClient.get('/users/me');
-      const userData = userRes.data;
-      if (data.access_token) {
-        useAuthStore.getState().login(
-          {
-            id: String(userData.id),
-            username: userData.username || resolvedUsername,
-            email: userData.email,
-            role: userData.role,
-            tier: userData.membership?.tier,
-            is_pro: userData.membership?.tier && userData.membership.tier !== 'free',
-            chess_elo: userData.chess_elo ?? 1200,
-            chess_tactical_elo: userData.chess_tactical_elo ?? 800,
-            avatar_url: userData.avatar_url,
-          },
-          data.access_token
-        );
-      }
-      setTimeout(() => {
-        if (userData.role === 'admin') router.push('/admin');
-        else router.push('/dashboard');
-        router.refresh();
-      }, 800);
-    } catch {
-      if (data.access_token) {
-        useAuthStore.getState().login(
-          { id: '', username: resolvedUsername, chess_elo: 1200 },
-          data.access_token
-        );
-      }
-      setTimeout(() => {
-        router.push('/dashboard');
-        router.refresh();
-      }, 800);
+    if (data.access_token) {
+      useAuthStore.getState().login(
+        {
+          id: String(data.user_id || data.id || ''),
+          username: resolvedUsername,
+          role: data.role,
+          tier: data.tier,
+          is_pro: Boolean(data.is_pro || (data.tier && data.tier !== 'free')),
+          chess_elo: 1200,
+        },
+        data.access_token
+      );
     }
+
+    const targetRoute = data.role === 'admin' ? '/admin' : '/dashboard';
+    router.replace(targetRoute);
   };
 
   const handleGoogleSuccess = async (credentialResponse: any) => {
@@ -202,9 +183,7 @@ export default function LoginPage() {
                 Regresar
               </button>
               <Link href="/" className="flex items-center gap-2 mb-2">
-                <div className="w-8 h-8 bg-[#D4AF37]/20 flex items-center justify-center text-[#050510] font-bold shadow-none shadow-amber-500/20">
-                  <span>O</span>
-                </div>
+                <BrandLogo className="w-11 h-11" />
                 <span className="font-extrabold text-slate-900 tracking-tight text-[22px]">OnixLingo</span>
               </Link>
               <h2 className="text-[26px] font-extrabold text-slate-900 tracking-tight mt-4">
@@ -318,6 +297,7 @@ export default function LoginPage() {
                 ¿Nueva incorporación?{' '}
                 <Link
                   href="/register"
+                  prefetch={false}
                   className="text-[#D97706] hover:text-[#B45309] transition-colors font-black"
                 >
                   Registro de Usuario

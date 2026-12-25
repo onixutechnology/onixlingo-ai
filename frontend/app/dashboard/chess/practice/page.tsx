@@ -100,6 +100,10 @@ function PracticeArena() {
     }
 
     try {
+      localStorage.removeItem('onix_resume_lesson');
+    } catch {}
+
+    try {
       await fetch(`${API_URL}/api/v1/chess/progress`, {
         method: 'POST',
         headers: {
@@ -117,6 +121,16 @@ function PracticeArena() {
   }, [lessonId]);
 
   const loadPosition = useCallback((data: LessonData) => {
+    try {
+      if (data?.title && typeof window !== 'undefined') {
+        localStorage.setItem('onix_resume_lesson', JSON.stringify({
+          section: 'Ajedrez',
+          title: data.title,
+          href: `${window.location.pathname}${window.location.search}`,
+          timestamp: Date.now()
+        }));
+      }
+    } catch {}
     let safeFen = sanitizeFEN(data?.fen);
     
     try {
@@ -445,10 +459,15 @@ function PracticeArena() {
       `}</style>
 
       <div className="w-full md:w-[400px] lg:w-[450px] p-6 md:p-8 flex flex-col border-b md:border-b-0 md:border-r border-[#3c1e0a]/60 bg-[#25140b]/90 shadow-2xl z-20 overflow-y-auto rounded-none">
-        <div className="flex items-center justify-between mb-8">
-          <Link href="/dashboard/chess" className="inline-flex items-center gap-2 text-[#ecd3b5] hover:text-slate-900 font-bold text-base bg-[#361d0f] px-4 py-2 rounded-none border border-[#502b16]">
-            <ArrowLeft size={16} /> Salir al Menú
-          </Link>
+        <div className="flex items-center justify-between gap-2 mb-8">
+          <div className="flex items-center gap-2">
+            <Link href="/dashboard/chess" className="inline-flex items-center gap-1.5 text-[#ecd3b5] hover:text-white font-bold text-xs uppercase tracking-wider bg-[#361d0f] px-3 py-2 rounded-none border border-[#502b16]">
+              <ArrowLeft size={14} /> Atrás
+            </Link>
+            <Link href="/dashboard" className="inline-flex items-center gap-1.5 text-black hover:bg-amber-500 font-black text-xs uppercase tracking-wider bg-amber-400 px-3 py-2 rounded-none border border-amber-500">
+              Inicio
+            </Link>
+          </div>
           {userTier === 'free' ? (
             <div className="flex items-center">
               {/* Cuerpo de la Batería */}

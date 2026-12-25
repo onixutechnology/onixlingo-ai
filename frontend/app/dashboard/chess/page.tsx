@@ -2,26 +2,29 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { BrandLogo } from '@/components/BrandLogo';
+import { useRouter } from 'next/navigation';
 import { 
   Crown, Target, Shield, Flame, 
   Layers, Swords, Star, Play, Loader2, Brain,
-  ChevronRight, Zap
+  ChevronRight, Zap, Trophy, ArrowLeft
 } from 'lucide-react';
 
-import { BASE_MODULES, LOGICAL_MODULES, CHESS_LEVELS } from './chess-data';
+import dynamic from 'next/dynamic';
+import { BASE_MODULES, LOGICAL_MODULES } from './chess-data';
 import apiClient from '@/lib/apiClient';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useUIStore } from '@/store/uiStore';
-import { UpgradeModal } from '@/components/pro/UpgradeModal';
 import PracticeReminderWidget from '@/components/dashboard/PracticeReminderWidget';
 import { AdBanner } from '@/components/ads/AdBanner';
 import MiniVortexTransition from '@/components/MiniVortexTransition';
 
 import AnimatedMeshBackground from '@/components/AnimatedMeshBackground';
-import { PulseLoader } from '@/components/PulseLoader';
 import { ChessHeaderStats } from './components/ChessHeaderStats';
 import { ChessLeaderboardWidget, ChessTrophiesWidget } from './components/ChessStatsWidgets';
 import { ChessLevelAccordion } from './components/ChessLevelAccordion';
+
+const UpgradeModal = dynamic(() => import('@/components/pro/UpgradeModal').then(m => m.UpgradeModal), { ssr: false });
 
 const CHESS_ICONS = [Shield, Zap, Crown, Target, Layers, Swords, Flame];
 const COLORS = [
@@ -58,13 +61,19 @@ const MODULES_UI_CONFIG = LOGICAL_MODULES.map((mod, idx) => {
 });
 
 export default function ChessLobbyPage() {
+  const router = useRouter();
   const { user, updateUser } = useAuthStore();
   const { userTier, energy, checkAndResetDailyLimits } = useUIStore();
   
-  const [modules, setModules] = useState<any[]>([]);
+  const [modules, setModules] = useState<any[]>(() =>
+    MODULES_UI_CONFIG.map((mod, index) => ({
+      ...mod,
+      locked: userTier === 'free' && index > 0,
+    }))
+  );
   const [stats, setStats] = useState({ tacticalElo: 800, arenaElo: 1200, puzzlesSolved: 0 });
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [expandedLevel, setExpandedLevel] = useState<number | null>(1);
@@ -205,17 +214,49 @@ export default function ChessLobbyPage() {
   };
 
   if (isLoading) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-transparent">
-        <PulseLoader />
-      </div>
-    );
+    return null;
   }
 
   return (
     <MiniVortexTransition>
     <div className="min-h-screen bg-transparent text-slate-900 font-sans pb-24 relative overflow-hidden">
       <AnimatedMeshBackground className="fixed inset-0 z-[-1]" />
+
+      {/* ─── HEADER SUPERIOR UNIFICADO ─── */}
+      <nav className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 pt-[14px] pb-3 sm:py-0 sm:h-16 flex items-center justify-between gap-2 shadow-xs">
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
+            aria-label="Regresar a la página anterior"
+          >
+            <ArrowLeft size={14} />
+            <span className="hidden sm:inline">Atrás</span>
+          </button>
+          <Link
+            href="/dashboard"
+            prefetch={false}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
+            aria-label="Regresar a la página principal"
+          >
+            <span>Inicio</span>
+          </Link>
+          <BrandLogo className="w-10 h-10 sm:w-11 sm:h-11" />
+          <span className="font-black text-base tracking-tight uppercase text-black truncate">
+            OnixLingo <span className="text-amber-700">Ajedrez</span>
+          </span>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <Link
+            href="/dashboard/leaderboard?tab=ranking&from=chess"
+            prefetch={false}
+            className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-black text-black transition-colors uppercase tracking-wider flex items-center gap-1.5"
+          >
+            <Trophy size={14} className="text-[#D4AF37]" /> Ranking
+          </Link>
+        </div>
+      </nav>
       
       {/* WRAPPER PRINCIPAL CON ANUNCIOS */}
       <div className="max-w-full mx-auto flex flex-col xl:flex-row gap-6 pt-4 px-3.5 sm:px-4 relative z-10">
@@ -232,7 +273,7 @@ export default function ChessLobbyPage() {
 
           {/* HEADER HERO */}
           <div className="bg-white/95 border border-[#D4AF37]/45 rounded-xl p-4 shadow-sm">
-            <div className="max-w-5xl mx-auto">
+            <div className="w-full">
               <div className="flex items-center justify-between gap-2 mb-2">
                 <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-[#D4AF37]/15 text-[#B45309] border border-[#D4AF37]/35 text-[10px] font-black uppercase tracking-wider">
                   <Crown size={11} /> Titanium Chess Academy
@@ -267,10 +308,18 @@ export default function ChessLobbyPage() {
           </div>
 
           {/* CONTENIDO PRINCIPAL */}
-          <div className="max-w-5xl mx-auto space-y-3.5 w-full">
+          <div className="w-full space-y-3.5">
             
             {/* TARJETA: PUZZLE DIARIO */}
-            <Link href="/dashboard/chess/practice?lessonId=daily-puzzle" className="block">
+            <div className="flex items-center justify-between px-1 -mb-1.5">
+              <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+                1. Evaluación y Reto Diario
+              </span>
+              <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                Evaluación
+              </span>
+            </div>
+            <Link href="/dashboard/chess/practice?lessonId=daily-puzzle" prefetch={false} className="block">
               <div className="bg-gradient-to-r from-amber-50/80 via-white to-white border border-[#D4AF37]/50 border-l-4 border-l-[#D4AF37] rounded-xl px-3 py-2 shadow-sm group cursor-pointer hover:border-[#D4AF37] transition-all flex items-center justify-between gap-2.5">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#D4AF37] to-[#b5952f] flex items-center justify-center text-slate-950 shadow-sm shrink-0">
@@ -286,15 +335,23 @@ export default function ChessLobbyPage() {
                   </div>
                 </div>
                 
-                <div className="bg-slate-900 text-[#D4AF37] px-2.5 py-1.5 rounded-lg font-black text-[10px] uppercase tracking-wider flex items-center gap-1 shrink-0">
+                <div className="bg-amber-400 hover:bg-amber-500 text-black border border-amber-500 px-2.5 py-1.5 rounded-lg font-black text-[10px] uppercase tracking-wider flex items-center gap-1 shrink-0 transition-colors">
                   <Play size={11} fill="currentColor" /> Resolver
                 </div>
               </div>
             </Link>
 
             {/* SECCIÓN: MODOS DE JUEGO */}
+            <div className="flex items-center justify-between px-1 -mb-1.5">
+              <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+                2. Herramientas y Modos de Juego
+              </span>
+              <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                Simulador y PvP
+              </span>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <Link href="/dashboard/chess/vs-ai" className="block">
+              <Link href="/dashboard/chess/vs-ai" prefetch={false} className="block">
                 <div className="bg-gradient-to-r from-blue-50/75 via-white to-white border border-blue-300 border-l-4 border-l-blue-600 p-3.5 rounded-xl shadow-sm hover:border-blue-500 transition-all group cursor-pointer h-full flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-2.5 mb-2">
@@ -312,7 +369,7 @@ export default function ChessLobbyPage() {
                 </div>
               </Link>
 
-              <Link href="/dashboard/chess/arena" className="block">
+              <Link href="/dashboard/chess/arena" prefetch={false} className="block">
                 <div className="bg-gradient-to-r from-blue-50/75 via-white to-white border border-blue-300 border-l-4 border-l-blue-600 p-3.5 rounded-xl shadow-sm hover:border-blue-500 transition-all group cursor-pointer h-full flex flex-col justify-between">
                   <div>
                     <div className="flex items-center gap-2.5 mb-2">
@@ -332,6 +389,14 @@ export default function ChessLobbyPage() {
             </div>
 
             {/* PANEL DE COMPETENCIA Y HÁBITOS */}
+            <div className="flex items-center justify-between px-1 -mb-1.5">
+              <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+                3. Seguimiento y Logros
+              </span>
+              <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                Actividad
+              </span>
+            </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
               <PracticeReminderWidget themeColor="blue" />
               <ChessLeaderboardWidget leaderboard={getChessLeaderboard()} />
@@ -340,6 +405,14 @@ export default function ChessLobbyPage() {
 
             {/* RUTA DE APRENDIZAJE DETALLADA Y AGRUPADA EN NIVELES COGNITIVOS */}
             <div className="space-y-3">
+              <div className="flex items-center justify-between px-1 -mb-1.5">
+                <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+                  4. Ejercicios por Nivel
+                </span>
+                <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                  Lecciones
+                </span>
+              </div>
               <div className="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-white/95 border border-[#D4AF37]/50 shadow-sm">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#D4AF37] to-[#b5952f] flex items-center justify-center text-slate-950 shadow-sm shrink-0">

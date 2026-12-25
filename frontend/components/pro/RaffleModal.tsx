@@ -40,8 +40,8 @@ export const RaffleModal = ({ onClose, totalTickets }: RaffleModalProps) => {
   });
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-50/80 backdrop-blur-sm p-4 animate-in fade-in duration-300">
-      <div className="bg-slate-50 border border-slate-800 rounded-none w-full max-w-xl overflow-hidden shadow-2xl shadow-black relative">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-sm p-4 animate-in fade-in duration-300">
+      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-xl max-h-[90vh] overflow-y-auto shadow-2xl relative">
         {/* Decorative background glow */}
         <div className="absolute top-[-20%] left-[-10%] w-[300px] h-[300px] bg-[#D4AF37]/20/10 rounded-full blur-[80px] pointer-events-none" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[300px] h-[300px] bg-[#D4AF37]/20/10 rounded-full blur-[80px] pointer-events-none" />

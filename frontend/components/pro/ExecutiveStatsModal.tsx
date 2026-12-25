@@ -65,8 +65,8 @@ export const ExecutiveStatsModal = ({ onClose, kpis, completedLessons }: Executi
   }, [kpis.totalXP]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-50/80 backdrop-blur-sm p-4 animate-in fade-in duration-300">
-      <div className="bg-slate-50 border border-slate-800 rounded-none w-full max-w-lg overflow-hidden shadow-2xl shadow-black">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 backdrop-blur-sm p-4 animate-in fade-in duration-300">
+      <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl">
         
         {/* HEADER */}
         <div className="p-6 border-b border-slate-800 flex justify-between items-center bg-slate-50/50">

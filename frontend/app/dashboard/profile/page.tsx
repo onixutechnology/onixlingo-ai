@@ -1,19 +1,21 @@
 'use client';
 import AnimatedMeshBackground from '@/components/AnimatedMeshBackground';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
+import dynamic from 'next/dynamic';
 import { 
   Award, Lock, Flame, BookOpen, Swords, ArrowLeft, Calendar, Zap, 
   Trophy, User, Mail, Phone, Globe, Shield, Copy, Check, Save, LogOut,
   Eye, EyeOff, X, Star as Sparkles, CreditCard, CheckCircle2, Briefcase,
-  Activity, Clock, MapPin, Star, ChevronUp, BarChart2, TrendingUp,
+  Activity, Clock, MapPin, Star, ChevronUp, ChevronDown, BarChart2, TrendingUp,
   Percent
 } from 'lucide-react';
 import apiClient from '@/lib/apiClient';
 import { useAuthStore } from '@/store/useAuthStore';
 import { motion, AnimatePresence } from 'framer-motion';
 import Cookies from 'js-cookie';
-import { UpgradeModal } from '@/components/pro/UpgradeModal';
+import { BrandLogo } from '@/components/BrandLogo';
+const UpgradeModal = dynamic(() => import('@/components/pro/UpgradeModal').then(m => m.UpgradeModal), { ssr: false });
 import PushNotificationManager from '../components/PushNotificationManager';
 
 export default function ProfilePage() {
@@ -21,7 +23,7 @@ export default function ProfilePage() {
   const [profile, setProfile] = useState<any>(null);
   const [stats, setStats] = useState<any>(null);
   const [completedLessons, setCompletedLessons] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showAvatarPicker, setShowAvatarPicker] = useState(false);
@@ -33,6 +35,13 @@ export default function ProfilePage() {
   const [showHistoryModal, setShowHistoryModal] = useState(false);
   const [historyTab, setHistoryTab] = useState<'xp' | 'streak'>('xp');
   const [visibleCount, setVisibleCount] = useState(16);
+  const [trophiesOpen, setTrophiesOpen] = useState(false);
+  const [skillsOpen, setSkillsOpen] = useState(false);
+  const [passOpen, setPassOpen] = useState(false);
+  const [activityOpen, setActivityOpen] = useState(false);
+  const [identityOpen, setIdentityOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const [referralOpen, setReferralOpen] = useState(false);
 
   // Estado para Toast Premium
   const [toast, setToast] = useState<{ show: boolean; message: string; type: 'success' | 'error' }>({
@@ -47,17 +56,29 @@ export default function ProfilePage() {
   };
 
   const handleLogout = async () => {
-    try { await apiClient.post('/auth/logout'); }
-    catch (err) { console.error('Logout error:', err); }
     Cookies.remove('access_token', { path: '/' });
+    Cookies.remove('access_token');
     Cookies.remove('username', { path: '/' });
+    Cookies.remove('username');
+    useAuthStore.getState().logout();
     if (typeof window !== 'undefined') {
+      document.cookie = 'access_token=; Max-Age=0; path=/; SameSite=Lax';
+      document.cookie = 'username=; Max-Age=0; path=/; SameSite=Lax';
       localStorage.removeItem('admin_token');
       localStorage.removeItem('token');
+      localStorage.removeItem('titanium-auth');
+      localStorage.removeItem('onix_pwa_last_route');
+      try { sessionStorage.clear(); } catch {}
     }
-    useAuthStore.getState().logout();
-    router.push('/login');
-    router.refresh();
+    await Promise.race([
+      apiClient.post('/auth/logout').catch(() => {}),
+      new Promise((resolve) => setTimeout(resolve, 400)),
+    ]);
+    if (typeof window !== 'undefined') {
+      window.location.replace('/login');
+    } else {
+      router.push('/login');
+    }
   };
 
   const [formData, setFormData] = useState({
@@ -104,22 +125,55 @@ export default function ProfilePage() {
   ];
 
   const fetchData = async () => {
+    let hasCache = false;
     try {
-      setLoading(true);
-      const [profileRes, statsRes, mapRes] = await Promise.all([
+      const cachedRaw = sessionStorage.getItem('onix_profile_cache');
+      if (cachedRaw) {
+        const cached = JSON.parse(cachedRaw);
+        if (cached?.profile) {
+          setProfile(cached.profile);
+          setStats(cached.stats || null);
+          setCompletedLessons(cached.completedLessons || []);
+          const cachedAvatar = localStorage.getItem(`onix_avatar_${cached.profile.username}`);
+          setFormData({
+            full_name: cached.profile.full_name || '',
+            email: cached.profile.email || '',
+            phone: cached.profile.phone || '',
+            country_code: cached.profile.country_code || 'MX',
+            avatar_url: cachedAvatar || cached.profile.avatar_url || '',
+            password: '',
+            confirm_password: ''
+          });
+          setLoading(false);
+          hasCache = true;
+        }
+      }
+    } catch {}
+
+    try {
+      const [profileRes, statsRes, mapRes, chessRes] = await Promise.all([
         apiClient.get('/users/me'),
         apiClient.get('/progress/stats'),
-        apiClient.get('/progress/map')
+        apiClient.get('/progress/map'),
+        apiClient.get('/chess/progress').catch(() => ({ data: { completed_lessons: [] } }))
       ]);
 
       setProfile(profileRes.data);
       setStats(statsRes.data);
 
       // Cargar lista de lecciones completadas para timeline e historial real
-      const standardList = mapRes.data.standard || [];
-      const proList = mapRes.data.pro || [];
-      const vocabList = mapRes.data.vocab || [];
-      const allLessons = [...standardList, ...proList, ...vocabList];
+      const standardList = (mapRes.data.standard || []).map((p: any) => ({ ...p, lesson_type: p.lesson_type || 'standard' }));
+      const proList = (mapRes.data.pro || []).map((p: any) => ({ ...p, lesson_type: p.lesson_type || 'pro' }));
+      const vocabList = (mapRes.data.vocab || []).map((p: any) => ({ ...p, lesson_type: p.lesson_type || 'vocab' }));
+      const chessIds: string[] = chessRes.data?.completed_lessons || [];
+      const chessList = chessIds.map((id: string) => ({
+        lesson_id: id,
+        lesson_type: 'chess',
+        status: 'completed',
+        score: 100,
+        updated_at: '',
+      }));
+      const allLessons = [...standardList, ...proList, ...vocabList, ...chessList];
       const completed = allLessons
         .filter((p: any) => p.status === 'completed')
         .sort((a: any, b: any) => {
@@ -128,6 +182,14 @@ export default function ProfilePage() {
           return dateB - dateA; // Orden descendente por fecha
         });
       setCompletedLessons(completed);
+
+      try {
+        sessionStorage.setItem('onix_profile_cache', JSON.stringify({
+          profile: profileRes.data,
+          stats: statsRes.data,
+          completedLessons: completed.slice(0, 60),
+        }));
+      } catch {}
 
       // Cargar avatar desde localStorage si existe, o usar el del perfil
       const cachedAvatar = localStorage.getItem(`onix_avatar_${profileRes.data.username}`);
@@ -222,14 +284,42 @@ export default function ProfilePage() {
     }
   };
 
-  // ---- RANGOS EJECUTIVOS ----
+  const shareReferral = async () => {
+    if (!profile?.referral_code) return;
+    const inviteUrl = typeof window !== 'undefined'
+      ? `${window.location.origin}/register?ref=${encodeURIComponent(profile.referral_code)}`
+      : '';
+    const shareText = inviteUrl
+      ? `Únete a OnixLingo con mi código ejecutivo (${profile.referral_code}): ${inviteUrl}`
+      : `Únete a OnixLingo con mi código ejecutivo: ${profile.referral_code}`;
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({ title: 'OnixLingo', text: shareText, url: inviteUrl || undefined });
+        return;
+      } catch {}
+    }
+    copyReferral();
+  };
+
+  const hasUnsavedChanges = useMemo(() => {
+    if (!profile) return false;
+    return (
+      (formData.full_name || '') !== (profile.full_name || '') ||
+      (formData.email || '') !== (profile.email || '') ||
+      (formData.phone || '') !== (profile.phone || '') ||
+      (formData.country_code || 'MX') !== (profile.country_code || 'MX') ||
+      Boolean(formData.password)
+    );
+  }, [formData, profile]);
+
+  // ---- RANGOS DE ELOCUENCIA ----
   const getExecutiveRank = (points: number) => {
     const pts = points || 0;
-    if (pts < 1000) return { label: 'Analista Junior', nextLabel: 'Asociado Senior', min: 0, max: 1000, color: 'from-slate-400 to-slate-500', badge: 'bg-white text-black border-slate-200' };
-    if (pts < 3000) return { label: 'Asociado Senior', nextLabel: 'Gerente Líder', min: 1000, max: 3000, color: 'from-teal-500 to-emerald-400', badge: 'bg-teal-50 text-teal-800 border-teal-300' };
-    if (pts < 6000) return { label: 'Gerente Líder', nextLabel: 'Vicepresidente de Comunicaciones', min: 3000, max: 6000, color: 'from-indigo-500 to-blue-400', badge: 'bg-indigo-50 text-indigo-800 border-indigo-300' };
-    if (pts < 12000) return { label: 'Vicepresidente de Comunicaciones', nextLabel: 'Director de Elocuencia', min: 6000, max: 12000, color: 'from-amber-500 to-yellow-400', badge: 'bg-[#D4AF37]/10 text-[#D4AF37] border-amber-300' };
-    return { label: 'Director de Elocuencia', nextLabel: 'Cima Alta Dirección', min: 12000, max: 12000, color: 'from-emerald-500 to-teal-400', badge: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/30' };
+    if (pts < 1000) return { label: 'Nivel 1', nextLabel: 'Nivel 2', min: 0, max: 1000, color: 'from-slate-400 to-slate-500', badge: 'bg-white text-black border-slate-200' };
+    if (pts < 3000) return { label: 'Nivel 2', nextLabel: 'Nivel 3', min: 1000, max: 3000, color: 'from-teal-500 to-emerald-400', badge: 'bg-teal-50 text-teal-800 border-teal-300' };
+    if (pts < 6000) return { label: 'Nivel 3', nextLabel: 'Nivel 4', min: 3000, max: 6000, color: 'from-indigo-500 to-blue-400', badge: 'bg-indigo-50 text-indigo-800 border-indigo-300' };
+    if (pts < 12000) return { label: 'Nivel 4', nextLabel: 'Nivel 5', min: 6000, max: 12000, color: 'from-amber-500 to-yellow-400', badge: 'bg-[#D4AF37]/10 text-[#8f7119] border-amber-300' };
+    return { label: 'Nivel 5', nextLabel: 'Nivel Máximo', min: 12000, max: 12000, color: 'from-emerald-500 to-teal-400', badge: 'bg-[#D4AF37]/10 text-[#8f7119] border-[#D4AF37]/30' };
   };
 
   const userPoints = stats?.total_xp || profile?.stats?.total_xp || 0;
@@ -511,13 +601,16 @@ export default function ProfilePage() {
     return list;
   };
 
-  const ALL_TROPHIES = generateTrophies(completedLessons, userPoints, streakDays, stats, profile);
-  const unlockedCount = ALL_TROPHIES.filter(t => t.isUnlocked).length;
+  const ALL_TROPHIES = useMemo(
+    () => generateTrophies(completedLessons, userPoints, streakDays, stats, profile),
+    [completedLessons, userPoints, streakDays, stats, profile]
+  );
+  const unlockedCount = useMemo(() => ALL_TROPHIES.filter(t => t.isUnlocked).length, [ALL_TROPHIES]);
 
-  const filteredTrophies = ALL_TROPHIES.filter(t => {
-    if (trophyFilter === 'all') return true;
-    return t.category === trophyFilter;
-  });
+  const filteredTrophies = useMemo(() => {
+    if (trophyFilter === 'all') return ALL_TROPHIES;
+    return ALL_TROPHIES.filter(t => t.category === trophyFilter);
+  }, [ALL_TROPHIES, trophyFilter]);
 
   const formatActivityTime = (dateStr: string) => {
     if (!dateStr) return 'Reciente';
@@ -649,6 +742,10 @@ export default function ProfilePage() {
 
   const rawTier = profile?.membership?.tier?.toLowerCase() || 'free';
   const userTier = rawTier === 'titanium' ? 'executive' : rawTier;
+  const rawRenewal = profile?.membership?.valid_until || profile?.membership?.expires_at;
+  const renewalDateText = rawRenewal
+    ? new Date(rawRenewal).toLocaleDateString('es-MX', { year: 'numeric', month: 'short', day: 'numeric' })
+    : userTier === 'free' ? 'Plan gratuito' : 'Sin vencimiento';
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900 font-sans relative overflow-x-hidden">
@@ -675,399 +772,409 @@ export default function ProfilePage() {
       </AnimatePresence>
 
       {/* ─── NAVEGACIÓN PRINCIPAL ─── */}
-      <nav className="sticky top-0 z-40 bg-white/80 backdrop-blur-md border-b border-slate-200 px-6 h-14 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <button onClick={() => router.back()} className="p-2 hover:bg-white transition-colors border border-transparent hover:border-slate-200 rounded-none">
-            <ArrowLeft size={16} />
+      <nav className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 pt-[14px] pb-3 sm:py-0 sm:h-16 flex items-center justify-between gap-2 shadow-xs">
+        <div className="flex items-center gap-2 min-w-0">
+          <button
+            type="button"
+            onClick={() => router.back()}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
+            aria-label="Regresar a la página anterior"
+          >
+            <ArrowLeft size={14} />
+            <span className="hidden sm:inline">Atrás</span>
           </button>
-          <span className="font-black text-[10px] tracking-[0.3em] uppercase text-slate-900">
-            Perfil <span className="text-[#D4AF37]">Ejecutivo</span>
+          <button
+            type="button"
+            onClick={() => router.push('/dashboard')}
+            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
+            aria-label="Regresar a la página principal"
+          >
+            <span>Inicio</span>
+          </button>
+          <BrandLogo className="w-10 h-10 sm:w-11 sm:h-11" />
+          <span className="font-black text-base tracking-tight uppercase text-black truncate">
+            OnixLingo <span className="text-[#78590b]">Perfil</span>
           </span>
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            onClick={handleLogout}
-            className="border border-slate-200 hover:bg-[#D4AF37]/10 hover:border-red-200 text-black hover:text-[#D4AF37] px-3 py-1.5 text-[11px] font-black uppercase tracking-widest transition-all flex items-center gap-1.5"
-          >
-            <LogOut size={11} /> Cerrar sesión
-          </button>
-          <button
-            onClick={() => handleSave()}
-            disabled={saving}
-            className="bg-slate-50 text-slate-900 px-5 py-1.5 text-xs font-black uppercase tracking-widest flex items-center gap-2 hover:bg-teal-800 disabled:opacity-50 transition-all shadow-[0_4px_14px_rgba(0,0,0,0.18)]"
-          >
-            {saving ? (
-              <span className="flex items-center gap-1.5"><span className="w-3 h-3 border-2 border-white/30 border-t-white rounded-full animate-spin" /> Guardando...</span>
-            ) : (
-              <><Save size={11} /> Guardar cambios</>
-            )}
-          </button>
-        </div>
+        <button
+          onClick={handleLogout}
+          className="border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-700 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 shrink-0"
+        >
+          <LogOut size={13} /> Cerrar sesión
+        </button>
       </nav>
 
-      {/* ─── COVER BANNER DIRECTIVO ─── */}
-      <div className="w-full relative h-52 bg-gradient-to-r from-slate-900 via-[#0c4a3f] to-indigo-950 overflow-hidden">
-        {/* Patrón corporativo */}
-        <div className="absolute inset-0 opacity-[0.12]" style={{
-          backgroundImage: 'radial-gradient(circle, #ffffff 1px, transparent 1px)',
-          backgroundSize: '20px 20px',
-        }} />
-        {/* Luces decorativas */}
-        <div className="absolute -bottom-16 right-24 w-[360px] h-[360px] bg-teal-400/10 rounded-full blur-[100px]" />
-        <div className="absolute -top-10 left-10 w-[250px] h-[250px] bg-[#D4AF37]/20/10 rounded-full blur-[80px]" />
-        <div className="absolute top-4 right-4 flex items-center gap-1.5 bg-white/5 border border-white/10 px-3 py-1.5 backdrop-blur-sm">
-          <span className="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-pulse" />
-          <span className="text-[11px] text-slate-900/60 font-black uppercase tracking-widest">Sesión activa</span>
-        </div>
+      <div className="max-w-[1860px] mx-auto px-3.5 sm:px-6 pt-4 pb-24 relative z-10 space-y-5">
 
-        {/* Stats dinámicos y clickables en el banner */}
-        <div className="absolute bottom-6 left-0 right-0 px-8 max-w-6xl mx-auto flex items-end justify-end gap-6">
-          <button 
-            onClick={() => { setHistoryTab('xp'); setShowHistoryModal(true); }}
-            className="text-right hidden md:block hover:opacity-85 transition-opacity group cursor-pointer"
-          >
-            <p className="text-[10px] text-slate-900/40 font-black uppercase tracking-widest group-hover:text-teal-400 transition-colors">Elocuencia Total</p>
-            <p className="text-xl font-black text-slate-900 font-mono flex items-center gap-1">{userPoints.toLocaleString()} <span className="text-[10px] text-teal-400">XP</span></p>
-          </button>
-          <div className="w-px h-8 bg-white/10 hidden md:block" />
-          <button 
-            onClick={() => { setHistoryTab('streak'); setShowHistoryModal(true); }}
-            className="text-right hidden md:block hover:opacity-85 transition-opacity group cursor-pointer"
-          >
-            <p className="text-[10px] text-slate-900/40 font-black uppercase tracking-widest group-hover:text-orange-400 transition-colors">Racha Activa</p>
-            <p className="text-xl font-black text-slate-900 font-mono flex items-center gap-1">{streakDays} <span className="text-[10px] text-orange-400">días</span></p>
-          </button>
-          <div className="w-px h-8 bg-white/10 hidden md:block" />
-          <button 
-            onClick={() => setShowUpgradeModal(true)}
-            className="text-right hidden md:block hover:opacity-85 transition-opacity group cursor-pointer"
-          >
-            <p className="text-[10px] text-slate-900/40 font-black uppercase tracking-widest group-hover:text-amber-400 transition-colors">Plan Activo</p>
-            <p className="text-xl font-black text-teal-400 uppercase tracking-wide">{userTier}</p>
-          </button>
-        </div>
-      </div>
+        {/* ─── HERO DE CUENTA (SIEMPRE VISIBLE) ─── */}
+        <section className="bg-white/95 border border-[#D4AF37]/40 rounded-2xl shadow-xs p-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 min-w-0">
+              <button
+                type="button"
+                onClick={() => setShowAvatarPicker(true)}
+                className="relative w-14 h-14 rounded-2xl bg-slate-50 border-2 border-[#D4AF37]/60 flex items-center justify-center text-black text-lg font-black shrink-0 overflow-hidden group"
+                title="Cambiar avatar"
+              >
+                {formData.avatar_url
+                  ? <img src={formData.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
+                  : <span className="font-black text-black">{profile?.username?.slice(0, 2).toUpperCase() || 'ON'}</span>
+                }
+              </button>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <h2 className="text-lg font-black tracking-tight uppercase text-black truncate">{profile?.username || 'Usuario'}</h2>
+                  <span className={`inline-flex items-center gap-1 border rounded-full text-[10px] font-black px-2 py-0.5 uppercase tracking-wider ${rank.badge}`}>
+                    <Star size={9} fill="currentColor" /> {rank.label}
+                  </span>
+                </div>
+                <p className="text-xs font-semibold text-black mt-0.5 flex flex-wrap items-center gap-x-2">
+                  <span>{(userTier === 'executive' || userTier === 'pro' || profile?.is_pro) ? 'Cuenta Ejecutiva' : 'Cuenta Estándar'}</span>
+                  {formData.country_code && (
+                    <span>• {COUNTRIES.find(c => c.code === formData.country_code)?.label || formData.country_code}</span>
+                  )}
+                </p>
+              </div>
+            </div>
+          </div>
 
-      <div className="max-w-6xl mx-auto px-6 -mt-24 relative z-10 pb-20">
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          <div className="mt-3 pt-3 border-t border-slate-100">
+            <div className="flex justify-between items-center mb-1">
+              <span className="text-xs font-black text-black uppercase tracking-wider">Nivel de elocuencia</span>
+              <span className="text-xs font-black text-black font-mono">{userPoints.toLocaleString()} / {rank.max.toLocaleString()} XP</span>
+            </div>
+            <div className="w-full h-2 bg-slate-100 rounded-full border border-slate-200 overflow-hidden">
+              <div
+                style={{ width: `${progressPct}%` }}
+                className={`h-full rounded-full bg-gradient-to-r ${rank.color} transition-all duration-700`}
+              />
+            </div>
+            <div className="flex justify-between mt-1">
+              <span className="text-[11px] text-black font-bold uppercase">{rank.label}</span>
+              <span className="text-[11px] text-black font-bold uppercase flex items-center gap-0.5"><ChevronUp size={10} />{rank.nextLabel}</span>
+            </div>
+          </div>
 
-          {/* ════════ COLUMN izquierda (2/3) ════════ */}
-          <div className="lg:col-span-2 space-y-8">
+          {/* Resumen rápido clickable */}
+          <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => { setHistoryTab('xp'); setShowHistoryModal(true); }}
+              className="p-2 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-[#D4AF37]/50 text-center transition-all"
+            >
+              <p className="text-[10px] font-black uppercase text-black">Elocuencia</p>
+              <p className="text-xs sm:text-sm font-black text-[#78590b] font-mono mt-0.5">{userPoints.toLocaleString()} XP</p>
+            </button>
+            <button
+              type="button"
+              onClick={() => { setHistoryTab('streak'); setShowHistoryModal(true); }}
+              className="p-2 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-[#D4AF37]/50 text-center transition-all"
+            >
+              <p className="text-[10px] font-black uppercase text-black">Racha</p>
+              <p className="text-xs sm:text-sm font-black text-black font-mono mt-0.5">🔥 {streakDays} d</p>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowUpgradeModal(true)}
+              className="p-2 rounded-xl bg-amber-50/70 border border-[#D4AF37]/40 hover:border-[#D4AF37] text-center transition-all"
+            >
+              <p className="text-[10px] font-black uppercase text-black">Plan</p>
+              <p className="text-xs sm:text-sm font-black text-[#78590b] uppercase mt-0.5">{userTier}</p>
+            </button>
+          </div>
+        </section>
 
-            {/* TARJETA DE IDENTIDAD */}
-            <section className="bg-white border border-slate-200 shadow-none overflow-hidden">
-              <div className="p-8">
-                <div className="flex flex-col md:flex-row items-center md:items-end gap-6">
+        {/* ─── GRUPO 1: MEMBRESÍA Y DESEMPEÑO ─── */}
+        <div className="space-y-2">
+          <p className="px-1 text-[15px] font-black uppercase tracking-widest text-black">
+            Membresía y Desempeño
+          </p>
+          <div className="bg-white/95 border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden divide-y divide-slate-100">
 
-                  {/* Avatar con anillo de rango */}
-                  <div className="relative shrink-0 -mt-4 md:-mt-0">
-                    <div className={`absolute -inset-1.5 bg-gradient-to-br ${rank.color} opacity-80 blur-[2px]`} />
-                    <div
-                      onClick={() => setShowAvatarPicker(!showAvatarPicker)}
-                      className="relative w-28 h-28 bg-slate-50 border-2 border-white flex items-center justify-center text-teal-400 text-4xl font-black cursor-pointer overflow-hidden hover:ring-4 hover:ring-teal-500/20 transition-all shadow-2xl group"
-                    >
-                      {formData.avatar_url
-                        ? <img src={formData.avatar_url} alt="Avatar" className="w-full h-full object-cover" />
-                        : <span className="font-black text-slate-900 text-3xl">{profile?.username?.slice(0, 2).toUpperCase()}</span>
-                      }
-                      <div className="absolute inset-0 bg-white/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                        <span className="text-[11px] text-slate-900 font-black uppercase tracking-wider">Cambiar</span>
-                      </div>
-                    </div>
-
-                    {/* El selector de avatar se maneja mediante un modal al final del archivo para evitar problemas de clipping */}
-                  </div>
-
-                  {/* Info básica del directivo */}
-                  <div className="flex-1 text-center md:text-left">
-                    <div className="flex flex-col md:flex-row md:items-center gap-2 mb-1.5 justify-center md:justify-start">
-                      <h2 className="text-3xl font-black tracking-tighter uppercase text-slate-950">{profile?.username}</h2>
-                      <span className={`inline-flex items-center gap-1 border text-[11px] font-black px-2.5 py-1 uppercase tracking-widest ${rank.badge}`}>
-                        <Star size={8} fill="currentColor" /> {rank.label}
-                      </span>
-                    </div>
-                    <p className="text-xs font-black text-black uppercase tracking-[0.2em] mb-4 flex items-center justify-center md:justify-start gap-1.5">
-                      <Shield size={11} className={profile?.is_pro ? 'text-[#D4AF37]' : 'text-black'} />
-                      {profile?.is_pro ? 'Cuenta Ejecutiva Profesional' : 'Cuenta de Estudiante Estándar'}
-                      {formData.country_code && (
-                        <span className="ml-2 flex items-center gap-1">
-                          <MapPin size={9} className="text-black" />
-                          {COUNTRIES.find(c => c.code === formData.country_code)?.label || formData.country_code}
-                        </span>
-                      )}
+            {/* PASE DIGITAL Y MEMBRESÍA (FOLDABLE) */}
+            <div>
+              <button
+                type="button"
+                onClick={() => setPassOpen(v => !v)}
+                className="w-full px-4 py-3.5 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <CreditCard size={16} className="text-[#b5952f] shrink-0" />
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-black uppercase tracking-wider text-black">
+                      Membresía y Pase Digital
+                    </h3>
+                    <p className="text-[15.5px] text-black font-semibold mt-0.5 leading-snug">
+                      Plan {userTier.toUpperCase()} • Renovación: {renewalDateText}
                     </p>
-
-                    {/* Barra de Rango y XP */}
-                    <div className="max-w-md">
-                      <div className="flex justify-between items-center mb-1">
-                        <span className="text-[10px] font-black text-black uppercase tracking-widest">Nivel de elocuencia</span>
-                        <span className="text-[11px] font-black text-slate-900 font-mono">{userPoints.toLocaleString()} / {rank.max.toLocaleString()} XP</span>
-                      </div>
-                      <div className="w-full h-2.5 bg-white border border-slate-200 p-[1px]">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          animate={{ width: `${progressPct}%` }}
-                          transition={{ duration: 1.2, ease: 'easeOut' }}
-                          className={`h-full bg-gradient-to-r ${rank.color} shadow-[0_0_8px_rgba(13,148,136,0.4)]`}
-                        />
-                      </div>
-                      <div className="flex justify-between mt-1">
-                        <span className="text-[10px] text-black font-bold uppercase">{rank.label}</span>
-                        <span className="text-[10px] text-black font-bold uppercase flex items-center gap-0.5"><ChevronUp size={8} />{rank.nextLabel}</span>
-                      </div>
-                    </div>
                   </div>
                 </div>
-              </div>
-            </section>
-
-            {/* PASE DIGITAL */}
-            <section className="bg-white border border-slate-200 shadow-none overflow-hidden">
-              <div className="px-8 py-4 bg-white border-b border-slate-200 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <CreditCard size={13} className="text-black" />
-                  <h3 className="text-[10px] font-black uppercase tracking-[0.2em]">Pase Ejecutivo Digital</h3>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-black text-emerald-700 uppercase">
+                    Activo
+                  </span>
+                  <ChevronDown size={16} className={`text-black transition-transform duration-200 ${passOpen ? 'rotate-180' : ''}`} />
                 </div>
-                {userTier !== 'executive' && (
-                  <button onClick={() => setShowUpgradeModal(true)} className="bg-[#D4AF37]/20 hover:bg-[#D4AF37]/20 text-slate-950 px-3 py-1.5 text-[11px] font-black uppercase tracking-widest transition-colors">
-                    Mejorar plan
-                  </button>
-                )}
-              </div>
-              <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+              </button>
 
-                {/* Tarjeta metálica premium */}
-                <div className="w-full h-44 bg-white border border-slate-200 p-6 flex flex-col justify-between relative overflow-hidden shadow-sm">
-                  <div className="flex justify-between items-start">
-                    <div>
-                      <p className="text-[6px] text-black font-black tracking-widest uppercase">OnixLingo Corporate</p>
-                      <p className="text-[11px] text-slate-900 font-black tracking-[0.2em] uppercase mt-0.5">Pase de Miembro Ejecutivo</p>
+              {passOpen && (
+                <div className="p-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                  {/* Tarjeta metálica premium */}
+                  <div className="w-full rounded-xl bg-gradient-to-br from-slate-50 via-white to-amber-50/50 border border-[#D4AF37]/40 p-4 flex flex-col justify-between gap-4 shadow-xs">
+                    <div className="flex justify-between items-start gap-2">
+                      <div>
+                        <p className="text-[11px] text-[#78590b] font-black tracking-widest uppercase">OnixLingo Corporate</p>
+                        <p className="text-xs text-black font-black tracking-wider uppercase mt-0.5">Pase de Miembro</p>
+                      </div>
+                      {userTier !== 'executive' && (
+                        <button onClick={() => setShowUpgradeModal(true)} className="bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 text-black px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition-colors">
+                          Mejorar
+                        </button>
+                      )}
                     </div>
-                    <div className="flex items-center gap-1 bg-emerald-50 border border-emerald-200 px-2 py-0.5">
-                      <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
-                      <span className="text-[6px] text-emerald-700 font-black tracking-wider uppercase">Activo</span>
+                    <div className="flex justify-between items-end pt-2 border-t border-slate-200/70">
+                      <div>
+                        <p className="text-[10px] text-black font-bold uppercase tracking-wider">Titular</p>
+                        <p className="text-xs text-black font-black font-mono uppercase mt-0.5">{profile?.username}</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-[10px] text-black font-bold uppercase tracking-wider">ID de Pase</p>
+                        <p className="text-xs text-black font-black font-mono uppercase mt-0.5">ONX-{profile?.referral_code || 'EX-0000'}</p>
+                      </div>
                     </div>
                   </div>
-                  <div className="flex justify-between items-end">
-                    <div>
-                      <p className="text-[5px] text-black font-bold uppercase tracking-widest">Titular</p>
-                      <p className="text-xs text-slate-900 font-black font-mono tracking-wider uppercase mt-0.5">{profile?.username}</p>
-                    </div>
-                    <div className="text-right">
-                      <p className="text-[5px] text-black font-bold uppercase tracking-widest">ID de Pase</p>
-                      <p className="text-[10px] text-black font-black font-mono tracking-wider uppercase mt-0.5">ONX-{profile?.referral_code || 'EX-0000'}</p>
-                    </div>
-                  </div>
-                </div>
 
-                {/* Beneficios corporativos */}
-                <div className="space-y-4">
-                  <div>
-                    <span className="text-[10px] text-black font-black uppercase tracking-widest block mb-1.5">Rango del Plan</span>
-                    <span className={`px-3 py-1 text-xs font-black uppercase tracking-widest border inline-block ${
-                      userTier === 'executive' ? 'bg-[#D4AF37]/10 border-[#D4AF37]/30 text-[#D4AF37]' :
-                      userTier === 'pro' ? 'bg-teal-50 border-teal-200 text-teal-800' :
-                      'bg-white border-slate-200 text-black'
-                    }`}>PLAN {userTier.toUpperCase()}</span>
-                  </div>
-                  <div className="space-y-2.5">
+                  {/* Beneficios corporativos */}
+                  <div className="space-y-2">
                     {[
                       'Acceso completo a lecciones A1 hasta C1',
                       'Tutoría conversacional interactiva',
                       'Energía ilimitada y sin publicidad corporativa',
                     ].map((b, i) => (
                       <div key={i} className="flex items-center gap-2">
-                        <CheckCircle2 size={12} className="text-[#D4AF37] shrink-0" />
-                        <span className="text-xs font-semibold text-black uppercase tracking-tight">{b}</span>
+                        <CheckCircle2 size={13} className="text-[#D4AF37] shrink-0" />
+                        <span className="text-[13px] font-semibold text-black">{b}</span>
+                      </div>
+                    ))}
+                    <p className="text-xs text-black font-black uppercase pt-2 border-t border-slate-200">
+                      Fecha de renovación: {renewalDateText}
+                    </p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* VITRINA DE TROFEOS PREMIUM (FOLDABLE) */}
+            <div>
+              <button
+                type="button"
+                onClick={() => setTrophiesOpen(v => !v)}
+                className="w-full px-4 py-3.5 bg-white flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors text-left"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Trophy size={16} className="text-[#D4AF37] shrink-0" />
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-black uppercase tracking-wider text-black">
+                      Vitrina de Trofeos Directivos
+                    </h3>
+                    <p className="text-[15.5px] text-black font-semibold mt-0.5 leading-snug">
+                      Insignias, logros desbloqueados y méritos de todas tus secciones.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-[11px] font-black text-[#78590b]">
+                    {unlockedCount} / 500
+                  </span>
+                  <ChevronDown size={16} className={`text-black transition-transform duration-200 ${trophiesOpen ? 'rotate-180' : ''}`} />
+                </div>
+              </button>
+
+              {trophiesOpen && (
+                <div className="p-4 border-t border-slate-100 bg-white space-y-4">
+                  {/* Pestañas de categorías */}
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      { id: 'all', label: 'Todos' },
+                      { id: 'business', label: 'Negocios' },
+                      { id: 'exams', label: 'Exámenes' },
+                      { id: 'habits', label: 'Constancia' }
+                    ].map(tab => (
+                      <button
+                        key={tab.id}
+                        type="button"
+                        onClick={() => {
+                          setTrophyFilter(tab.id as any);
+                          setVisibleCount(16);
+                        }}
+                        className={`px-3 py-1.5 rounded-xl text-[11px] font-black uppercase tracking-wider border transition-all ${
+                          trophyFilter === tab.id
+                            ? 'bg-[#D4AF37]/20 border-[#D4AF37] text-black'
+                            : 'bg-slate-50 border-slate-200 text-black hover:border-slate-300'
+                        }`}
+                      >
+                        {tab.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {/* Rejilla de Trofeos */}
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                    {filteredTrophies.slice(0, visibleCount).map(trophy => (
+                      <div
+                        key={trophy.id}
+                        className={`flex flex-col items-center justify-between p-3 rounded-xl border text-center min-h-[160px] ${
+                          trophy.isUnlocked
+                            ? 'bg-amber-50/40 border-[#D4AF37]/40'
+                            : 'bg-slate-50/60 border-slate-200'
+                        }`}
+                      >
+                        <div className="relative flex items-center justify-center w-12 h-12 mb-2 shrink-0">
+                          {trophy.isUnlocked ? (
+                            <div className="w-11 h-11 bg-white border border-[#D4AF37]/40 rounded-full flex items-center justify-center text-black font-black shadow-xs relative">
+                              {trophy.icon}
+                              <div className="absolute -bottom-1 -right-1 bg-white text-emerald-600 border border-emerald-200 p-0.5 rounded-full">
+                                <CheckCircle2 size={9} />
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="w-11 h-11 bg-red-50 border border-red-200 rounded-full flex items-center justify-center text-red-600">
+                              <Lock size={15} />
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="flex-1 flex flex-col justify-center">
+                          <p className="text-[14px] font-black uppercase tracking-tight mb-1 text-black">{trophy.title}</p>
+                          <p className="text-[13px] text-black font-medium leading-snug line-clamp-2">
+                            {trophy.isUnlocked ? trophy.desc : trophy.req}
+                          </p>
+                        </div>
+
+                        <div className="mt-2 w-full pt-2 border-t border-slate-200/60 shrink-0">
+                          {trophy.isUnlocked ? (
+                            <span className="text-[11.5px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5 uppercase">
+                              Verificado
+                            </span>
+                          ) : (
+                            <span className="text-[11.5px] font-black text-red-700 bg-red-50 border border-red-200 rounded-full px-2 py-0.5 uppercase">
+                              Bloqueado
+                            </span>
+                          )}
+                        </div>
                       </div>
                     ))}
                   </div>
-                  <p className="text-[11px] text-black font-bold uppercase italic border-t border-slate-200 pt-2.5">
-                    Vigencia: {profile?.membership?.valid_until
-                      ? new Date(profile.membership.valid_until).toLocaleDateString('es-MX', { year: 'numeric', month: 'short', day: 'numeric' })
-                      : userTier === 'free' ? 'Plan de por vida' : 'Ilimitada'}
-                  </p>
-                </div>
-              </div>
-            </section>
 
-            {/* VITRINA DE TROFEOS PREMIUM (GABINETE EXCLUSIVO) */}
-            <section className="bg-white border border-slate-200 shadow-none overflow-hidden">
-              <div className="px-8 py-5 bg-white border-b border-slate-200 text-slate-900 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                  {visibleCount < filteredTrophies.length && (
+                    <div className="flex justify-center pt-1">
+                      <button
+                        type="button"
+                        onClick={() => setVisibleCount(prev => Math.min(prev + 16, filteredTrophies.length))}
+                        className="bg-slate-50 hover:bg-slate-100 text-black border border-slate-200 rounded-xl px-5 py-2 text-xs font-black uppercase tracking-wider transition-all"
+                      >
+                        Cargar más trofeos (+16)
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
+            {/* HABILIDADES DIVERSIFICADAS DINÁMICAS (FOLDABLE) */}
+            <div>
+              <button
+                type="button"
+                onClick={() => setSkillsOpen(v => !v)}
+                className="w-full px-4 py-3.5 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
+              >
                 <div className="flex items-center gap-2.5">
-                  <Trophy size={18} className="text-amber-400 animate-pulse" />
+                  <BarChart2 size={16} className="text-blue-600 shrink-0" />
                   <div>
-                    <h3 className="text-xs font-black uppercase tracking-[0.25em]">Vitrina de Trofeos Directivos ({unlockedCount} / 500)</h3>
-                    <p className="text-[10px] text-black font-bold uppercase tracking-widest mt-0.5">Credenciales y méritos de todas las secciones</p>
+                    <h3 className="text-sm font-black uppercase tracking-wider text-black">
+                      Habilidades Corporativas Reales
+                    </h3>
+                    <p className="text-[15.5px] text-black font-semibold mt-0.5 leading-snug">
+                      Desglose de tu dominio en habla, escucha, lectura, escritura y gramática.
+                    </p>
                   </div>
                 </div>
-                {/* Pestañas de categorías */}
-                <div className="flex bg-white/5 border border-white/10 p-0.5 rounded-none shrink-0 self-start md:self-center">
-                  {[
-                    { id: 'all', label: 'Todos' },
-                    { id: 'business', label: 'Negocios' },
-                    { id: 'exams', label: 'Exámenes' },
-                    { id: 'habits', label: 'Constancia' }
-                  ].map(tab => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => {
-                        setTrophyFilter(tab.id as any);
-                        setVisibleCount(16);
-                      }}
-                      className={`px-3 py-1.5 text-[10px] font-black uppercase tracking-widest transition-all ${
-                        trophyFilter === tab.id 
-                          ? 'bg-white text-slate-950 shadow-none font-black' 
-                          : 'text-black hover:text-slate-900'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* El gabinete de la vitrina */}
-              <div className="p-8 bg-white relative overflow-hidden">
-                <div className="absolute inset-0 opacity-[0.03]" style={{
-                  backgroundImage: 'radial-gradient(circle, #000000 1px, transparent 1px)',
-                  backgroundSize: '24px 24px',
-                }} />
-                
-                {/* Rejilla de Trofeos */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-6 relative z-10">
-                  {filteredTrophies.slice(0, visibleCount).map(trophy => (
-                    <div 
-                      key={trophy.id} 
-                      className="group flex flex-col items-center justify-between p-4 bg-white border border-slate-200 shadow-sm hover:border-slate-300 hover:bg-slate-50 transition-all duration-300 relative text-center min-h-[190px]"
-                    >
-                      {/* Aro de luz de fondo para trofeos desbloqueados */}
-                      {trophy.isUnlocked && (
-                        <div className={`absolute inset-0 bg-gradient-to-br ${trophy.color} opacity-[0.02] blur-xl`} />
-                      )}
-                      
-                      {/* Estado visual del Trofeo */}
-                      <div className="relative flex items-center justify-center w-16 h-16 mb-3 shrink-0">
-                        {trophy.isUnlocked ? (
-                          <>
-                            {/* Trofeo Desbloqueado - Hermoso círculo metalizado */}
-                            <div className={`absolute inset-0 bg-gradient-to-br ${trophy.color} rounded-full opacity-10 shadow-none`} />
-                            <div className={`w-12 h-12 bg-white border border-slate-100 rounded-full flex items-center justify-center text-slate-900 font-black shadow-sm relative transition-transform duration-500 group-hover:scale-110`}>
-                              {trophy.icon}
-                              {/* Micro check de verificado */}
-                              <div className="absolute -bottom-1 -right-1 bg-white text-emerald-500 border border-emerald-200 p-0.5 rounded-full">
-                                <CheckCircle2 size={8} />
-                              </div>
-                            </div>
-                          </>
-                        ) : (
-                          <>
-                            {/* Trofeo Bloqueado - Opaco */}
-                            <div className="absolute inset-0 bg-slate-50 rounded-full opacity-20 border border-slate-200" />
-                            <div className="w-12 h-12 bg-slate-50 border border-slate-200 rounded-full flex items-center justify-center text-black shadow-none relative">
-                              <Lock size={16} className="opacity-60" />
-                            </div>
-                          </>
-                        )}
-                      </div>
-
-                      {/* Títulos y descripción */}
-                      <div className="flex-1 flex flex-col justify-center">
-                        <p className={`text-xs font-black uppercase tracking-wider mb-1 ${
-                          trophy.isUnlocked ? 'text-slate-900' : 'text-black'
-                        }`}>{trophy.title}</p>
-                        <p className="text-[10px] text-black font-semibold leading-relaxed px-1 line-clamp-2">
-                          {trophy.isUnlocked ? trophy.desc : trophy.req}
-                        </p>
-                      </div>
-
-                      {/* Estado inferior */}
-                      <div className="mt-3 w-full border-t border-slate-100 pt-2 shrink-0">
-                        {trophy.isUnlocked ? (
-                          <span className="text-[6px] font-black text-emerald-600 bg-emerald-50 border border-emerald-200 px-2 py-0.5 uppercase tracking-widest inline-block">
-                            Verificado
-                          </span>
-                        ) : (
-                          <span className="text-[6px] font-black text-black bg-slate-50 border border-slate-200 px-2 py-0.5 uppercase tracking-widest inline-block">
-                            Bloqueado
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Botón de "Cargar más" */}
-                {visibleCount < filteredTrophies.length && (
-                  <div className="flex justify-center mt-8 relative z-10 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => setVisibleCount(prev => Math.min(prev + 16, filteredTrophies.length))}
-                      className="bg-white hover:bg-slate-50 text-slate-900 border border-slate-200 px-6 py-2.5 text-xs font-black uppercase tracking-widest transition-all"
-                    >
-                      Cargar más trofeos (+16)
-                    </button>
-                  </div>
-                )}
-                
-                {/* Repisa de madera/cristal virtual de fondo */}
-                <div className="h-2 w-full bg-gradient-to-r from-transparent via-slate-200 to-transparent mt-6 rounded-full blur-[1px] relative z-0" />
-              </div>
-            </section>
-
-            {/* HABILIDADES DIVERSIFICADAS DINÁMICAS */}
-            <section className="bg-white border border-slate-200 shadow-none">
-              <div className="px-8 py-4 bg-white border-b border-slate-200 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <BarChart2 size={13} className="text-black" />
-                  <h3 className="text-[10px] font-black uppercase tracking-[0.2em]">Habilidades corporativas reales</h3>
-                </div>
-                <span className="text-[10px] text-black font-black uppercase tracking-widest">Métricas de competencia directiva</span>
-              </div>
-              <div className="p-8 space-y-5">
-                {skills.map((skill, idx) => (
-                  <div key={skill.name}>
-                    <div className="flex justify-between items-center mb-1.5">
-                      <div className="flex items-center gap-2">
-                        {skill.icon}
+                <ChevronDown size={16} className={`text-black transition-transform duration-200 ${skillsOpen ? 'rotate-180' : ''}`} />
+              </button>
+              {skillsOpen && (
+                <div className="p-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {skills.map(skill => (
+                    <div key={skill.name} className="p-3.5 rounded-xl bg-slate-50/70 border border-slate-200/80">
+                      <div className="flex justify-between items-center mb-1.5">
                         <div className="flex items-center gap-2">
-                          <span className="text-[10px] font-black text-slate-900 uppercase tracking-wide">{skill.name === 'Speaking' ? 'Habla' : skill.name === 'Listening' ? 'Escucha' : skill.name === 'Reading' ? 'Lectura' : skill.name === 'Writing' ? 'Escritura' : skill.name === 'Grammar' ? 'Gramática' : 'Vocabulario'}</span>
-                          <span className="text-[10px] text-black font-bold hidden md:block">({skill.desc})</span>
+                          {skill.icon}
+                          <span className="text-[14px] font-black uppercase text-black">
+                            {skill.name === 'Speaking' ? 'Habla' : skill.name === 'Listening' ? 'Escucha' : skill.name === 'Reading' ? 'Lectura' : skill.name === 'Writing' ? 'Escritura' : skill.name === 'Grammar' ? 'Gramática' : 'Vocabulario'}
+                          </span>
                         </div>
+                        <span className="text-[14px] font-black font-mono text-black">{skill.val}%</span>
                       </div>
-                      <span className="text-[10px] font-mono font-black text-slate-900">{skill.val}%</span>
+                      <div className="w-full h-2.5 bg-white rounded-full border border-slate-200 overflow-hidden">
+                        <div className={`h-full rounded-full bg-gradient-to-r ${skill.color}`} style={{ width: `${skill.val}%` }} />
+                      </div>
+                      <p className="text-[13px] text-black font-medium mt-1.5">{skill.desc}</p>
                     </div>
-                    <div className="w-full h-3 bg-white border border-slate-200/60 p-[1.5px]">
-                      <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: `${skill.val}%` }}
-                        transition={{ duration: 0.9, delay: idx * 0.1, ease: 'easeOut' }}
-                        className={`h-full bg-gradient-to-r ${skill.color}`}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
 
-            {/* FORMULARIOS DE INFORMACIÓN */}
-            <section className="bg-white border border-slate-200 shadow-none overflow-hidden">
-              {/* Pestañas */}
-              <div className="flex border-b border-slate-200">
-                <button
-                  onClick={() => setActiveTab('info')}
-                  className={`flex-1 px-8 py-4 text-xs font-black uppercase tracking-widest transition-colors flex items-center justify-center gap-2 ${activeTab === 'info' ? 'bg-white border-b-2 border-teal-600 text-teal-700' : 'bg-white text-black hover:text-black'}`}
-                >
-                  <User size={12} /> Información personal
-                </button>
-                <button
-                  onClick={() => setActiveTab('security')}
-                  className={`flex-1 px-8 py-4 text-xs font-black uppercase tracking-widest transition-colors flex items-center justify-center gap-2 ${activeTab === 'security' ? 'bg-white border-b-2 border-teal-600 text-teal-700' : 'bg-white text-black hover:text-black'}`}
-                >
-                  <Lock size={12} /> Seguridad y acceso
-                </button>
-              </div>
+        {/* ─── GRUPO 2: CUENTA Y CONFIGURACIÓN ─── */}
+        <div className="space-y-2">
+          <p className="px-1 text-[15px] font-black uppercase tracking-widest text-black">
+            Cuenta y Configuración
+          </p>
+          <section className="bg-white/95 border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
+              <button
+                type="button"
+                onClick={() => setAccountOpen(v => !v)}
+                className="w-full px-4 py-3.5 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <User size={16} className="text-[#b5952f] shrink-0" />
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-black uppercase tracking-wider text-black">
+                      Información Personal y Seguridad
+                    </h3>
+                    <p className="text-[15.5px] text-black font-semibold mt-0.5 leading-snug">
+                      Edita tu nombre, correo, país, contraseña y notificaciones.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {hasUnsavedChanges && (
+                    <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-black text-[#8f7119] uppercase">
+                      Sin guardar
+                    </span>
+                  )}
+                  <ChevronDown size={16} className={`text-black transition-transform duration-200 ${accountOpen ? 'rotate-180' : ''}`} />
+                </div>
+              </button>
+
+              {accountOpen && (
+                <div className="border-t border-slate-100">
+                  {/* Pestañas */}
+                  <div className="flex border-b border-slate-200">
+                    <button
+                      onClick={() => setActiveTab('info')}
+                      className={`flex-1 px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors flex items-center justify-center gap-2 ${activeTab === 'info' ? 'bg-amber-50/50 border-b-2 border-[#D4AF37] text-black' : 'bg-white text-black hover:bg-slate-50'}`}
+                    >
+                      <User size={13} /> Información personal
+                    </button>
+                    <button
+                      onClick={() => setActiveTab('security')}
+                      className={`flex-1 px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors flex items-center justify-center gap-2 ${activeTab === 'security' ? 'bg-amber-50/50 border-b-2 border-[#D4AF37] text-black' : 'bg-white text-black hover:bg-slate-50'}`}
+                    >
+                      <Lock size={13} /> Seguridad y acceso
+                    </button>
+                  </div>
 
               <AnimatePresence mode="wait">
                 {activeTab === 'info' && (
@@ -1195,64 +1302,128 @@ export default function ProfilePage() {
                   </motion.div>
                 )}
               </AnimatePresence>
+
+              <div className="px-4 py-3 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between gap-2">
+                {hasUnsavedChanges ? (
+                  <span className="text-[11px] font-black text-[#8f7119] bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full uppercase">
+                    Cambios sin guardar
+                  </span>
+                ) : (
+                  <span className="text-[11px] font-semibold text-black">
+                    Datos sincronizados
+                  </span>
+                )}
+                <button
+                  type="button"
+                  onClick={() => handleSave()}
+                  disabled={saving}
+                  className="bg-amber-400 hover:bg-amber-500 text-black border border-amber-500 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-2 disabled:opacity-50 transition-all shadow-xs"
+                >
+                  {saving ? (
+                    <span className="flex items-center gap-1.5"><span className="w-3 h-3 border-2 border-[#D4AF37]/30 border-t-[#D4AF37] rounded-full animate-spin" /> Guardando...</span>
+                  ) : (
+                    <><Save size={13} /> Guardar cambios</>
+                  )}
+                </button>
+              </div>
+                </div>
+              )}
             </section>
+        </div>
 
-          </div>
+        {/* ─── GRUPO 3: COMUNIDAD E HISTORIAL ─── */}
+        <div className="space-y-2">
+          <p className="px-1 text-[15px] font-black uppercase tracking-widest text-black">
+            Comunidad e Historial
+          </p>
+          <div className="bg-white/95 border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden divide-y divide-slate-100">
 
-          {/* ════════ COLUMN derecha (1/3) ════════ */}
-          <div className="space-y-8">
-
-            {/* RED DE REFERIDOS */}
-            <section className="bg-slate-50 text-slate-900 border border-slate-800 shadow-xl relative overflow-hidden">
-              <div className="absolute top-0 right-0 opacity-[0.07] p-3"><Swords size={72} /></div>
-              <div className="p-7">
-                <h3 className="text-[11px] font-black uppercase tracking-[0.25em] mb-1.5 flex items-center gap-2">
-                  <Award size={14} className="text-teal-400" /> Red de referidos
-                </h3>
-                <p className="text-[11px] text-black font-bold uppercase tracking-tight mb-6 leading-relaxed">
-                  Invita colegas directivos a OnixLingo y gana puntos de elocuencia por cada registro activo verificado.
-                </p>
-                <div className="bg-white/5 border border-white/10 p-4 mb-3">
-                  <span className="text-[10px] font-black text-[#D4AF37] uppercase tracking-widest block mb-2">Código personal</span>
-                  <div className="flex items-center justify-between gap-3">
-                    <code className="text-base font-mono font-black tracking-widest text-teal-400">{profile?.referral_code || '------'}</code>
-                    <button onClick={copyReferral} className="p-2 bg-white/10 hover:bg-white/20 transition-colors border border-white/5">
-                      {copied ? <Check size={14} className="text-teal-400" /> : <Copy size={14} />}
-                    </button>
+            {/* RED DE REFERIDOS (FOLDABLE) */}
+            <div>
+              <button
+                type="button"
+                onClick={() => setReferralOpen(v => !v)}
+                className="w-full px-4 py-3.5 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Award size={16} className="text-[#b5952f] shrink-0" />
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-black uppercase tracking-wider text-black">Red de referidos</h3>
+                    <p className="text-[15.5px] text-black font-semibold mt-0.5 leading-snug">
+                      Código: {profile?.referral_code || '------'} • {profile?.referral_count ?? 0} invitaciones
+                    </p>
                   </div>
                 </div>
-                <p className="text-[10px] text-black font-black uppercase text-center tracking-wider">0 Invitaciones confirmadas</p>
-              </div>
-            </section>
+                <ChevronDown size={16} className={`text-black shrink-0 transition-transform duration-200 ${referralOpen ? 'rotate-180' : ''}`} />
+              </button>
 
-            {/* TIMELINE DE ACTIVIDAD REAL */}
-            <section className="bg-white border border-slate-200 shadow-none">
-              <div className="px-6 py-4 bg-white border-b border-slate-200 flex items-center gap-2">
-                <Activity size={13} className="text-black" />
-                <h3 className="text-xs font-black uppercase tracking-[0.2em]">Actividad reciente</h3>
-              </div>
-              <div className="divide-y divide-slate-100 max-h-[400px] overflow-y-auto">
+              {referralOpen && (
+                <div className="p-4 border-t border-slate-100">
+                  <p className="text-[13px] text-black font-medium mb-3 leading-snug">
+                    Comparte tu código personal con colegas para que se registren en OnixLingo y suma puntos de elocuencia por cada cuenta activa.
+                  </p>
+                  <div className="bg-amber-50/60 border border-[#D4AF37]/40 rounded-xl p-3 mb-2">
+                    <span className="text-[11px] font-black text-[#78590b] uppercase tracking-wider block mb-1">Código personal</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <code className="text-base font-mono font-black tracking-widest text-black">{profile?.referral_code || '------'}</code>
+                      <div className="flex items-center gap-1.5">
+                        <button onClick={copyReferral} className="px-2.5 py-1.5 bg-white hover:bg-slate-50 rounded-lg transition-colors border border-slate-200 text-black text-[11px] font-black uppercase flex items-center gap-1">
+                          {copied ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />} Copiar
+                        </button>
+                        <button onClick={shareReferral} className="px-2.5 py-1.5 bg-amber-400 hover:bg-amber-500 border border-amber-500 rounded-lg transition-colors text-black text-[11px] font-black uppercase shadow-xs">
+                          Compartir
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="text-xs text-black font-bold uppercase text-center tracking-wider">{profile?.referral_count ?? 0} Invitaciones confirmadas</p>
+                </div>
+              )}
+            </div>
+
+            {/* TIMELINE DE ACTIVIDAD REAL (FOLDABLE) */}
+            <div>
+              <button
+                type="button"
+                onClick={() => setActivityOpen(v => !v)}
+                className="w-full px-4 py-3.5 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
+              >
+                <div className="flex items-center gap-2">
+                  <Activity size={15} className="text-blue-600" />
+                  <h3 className="text-sm font-black uppercase tracking-wider text-black">Actividad reciente</h3>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[11px] font-black text-blue-800">
+                    {completedLessons.length}
+                  </span>
+                  <ChevronDown size={16} className={`text-black transition-transform duration-200 ${activityOpen ? 'rotate-180' : ''}`} />
+                </div>
+              </button>
+              {activityOpen && (
+                <div className="divide-y divide-slate-100 max-h-[360px] overflow-y-auto border-t border-slate-100">
                 {completedLessons.length > 0 ? (
-                  completedLessons.slice(0, 5).map((item, i) => (
-                    <div key={i} className="flex items-start gap-3 px-5 py-4 hover:bg-white transition-colors">
-                      <div className="w-7 h-7 bg-white border border-slate-200 flex items-center justify-center shrink-0 mt-0.5">
+                  completedLessons.slice(0, 10).map((item, i) => (
+                    <div key={i} className="flex items-start gap-3 px-4 py-3 hover:bg-slate-50/60 transition-colors">
+                      <div className="w-7 h-7 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0 mt-0.5">
                         {item.lesson_type === 'pro' ? (
-                          <Briefcase size={12} className="text-[#D4AF37]" />
+                          <Briefcase size={12} className="text-[#78590b]" />
                         ) : item.lesson_type === 'vocab' ? (
-                          <Star size={12} className="text-[#D4AF37]" />
+                          <Star size={12} className="text-[#78590b]" />
+                        ) : item.lesson_type === 'chess' ? (
+                          <Swords size={12} className="text-blue-700" />
                         ) : (
-                          <BookOpen size={12} className="text-[#D4AF37]" />
+                          <BookOpen size={12} className="text-[#78590b]" />
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-xs font-black uppercase tracking-tight text-slate-900">
-                          {item.lesson_type === 'pro' ? 'Lección Pro' : item.lesson_type === 'vocab' ? 'Vocabulario' : 'Lección Estándar'}
+                        <p className="text-[14px] font-black uppercase tracking-tight text-black">
+                          {item.lesson_type === 'pro' ? 'Lección Exec' : item.lesson_type === 'vocab' ? 'Vocabulario' : item.lesson_type === 'chess' ? 'Ajedrez Táctico' : 'Lección Estándar'}
                         </p>
-                        <p className="text-[10px] text-black font-bold truncate mt-0.5">
+                        <p className="text-xs text-black font-bold truncate mt-0.5">
                           ID: {item.lesson_id.toUpperCase()} · Precisión: {item.score}%
                         </p>
                       </div>
-                      <span className="text-[10px] text-black font-black uppercase tracking-widest whitespace-nowrap">
+                      <span className="text-[11.5px] text-black font-black uppercase tracking-widest whitespace-nowrap">
                         {formatActivityTime(item.updated_at)}
                       </span>
                     </div>
@@ -1263,9 +1434,9 @@ export default function ProfilePage() {
                     <p className="text-[11px] font-black uppercase tracking-widest">Sin actividad registrada aún</p>
                   </div>
                 )}
-              </div>
-            </section>
-
+                </div>
+              )}
+            </div>
           </div>
         </div>
       </div>

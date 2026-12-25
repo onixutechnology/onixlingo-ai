@@ -3,6 +3,7 @@ import LandingNavbar from '@/components/LandingNavbar';
 import MiniVortexTransition from '@/components/MiniVortexTransition';
 import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
+import { BrandLogo } from '@/components/BrandLogo';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { User, Mail, Lock, Loader2, AlertCircle, ArrowRight, CheckCircle2, ShieldPlus, Eye, EyeOff, Crown, CreditCard } from 'lucide-react';
 import Cookies from 'js-cookie';
@@ -539,10 +540,8 @@ export default function RegisterPage() {
                   </svg>
                   Regresar
                 </button>
-                <Link href="/" className="flex items-center gap-2 mb-2">
-                  <div className="w-8 h-8 bg-[#D4AF37] flex items-center justify-center text-black font-bold shadow-none shadow-[#D4AF37]/20 border border-[#D4AF37]/30">
-                    <span>O</span>
-                  </div>
+                <Link href="/" className="flex items-center gap-2.5 mb-2">
+                  <BrandLogo className="w-11 h-11" />
                   <span className="font-extrabold text-slate-900 tracking-tight text-xl">OnixLingo</span>
                 </Link>
                 <h2 className="text-2xl font-extrabold text-slate-900 tracking-tight mt-4">

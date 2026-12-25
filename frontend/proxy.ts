@@ -17,7 +17,7 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  if ((pathname === '/login' || pathname === '/register') && token) {
+  if (pathname === '/login' && token) {
     return NextResponse.redirect(new URL('/dashboard', request.url));
   }
 
@@ -32,6 +32,5 @@ export const config = {
     '/admin/:path*',
     '/simulator/:path*',
     '/login',
-    '/register',
   ],
 };

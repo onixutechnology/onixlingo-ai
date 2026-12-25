@@ -437,25 +437,34 @@ export default function LessonRunnerEngine() {
     } catch(e){}
 
     if (lessonType === 'vocab') router.push('/dashboard/vocabulary'); 
-    else if (isPro || (params?.lessonId as string || '').includes('mock')) router.push('/dashboard');
+    else if (isPro || (params?.lessonId as string || '').includes('mock')) router.push('/dashboard/pro');
     else router.push('/dashboard');
   }, [router, isPro, lessonType, currentStageIndex, currentQuestionIndex, stats, answerHistory, params?.lessonId]);
 
   // AUTOGUARDADO EN TIEMPO REAL
   useEffect(() => {
-    if (lesson && !isSimulator && !showResults) {
-      const sessionState = {
-        currentStageIndex,
-        currentQuestionIndex,
-        stats,
-        answerHistory,
-        timestamp: Date.now()
-      };
-      try {
-        localStorage.setItem(`session_${params?.lessonId}`, JSON.stringify(sessionState));
-      } catch(e){}
+    if (!lesson || isSimulator) return;
+    if (showResults) {
+      try { localStorage.removeItem('onix_resume_lesson'); } catch {}
+      return;
     }
-  }, [lesson, isSimulator, showResults, currentStageIndex, currentQuestionIndex, stats, answerHistory, params?.lessonId]);
+    const sessionState = {
+      currentStageIndex,
+      currentQuestionIndex,
+      stats,
+      answerHistory,
+      timestamp: Date.now()
+    };
+    try {
+      localStorage.setItem(`session_${params?.lessonId}`, JSON.stringify(sessionState));
+      localStorage.setItem('onix_resume_lesson', JSON.stringify({
+        section: isPro ? 'Exec' : lessonType === 'vocab' ? 'Vocab' : 'Inicio',
+        title: lesson.title || String(params?.lessonId || 'Lección'),
+        href: `${window.location.pathname}${window.location.search}`,
+        timestamp: Date.now()
+      }));
+    } catch(e){}
+  }, [lesson, isSimulator, showResults, isPro, lessonType, currentStageIndex, currentQuestionIndex, stats, answerHistory, params?.lessonId]);
 
   // [FUNCIÓN 9] Registrar evento analítico
   const trackEvent = useCallback((eventType: string, data: any): void => {
@@ -1887,11 +1896,21 @@ export default function LessonRunnerEngine() {
       {/* HEADER */}
       {isPro ? (
         <header className="h-16 bg-white/90 backdrop-blur-md border-b border-slate-200 px-6 flex items-center justify-between sticky top-0 z-20">
-          <div className="flex items-center gap-4">
-            <button onClick={handleExit} className="p-2 hover:bg-white rounded-none transition-colors text-slate-600 hover:text-slate-900">
-              <X size={24} />
+          <div className="flex items-center gap-2.5">
+            <button
+              onClick={handleExit}
+              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all"
+            >
+              <X size={14} />
+              <span>Atrás</span>
             </button>
-            <div className="hidden md:flex flex-col">
+            <button
+              onClick={() => router.push('/dashboard')}
+              className="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all"
+            >
+              Inicio
+            </button>
+            <div className="hidden md:flex flex-col pl-1">
               <span className="text-[10px] uppercase tracking-widest text-[#D4AF37] font-black font-serif italic">Titanium Executive</span>
               <div className="flex items-center gap-2 text-[#D4AF37] text-xs font-black">
                 <Zap size={12} fill="currentColor" /> {stats.correctAnswers} ACIERTOS
@@ -1917,8 +1936,20 @@ export default function LessonRunnerEngine() {
         </header>
       ) : (
         <header className="h-12 bg-white border-b border-slate-200 px-6 flex items-center justify-between sticky top-0 z-20">
-          <div className="flex items-center gap-3">
-            <button onClick={handleExit} className="text-slate-500 hover:text-[#D4AF37] transition-colors"><X size={20} /></button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={handleExit}
+              className="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-[11px] font-black uppercase tracking-wider transition-colors"
+            >
+              <X size={13} />
+              <span>Atrás</span>
+            </button>
+            <button
+              onClick={() => router.push('/dashboard')}
+              className="px-2 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-[11px] font-black uppercase tracking-wider transition-colors"
+            >
+              Inicio
+            </button>
             {userTier === 'free' && (
               <div className="flex items-center">
                 {/* Cuerpo de la Batería */}

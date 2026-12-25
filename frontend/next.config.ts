@@ -10,6 +10,9 @@ const withSerwist = withSerwistInit({
 const nextConfig: NextConfig = {
   devIndicators: false,
   distDir: process.env.NEXT_DIST_DIR || '.next',
+  experimental: {
+    optimizePackageImports: ['lucide-react', 'framer-motion'],
+  },
   turbopack: {
     root: process.cwd(),
   },
@@ -33,7 +36,16 @@ const nextConfig: NextConfig = {
     ]
   },
   async headers() {
-    return [
+    const baseHeaders = [
+      {
+        source: '/sw.js',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-cache, no-store, must-revalidate',
+          },
+        ],
+      },
       {
         source: '/(.*)',
         headers: [
@@ -41,9 +53,13 @@ const nextConfig: NextConfig = {
             key: 'Cross-Origin-Opener-Policy',
             value: 'same-origin-allow-popups',
           },
+          ...(process.env.NODE_ENV === 'development'
+            ? [{ key: 'Cache-Control', value: 'no-store, must-revalidate' }]
+            : []),
         ],
       },
     ];
+    return baseHeaders;
   },
 };
 

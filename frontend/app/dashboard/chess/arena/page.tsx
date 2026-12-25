@@ -379,15 +379,19 @@ export default function ChessArenaPage() {
 
             {/* Navigation Header */}
             <nav className="w-full h-14 border-b-2 border-[#3c1e0a] px-6 flex items-center justify-between bg-[#25140b] shadow-none z-40 text-[#ecd3b5]">
-                <div className="flex items-center gap-4">
-                    <button onClick={() => router.push('/dashboard/chess')} className="p-2 hover:bg-[#361d0f] hover:text-slate-900 transition-colors text-[#ecd3b5] rounded-none">
-                        <ChevronLeft size={20} />
+                <div className="flex items-center gap-2.5">
+                    <button onClick={() => router.back()} className="flex items-center gap-1 px-2.5 py-1.5 bg-[#361d0f] hover:bg-[#502b16] text-[#ecd3b5] text-xs font-black uppercase tracking-wider border border-[#502b16] transition-colors">
+                        <ChevronLeft size={16} />
+                        <span>Atrás</span>
                     </button>
-                    <div className="flex items-center gap-2">
+                    <button onClick={() => router.push('/dashboard')} className="flex items-center gap-1 px-2.5 py-1.5 bg-amber-400 hover:bg-amber-500 text-black text-xs font-black uppercase tracking-wider border border-amber-500 transition-colors">
+                        <span>Inicio</span>
+                    </button>
+                    <div className="flex items-center gap-2 pl-1">
                         <div className="w-6 h-6 bg-[#3d200c] border border-[#502b16] flex items-center justify-center">
                             <Gamepad2 size={14} className="text-[#ecd3b5]" />
                         </div>
-                        <h1 className="font-black text-[13px] tracking-[0.2em] uppercase text-slate-900">Onix Chess <span className="text-amber-400 font-bold">Arena PvP</span></h1>
+                        <h1 className="font-black text-[13px] tracking-[0.2em] uppercase text-white">Onix Chess <span className="text-amber-400 font-bold">Arena PvP</span></h1>
                     </div>
                 </div>
 

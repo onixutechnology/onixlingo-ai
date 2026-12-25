@@ -1,5 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
+import { BrandLogo } from '@/components/BrandLogo';
 
 export default function LandingFooter() {
   return (
@@ -7,6 +8,7 @@ export default function LandingFooter() {
       <div className="w-full max-w-[1820px] mx-auto flex flex-col md:flex-row justify-between items-center gap-2">
         <div className="flex flex-col gap-0.5 text-center md:text-left">
           <div className="flex items-center justify-center md:justify-start gap-1.5">
+            <BrandLogo className="w-7 h-7" />
             <span className="font-bold text-black text-xs md:text-sm uppercase tracking-widest">OnixLingo</span>
           </div>
           <p className="text-[8px] md:text-[9px] text-black uppercase tracking-widest">Ecosistema Educativo Global</p>
