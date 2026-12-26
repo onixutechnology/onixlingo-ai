@@ -9,6 +9,10 @@ interface ChessHeaderStatsProps {
     tacticalElo: number;
     arenaElo: number;
     puzzlesSolved: number;
+    streakDays?: number;
+    xp?: number;
+    winRate?: number | null;
+    accuracy?: number | null;
   };
 }
 
@@ -49,9 +53,9 @@ export const ChessHeaderStats = ({ user, stats }: ChessHeaderStatsProps) => {
     },
     {
       label: 'Racha Activa',
-      value: stats.puzzlesSolved > 0 ? '5 Días' : '0 Días',
+      value: `${stats.streakDays ?? 0} ${(stats.streakDays ?? 0) === 1 ? 'Día' : 'Días'}`,
       desc: 'Días entrenando',
-      detail: 'Días consecutivos de práctica en ajedrez; se activa y mantiene al completar módulos o el reto diario.',
+      detail: 'Días consecutivos de práctica en ajedrez registrados en tu cuenta.',
       Icon: Flame,
       color: 'text-orange-600',
       bg: 'bg-orange-100',
@@ -67,27 +71,27 @@ export const ChessHeaderStats = ({ user, stats }: ChessHeaderStatsProps) => {
     },
     {
       label: 'Puntos XP',
-      value: stats.puzzlesSolved * 15 + 320,
-      desc: 'Experiencia total',
-      detail: 'Experiencia acumulada en ajedrez: base de 320 XP más 15 XP por cada módulo resuelto.',
+      value: stats.xp ?? stats.puzzlesSolved * 15,
+      desc: 'Experiencia en ajedrez',
+      detail: 'Experiencia real acumulada en ajedrez (15 XP por cada lección o puzzle completado).',
       Icon: Zap,
       color: 'text-sky-700',
       bg: 'bg-sky-100',
     },
     {
       label: 'Win Rate',
-      value: stats.puzzlesSolved > 0 ? '58%' : '100%',
+      value: stats.winRate !== null && stats.winRate !== undefined ? `${stats.winRate}%` : '—',
       desc: 'Efectividad PvP',
-      detail: 'Porcentaje de partidas ganadas o empatadas frente al total de encuentros en la Arena.',
+      detail: 'Porcentaje real de partidas ganadas o empatadas frente al total de encuentros en la Arena.',
       Icon: Shield,
       color: 'text-rose-700',
       bg: 'bg-rose-100',
     },
     {
       label: 'Precisión',
-      value: stats.puzzlesSolved > 0 ? '84%' : '100%',
-      desc: 'Acierto inicial',
-      detail: 'Porcentaje de problemas resueltos en el primer intento sin errores en los módulos tácticos.',
+      value: stats.accuracy !== null && stats.accuracy !== undefined && stats.puzzlesSolved > 0 ? `${stats.accuracy}%` : '—',
+      desc: 'Efectividad táctica',
+      detail: 'Porcentaje real de ejercicios completados respecto a tus intentos registrados en la base de datos.',
       Icon: Layers,
       color: 'text-purple-700',
       bg: 'bg-purple-100',

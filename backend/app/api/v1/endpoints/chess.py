@@ -66,68 +66,69 @@ def minimax(board, depth, alpha, beta, maximizing_player):
             if beta <= alpha: break
         return min_eval
 
+def _ordered_moves(board: chess.Board):
+    """Ordena capturas y jaques primero para acelerar la poda alfa-beta."""
+    moves = list(board.legal_moves)
+    moves.sort(key=lambda m: (board.is_capture(m), board.gives_check(m)), reverse=True)
+    return moves
+
+def _minimax_best(board: chess.Board, depth: int):
+    legal_moves = _ordered_moves(board)
+    if not legal_moves:
+        return None
+    best_move = None
+    best_value = float('inf') if board.turn == chess.BLACK else -float('inf')
+    for move in legal_moves:
+        board.push(move)
+        board_value = minimax(board, depth, -float('inf'), float('inf'), board.turn == chess.WHITE)
+        board.pop()
+        if board.turn == chess.BLACK:
+            if board_value < best_value:
+                best_value = board_value
+                best_move = move
+        else:
+            if board_value > best_value:
+                best_value = board_value
+                best_move = move
+    return best_move or legal_moves[0]
+
 def get_engine_move(board: chess.Board, difficulty: str):
     legal_moves = list(board.legal_moves)
-    if not legal_moves: return None
+    if not legal_moves:
+        return None
 
-    if difficulty == "principiante":
-        # 80% al azar, 20% capturas
-        if random.random() > 0.8:
+    diff = (difficulty or "manager").lower()
+
+    if diff == "principiante":
+        # 75% exploración libre, 25% capturas simples
+        if random.random() > 0.75:
             captures = [m for m in legal_moves if board.is_capture(m)]
-            if captures: return random.choice(captures)
+            if captures:
+                return random.choice(captures)
         return random.choice(legal_moves)
 
-    elif difficulty == "manager":
-        # Heurística de nivel medio (Capturas > Jaques > Al azar)
-        for move in legal_moves:
-            if board.is_capture(move): return move
-        for move in legal_moves:
-            board.push(move)
-            if board.is_check():
-                board.pop()
-                return move
-            board.pop()
+    if diff == "asociado":
+        # Prioriza capturas y jaques; resto aleatorio
+        captures = [m for m in legal_moves if board.is_capture(m)]
+        if captures and random.random() > 0.25:
+            return random.choice(captures)
+        checks = [m for m in legal_moves if board.gives_check(m)]
+        if checks:
+            return random.choice(checks)
         return random.choice(legal_moves)
 
-    elif difficulty == "ceo":
-        # Minimax con profundidad 3
-        best_move = None
-        best_value = float('inf') if board.turn == chess.BLACK else -float('inf')
-        
-        for move in legal_moves:
-            board.push(move)
-            board_value = minimax(board, 2, -float('inf'), float('inf'), board.turn == chess.WHITE)
-            board.pop()
-            
-            if board.turn == chess.BLACK:
-                if board_value < best_value:
-                    best_value = board_value
-                    best_move = move
-            else:
-                if board_value > best_value:
-                    best_value = board_value
-                    best_move = move
-        return best_move or random.choice(legal_moves)
-        
-    elif difficulty == "titanium":
-        # Minimax con profundidad 4 (ELO 5000 simulado, muy exigente en cálculo)
-        best_move = None
-        best_value = float('inf') if board.turn == chess.BLACK else -float('inf')
-        
-        for move in legal_moves:
-            board.push(move)
-            board_value = minimax(board, 3, -float('inf'), float('inf'), board.turn == chess.WHITE)
-            board.pop()
-            
-            if board.turn == chess.BLACK:
-                if board_value < best_value:
-                    best_value = board_value
-                    best_move = move
-            else:
-                if board_value > best_value:
-                    best_value = board_value
-                    best_move = move
-        return best_move or random.choice(legal_moves)
+    if diff == "analista":
+        # Minimax profundidad 1 (evaluación posicional rápida)
+        return _minimax_best(board, 1)
+
+    if diff == "manager":
+        # Minimax profundidad 2 con poda alfa-beta
+        return _minimax_best(board, 2)
+
+    if diff in ("ceo", "titanium"):
+        # Minimax profundidad 3 con ordenamiento táctico
+        depth = 3
+        return _minimax_best(board, depth)
 
     return random.choice(legal_moves)
 
@@ -165,7 +166,15 @@ async def engine_move(
             
             # 🔥 SI EL USUARIO GANÓ (Result 1-0), OTORGAR PUNTOS SEGÚN DIFICULTAD
             if game_over and result == "1-0":
-                points = 10 if request.difficulty == "principiante" else 30 if request.difficulty == "manager" else 100 if request.difficulty == "ceo" else 500
+                reward_map = {
+                    "principiante": 10,
+                    "asociado": 20,
+                    "analista": 40,
+                    "manager": 75,
+                    "ceo": 120,
+                    "titanium": 250,
+                }
+                points = reward_map.get((request.difficulty or "").lower(), 25)
                 grant_eloquence_points(db, current_user.id, points)
 
             return ChessMoveResponse(fen=board.fen(), move_uci=move.uci(), game_over=game_over, result=result)
@@ -197,12 +206,37 @@ def get_chess_progress(
     current_user = Depends(get_current_active_user)
 ):
     try:
-        progress_records = db.query(ChessProgress).filter(
-            ChessProgress.user_id == current_user.id,
-            ChessProgress.status == "completed"
+        from sqlalchemy import or_
+        all_progress = db.query(ChessProgress).filter(
+            ChessProgress.user_id == current_user.id
         ).all()
-        completed_lessons = [p.lesson_id for p in progress_records]
-        return {"completed_lessons": completed_lessons}
+        completed_lessons = [p.lesson_id for p in all_progress if p.status == "completed"]
+        total_attempts = len(all_progress)
+        accuracy = round((len(completed_lessons) / total_attempts) * 100) if total_attempts > 0 else 0
+
+        matches = db.query(ChessMatch).filter(
+            or_(ChessMatch.white_player_id == current_user.id, ChessMatch.black_player_id == current_user.id),
+            ChessMatch.status == "completed"
+        ).all()
+        total_matches = len(matches)
+        if total_matches > 0:
+            wins = sum(
+                1 for m in matches
+                if (m.winner == "white" and m.white_player_id == current_user.id)
+                or (m.winner == "black" and m.black_player_id == current_user.id)
+                or (m.winner == "draw")
+            )
+            win_rate = round((wins / total_matches) * 100)
+        else:
+            win_rate = None
+
+        return {
+            "completed_lessons": completed_lessons,
+            "streak_days": int(getattr(current_user, "streak_days", 0) or 0),
+            "xp": len(completed_lessons) * 15,
+            "win_rate": win_rate,
+            "accuracy": accuracy,
+        }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
 

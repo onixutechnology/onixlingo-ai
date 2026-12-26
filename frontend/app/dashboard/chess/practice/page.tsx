@@ -64,7 +64,7 @@ function PracticeArena() {
   const [lessonData, setLessonData] = useState<LessonData | null>(null);
   const [fen, setFen] = useState('start');
   const [status, setStatus] = useState<ArenaStatus>('playing');
-  const [feedback, setFeedback] = useState('Analiza el tablero y realiza tu movimiento.');
+  const [feedback, setFeedback] = useState('Sigue el objetivo de arriba y mueve la pieza en el tablero.');
   const [mistakes, setMistakes] = useState(0);
   const [showGuide, setShowGuide] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -158,7 +158,7 @@ function PracticeArena() {
       setShowGuide(false);
       setLastMoveSquares({});
       setIsBotThinking(false);
-      setFeedback('Analiza el tablero y realiza tu movimiento.');
+      setFeedback('Sigue el objetivo de arriba y mueve la pieza en el tablero.');
     } catch (error) {
       console.error('Error cargando FEN:', error);
       const fallback = new Chess();
@@ -226,7 +226,9 @@ function PracticeArena() {
           }
         } else if (baseLesson) {
           data.title = baseLesson.title;
-          data.instruction = baseLesson.desc;
+          if (!data.instruction || data.instruction === 'Encuentra el mejor movimiento.') {
+            data.instruction = baseLesson.desc;
+          }
         } else if (lessonId === 'daily-puzzle') {
           data.title = "Reto Diario: Entrenamiento de Élite";
           data.instruction = "Resuelve el rompecabezas táctico del día para mantener tu racha.";

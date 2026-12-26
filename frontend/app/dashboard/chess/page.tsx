@@ -138,27 +138,31 @@ export default function ChessLobbyPage() {
           chess_tactical_elo: userRes.data.chess_tactical_elo,
         });
         completedLessons = chessRes.data.completed_lessons || [];
-      } catch (e) {
-        console.error("⚠️ Error de conexión:", e);
-      } finally {
+        const streakDays = chessRes.data.streak_days ?? 0;
+        const chessXp = chessRes.data.xp ?? completedLessons.length * 15;
+        const winRate = chessRes.data.win_rate ?? null;
+        const accuracy = chessRes.data.accuracy ?? null;
+
         const dynamicModules = MODULES_UI_CONFIG.map((mod, index) => {
-          const lessons = mod.lessons.map((lesson) => {
-            return {
-              id: lesson.id,
-              title: lesson.title,
-              completed: completedLessons.includes(lesson.id)
-            };
-          });
+          const lessons = mod.lessons.map((lesson) => ({
+            id: lesson.id,
+            title: lesson.title,
+            completed: completedLessons.includes(lesson.id)
+          }));
           const isModuleLocked = userTier === 'free' && index > 0;
           return { ...mod, locked: isModuleLocked, lessons };
         });
 
         setModules(dynamicModules);
-        const nextStats = { 
-          tacticalElo: latestTacticalElo, 
+        const nextStats = {
+          tacticalElo: latestTacticalElo,
           shadowElo: latestArenaElo,
           arenaElo: latestArenaElo,
-          puzzlesSolved: completedLessons.length 
+          puzzlesSolved: completedLessons.length,
+          streakDays,
+          xp: chessXp,
+          winRate,
+          accuracy,
         };
         setStats(nextStats as any);
         try {
@@ -169,6 +173,18 @@ export default function ChessLobbyPage() {
             stats: nextStats,
           }));
         } catch {}
+      } catch (e) {
+        console.error("⚠️ Error de conexión:", e);
+        const dynamicModules = MODULES_UI_CONFIG.map((mod, index) => {
+          const lessons = mod.lessons.map((lesson) => ({
+            id: lesson.id,
+            title: lesson.title,
+            completed: completedLessons.includes(lesson.id)
+          }));
+          return { ...mod, locked: userTier === 'free' && index > 0, lessons };
+        });
+        setModules(dynamicModules);
+      } finally {
         setIsLoading(false);
       }
     };
