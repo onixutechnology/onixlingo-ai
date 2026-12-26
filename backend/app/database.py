@@ -13,9 +13,14 @@ logger = logging.getLogger("OnixLingo.Database")
 # 2. DETECCIÓN INTELIGENTE DE BASE DE DATOS
 DATABASE_URL = os.getenv("DATABASE_URL")
 
-# Corrección obligatoria para SQLAlchemy 1.4+ (Render/Coolify inyecta postgres://)
+# Corrección obligatoria para SQLAlchemy 1.4+ (Render/Coolify inyecta postgres:// o postgresql+psycopg://)
 if DATABASE_URL and DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = DATABASE_URL.replace("postgres://", "postgresql://", 1)
+if DATABASE_URL and DATABASE_URL.startswith("postgresql+psycopg://"):
+    try:
+        import psycopg  # noqa: F401
+    except ImportError:
+        DATABASE_URL = DATABASE_URL.replace("postgresql+psycopg://", "postgresql+psycopg2://", 1)
 
 # 3. CREAR EL MOTOR (ENGINE) DEPENDIENDO DEL ENTORNO
 if not DATABASE_URL:
