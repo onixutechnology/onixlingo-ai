@@ -103,9 +103,13 @@ export default function PwaAppShell() {
 
     syncAuth();
     window.addEventListener('focus', syncAuth);
+    window.addEventListener('onix_logout', syncAuth);
+    window.addEventListener('storage', syncAuth);
     document.addEventListener('visibilitychange', syncAuth);
     return () => {
       window.removeEventListener('focus', syncAuth);
+      window.removeEventListener('onix_logout', syncAuth);
+      window.removeEventListener('storage', syncAuth);
       document.removeEventListener('visibilitychange', syncAuth);
     };
   }, [pathname]);

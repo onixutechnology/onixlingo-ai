@@ -37,8 +37,7 @@ class AssignLicensePayload(BaseModel):
 
 def _require_b2b_access(user: models.User):
     role = (user.role or "student").lower()
-    tier = (user.tier or "free").lower()
-    if role not in ("admin", "manager", "corporate", "employee") and tier not in ("executive", "titanium"):
+    if role not in ("admin", "manager", "corporate"):
         raise HTTPException(status_code=403, detail="Se requiere acceso corporativo o administrativo.")
 
 
@@ -117,6 +116,8 @@ def get_company_employees(
     current_user: models.User = Depends(get_current_active_user),
 ):
     _require_b2b_access(current_user)
+    if (current_user.role or "student").lower() not in ("admin", "manager"):
+        raise HTTPException(status_code=403, detail="Solo administradores o gerentes corporativos pueden consultar empleados.")
     query = db.query(models.User)
     if search:
         like_term = f"%{search.strip()}%"
@@ -202,6 +203,8 @@ def export_employees_csv(
     current_user: models.User = Depends(get_current_active_user),
 ):
     _require_b2b_access(current_user)
+    if (current_user.role or "student").lower() not in ("admin", "manager"):
+        raise HTTPException(status_code=403, detail="Solo administradores o gerentes corporativos pueden exportar reportes.")
     users = db.query(models.User).order_by(models.User.id.asc()).limit(500).all()
     buf = io.StringIO()
     writer = csv.writer(buf)

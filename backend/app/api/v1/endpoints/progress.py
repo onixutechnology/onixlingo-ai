@@ -31,12 +31,13 @@ def complete_lesson(
     y ejecuta la lógica para DESBLOQUEAR la siguiente lección.
     """
     try:
+        safe_score = max(0, min(int(data.score or 0), 100))
         # Delegamos la lógica compleja al servicio
         progress = progress_service.update_lesson_progress(
             db=db,
             user_id=current_user.id,
             lesson_id=data.lesson_id,
-            score=data.score,
+            score=safe_score,
             steps_completed=data.current_step,
             total_steps=data.total_steps, 
             lesson_type=data.lesson_type,

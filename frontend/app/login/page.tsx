@@ -9,8 +9,9 @@ import Cookies from 'js-cookie';
 import { User, Lock, Loader2, AlertCircle, ArrowRight, Eye, EyeOff, Check, Shield } from 'lucide-react';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 
-import apiClient, { API_ORIGIN } from '@/lib/apiClient';
+import apiClient, { API_ORIGIN, extractApiError } from '@/lib/apiClient';
 import { useAuthStore } from '@/store/useAuthStore';
+import { useUIStore } from '@/store/uiStore';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -104,13 +105,20 @@ export default function LoginPage() {
     Cookies.set('username', resolvedUsername, { expires: 30, path: '/' });
 
     if (data.access_token) {
+      const normalizedTier =
+        data.tier === 'executive' || data.tier === 'titanium'
+          ? 'executive'
+          : data.tier === 'pro' || data.is_pro
+            ? 'pro'
+            : 'free';
+      useUIStore.getState().setUserTier(normalizedTier);
       useAuthStore.getState().login(
         {
           id: String(data.user_id || data.id || ''),
           username: resolvedUsername,
           role: data.role,
-          tier: data.tier,
-          is_pro: Boolean(data.is_pro || (data.tier && data.tier !== 'free')),
+          tier: data.tier || normalizedTier,
+          is_pro: Boolean(data.is_pro || normalizedTier !== 'free'),
           chess_elo: 1200,
         },
         data.access_token
@@ -134,7 +142,7 @@ export default function LoginPage() {
       await completeSession(data, data.username || '');
     } catch (error: any) {
       setStatus('error');
-      setErrorMessage(error.response?.data?.detail || 'Fallo de autenticación con Google.');
+      setErrorMessage(extractApiError(error, 'Fallo de autenticación con Google.'));
     }
   };
 
@@ -149,8 +157,7 @@ export default function LoginPage() {
       await completeSession(data, username);
     } catch (error: any) {
       setStatus('error');
-      const detail = error.response?.data?.detail;
-      setErrorMessage(detail || 'Fallo de autenticación.');
+      setErrorMessage(extractApiError(error, 'Error desconocido al intentar iniciar sesión.'));
     }
   };
 
@@ -254,9 +261,9 @@ export default function LoginPage() {
               </div>
 
               {status === 'error' && (
-                <div className="flex items-center gap-2 text-red-655 bg-[#D4AF37]/10 p-3 border border-red-100 text-[10px] font-black uppercase tracking-tight">
-                  <AlertCircle size={14} className="shrink-0" />
-                  <p>{errorMessage}</p>
+                <div role="alert" className="flex items-center gap-2.5 text-red-700 bg-red-50 p-3 rounded-xl border border-red-300 text-xs font-bold leading-snug shadow-xs">
+                  <AlertCircle size={16} className="shrink-0 text-red-600" />
+                  <p>{errorMessage || 'Usuario o contraseña incorrectos.'}</p>
                 </div>
               )}
 

@@ -143,7 +143,7 @@ export default function GiftModal({ user, mounted, onClose, onSuccess }: GiftMod
               </p>
             </div>
           </div>
-          <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-700 hover:bg-white/60 rounded transition-colors">
+          <button onClick={onClose} className="p-1.5 text-black hover:text-slate-700 hover:bg-white/60 rounded transition-colors">
             <X size={18} />
           </button>
         </div>
@@ -157,7 +157,7 @@ export default function GiftModal({ user, mounted, onClose, onSuccess }: GiftMod
               <Check size={30} style={{ color: activeTier.color }} />
             </div>
             <p className="font-black text-xl uppercase tracking-wider" style={{ color: activeTier.textColor }}>¡Regalo Enviado!</p>
-            <p className="text-slate-500 text-sm text-center">
+            <p className="text-black text-sm text-center">
               {notifyEmail ? `Correo enviado a ${user.email}` : 'Acceso activado exitosamente'}
             </p>
           </div>
@@ -166,7 +166,7 @@ export default function GiftModal({ user, mounted, onClose, onSuccess }: GiftMod
 
             {/* ── 1. Tier ── */}
             <div>
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">
+              <label className="text-[10px] font-black text-black uppercase tracking-widest block mb-2">
                 1. Nivel de Acceso
               </label>
               <div className="grid grid-cols-3 gap-2">
@@ -198,7 +198,7 @@ export default function GiftModal({ user, mounted, onClose, onSuccess }: GiftMod
 
             {/* ── 2. Duración ── */}
             <div>
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">
+              <label className="text-[10px] font-black text-black uppercase tracking-widest block mb-2">
                 2. Duración del Regalo
               </label>
               <div className="flex flex-wrap gap-2">
@@ -224,16 +224,16 @@ export default function GiftModal({ user, mounted, onClose, onSuccess }: GiftMod
                 style={{ background: activeTier.lightBg, border: `1px solid ${activeTier.lightBorder}` }}
               >
                 <Calendar size={12} style={{ color: activeTier.color }} />
-                <span className="text-slate-500">Acceso hasta:</span>
+                <span className="text-black">Acceso hasta:</span>
                 <span className="font-black text-slate-800">{expiryPreview()}</span>
               </div>
             </div>
 
             {/* ── 3. Mensaje ── */}
             <div>
-              <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest block mb-2">
+              <label className="text-[10px] font-black text-black uppercase tracking-widest block mb-2">
                 3. Mensaje Personalizado{' '}
-                <span className="text-slate-300 normal-case font-normal">(opcional)</span>
+                <span className="text-black normal-case font-normal">(opcional)</span>
               </label>
               <textarea
                 value={message}
@@ -244,10 +244,10 @@ export default function GiftModal({ user, mounted, onClose, onSuccess }: GiftMod
                 className="w-full text-sm resize-none outline-none text-slate-700 placeholder:text-slate-300 p-3 border border-[#1d4ed8] focus:border-[#1d4ed8] focus:ring-2 focus:ring-blue-100 transition-all bg-slate-50"
               />
               <div className="flex justify-between mt-1">
-                <span className="text-[10px] text-slate-400 flex items-center gap-1">
+                <span className="text-[10px] text-black flex items-center gap-1">
                   <MessageSquare size={9} /> Se incluirá en el correo de notificación
                 </span>
-                <span className="text-[10px] text-slate-400">{message.length}/280</span>
+                <span className="text-[10px] text-black">{message.length}/280</span>
               </div>
             </div>
 
@@ -257,7 +257,7 @@ export default function GiftModal({ user, mounted, onClose, onSuccess }: GiftMod
                 <Mail size={14} style={{ color: notifyEmail ? activeTier.color : '#94a3b8' }} />
                 <div>
                   <p className="text-xs font-black text-slate-700 uppercase tracking-wider">Notificar por correo</p>
-                  <p className="text-[10px] text-slate-400">{user.email}</p>
+                  <p className="text-[10px] text-black">{user.email}</p>
                 </div>
               </div>
               <button

@@ -3,6 +3,8 @@ from google.generativeai.types import HarmCategory, HarmBlockThreshold
 from app.core.settings import settings
 import json
 import logging
+import re
+from difflib import SequenceMatcher
 from typing import Dict, Any, Optional
 
 # Configuración de Logging
@@ -10,11 +12,12 @@ logger = logging.getLogger("OnixLingo.GeminiService")
 
 class GeminiService:
     def __init__(self):
-        # 1. Configuración Global
-        if not settings.GEMINI_API_KEY:
-            logger.critical("❌ FALTA GEMINI_API_KEY. La IA no funcionará.")
-        
-        genai.configure(api_key=settings.GEMINI_API_KEY)
+        # 1. Configuración Global (Autónoma: funciona con o sin GEMINI_API_KEY)
+        self.has_gemini = bool(settings.GEMINI_API_KEY and settings.GEMINI_API_KEY.strip())
+        if not self.has_gemini:
+            logger.info("ℹ️ GEMINI_API_KEY no configurada: operando en modo autónomo local.")
+        else:
+            genai.configure(api_key=settings.GEMINI_API_KEY)
         
         # 2. Configuración de Seguridad (Permisiva para contexto educativo)
         # Evita que bloquee discusiones inocuas sobre cultura o errores gramaticales.
@@ -36,12 +39,124 @@ class GeminiService:
         }
         
         # Modelo base (Usamos Flash por velocidad y bajo costo)
-        self.model_name = 'gemini-2.5-flash' 
+        self.model_name = 'gemini-2.5-flash'
+
+    def _local_chat_reply(self, message: str, context: str = "", mode: str = "practice") -> Dict[str, Any]:
+        """Motor autónomo local para tutoría conversacional sin depender de APIs externas."""
+        msg = (message or "").strip()
+        words = re.findall(r"[A-Za-zÀ-ÿ\u4e00-\u9fff']+", msg)
+        word_count = len(words)
+        lower = msg.lower()
+
+        correction = None
+        if msg and msg[0].islower() and any("a" <= c.lower() <= "z" for c in msg[:1]):
+            correction = "Recuerda iniciar tu oración con letra mayúscula."
+        elif word_count >= 4 and msg[-1] not in ".!?。！？":
+            correction = "Agrega puntuación final (. ? !) para cerrar tu idea con claridad."
+
+        score = min(96, max(58, 62 + word_count * 3 - (6 if correction else 0)))
+
+        if any(g in lower for g in ("hello", "hi ", "bonjour", "salut", "你好")):
+            reply = "Great opening. Now state your key objective or question in one clear sentence."
+            gesture = "happy"
+        elif "?" in msg or any(q in lower for q in ("what", "how", "why", "when", "where", "pourquoi", "comment", "什么", "怎么")):
+            reply = "That is a sharp question. Break it down into measurable impact, timeline, and next steps."
+            gesture = "explaining"
+        elif word_count < 4:
+            reply = "Good start. Try expanding your response into a complete sentence with context."
+            gesture = "thinking"
+        else:
+            reply = "Clear point. Keep structuring your ideas with strong action verbs and concrete outcomes."
+            gesture = "talking"
+
+        return {
+            "text": reply,
+            "correction": correction,
+            "gesture": gesture,
+            "analysis": {
+                "correction": correction,
+                "score": score,
+                "grammar_check": correction or "Estructura gramatical correcta.",
+                "vocabulary_upgrade": "Usa conectores ejecutivos como 'therefore', 'consequently' o 'in alignment with'.",
+                "tone_check": "Tono claro y profesional (evaluación autónoma local).",
+            },
+        }
+
+    def _local_analyze_speech(self, target: str, transcript: str) -> Dict[str, Any]:
+        """Comparación fonética/léxica local sin API externa."""
+        t_words = re.findall(r"[A-Za-zÀ-ÿ\u4e00-\u9fff']+", (target or "").lower())
+        u_words = re.findall(r"[A-Za-zÀ-ÿ\u4e00-\u9fff']+", (transcript or "").lower())
+        if not t_words:
+            return {"score": 100 if u_words else 0, "feedback": "Evaluación completada.", "missed_words": []}
+        ratio = SequenceMatcher(None, t_words, u_words).ratio()
+        u_set = set(u_words)
+        missed = [w for w in t_words if w not in u_set][:8]
+        score = int(round(ratio * 100))
+        feedback = (
+            "Excelente pronunciación y precisión."
+            if score >= 85
+            else f"Buen ritmo. Refuerza la articulación de: {', '.join(missed[:4])}."
+            if missed
+            else "Intenta hablar con mayor claridad y pausa entre palabras."
+        )
+        return {"score": score, "feedback": feedback, "missed_words": missed}
+
+    def _local_evaluate_writing(self, student_text: str, task_prompt: str = "") -> Dict[str, Any]:
+        """Evaluación determinista local de Writing sin depender de Gemini."""
+        txt = (student_text or "").strip()
+        words = re.findall(r"[A-Za-zÀ-ÿ\u4e00-\u9fff']+", txt)
+        unique_words = set(w.lower() for w in words)
+        mistakes = []
+
+        if len(words) < 8:
+            mistakes.append("El texto es demasiado breve; desarrolla al menos una idea completa.")
+        if txt and txt[0].islower() and "a" <= txt[0].lower() <= "z":
+            mistakes.append("La primera letra debe ir en mayúscula.")
+        if txt and txt[-1] not in ".!?。！？":
+            mistakes.append("Falta signo de puntuación final.")
+
+        vocab_ratio = (len(unique_words) / len(words)) if words else 0
+        vocab_score = min(95, max(40, int(45 + vocab_ratio * 45 + min(15, len(words) * 0.4))))
+        grammar_score = min(95, max(45, 90 - len(mistakes) * 12))
+        coherence_score = min(95, max(40, 55 + min(35, len(words) * 1.1)))
+
+        clean_sentence = txt[:1].upper() + txt[1:] if txt else ""
+        if clean_sentence and clean_sentence[-1] not in ".!?":
+            clean_sentence += "."
+
+        return {
+            "grammar_score": grammar_score,
+            "vocab_score": vocab_score,
+            "coherence_score": coherence_score,
+            "mistakes": mistakes[:3],
+            "rewrite_suggestion": clean_sentence or "Please write a complete sentence to evaluate.",
+        }
+
+    def _local_cfo_report(self, stats: dict) -> str:
+        """Reporte ejecutivo autónomo basado en métricas reales de la BD."""
+        cur = float(stats.get("current_mrr", 0) or 0)
+        proj = float(stats.get("projected_mrr", 0) or 0)
+        growth = float(stats.get("expected_growth_percentage", 0) or 0)
+        churn = int(stats.get("churn_risk_count", 0) or 0)
+        cands = int(stats.get("upgrade_candidates_count", 0) or 0)
+
+        p1 = (
+            f"El MRR actual se sitúa en ${cur:,.2f} USD con una proyección de ${proj:,.2f} USD "
+            f"({growth:+.1f}% estimado). Existen {churn} cuentas premium en riesgo de churn y "
+            f"{cands} usuarios Free con alta probabilidad de conversión."
+        )
+        p2 = (
+            f"Acciones recomendadas esta semana: activar campaña de retención sobre las {churn} cuentas en riesgo "
+            f"y enviar oferta dirigida de upgrade PRO a los {cands} candidatos detectados para proteger el LTV."
+        )
+        return f"{p1}\n\n{p2}"
 
     async def get_chat_response(self, message: str, context_instruction: str) -> Dict[str, Any]:
         """
         Genera una respuesta de chat actuando bajo un rol específico.
         """
+        if not self.has_gemini:
+            return self._local_chat_reply(message, context_instruction)
         try:
             # 1. Instanciación Dinámica del Modelo
             # Creamos el modelo "on the fly" para inyectarle la personalidad (System Instruction)
@@ -78,28 +193,20 @@ class GeminiService:
             # Gracias al modo JSON, response.text SIEMPRE es un JSON válido.
             return json.loads(response.text)
 
-        except json.JSONDecodeError:
-            logger.error("❌ Gemini devolvió un JSON malformado (raro en modo JSON).")
-            return {
-                "text": "I encountered a system error processing your response.",
-                "gesture": "confused",
-                "analysis": None
-            }
         except Exception as e:
-            logger.error(f"❌ Error en Gemini API: {e}")
-            return {
-                "text": "Connection to AI server interrupted.",
-                "gesture": "sad",
-                "analysis": None
-            }
+            logger.warning(f"Gemini get_chat_response fallback local: {e}")
+            return self._local_chat_reply(message, context_instruction)
 
     async def get_response(self, message: str, context: str, mode: str = "practice", ai_config: dict = None) -> Dict[str, Any]:
         """
         Genera la respuesta del tutor evaluando gramática, vocabulario y tono.
-        Adaptador inteligente y profesional para el endpoint /chat.
+        Adaptador inteligente y autónomo para el endpoint /chat.
         """
+        if not self.has_gemini:
+            return self._local_chat_reply(message, context, mode)
         try:
-            model_version = ai_config.get("model_version", self.model_name) if ai_config else self.model_name
+            raw_model = (ai_config.get("model_version") or self.model_name) if ai_config else self.model_name
+            model_version = raw_model if str(raw_model).startswith("gemini-") else self.model_name
             temperature = float(ai_config.get("temperature", 0.7)) if ai_config else 0.7
             sys_prompt = ai_config.get("system_prompt", context) if ai_config else context
 
@@ -167,17 +274,8 @@ class GeminiService:
             return result
             
         except Exception as e:
-            logger.error(f"Error in Gemini get_response: {e}")
-            return {
-                "text": "CEO, the strategic direction is clear, but I want to see the specific ROI timeline projections before casting my vote.",
-                "gesture": "thinking",
-                "analysis": {
-                    "correction": None,
-                    "score": 82,
-                    "vocabulary_upgrade": "Use 'hedging risk' instead of 'mitigating errors'.",
-                    "tone_check": "Professional and strategic under pressure."
-                }
-            }
+            logger.warning(f"Gemini get_response fallback local: {e}")
+            return self._local_chat_reply(message, context, mode)
 
     # --- GENERADORES AUXILIARES (Legacy support) ---
     
@@ -185,6 +283,8 @@ class GeminiService:
         """
         Evalúa pronunciación comparando texto esperado vs transcripción.
         """
+        if not self.has_gemini:
+            return self._local_analyze_speech(target, transcript)
         try:
             model = genai.GenerativeModel(
                 model_name=self.model_name,
@@ -206,13 +306,15 @@ class GeminiService:
             response = await model.generate_content_async(prompt)
             return json.loads(response.text)
         except Exception as e:
-            logger.error(f"Speech Analysis Error: {e}")
-            return {"score": 0, "feedback": "Error analyzing speech."}
+            logger.warning(f"Speech Analysis fallback local: {e}")
+            return self._local_analyze_speech(target, transcript)
 
     async def translate_text(self, text: str, target_lang: str = "español") -> str:
         """
         Traduce y adapta un texto técnico/corporativo en inglés a un discurso hablado profesional en el idioma objetivo.
         """
+        if not self.has_gemini:
+            return text
         try:
             model = genai.GenerativeModel('gemini-2.5-flash')
             prompt = f"""
@@ -241,6 +343,12 @@ class GeminiService:
         """
         Genera la instrucción y explicación pedagógica para un puzzle de ajedrez usando IA.
         """
+        if not self.has_gemini:
+            return {
+                "title": f"Táctica: {theme[:28]}",
+                "instruction": "Analiza la posición y encuentra la jugada táctica ganadora.",
+                "explanation": "¡Excelente jugada! Has ejecutado la secuencia táctica óptima en la posición."
+            }
         try:
             model = genai.GenerativeModel(
                 model_name=self.model_name,
@@ -279,8 +387,9 @@ class GeminiService:
     async def evaluate_writing(self, student_text: str, task_prompt: str) -> Dict[str, Any]:
         """
         Evalúa de forma estricta y profesional un texto escrito (ensayo, correo corporativo).
-        Diseñado para consumir mínimos tokens exigiendo respuestas muy breves.
         """
+        if not self.has_gemini:
+            return self._local_evaluate_writing(student_text, task_prompt)
         try:
             model = genai.GenerativeModel(
                 model_name=self.model_name,
@@ -317,17 +426,15 @@ class GeminiService:
                 "rewrite_suggestion": result.get("rewrite_suggestion", "N/A")
             }
         except Exception as e:
-            logger.error(f"Error in evaluate_writing: {e}")
-            return {
-                "grammar_score": 0, "vocab_score": 0, "coherence_score": 0,
-                "mistakes": ["Error processing evaluation."],
-                "rewrite_suggestion": "Please try submitting your text again."
-            }
+            logger.warning(f"evaluate_writing fallback local: {e}")
+            return self._local_evaluate_writing(student_text, task_prompt)
 
     async def generate_cfo_report(self, stats: dict) -> str:
         """
-        Genera un reporte ejecutivo como un CFO de Silicon Valley basado en las analíticas de OnixLingo.
+        Genera un reporte ejecutivo como un CFO basado en las analíticas de OnixLingo.
         """
+        if not self.has_gemini:
+            return self._local_cfo_report(stats)
         try:
             model = genai.GenerativeModel(
                 model_name=self.model_name,
@@ -357,5 +464,5 @@ class GeminiService:
             return response.text.strip()
             
         except Exception as e:
-            logger.error(f"Error in generate_cfo_report: {e}")
-            return "Error de conexión con el modelo predictivo. Por favor, recalcule más tarde."
+            logger.warning(f"generate_cfo_report fallback local: {e}")
+            return self._local_cfo_report(stats)

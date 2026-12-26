@@ -5,7 +5,7 @@ import { Crown, Zap, Flame, ShieldCheck } from 'lucide-react';
 import { useUIStore } from '@/store/uiStore';
 import { useAuthStore } from '@/store/useAuthStore';
 
-export type StatsSectionTab = 'level' | 'xp' | 'streak' | 'energy';
+export type StatsSectionTab = 'level' | 'xp' | 'streak' | 'energy' | 'plan';
 
 export const calculateLevel = (xp: number): number => {
   if (xp < 100) return 1;
@@ -23,7 +23,9 @@ interface HeaderStatsProps {
 export const HeaderStats = ({ xp, streak, onOpenStats }: HeaderStatsProps) => {
   const { energy, userTier, checkAndResetDailyLimits } = useUIStore();
   const { user } = useAuthStore();
-  const effectiveTier = (user?.tier && user.tier !== 'free') ? user.tier : (user?.is_pro ? 'pro' : userTier);
+  const effectiveTier = user?.tier
+    ? (user.tier === 'free' && user.is_pro ? 'pro' : user.tier)
+    : userTier;
 
   useEffect(() => {
     checkAndResetDailyLimits();

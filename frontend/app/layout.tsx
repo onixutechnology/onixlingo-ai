@@ -45,7 +45,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "es_ES",
-    url: "https://onixlingo.com",
+    url: "https://onixlingo.company",
     title: "OnixLingo | El futuro del aprendizaje corporativo",
     description: "Domina nuevos idiomas con simulaciones de negocios realistas y tecnología de punta.",
     siteName: "OnixLingo",

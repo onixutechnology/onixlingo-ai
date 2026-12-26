@@ -10,7 +10,7 @@ from app.database import get_db
 from app.db.models import AIPracticeLog, AIConfiguration
 
 # 🔥 Importamos los Cadeneros
-from app.api.deps import get_current_active_user, get_current_executive_user
+from app.api.deps import get_current_active_user, get_current_executive_user, is_subscription_active
 
 # Instanciamos el Router y el Servicio
 router = APIRouter()
@@ -59,10 +59,10 @@ async def chat_endpoint(
     Endpoint principal para el chat con IA.
     Permite acceso Free (con límite de 3) y uso ilimitado para PRO/Executive.
     """
-    user_tier = current_user.tier or "free"
+    user_tier = (current_user.tier or "free").lower()
     is_admin = getattr(current_user, "role", "student") == "admin"
     
-    if not is_admin and user_tier == "free":
+    if not is_admin and (user_tier == "free" or not is_subscription_active(current_user)):
         today_start = datetime.combine(datetime.utcnow().date(), time.min)
         practice_count = db.query(AIPracticeLog).filter(
             AIPracticeLog.user_id == current_user.id,
@@ -130,10 +130,10 @@ async def evaluate_writing_endpoint(
     Evalúa un texto escrito por el usuario (ej: un correo corporativo, ensayo IELTS).
     Permite acceso Free limitado (3 usos compartidos de IA).
     """
-    user_tier = current_user.tier or "free"
+    user_tier = (current_user.tier or "free").lower()
     is_admin = getattr(current_user, "role", "student") == "admin"
     
-    if not is_admin and user_tier == "free":
+    if not is_admin and (user_tier == "free" or not is_subscription_active(current_user)):
         today_start = datetime.combine(datetime.utcnow().date(), time.min)
         practice_count = db.query(AIPracticeLog).filter(
             AIPracticeLog.user_id == current_user.id,
@@ -179,6 +179,8 @@ async def tts_endpoint(
     """
     if not text:
         raise HTTPException(status_code=400, detail="El parámetro 'text' es requerido.")
+    if len(text) > 600:
+        raise HTTPException(status_code=400, detail="El texto excede el máximo permitido (600 caracteres).")
     
     text_to_speak = text
     synthesis_lang = lang

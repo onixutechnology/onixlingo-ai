@@ -7,7 +7,7 @@ export default function TermsPage() {
       <p className="text-sm text-[#D4AF37] mb-8 font-bold uppercase tracking-widest">Última actualización: Mayo 2026</p>
 
       <p className="mb-6 leading-relaxed">
-        El presente documento establece los Términos y Condiciones bajo los cuales se regula el acceso y uso de la plataforma <strong>OnixLingo</strong> (en adelante, &ldquo;la Plataforma&rdquo; o &ldquo;el Servicio&rdquo;), operada bajo la propiedad legal de <strong>Onixu Technology</strong>.
+        El presente documento establece los Términos y Condiciones bajo los cuales se regula el acceso y uso de la plataforma <strong>OnixLingo</strong> (<a href="https://onixlingo.company" className="text-amber-700 underline">onixlingo.company</a>, en adelante, &ldquo;la Plataforma&rdquo; o &ldquo;el Servicio&rdquo;), operada bajo la propiedad legal de <strong>Onixu Technology</strong>.
       </p>
 
       <h3 className="text-xl font-bold mt-8 mb-4">1. Aceptación de los Términos</h3>
@@ -71,6 +71,14 @@ export default function TermsPage() {
         <li><strong>Planes Elegibles:</strong> Para efectos del conteo de las metas y de la participación en los sorteos, únicamente serán elegibles los usuarios con suscripciones activas y de pago en los planes <strong>PRO</strong> o <strong>Executive</strong>. Los usuarios del nivel gratuito (Free) quedan expresamente excluidos de esta dinámica.</li>
         <li><strong>Logística y Entrega:</strong> El envío y despacho de los premios físicos o digitales se realizará a través de un proveedor logístico o distribuidor externo autorizado. Los términos de entrega, dirección de envío y plazos se acordarán de forma directa e de mutuo acuerdo con el usuario ganador tras su notificación.</li>
       </ul>
+
+      <h3 className="text-xl font-bold mt-8 mb-4">8. Publicidad y Divulgación de Enlaces de Afiliados</h3>
+      <p className="mb-4 leading-relaxed">
+        La Plataforma (en particular en el plan gratuito Free) puede mostrar espacios publicitarios, recomendaciones de productos y enlaces de afiliados de socios comerciales y redes de afiliación autorizadas (incluyendo programas de tecnología, audio, hardware educativo y comercio electrónico). Al hacer clic en dichos enlaces y realizar una compra en el sitio del tercero, Onixu Technology puede recibir una comisión comercial sin ningún costo adicional para el usuario.
+      </p>
+      <p className="mb-4 leading-relaxed">
+        Las transacciones, garantías, envíos y políticas de privacidad aplicables a productos adquiridos a través de enlaces externos se rigen directamente por los términos del comercio o fabricante correspondiente.
+      </p>
     </div>
   );
 }

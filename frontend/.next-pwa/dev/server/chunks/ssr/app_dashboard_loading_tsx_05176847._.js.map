@@ -1,0 +1,6 @@
+{
+  "version": 3,
+  "sources": [],
+  "sections": [
+    {"offset": {"line": 4, "column": 0}, "map": {"version":3,"sources":["file:///C:/Users/jeico/onixlingo/language-ai-tutor/frontend/app/dashboard/loading.tsx"],"sourcesContent":["export default function DashboardLoading() {\n  return (\n    <div className=\"min-h-screen bg-white flex flex-col items-center justify-center p-6\">\n      <div className=\"w-10 h-10 rounded-full border-4 border-amber-200 border-t-amber-600 animate-spin mb-3\" />\n      <p className=\"text-xs font-bold uppercase tracking-widest text-slate-600\">\n        Cargando sección...\n      </p>\n    </div>\n  );\n}\n"],"names":[],"mappings":";;;;;;AAAe,SAAS;IACtB,qBACE,8OAAC;QAAI,WAAU;;0BACb,8OAAC;gBAAI,WAAU;;;;;;0BACf,8OAAC;gBAAE,WAAU;0BAA6D;;;;;;;;;;;;AAKhF"}}]
+}

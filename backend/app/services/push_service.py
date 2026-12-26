@@ -43,7 +43,7 @@ def send_web_push(subscription_info: dict, payload_data: dict):
         logger.error(f"❌ Error inesperado en Web Push: {e}")
         return False
 
-def send_campaign_pushes(subscriptions: list, subject: str, custom_body: str = ""):
+def send_campaign_pushes(subscriptions: list, subject: str, custom_body: str = "", image_url: str = ""):
     """
     Envía notificaciones push en lote a una lista de suscripciones (como diccionarios).
     """
@@ -57,6 +57,8 @@ def send_campaign_pushes(subscriptions: list, subject: str, custom_body: str = "
         "badge": "/icon512_rounded.png",
         "url": "/"
     }
+    if image_url:
+        payload_data["image"] = image_url
     
     sent_count = 0
     expired_endpoints = []

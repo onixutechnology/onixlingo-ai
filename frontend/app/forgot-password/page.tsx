@@ -3,7 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Mail, ArrowRight, Loader2, CheckCircle, AlertCircle } from 'lucide-react';
-import apiClient from '@/lib/apiClient';
+import apiClient, { extractApiError } from '@/lib/apiClient';
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -21,8 +21,7 @@ export default function ForgotPasswordPage() {
       setMessage(data.message || 'Enlace de recuperación enviado.');
     } catch (error: any) {
       setStatus('error');
-      const detail = error.response?.data?.detail;
-      setMessage(detail || 'Error de conexión.');
+      setMessage(extractApiError(error, 'Error de conexión.'));
     }
   };
 

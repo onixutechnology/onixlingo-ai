@@ -76,8 +76,27 @@ export default function GlobalBroadcastListener() {
 
     connect();
 
+    const handleLogoutCleanup = () => {
+      if (ws) {
+        try { ws.close(); } catch {}
+        ws = null;
+      }
+      if (reconnectTimer) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+      if (getAuthToken()) {
+        reconnectTimer = setTimeout(connect, 1000);
+      }
+    };
+
+    window.addEventListener('onix_logout', handleLogoutCleanup);
+    window.addEventListener('storage', handleLogoutCleanup);
+
     return () => {
       stopped = true;
+      window.removeEventListener('onix_logout', handleLogoutCleanup);
+      window.removeEventListener('storage', handleLogoutCleanup);
       if (ws) ws.close();
       if (reconnectTimer) clearTimeout(reconnectTimer);
     };

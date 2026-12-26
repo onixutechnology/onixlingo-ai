@@ -18,7 +18,7 @@ const FloatingParticles = dynamic(() => import('@/components/FloatingParticles')
 function CorporativaFormContent() {
   const searchParams = useSearchParams();
   
-  // Capturar parámetros de la URL pasados desde la calculadora en planes
+  // Capturar parÃ¡metros de la URL pasados desde la calculadora en planes
   const urlLicenses = searchParams.get('licenses');
   const urlTier = searchParams.get('tier');
 
@@ -37,13 +37,13 @@ function CorporativaFormContent() {
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [formError, setFormError] = useState('');
 
-  // Sincronizar parámetros si cambian en la URL
+  // Sincronizar parÃ¡metros si cambian en la URL
   useEffect(() => {
     if (urlLicenses) setLicenses(parseInt(urlLicenses));
     if (urlTier) setTier(urlTier === 'pro' ? 'pro' : 'executive');
   }, [urlLicenses, urlTier]);
 
-  // Cálculos de costo dinámicos en base a MXN para reflejar el embudo de ventas
+  // CÃ¡lculos de costo dinÃ¡micos en base a MXN para reflejar el embudo de ventas
   const getB2bDiscount = (count: number) => {
     if (count < 5) return 0;
     if (count <= 10) return 10;
@@ -61,20 +61,20 @@ function CorporativaFormContent() {
     e.preventDefault();
     setFormError('');
 
-    // Validaciones básicas
+    // Validaciones bÃ¡sicas
     if (!companyName.trim() || !contactName.trim() || !email.trim() || !phone.trim()) {
       setFormError('Por favor complete todos los campos obligatorios.');
       return;
     }
 
     if (!email.includes('@')) {
-      setFormError('Por favor ingrese un correo electrónico corporativo válido.');
+      setFormError('Por favor ingrese un correo electrÃ³nico corporativo vÃ¡lido.');
       return;
     }
 
     setIsSubmitting(true);
 
-    // Envío real al endpoint B2B del backend
+    // EnvÃ­o real al endpoint B2B del backend
     try {
       const res = await fetch(`${API_V1_URL}/b2b/corporate-lead`, {
         method: 'POST',
@@ -98,7 +98,7 @@ function CorporativaFormContent() {
       setIsSubmitted(true);
     } catch (err: any) {
       console.error(err);
-      setFormError(err?.message || 'Ocurrió un error de red al procesar tu solicitud. Intente de nuevo.');
+      setFormError(err?.message || 'OcurriÃ³ un error de red al procesar tu solicitud. Intente de nuevo.');
     } finally {
       setIsSubmitting(false);
     }
@@ -107,7 +107,7 @@ function CorporativaFormContent() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 md:gap-8 items-start w-full max-w-[1820px] mx-auto">
       
-      {/* Columna Izquierda: Información de cotización y arquitectura de embudo */}
+      {/* Columna Izquierda: InformaciÃ³n de cotizaciÃ³n y arquitectura de embudo */}
       <div className="lg:col-span-5 space-y-4">
         <div className="space-y-1.5">
           <span className="text-[10px] font-black text-[#D4AF37] uppercase tracking-widest block">Licenciamiento Corporativo B2B</span>
@@ -115,11 +115,11 @@ function CorporativaFormContent() {
             Solicitud de Propuesta Formal
           </h2>
           <p className="text-black text-xs leading-relaxed font-light">
-            Completa la información de tu organización para estructurar tu cotización formal. Nuestro equipo de OnixLingo emitirá un documento oficial de facturación deducible de impuestos.
+            Completa la informaciÃ³n de tu organizaciÃ³n para estructurar tu cotizaciÃ³n formal. Nuestro equipo de OnixLingo emitirÃ¡ un documento oficial de facturaciÃ³n deducible de impuestos.
           </p>
         </div>
 
-        {/* Resumen dinámico del requerimiento pre-llenado */}
+        {/* Resumen dinÃ¡mico del requerimiento pre-llenado */}
         <div className="p-4 bg-white/95 border border-slate-200 rounded-xl shadow-sm space-y-3">
           <div className="flex justify-between items-center pb-3 border-b border-black/10">
             <h4 className="font-bold text-xs text-black uppercase tracking-wider flex items-center gap-1.5">
@@ -132,18 +132,18 @@ function CorporativaFormContent() {
           <div className="space-y-2 text-xs text-black font-medium">
             <div className="flex justify-between">
               <span className="text-black">Tipo de Licencias:</span>
-              <span className="text-black font-bold uppercase">Membresía {tier}</span>
+              <span className="text-black font-bold uppercase">MembresÃ­a {tier}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-black">Número de Colaboradores:</span>
+              <span className="text-black">NÃºmero de Colaboradores:</span>
               <span className="text-black font-bold">{licenses} usuarios</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-black">Descuento Volumétrico:</span>
+              <span className="text-black">Descuento VolumÃ©trico:</span>
               <span className="text-black font-bold">-{discountPercent}% OFF</span>
             </div>
             <div className="flex justify-between pt-2 border-t border-black/10 items-baseline">
-              <span className="text-black font-bold">Inversión Mensual Proyectada:</span>
+              <span className="text-black font-bold">InversiÃ³n Mensual Proyectada:</span>
               <span className="text-base font-black text-black font-mono">${costPerMonthFinal} MXN</span>
             </div>
             {annualSavings > 0 && (
@@ -154,14 +154,14 @@ function CorporativaFormContent() {
           </div>
         </div>
 
-        {/* Explicación Técnica de la Conexión de Embudo (El Puente) */}
+        {/* ExplicaciÃ³n TÃ©cnica de la ConexiÃ³n de Embudo (El Puente) */}
         <div className="p-4 bg-white/95 text-slate-900 border border-slate-200 rounded-xl space-y-3">
           <h4 className="font-bold text-xs text-[#D4AF37] uppercase tracking-widest flex items-center gap-2">
             <Server size={14} />
-            Arquitectura de Conexión (El Puente)
+            Arquitectura de ConexiÃ³n (El Puente)
           </h4>
           <p className="text-[11px] text-black leading-relaxed font-light">
-            ¿Cómo viajan los datos desde esta página de <strong>OnixLingo</strong> hasta tu correo corporativo en <strong>onixu.company</strong>?
+            Â¿CÃ³mo viajan los datos desde esta pÃ¡gina de <strong>OnixLingo</strong> hasta tu correo corporativo en <strong>onixu.company</strong>?
           </p>
 
           <div className="space-y-2.5 text-[11px] text-black">
@@ -169,21 +169,21 @@ function CorporativaFormContent() {
               <span className="w-5 h-5 rounded-full bg-slate-100 text-black flex items-center justify-center font-mono font-bold shrink-0 mt-0.5">1</span>
               <div>
                 <p className="font-bold text-slate-900 mb-0.5">Disparador Webhook / API Relay:</p>
-                <p className="font-light">Al enviar el formulario, el cliente envía un payload JSON seguro vía HTTPS a `https://api.onixu.company/v1/corporate-lead`.</p>
+                <p className="font-light">Al enviar el formulario, el cliente envÃ­a un payload JSON seguro vÃ­a HTTPS a `https://api.onixu.company/v1/corporate-lead`.</p>
               </div>
             </div>
             <div className="flex gap-2.5 items-start">
               <span className="w-5 h-5 rounded-full bg-slate-100 text-black flex items-center justify-center font-mono font-bold shrink-0 mt-0.5">2</span>
               <div>
                 <p className="font-bold text-slate-900 mb-0.5">SMTP Relay en tu Servidor:</p>
-                <p className="font-light">Tu servidor API en `onixu.company` valida la firma del webhook, formatea un template HTML premium y lo envía a tu correo usando SMTP seguro.</p>
+                <p className="font-light">Tu servidor API en `onixu.company` valida la firma del webhook, formatea un template HTML premium y lo envÃ­a a tu correo usando SMTP seguro.</p>
               </div>
             </div>
             <div className="flex gap-2.5 items-start">
               <span className="w-5 h-5 rounded-full bg-[#D4AF37]/20 text-slate-900 flex items-center justify-center font-mono font-bold shrink-0 mt-0.5">3</span>
               <div>
-                <p className="font-bold text-slate-900 mb-0.5">Notificación CRM Automatizada:</p>
-                <p className="font-light">Además de recibirlo en tu correo, el payload alimenta directamente tu CRM empresarial corporativo para seguimiento de ventas.</p>
+                <p className="font-bold text-slate-900 mb-0.5">NotificaciÃ³n CRM Automatizada:</p>
+                <p className="font-light">AdemÃ¡s de recibirlo en tu correo, el payload alimenta directamente tu CRM empresarial corporativo para seguimiento de ventas.</p>
               </div>
             </div>
           </div>
@@ -243,7 +243,7 @@ function CorporativaFormContent() {
                 </div>
               </div>
 
-              {/* Correo Electrónico Corporativo */}
+              {/* Correo ElectrÃ³nico Corporativo */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-black uppercase tracking-wider block">Correo Corporativo *</label>
                 <div className="relative">
@@ -259,9 +259,9 @@ function CorporativaFormContent() {
                 </div>
               </div>
 
-              {/* Teléfono de Contacto */}
+              {/* TelÃ©fono de Contacto */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-black uppercase tracking-wider block">Teléfono de Contacto *</label>
+                <label className="text-xs font-bold text-black uppercase tracking-wider block">TelÃ©fono de Contacto *</label>
                 <div className="relative">
                   <span className="absolute left-3 top-1/2 -translate-y-1/2 text-black"><Phone size={14} /></span>
                   <input
@@ -275,9 +275,9 @@ function CorporativaFormContent() {
                 </div>
               </div>
 
-              {/* Número de Licencias */}
+              {/* NÃºmero de Licencias */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-black uppercase tracking-wider block">Número de Licencias *</label>
+                <label className="text-xs font-bold text-black uppercase tracking-wider block">NÃºmero de Licencias *</label>
                 <input
                   type="number"
                   min="1"
@@ -290,26 +290,26 @@ function CorporativaFormContent() {
 
               {/* Tipo de Plan */}
               <div className="space-y-1.5">
-                <label className="text-xs font-bold text-black uppercase tracking-wider block">Nivel de Membresía *</label>
+                <label className="text-xs font-bold text-black uppercase tracking-wider block">Nivel de MembresÃ­a *</label>
                 <select
                   value={tier}
                   onChange={(e) => setTier(e.target.value as 'pro' | 'executive')}
                   className="w-full text-xs px-3 py-2 bg-white border border-slate-300 rounded-lg focus:bg-white focus:border-black outline-none font-medium"
                 >
-                  <option value="pro">Pro (Estándar)</option>
-                  <option value="executive">Executive (Alta Dirección Elite)</option>
+                  <option value="pro">Pro (EstÃ¡ndar)</option>
+                  <option value="executive">Executive (Alta DirecciÃ³n Elite)</option>
                 </select>
               </div>
             </div>
 
-            {/* Fecha de Implementación */}
+            {/* Fecha de ImplementaciÃ³n */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-black uppercase tracking-wider block">Fecha Estimada de Implementación</label>
+              <label className="text-xs font-bold text-black uppercase tracking-wider block">Fecha Estimada de ImplementaciÃ³n</label>
               <div className="grid grid-cols-3 gap-3">
                 {[
                   { id: 'inmediato', label: 'Inmediato' },
                   { id: '1mes', label: '1 a 3 meses' },
-                  { id: '3meses', label: 'Más de 3 meses' }
+                  { id: '3meses', label: 'MÃ¡s de 3 meses' }
                 ].map((d) => (
                   <button
                     key={d.id}
@@ -329,7 +329,7 @@ function CorporativaFormContent() {
               <textarea
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Ej. Necesitamos integración con SSO corporativo o soporte personalizado para un dialecto específico..."
+                placeholder="Ej. Necesitamos integraciÃ³n con SSO corporativo o soporte personalizado para un dialecto especÃ­fico..."
                 className="w-full text-xs p-2.5 bg-white border border-slate-300 rounded-lg focus:bg-white focus:border-black outline-none font-medium"
                 rows={3}
               />
@@ -338,7 +338,7 @@ function CorporativaFormContent() {
             <div className="pt-4 border-t border-black/10 flex justify-between items-center gap-4">
               <span className="text-[10px] text-black flex items-center gap-1 font-medium">
                 <ShieldCheck size={14} className="text-[#D4AF37]" />
-                Auditoría E2E segura SOC2.
+                AuditorÃ­a E2E segura SOC2.
               </span>
               <button
                 type="submit"
@@ -363,9 +363,9 @@ function CorporativaFormContent() {
               <CheckCircle2 size={32} />
             </div>
             <div className="space-y-2">
-              <h3 className="text-2xl font-bold text-black">¡Requerimiento B2B Recibido!</h3>
+              <h3 className="text-2xl font-bold text-black">Â¡Requerimiento B2B Recibido!</h3>
               <p className="text-black text-xs max-w-md mx-auto leading-relaxed">
-                Los datos de tu cotización han sido procesados y transmitidos con éxito al embudo API de <strong>onixu.company</strong>. Recibirás la propuesta oficial y plan de estudios corporativo en tu correo corporativo en menos de 24 horas.
+                Los datos de tu cotizaciÃ³n han sido procesados y transmitidos con Ã©xito al embudo API de <strong>onixu.company</strong>. RecibirÃ¡s la propuesta oficial y plan de estudios corporativo en tu correo corporativo en menos de 24 horas.
               </p>
             </div>
 
@@ -414,7 +414,7 @@ export default function CorporativaPage() {
             Infraestructura de Licenciamiento <span className="text-[#D4AF37]">Corporativo B2B</span>
           </h1>
           <p className="text-[13px] md:text-[15px] text-black max-w-3xl mx-auto font-light">
-            Portal interactivo de tarificación volumétrica para el despliegue a gran escala de planes lingüísticos de alto rendimiento dentro de organizaciones filiales de OnixLingo.
+            Portal interactivo de tarificaciÃ³n volumÃ©trica para el despliegue a gran escala de planes lingÃ¼Ã­sticos de alto rendimiento dentro de organizaciones filiales de OnixLingo.
           </p>
         </div>
       </header>

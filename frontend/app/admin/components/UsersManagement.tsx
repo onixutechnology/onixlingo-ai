@@ -87,19 +87,19 @@ export default function UsersManagement() {
 
   if (error) {
     return (
-      <div className="flex flex-col items-center justify-center text-center p-6 h-[50vh]">
-        <ShieldAlert size={64} className="text-red-500 mb-6" />
-        <h1 className="text-2xl font-bold text-slate-900 mb-2">Acceso Restringido</h1>
-        <p className="text-slate-500 mb-8">{error}</p>
+      <div className="flex flex-col items-center justify-center text-center p-2.5 h-[50vh]">
+        <ShieldAlert size={64} className="text-red-500 mb-2" />
+        <h1 className="text-lg font-bold text-slate-900 mb-2">Acceso Restringido</h1>
+        <p className="text-black mb-2.5">{error}</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
+    <div className="max-w-7xl mx-auto space-y-2.5 animate-in fade-in slide-in-from-bottom-4 duration-500">
 
       {/* STATS */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5">
         {[
           { label: 'Total Usuarios', value: users.length, icon: <Users size={22} />, color: '#6366f1' },
           { label: 'Con Suscripción', value: premiumCount, icon: <Crown size={22} />, color: '#f59e0b' },
@@ -108,57 +108,57 @@ export default function UsersManagement() {
         ].map(stat => (
           <div
             key={stat.label}
-            className="bg-white/40 backdrop-blur-md border border-[#1d4ed8] p-5 flex items-center gap-4   hover:-translate-y-0.5 transition-all"
+            className="bg-white/40 backdrop-blur-md border border-slate-200 p-5 flex items-center gap-2.5   hover:-translate-y-0.5 transition-all"
           >
             <div className="p-3 rounded-none" style={{ background: `${stat.color}15`, color: stat.color }}>
               {stat.icon}
             </div>
             <div>
-              <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{stat.label}</p>
-              <p className="text-2xl font-black text-slate-900">{stat.value}</p>
+              <p className="text-[10px] font-black text-black uppercase tracking-widest">{stat.label}</p>
+              <p className="text-lg font-black text-slate-900">{stat.value}</p>
             </div>
           </div>
         ))}
       </div>
 
       {/* TABLE */}
-      <div className="bg-white/40 backdrop-blur-md border border-[#1d4ed8]  relative overflow-hidden">
+      <div className="bg-white/40 backdrop-blur-md border border-slate-200  relative overflow-hidden">
         {loading && users.length > 0 && (
           <div className="absolute inset-0 bg-white/60 backdrop-blur-sm z-10 flex items-center justify-center">
-            <Loader2 className="animate-spin text-indigo-600" size={32} />
+            <Loader2 className="animate-spin text-amber-700" size={32} />
           </div>
         )}
 
-        <div className="p-5 border-b border-[#1d4ed8] flex flex-col sm:flex-row justify-between items-center gap-4 bg-slate-50/50">
+        <div className="p-5 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-2.5 bg-slate-50/50">
           <h2 className="text-sm font-black font-mono tracking-widest uppercase text-slate-900">
             Directorio de Cuentas
           </h2>
           <div className="relative w-full sm:w-80">
-            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" size={15} />
+            <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-black" size={15} />
             <input
               type="text"
               placeholder="Buscar usuario o email..."
               value={searchTerm}
               onChange={e => setSearchTerm(e.target.value)}
-              className="w-full bg-white/60 border border-[#1d4ed8] text-sm text-slate-900 pl-10 pr-4 py-2.5 outline-none focus:border-[#1d4ed8] focus:ring-2 focus:ring-indigo-100 transition-all placeholder:text-slate-400"
+              className="w-full bg-white/60 border border-slate-200 text-sm text-slate-900 pl-10 pr-4 py-1.5 outline-none focus:border-slate-200 focus:ring-2 focus:ring-indigo-100 transition-all placeholder:text-slate-400"
             />
           </div>
         </div>
 
         {loading && users.length === 0 ? (
           <div className="flex items-center justify-center py-24">
-            <Loader2 className="animate-spin text-indigo-500" size={32} />
+            <Loader2 className="animate-spin text-amber-700" size={32} />
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/80 text-slate-500 text-[10px] uppercase tracking-wider">
-                  <th className="p-4 pl-6 font-black border-b border-[#1d4ed8]">ID</th>
-                  <th className="p-4 font-black border-b border-[#1d4ed8]">Usuario</th>
-                  <th className="p-4 font-black border-b border-[#1d4ed8]">Nivel</th>
-                  <th className="p-4 font-black border-b border-[#1d4ed8]">Vencimiento VIP</th>
-                  <th className="p-4 pr-6 font-black border-b border-[#1d4ed8] text-right">Acciones</th>
+                <tr className="bg-slate-50/80 text-black text-[10px] uppercase tracking-wider">
+                  <th className="p-2.5 pl-6 font-black border-b border-slate-200">ID</th>
+                  <th className="p-2.5 font-black border-b border-slate-200">Usuario</th>
+                  <th className="p-2.5 font-black border-b border-slate-200">Nivel</th>
+                  <th className="p-2.5 font-black border-b border-slate-200">Vencimiento VIP</th>
+                  <th className="p-2.5 pr-6 font-black border-b border-slate-200 text-right">Acciones</th>
                 </tr>
               </thead>
               <tbody className="text-sm">
@@ -167,9 +167,9 @@ export default function UsersManagement() {
                   const tierMeta = TIER_META[tierKey] || TIER_META['free'];
                   return (
                     <tr key={u.id} className="border-b border-slate-100 hover:bg-slate-50/80 transition-colors group">
-                      <td className="p-4 pl-6 text-slate-400 font-mono text-xs">#{u.id}</td>
-                      <td className="p-4">
-                        <div className="flex items-center gap-3">
+                      <td className="p-2.5 pl-6 text-black font-mono text-xs">#{u.id}</td>
+                      <td className="p-2.5">
+                        <div className="flex items-center gap-2">
                           <div
                             className="w-8 h-8 flex items-center justify-center font-bold text-xs  shrink-0 group-hover:scale-105 transition-transform"
                             style={{ background: `${tierMeta.color}15`, color: tierMeta.color }}
@@ -183,11 +183,11 @@ export default function UsersManagement() {
                                 <ShieldAlert size={11} className="text-red-500" />
                               )}
                             </div>
-                            <div className="text-[10px] text-slate-400 font-mono">{u.email}</div>
+                            <div className="text-[10px] text-black font-mono">{u.email}</div>
                           </div>
                         </div>
                       </td>
-                      <td className="p-4">
+                      <td className="p-2.5">
                         <span
                           className="inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider"
                           style={{
@@ -199,14 +199,14 @@ export default function UsersManagement() {
                           {tierMeta.icon} {tierKey}
                         </span>
                       </td>
-                      <td className="p-4 text-xs font-mono">
+                      <td className="p-2.5 text-xs font-mono">
                         {u.valid_until
                           ? <span className="text-slate-700">{new Date(u.valid_until).toLocaleDateString('es-MX', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
                           : u.is_pro
                           ? <span className="text-amber-600 font-black uppercase tracking-wider text-[10px]">Sin fecha registrada</span>
-                          : <span className="text-slate-300">—</span>}
+                          : <span className="text-black">—</span>}
                       </td>
-                      <td className="p-4 pr-6 text-right">
+                      <td className="p-2.5 pr-6 text-right">
                         <div className="flex items-center justify-end gap-2">
                           <button
                             onClick={() => setGiftingUser(u)}
@@ -222,7 +222,7 @@ export default function UsersManagement() {
                           </button>
                           <button
                             onClick={() => setManagingUser(u)}
-                            className="p-2 text-slate-600 bg-slate-100 hover:bg-slate-200 border border-[#1d4ed8] transition-colors  hover:scale-110 active:scale-95"
+                            className="p-2 text-black bg-slate-100 hover:bg-slate-200 border border-slate-200 transition-colors  hover:scale-110 active:scale-95"
                             title="Configurar Cuenta"
                           >
                             <Settings size={15} />
@@ -234,7 +234,7 @@ export default function UsersManagement() {
                 })}
                 {filteredUsers.length === 0 && !loading && (
                   <tr>
-                    <td colSpan={5} className="p-10 text-center text-slate-400 text-sm">
+                    <td colSpan={5} className="p-10 text-center text-black text-sm">
                       No se encontraron usuarios con ese criterio de búsqueda.
                     </td>
                   </tr>

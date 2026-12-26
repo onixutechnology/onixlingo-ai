@@ -14,7 +14,7 @@ import { useUIStore } from '@/store/uiStore';
 import { useAuthStore } from '@/store/useAuthStore';
 import Sidebar from '@/components/dashboard/sidebar';
 import Cookies from 'js-cookie';
-import apiClient from '@/lib/apiClient';
+import apiClient, { performFullLogout } from '@/lib/apiClient';
 import { fetchDashboardDataCached } from '@/lib/dashboardCache';
 import dynamic from 'next/dynamic';
 import MiniVortexTransition from '@/components/MiniVortexTransition';
@@ -315,30 +315,10 @@ export default function DashboardPage() {
 
           <button
             type="button"
-            onClick={async () => {
-              Cookies.remove('access_token', { path: '/' });
-              Cookies.remove('access_token');
-              Cookies.remove('username', { path: '/' });
-              Cookies.remove('username');
+            onClick={() => {
               useAuthStore.getState().logout();
-              if (typeof window !== 'undefined') {
-                document.cookie = 'access_token=; Max-Age=0; path=/; SameSite=Lax';
-                document.cookie = 'username=; Max-Age=0; path=/; SameSite=Lax';
-                localStorage.removeItem('admin_token');
-                localStorage.removeItem('token');
-                localStorage.removeItem('titanium-auth');
-                localStorage.removeItem('onix_pwa_last_route');
-                try { sessionStorage.clear(); } catch {}
-              }
-              await Promise.race([
-                apiClient.post('/auth/logout').catch(() => {}),
-                new Promise((resolve) => setTimeout(resolve, 400)),
-              ]);
-              if (typeof window !== 'undefined') {
-                window.location.replace('/login');
-              } else {
-                router.push('/login');
-              }
+              setMode('student');
+              void performFullLogout('/login');
             }}
             className="border border-red-200 bg-red-50/80 hover:bg-red-100 text-red-700 px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 shrink-0 whitespace-nowrap cursor-pointer"
             aria-label="Cerrar sesión"

@@ -43,16 +43,17 @@ async def process_scheduled_campaigns():
                     user_query = user_query.filter(models.User.is_pro == False)
                 users = user_query.all()
 
-            if campaign.campaign_type in ["welcome", "inactive", "promo", "custom"] and users:
+            if campaign.campaign_type in ["welcome", "inactive", "promo", "custom", "email_push", "both"] and users:
+                email_tpl = "custom" if campaign.campaign_type in ["email_push", "both"] else campaign.campaign_type
                 await asyncio.to_thread(
                     send_campaign_emails,
                     users=users,
-                    template_type=campaign.campaign_type,
+                    template_type=email_tpl,
                     subject=campaign.title,
                     custom_body=campaign.body,
                 )
-            elif campaign.campaign_type == "push" and users:
-                user_ids = [u.id for u in users]
+            if campaign.campaign_type in ["push", "email_push", "both"] and users:
+                user_ids = [u.id for u in users if getattr(u, "id", None) is not None]
                 if user_ids:
                     db_subs = db.query(models.PushSubscription).filter(
                         models.PushSubscription.user_id.in_(user_ids)

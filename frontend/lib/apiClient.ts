@@ -72,11 +72,19 @@ apiClient.interceptors.response.use(
         const hadAuthHeader = Boolean(error.config?.headers?.Authorization);
         if (error.response && error.response.status === 401 && hadAuthHeader) {
             Cookies.remove('access_token', { path: '/' });
+            Cookies.remove('access_token');
             Cookies.remove('username', { path: '/' });
+            Cookies.remove('username');
             if (typeof window !== 'undefined') {
+                document.cookie = 'access_token=; Max-Age=0; path=/; SameSite=Lax';
+                document.cookie = 'username=; Max-Age=0; path=/; SameSite=Lax';
                 localStorage.removeItem('admin_token');
                 localStorage.removeItem('token');
                 localStorage.removeItem('titanium-auth');
+                localStorage.removeItem('onix_pwa_last_route');
+                try { sessionStorage.clear(); } catch {}
+                window.dispatchEvent(new Event('onix_logout'));
+                try { window.top?.dispatchEvent(new Event('onix_logout')); } catch {}
                 if (!window.location.pathname.includes('/login')) {
                     window.location.href = '/login?expired=true';
                 }
@@ -85,5 +93,52 @@ apiClient.interceptors.response.use(
         return Promise.reject(error);
     }
 );
+
+export async function performFullLogout(redirectTo: string = '/login'): Promise<void> {
+    Cookies.remove('access_token', { path: '/' });
+    Cookies.remove('access_token');
+    Cookies.remove('username', { path: '/' });
+    Cookies.remove('username');
+
+    if (typeof window !== 'undefined') {
+        document.cookie = 'access_token=; Max-Age=0; path=/; SameSite=Lax';
+        document.cookie = 'username=; Max-Age=0; path=/; SameSite=Lax';
+        localStorage.removeItem('admin_token');
+        localStorage.removeItem('token');
+        localStorage.removeItem('titanium-auth');
+        localStorage.removeItem('onix_pwa_last_route');
+        localStorage.removeItem('onix-ui-storage');
+        try { sessionStorage.clear(); } catch {}
+        window.dispatchEvent(new Event('onix_logout'));
+        try { window.top?.dispatchEvent(new Event('onix_logout')); } catch {}
+    }
+
+    await Promise.race([
+        apiClient.post('/auth/logout').catch(() => {}),
+        new Promise((resolve) => setTimeout(resolve, 400)),
+    ]);
+
+    if (typeof window !== 'undefined') {
+        window.location.replace(redirectTo);
+    }
+}
+
+export function extractApiError(error: any, fallback: string = 'Ocurrió un error inesperado.'): string {
+    const detail = error?.response?.data?.detail;
+    const statusCode = error?.response?.status;
+    if (typeof detail === 'string' && detail.trim()) {
+        return statusCode ? `Error ${statusCode}: ${detail}` : detail;
+    }
+    if (Array.isArray(detail) && detail.length > 0) {
+        return detail.map((d: any) => d?.msg || JSON.stringify(d)).join(' · ');
+    }
+    if (typeof error?.response?.data?.message === 'string' && error.response.data.message.trim()) {
+        return error.response.data.message;
+    }
+    if (typeof error?.message === 'string' && error.message.trim()) {
+        return error.message;
+    }
+    return fallback;
+}
 
 export default apiClient;

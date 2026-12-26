@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException, status, Request
+from fastapi import APIRouter, Depends, HTTPException, status, Request, UploadFile, File
 from sqlalchemy.orm import Session, joinedload
 from datetime import datetime, timedelta
 from typing import List
@@ -171,11 +171,20 @@ def reset_user_password(
     db: Session = Depends(get_db),
     current_admin: models.User = Depends(get_current_admin_user)
 ):
+    if not data.new_password or len(data.new_password.strip()) < 8:
+        raise HTTPException(status_code=400, detail="La contraseña debe tener al menos 8 caracteres.")
+
     target_user = db.query(models.User).filter(models.User.id == user_id).first()
     if not target_user:
         raise HTTPException(status_code=404, detail="Usuario no encontrado")
     
-    target_user.hashed_password = get_password_hash(data.new_password)
+    target_user.hashed_password = get_password_hash(data.new_password.strip())
+    db.add(models.AuditLog(
+        admin_id=current_admin.id,
+        action="PASSWORD_RESET_BY_ADMIN",
+        target_user_id=target_user.id,
+        details=f"Contraseña restablecida para {target_user.email or target_user.username}"
+    ))
     db.commit()
     return {"message": "Contraseña restablecida exitosamente"}
 
@@ -302,6 +311,14 @@ def get_ai_configs(db: Session = Depends(get_db), current_admin: models.User = D
         db.add_all([default_en, default_fr, default_zh])
         db.commit()
         configs = db.query(models.AIConfiguration).all()
+    else:
+        changed = False
+        for c in configs:
+            if not (c.model_version or "").startswith("gemini-"):
+                c.model_version = "gemini-2.5-flash"
+                changed = True
+        if changed:
+            db.commit()
     return configs
 
 @router.put("/ai-configs/{engine_name}")
@@ -609,16 +626,44 @@ def get_global_settings(db: Session = Depends(get_db), current_admin: models.Use
         
     return [{
         "key": s.key,
-        "value": s.value,
+        "value": "********" if any(sec in s.key.lower() for sec in ("secret", "password", "token", "api_key", "private_key")) else s.value,
         "description": s.description
     } for s in current_settings]
 
+ALLOWED_SETTINGS_KEYS = {
+    "maintenance_mode",
+    "allow_registration",
+    "registration_open",
+    "allow_gifts",
+    "max_daily_xp",
+    "ai_default_engine",
+    "ai_global_temperature",
+    "payment_environment",
+    "default_currency",
+    "platform_name",
+    "support_email",
+    "display_price_pro_monthly",
+    "display_price_pro_yearly",
+    "display_price_exec_monthly",
+    "display_price_exec_yearly",
+}
+
 @router.put("/global-settings")
 def update_global_settings(payload: GlobalSettingsListUpdate, db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
+    updated_keys = []
     for setting_update in payload.settings:
+        if setting_update.key not in ALLOWED_SETTINGS_KEYS:
+            raise HTTPException(status_code=400, detail=f"Clave de configuración no permitida: {setting_update.key}")
         setting = db.query(models.GlobalSetting).filter(models.GlobalSetting.key == setting_update.key).first()
         if setting:
             setting.value = setting_update.value
+            updated_keys.append(setting_update.key)
+    if updated_keys:
+        db.add(models.AuditLog(
+            admin_id=current_admin.id,
+            action="GLOBAL_SETTINGS_UPDATED",
+            details=f"Claves actualizadas: {', '.join(updated_keys)}"
+        ))
     db.commit()
     return {"status": "success"}
 
@@ -630,9 +675,48 @@ class CampaignCreate(BaseModel):
     target_audience: str
     campaign_type: str
     manual_emails: Optional[str] = None
+    image_url: Optional[str] = None
     is_scheduled: bool = False
     scheduled_at: Optional[str] = None
     frequency: str = "once"
+
+
+@router.post("/campaigns/upload-image")
+async def upload_campaign_image(
+    file: UploadFile = File(...),
+    current_admin: models.User = Depends(get_current_admin_user),
+):
+    import os, uuid
+    allowed_ext = {".png", ".jpg", ".jpeg", ".webp", ".gif"}
+    ext = os.path.splitext(file.filename or "")[1].lower()
+    if ext not in allowed_ext:
+        raise HTTPException(status_code=400, detail="Formato no soportado. Usa PNG, JPG, WEBP o GIF.")
+    content = await file.read()
+    if len(content) > 5 * 1024 * 1024:
+        raise HTTPException(status_code=400, detail="La imagen excede el límite de 5 MB.")
+    os.makedirs("static/campaigns", exist_ok=True)
+    filename = f"{uuid.uuid4().hex}{ext}"
+    filepath = os.path.join("static", "campaigns", filename)
+    with open(filepath, "wb") as f:
+        f.write(content)
+    return {"url": f"/static/campaigns/{filename}"}
+
+@router.get("/messaging-stats")
+def get_messaging_stats(db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
+    total_users = db.query(models.User).count()
+    pro_users = db.query(models.User).filter(models.User.is_pro == True).count()
+    free_users = max(0, total_users - pro_users)
+    push_subscribers = db.query(models.PushSubscription).count()
+    sent_campaigns = db.query(models.Campaign).filter(models.Campaign.status == "sent").count()
+    pending_campaigns = db.query(models.Campaign).filter(models.Campaign.status == "pending").count()
+    return {
+        "total_users": total_users,
+        "pro_users": pro_users,
+        "free_users": free_users,
+        "push_subscribers": push_subscribers,
+        "sent_campaigns": sent_campaigns,
+        "pending_campaigns": pending_campaigns,
+    }
 
 @router.get("/campaigns")
 def get_campaigns(db: Session = Depends(get_db), current_admin: models.User = Depends(get_current_admin_user)):
@@ -705,16 +789,17 @@ def send_campaign(payload: CampaignCreate, background_tasks: BackgroundTasks, db
                 user_query = user_query.filter(models.User.is_pro == False)
             users = user_query.all()
         
-        if payload.campaign_type in ["welcome", "inactive", "promo", "custom"] and users:
+        if payload.campaign_type in ["welcome", "inactive", "promo", "custom", "email_push", "both"] and users:
+            email_tpl = "custom" if payload.campaign_type in ["email_push", "both"] else payload.campaign_type
             background_tasks.add_task(
                 send_campaign_emails,
                 users=users,
-                template_type=payload.campaign_type,
+                template_type=email_tpl,
                 subject=payload.title,
                 custom_body=payload.body
             )
-        elif payload.campaign_type == "push" and users:
-            user_ids = [u.id for u in users]
+        if payload.campaign_type in ["push", "email_push", "both"] and users:
+            user_ids = [u.id for u in users if getattr(u, "id", None) is not None]
             if user_ids:
                 # Extraemos las suscripciones como diccionarios para no amarrarlas a la sesión de SQLAlchemy
                 db_subs = db.query(models.PushSubscription).filter(
@@ -732,7 +817,8 @@ def send_campaign(payload: CampaignCreate, background_tasks: BackgroundTasks, db
                         send_campaign_pushes,
                         subscriptions=subs_list,
                         subject=payload.title,
-                        custom_body=payload.body
+                        custom_body=payload.body,
+                        image_url=payload.image_url or "",
                     )
         
         # SIEMPRE HACER BROADCAST A LOS USUARIOS CONECTADOS EN TIEMPO REAL
@@ -742,6 +828,7 @@ def send_campaign(payload: CampaignCreate, background_tasks: BackgroundTasks, db
                 "type": "campaign_broadcast",
                 "title": payload.title,
                 "body": payload.body,
+                "image_url": payload.image_url or "",
                 "campaign_type": payload.campaign_type
             }
         )
@@ -1028,6 +1115,7 @@ _DASHBOARD_CACHE_TTL = 60  # Caché de 60 segundos
 @router.get("/dashboard-all")
 def get_dashboard_all(
     request: Request,
+    refresh: bool = False,
     db: Session = Depends(get_db),
     current_admin: models.User = Depends(get_current_admin_user)
 ):
@@ -1040,7 +1128,7 @@ def get_dashboard_all(
     now_ts = time.time()
     
     # Devolver desde caché si es válido
-    if "data" in _DASHBOARD_CACHE and (now_ts - _DASHBOARD_CACHE["timestamp"] < _DASHBOARD_CACHE_TTL):
+    if not refresh and "data" in _DASHBOARD_CACHE and (now_ts - _DASHBOARD_CACHE["timestamp"] < _DASHBOARD_CACHE_TTL):
         return _DASHBOARD_CACHE["data"]
 
     from sqlalchemy import func as sqla_func, case
@@ -1055,7 +1143,7 @@ def get_dashboard_all(
         sqla_func.count(models.User.id).label("total"),
         sqla_func.count(case((models.User.is_pro == True, 1))).label("premium"),
         sqla_func.count(case((models.User.tier == "pro", 1))).label("pro"),
-        sqla_func.count(case((models.User.tier == "executive", 1))).label("executive"),
+        sqla_func.count(case((models.User.tier.in_(["executive", "titanium"]), 1))).label("executive"),
         sqla_func.count(case((models.User.created_at >= seven_days_ago, 1))).label("new_week"),
         sqla_func.count(case((models.User.last_activity_at >= seven_days_ago, 1))).label("active_week"),
         sqla_func.count(case((
@@ -1100,9 +1188,10 @@ def get_dashboard_all(
     
     lang_map = {lang: count for lang, count in lang_counts}
 
-    # ── QUERY 4: Top students count ──
-    top_count = db.query(sqla_func.count(models.User.id)).scalar() or 0
-    top_students = min(top_count, 5)
+    # ── QUERY 4: Alumnos Top reales (con racha o elocuencia activa) ──
+    top_students = db.query(sqla_func.count(models.User.id)).filter(
+        (models.User.streak_days > 0) | (models.User.eloquence_points > 0)
+    ).scalar() or 0
 
     # ── QUERY 5: Finanzas (solo conteo y suma) ──
     finance_agg = db.query(
@@ -1114,7 +1203,7 @@ def get_dashboard_all(
     transactions_count = finance_agg.tx_count or 0
 
     # ── QUERY 6: Tickets abiertos (solo conteo) ──
-    open_tickets = db.query(sqla_func.count(models.SupportTicket.id)).scalar() or 0
+    open_tickets = db.query(sqla_func.count(models.SupportTicket.id)).filter(models.SupportTicket.status != "closed").scalar() or 0
 
     # ── QUERY 7: Referidos (solo conteo) ──
     ref_counts = db.query(
@@ -1128,11 +1217,10 @@ def get_dashboard_all(
     promo_count = db.query(sqla_func.count(models.PromoCoupon.id)).scalar() or 0
     beta_count = db.query(sqla_func.count(models.BetaCode.id)).scalar() or 0
 
-    # ── Cálculos derivados (sin queries) ──
+    # ── Cálculos derivados consistentes (sin queries) ──
     estimated_mrr = round((pro_users * 9.99) + (executive_users * 29.99), 2)
-    current_mrr = premium_users * 9.99
-    projected_mrr = round(current_mrr + (upgrade_candidates * 2 * 9.99), 2)
-    growth_pct = round(((projected_mrr - current_mrr) / current_mrr * 100) if current_mrr > 0 else 100, 1)
+    projected_mrr = round(estimated_mrr + (upgrade_candidates * 9.99), 2)
+    growth_pct = round(((projected_mrr - estimated_mrr) / estimated_mrr * 100) if estimated_mrr > 0 else 0.0, 1)
 
     # ── Contenido (filesystem, sin query) ──
     base_path = Path(__file__).resolve().parent.parent.parent.parent / "voclessons" / "lessons"
@@ -1267,7 +1355,10 @@ async def get_global_settings(
         "display_price_exec_yearly": "1499",
     }
     
-    current_settings = {s.key: s.value for s in settings}
+    current_settings = {
+        s.key: ("********" if any(sec in s.key.lower() for sec in ("secret", "password", "token", "api_key", "private_key")) else s.value)
+        for s in settings
+    }
     
     for k, v in defaults.items():
         if k not in current_settings:
@@ -1281,13 +1372,23 @@ async def update_global_settings(
     db: Session = Depends(get_db),
     admin: models.User = Depends(get_current_admin_user)
 ):
+    updated_keys = []
     for key, value in payload.settings.items():
+        if key not in ALLOWED_SETTINGS_KEYS:
+            raise HTTPException(status_code=400, detail=f"Clave de configuración no permitida: {key}")
         setting = db.query(models.GlobalSetting).filter(models.GlobalSetting.key == key).first()
         if setting:
             setting.value = str(value)
         else:
             new_setting = models.GlobalSetting(key=key, value=str(value))
             db.add(new_setting)
+        updated_keys.append(key)
+    if updated_keys:
+        db.add(models.AuditLog(
+            admin_id=admin.id,
+            action="SETTINGS_UPDATED",
+            details=f"Configuración actualizada: {', '.join(updated_keys)}"
+        ))
     
     db.commit()
     try:
@@ -1296,4 +1397,4 @@ async def update_global_settings(
     except Exception:
         pass
 
-    return {"status": "success", "message": "Configuración del sistema actualizada correctamente."}
+    return {"status": "success", "message": "Configuración del sistema actualizada correctamente."}

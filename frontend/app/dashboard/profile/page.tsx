@@ -10,7 +10,7 @@ import {
   Activity, Clock, MapPin, Star, ChevronUp, ChevronDown, BarChart2, TrendingUp,
   Percent
 } from 'lucide-react';
-import apiClient from '@/lib/apiClient';
+import apiClient, { performFullLogout } from '@/lib/apiClient';
 import { useAuthStore } from '@/store/useAuthStore';
 import { motion, AnimatePresence } from 'framer-motion';
 import Cookies from 'js-cookie';
@@ -55,30 +55,9 @@ export default function ProfilePage() {
     setTimeout(() => setToast(prev => ({ ...prev, show: false })), 4000);
   };
 
-  const handleLogout = async () => {
-    Cookies.remove('access_token', { path: '/' });
-    Cookies.remove('access_token');
-    Cookies.remove('username', { path: '/' });
-    Cookies.remove('username');
+  const handleLogout = () => {
     useAuthStore.getState().logout();
-    if (typeof window !== 'undefined') {
-      document.cookie = 'access_token=; Max-Age=0; path=/; SameSite=Lax';
-      document.cookie = 'username=; Max-Age=0; path=/; SameSite=Lax';
-      localStorage.removeItem('admin_token');
-      localStorage.removeItem('token');
-      localStorage.removeItem('titanium-auth');
-      localStorage.removeItem('onix_pwa_last_route');
-      try { sessionStorage.clear(); } catch {}
-    }
-    await Promise.race([
-      apiClient.post('/auth/logout').catch(() => {}),
-      new Promise((resolve) => setTimeout(resolve, 400)),
-    ]);
-    if (typeof window !== 'undefined') {
-      window.location.replace('/login');
-    } else {
-      router.push('/login');
-    }
+    void performFullLogout('/login');
   };
 
   const [formData, setFormData] = useState({

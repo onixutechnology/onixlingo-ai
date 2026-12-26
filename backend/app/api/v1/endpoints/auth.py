@@ -209,8 +209,11 @@ def login(user: UserLogin, response: Response, db: Session = Depends(get_db)):
     if db_user.progress:
         progress_map = {p.lesson_id: {"stars": p.stars} for p in db_user.progress}
     return {
-        "message": "Autenticado", 
+        "message": "Autenticado",
+        "id": str(db_user.id),
         "username": db_user.username,
+        "role": db_user.role or "student",
+        "tier": db_user.tier or "free",
         "access_token": access_token,
         "progress": progress_map
     }

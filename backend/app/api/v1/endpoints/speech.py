@@ -3,7 +3,7 @@ from sqlalchemy.orm import Session
 from datetime import datetime, time
 
 from app.services.speech_service import SpeechAnalysisService
-from app.api.deps import get_current_active_user
+from app.api.deps import get_current_active_user, is_subscription_active
 from app.database import get_db
 from app.db.models import SpeechPracticeLog
 
@@ -21,11 +21,11 @@ async def analyze_speech(
     Recibe un archivo de audio del frontend y el texto que el usuario debía leer.
     Devuelve un puntaje de fluidez.
     """
-    user_tier = current_user.tier or "free"
+    user_tier = (current_user.tier or "free").lower()
     is_admin = getattr(current_user, "role", "student") == "admin"
     
     if not is_admin:
-        if user_tier == "free":
+        if user_tier == "free" or not is_subscription_active(current_user):
             today_start = datetime.combine(datetime.utcnow().date(), time.min)
             practice_count = db.query(SpeechPracticeLog).filter(
                 SpeechPracticeLog.user_id == current_user.id,
@@ -38,12 +38,14 @@ async def analyze_speech(
                     detail="Has consumido tus 3 audios de práctica de hoy. Sube a PRO o EXECUTIVE para práctica ilimitada."
                 )
     
-    if not audio.filename.endswith(('.webm', '.wav', '.mp3', '.m4a')):
+    if not (audio.filename or "").lower().endswith(('.webm', '.wav', '.mp3', '.m4a')):
         raise HTTPException(status_code=400, detail="Formato de audio no soportado.")
 
     try:
         # Leemos el archivo en memoria
         audio_bytes = await audio.read()
+        if len(audio_bytes) > 10 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="El archivo de audio excede el límite de 10 MB.")
         
         # Enviamos al servicio de IA
         analysis_result = await speech_service.process_audio(audio_bytes, target_text)

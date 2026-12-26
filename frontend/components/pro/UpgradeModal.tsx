@@ -1,9 +1,11 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useRouter } from 'next/navigation'; 
 import { Check, ShieldCheck, Zap, ArrowLeft, Loader2, Crown, Info, X, CreditCard, Lock, Star as Sparkles } from 'lucide-react';
 import apiClient from '@/lib/apiClient';
+import { useAuthStore } from '@/store/useAuthStore';
+import { useUIStore } from '@/store/uiStore';
 
 interface UpgradeModalProps {
   onClose?: () => void;
@@ -32,12 +34,55 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
   const [checkoutProcessing, setCheckoutProcessing] = useState(false);
   const [checkoutStatusText, setCheckoutStatusText] = useState('Verificando detalles...');
   const [checkoutError, setCheckoutError] = useState('');
+  const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const { user, updateUser } = useAuthStore();
+  const { setUserTier } = useUIStore();
 
   useEffect(() => {
-    apiClient.get('/users/me')
-      .then(res => setUserId(res.data.id))
-      .catch(err => console.error("Error getting user id for checkout:", err));
-  }, []);
+    if (user?.id) {
+      setUserId(String(user.id));
+    } else {
+      apiClient.get('/users/me')
+        .then(res => setUserId(res.data.id))
+        .catch(() => {});
+    }
+    return () => {
+      if (pollRef.current) clearInterval(pollRef.current);
+    };
+  }, [user?.id]);
+
+  const syncTierAndUnlock = async (targetTier?: 'pro' | 'executive'): Promise<boolean> => {
+    try {
+      const res = await apiClient.get('/users/me');
+      const me = res.data;
+      const rawTier = (me?.membership?.tier || me?.tier || 'free').toLowerCase();
+      const normalized = rawTier === 'titanium' || rawTier === 'executive'
+        ? 'executive'
+        : rawTier === 'pro' || me?.is_pro
+          ? 'pro'
+          : 'free';
+
+      updateUser({ tier: rawTier, is_pro: normalized !== 'free' });
+      setUserTier(normalized);
+
+      if (
+        (targetTier === 'executive' && normalized === 'executive') ||
+        (targetTier === 'pro' && (normalized === 'pro' || normalized === 'executive')) ||
+        (!targetTier && normalized !== 'free')
+      ) {
+        if (pollRef.current) {
+          clearInterval(pollRef.current);
+          pollRef.current = null;
+        }
+        onClose?.();
+        router.refresh();
+        return true;
+      }
+    } catch {
+      // Silenciar error transitorio durante polling
+    }
+    return false;
+  };
 
   const handleCancel = () => {
     if (onClose) {
@@ -63,9 +108,11 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
       setCouponSuccess(response.data.message || "¡Cupón canjeado con éxito!");
       setCouponCode('');
 
+      await syncTierAndUnlock();
       setTimeout(() => {
-        window.location.reload();
-      }, 1500);
+        onClose?.();
+        router.refresh();
+      }, 900);
 
     } catch (error: any) {
       console.error("Error canjeando cupón:", error);
@@ -99,10 +146,24 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
       paddle.Checkout.open({
         items: [{ priceId: priceId, quantity: 1 }],
         customData: {
-          internal_user_id: userId,
+          internal_user_id: userId || user?.id,
           tier: tier
         }
       });
+
+      // Verificar automáticamente cuando el webhook de Paddle habilite el plan
+      if (pollRef.current) clearInterval(pollRef.current);
+      let attempts = 0;
+      pollRef.current = setInterval(async () => {
+        attempts += 1;
+        const unlocked = await syncTierAndUnlock(tier);
+        if (unlocked || attempts >= 40) {
+          if (pollRef.current) {
+            clearInterval(pollRef.current);
+            pollRef.current = null;
+          }
+        }
+      }, 3000);
     } catch (checkoutErr) {
       console.error("Error during checkout invocation:", checkoutErr);
       alert("Ocurrió un error al abrir el portal de pagos seguro.");
@@ -141,8 +202,8 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
   };
 
   return (
-    <div className={isEmbedded ? "w-full my-6" : "fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-900/50 backdrop-blur-sm overflow-y-auto"}>
-      <div className={`bg-white border border-slate-200 rounded-2xl w-full relative text-black ${isEmbedded ? 'max-w-5xl shadow-sm mx-auto p-5 sm:p-6' : 'max-w-4xl max-h-[88vh] overflow-y-auto shadow-2xl p-4 sm:p-6'}`}>
+    <div className={isEmbedded ? "w-full my-6" : "fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-sm overflow-y-auto"}>
+      <div className={`bg-white border border-slate-200 w-full relative text-black ${isEmbedded ? 'rounded-2xl max-w-5xl shadow-sm mx-auto p-4 sm:p-6' : 'rounded-t-2xl sm:rounded-2xl max-w-4xl max-h-[92dvh] overflow-y-auto shadow-2xl p-4 sm:p-6'}`}>
         
         {/* Botón de cerrar */}
         {!isEmbedded && (
@@ -370,7 +431,7 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
           <p className="text-[11px] text-black font-black uppercase tracking-wider text-center mb-2">
             ¿Tienes un código promocional?
           </p>
-          <form onSubmit={handleRedeemCoupon} className="flex gap-2">
+          <form onSubmit={handleRedeemCoupon} className="flex flex-col sm:flex-row gap-2">
             <input
               type="text"
               placeholder="Escribe tu código..."

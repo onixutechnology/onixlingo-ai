@@ -10,6 +10,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from sqlalchemy.orm import Session
 
 # --- IMPORTACIONES LOCALES ---
@@ -88,7 +89,8 @@ app = FastAPI(
     title=settings.PROJECT_NAME,
     description="OnixLingo Enterprise LMS API",
     version="8.0.0-titanium",
-    docs_url="/docs",
+    docs_url=None if settings.is_production else "/docs",
+    redoc_url=None if settings.is_production else "/redoc",
     lifespan=lifespan,
 )
 
@@ -128,6 +130,9 @@ async def paddle_webhook_alias(request: Request, db: Session = Depends(get_db)):
 
 
 # 🔗 CONEXIÓN DE RUTAS (ROUTERS)
+os.makedirs("static/campaigns", exist_ok=True)
+app.mount("/static", StaticFiles(directory="static"), name="static")
+
 app.include_router(auth.router, prefix="/api/v1/auth", tags=["Authentication"])
 app.include_router(users.router, prefix="/api/v1/users", tags=["Users Profile"])
 app.include_router(progress.router, prefix="/api/v1/progress", tags=["Analytics & Progress"])

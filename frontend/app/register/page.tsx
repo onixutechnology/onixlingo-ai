@@ -8,7 +8,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { User, Mail, Lock, Loader2, AlertCircle, ArrowRight, CheckCircle2, ShieldPlus, Eye, EyeOff, Crown, CreditCard } from 'lucide-react';
 import Cookies from 'js-cookie';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
-import apiClient, { API_ORIGIN } from '@/lib/apiClient';
+import apiClient, { API_ORIGIN, extractApiError } from '@/lib/apiClient';
 
 function RegisterForm() {
   const router = useRouter();
@@ -141,7 +141,7 @@ function RegisterForm() {
       router.refresh();
     } catch (error: any) {
       setStatus('error');
-      setErrorMessage(error.response?.data?.detail || 'Fallo de autenticación con Google.');
+      setErrorMessage(extractApiError(error, 'Fallo de autenticación con Google.'));
     }
   };
 
@@ -200,8 +200,7 @@ function RegisterForm() {
       setTimeout(() => router.push('/login'), 2500);
     } catch (error: any) {
       setStatus('error');
-      const detail = error.response?.data?.detail;
-      setErrorMessage(detail || 'Fallo en registro.');
+      setErrorMessage(extractApiError(error, 'Fallo en el registro.'));
     }
   };
 
@@ -464,9 +463,9 @@ function RegisterForm() {
       </div>
 
       {status === 'error' && (
-        <div className="flex items-center gap-2 text-red-655 bg-[#D4AF37]/10 p-3 border border-red-100 text-[9px] font-black uppercase tracking-tight">
-          <AlertCircle size={14} className="shrink-0" />
-          <p>{errorMessage}</p>
+        <div role="alert" className="flex items-center gap-2.5 text-red-700 bg-red-50 p-3 rounded-xl border border-red-300 text-xs font-bold leading-snug shadow-xs">
+          <AlertCircle size={16} className="shrink-0 text-red-600" />
+          <p>{errorMessage || 'Error en el registro.'}</p>
         </div>
       )}
 
