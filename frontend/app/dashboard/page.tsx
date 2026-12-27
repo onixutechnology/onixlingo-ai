@@ -67,8 +67,7 @@ export default function DashboardPage() {
   const [statsModalTab, setStatsModalTab] = useState<StatsSectionTab>('level');
 
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
-  const [isRankingExpanded, setIsRankingExpanded] = useState(false);
-  const [isTrophiesExpanded, setIsTrophiesExpanded] = useState(false);
+  const [isActivityRowExpanded, setIsActivityRowExpanded] = useState(false);
   const [navigatingExec, setNavigatingExec] = useState(false);
   const [currentCurriculum, setCurrentCurriculum] = useState<any[]>([]);
 
@@ -117,6 +116,11 @@ export default function DashboardPage() {
     setCurrentUser(storedUsername);
 
     if (token) {
+      router.prefetch('/dashboard/vocabulary');
+      router.prefetch('/dashboard/chess');
+      router.prefetch('/dashboard/leaderboard');
+      router.prefetch('/dashboard/profile');
+      router.prefetch('/dashboard/pro');
       const loadData = async () => {
         try {
           const cache = await fetchDashboardDataCached();
@@ -251,21 +255,18 @@ export default function DashboardPage() {
         <div className="hidden lg:flex items-center gap-1 bg-slate-100/90 border border-slate-200/80 p-1 rounded-xl">
           <Link
             href="/dashboard/vocabulary"
-            prefetch={false}
             className="px-3.5 py-1.5 rounded-lg text-xs font-black text-black hover:bg-white hover:shadow-xs transition-all uppercase tracking-wider"
           >
             Vocabulario
           </Link>
           <Link
             href="/dashboard/chess"
-            prefetch={false}
             className="px-3.5 py-1.5 rounded-lg text-xs font-black text-black hover:bg-white hover:shadow-xs transition-all uppercase tracking-wider"
           >
             Ajedrez
           </Link>
           <Link
             href="/dashboard/leaderboard?tab=ranking"
-            prefetch={false}
             className="px-3.5 py-1.5 rounded-lg text-xs font-black text-black hover:bg-white hover:shadow-xs transition-all uppercase tracking-wider flex items-center gap-1.5"
           >
             <Trophy size={13} className="text-amber-600" />
@@ -273,7 +274,6 @@ export default function DashboardPage() {
           </Link>
           <Link
             href="/dashboard/profile"
-            prefetch={false}
             className="px-3.5 py-1.5 rounded-lg text-xs font-black text-black hover:bg-white hover:shadow-xs transition-all uppercase tracking-wider"
           >
             Perfil
@@ -293,7 +293,6 @@ export default function DashboardPage() {
 
           <Link
             href="/dashboard/leaderboard?tab=ranking"
-            prefetch={false}
             className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100/90 hover:bg-sky-100 border border-slate-200/80 flex items-center justify-center transition-all text-black shrink-0"
             aria-label="Ranking"
           >
@@ -329,6 +328,22 @@ export default function DashboardPage() {
           </button>
         </div>
       </nav>
+
+      {/* Navegación rápida móvil / PWA */}
+      <div className="lg:hidden bg-white/95 border-b border-slate-200 px-3 py-2 flex items-center justify-around gap-1.5 overflow-x-auto">
+        <Link href="/dashboard/vocabulary" className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-black text-black uppercase tracking-wider shrink-0">
+          Vocabulario
+        </Link>
+        <Link href="/dashboard/chess" className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-black text-black uppercase tracking-wider shrink-0">
+          Ajedrez
+        </Link>
+        <Link href="/dashboard/leaderboard?tab=ranking" className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-black text-black uppercase tracking-wider shrink-0">
+          Ranking
+        </Link>
+        <Link href="/dashboard/profile" className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-black text-black uppercase tracking-wider shrink-0">
+          Perfil
+        </Link>
+      </div>
 
       <div className="max-w-full mx-auto flex flex-col xl:flex-row gap-6 pt-6 px-3 md:px-5">
         
@@ -424,7 +439,11 @@ export default function DashboardPage() {
             </span>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-6 mb-4">
-            <PracticeReminderWidget themeColor="blue" />
+            <PracticeReminderWidget
+              themeColor="blue"
+              isExpanded={isActivityRowExpanded}
+              onToggle={() => setIsActivityRowExpanded((prev) => !prev)}
+            />
 
             {(() => {
               const myRankIndex = dynamicLeaderboard.findIndex((item) => item.isMe);
@@ -438,12 +457,12 @@ export default function DashboardPage() {
                   <div
                     role="button"
                     tabIndex={0}
-                    aria-expanded={isRankingExpanded}
-                    onClick={() => setIsRankingExpanded((prev) => !prev)}
+                    aria-expanded={isActivityRowExpanded}
+                    onClick={() => setIsActivityRowExpanded((prev) => !prev)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        setIsRankingExpanded((prev) => !prev);
+                        setIsActivityRowExpanded((prev) => !prev);
                       }
                     }}
                     className="flex items-center justify-between gap-2 cursor-pointer select-none"
@@ -459,11 +478,11 @@ export default function DashboardPage() {
                     </div>
 
                     <span className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 shrink-0" aria-hidden="true">
-                      {isRankingExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                      {isActivityRowExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                     </span>
                   </div>
 
-                  {isRankingExpanded && (
+                  {isActivityRowExpanded && (
                     <div className="mt-3 pt-3 border-t border-slate-200/70 space-y-2.5">
                       <p className="text-[11px] font-medium text-slate-600 leading-snug">
                         Tu posición actual en la clasificación global de XP.
@@ -506,12 +525,12 @@ export default function DashboardPage() {
                   <div
                     role="button"
                     tabIndex={0}
-                    aria-expanded={isTrophiesExpanded}
-                    onClick={() => setIsTrophiesExpanded((prev) => !prev)}
+                    aria-expanded={isActivityRowExpanded}
+                    onClick={() => setIsActivityRowExpanded((prev) => !prev)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        setIsTrophiesExpanded((prev) => !prev);
+                        setIsActivityRowExpanded((prev) => !prev);
                       }
                     }}
                     className="flex items-center justify-between gap-2 cursor-pointer select-none"
@@ -527,11 +546,11 @@ export default function DashboardPage() {
                     </div>
 
                     <span className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 shrink-0" aria-hidden="true">
-                      {isTrophiesExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                      {isActivityRowExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
                     </span>
                   </div>
 
-                  {isTrophiesExpanded && (
+                  {isActivityRowExpanded && (
                     <div className="mt-3 pt-3 border-t border-slate-200/70 space-y-2.5">
                       <p className="text-[11px] font-medium text-slate-600 leading-snug">
                         Consigue metas para desbloquear tus insignias.

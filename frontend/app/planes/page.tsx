@@ -80,7 +80,7 @@ const faqs = [
 const API_URL = API_ORIGIN;
 
 export default function PlanesPage() {
-  const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'yearly'>('yearly');
+  const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'yearly'>('monthly');
   const [employeeCount, setEmployeeCount] = useState(15);
   const [b2bPlanType, setB2bPlanType] = useState<'pro' | 'executive'>('executive');
   const [dynamicPrices, setDynamicPrices] = useState({

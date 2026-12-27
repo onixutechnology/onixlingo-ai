@@ -203,7 +203,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <div className="flex items-center gap-2 min-w-0">
             <button
               type="button"
-              onClick={() => router.back()}
+              onClick={() => {
+                if (activeModule !== 'dashboard') {
+                  switchModule('dashboard');
+                } else {
+                  router.push('/dashboard');
+                }
+              }}
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-none bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
             >
               <ArrowLeft size={14} />
@@ -211,7 +217,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </button>
             <Link
               href="/dashboard"
-              prefetch={false}
               className="px-2.5 py-1.5 rounded-none bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
             >
               Inicio

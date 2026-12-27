@@ -6,11 +6,22 @@ import { sendPwaNotification } from '@/lib/pwaNotifications';
 
 interface PracticeReminderWidgetProps {
   themeColor?: string; // 'teal', 'orange', 'blue', etc.
+  isExpanded?: boolean;
+  onToggle?: () => void;
 }
 
-export default function PracticeReminderWidget({ themeColor = 'orange' }: PracticeReminderWidgetProps) {
+export default function PracticeReminderWidget({
+  themeColor = 'orange',
+  isExpanded: controlledExpanded,
+  onToggle,
+}: PracticeReminderWidgetProps) {
   const [enabled, setEnabled] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false);
+  const [internalExpanded, setInternalExpanded] = useState(false);
+  const isExpanded = controlledExpanded !== undefined ? controlledExpanded : internalExpanded;
+  const toggleExpanded = () => {
+    if (onToggle) onToggle();
+    else setInternalExpanded((prev) => !prev);
+  };
   const [reminderTimes, setReminderTimes] = useState<string[]>(['08:00', '14:00', '20:00']);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
@@ -160,11 +171,11 @@ export default function PracticeReminderWidget({ themeColor = 'orange' }: Practi
           role="button"
           tabIndex={0}
           aria-expanded={isExpanded}
-          onClick={() => setIsExpanded((prev) => !prev)}
+          onClick={toggleExpanded}
           onKeyDown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
               e.preventDefault();
-              setIsExpanded((prev) => !prev);
+              toggleExpanded();
             }
           }}
           className="flex items-center justify-between gap-2 cursor-pointer select-none"

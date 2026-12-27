@@ -192,7 +192,7 @@ export default function VocabularyPage() {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => router.back()}
+              onClick={() => router.push('/dashboard')}
               className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
               aria-label="Regresar a la página anterior"
             >
@@ -497,7 +497,7 @@ export default function VocabularyPage() {
                 return (
                   <motion.div variants={itemVariants} key={lessonId} className="h-full">
                     {isLocked ? CardContent : (
-                      <Link href={`/lesson/vocabulary/${lessonId}?type=vocab`} prefetch={false} className="h-full block">
+                      <Link href={`/lesson/vocabulary/${lessonId}?type=vocab`} className="h-full block">
                         {CardContent}
                       </Link>
                     )}

@@ -20,7 +20,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
-  const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'yearly'>('yearly');
+  const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'yearly'>('monthly');
   const [paddleReady, setPaddleReady] = useState(false);
   const [dynamicPrices, setDynamicPrices] = useState({
     pro_monthly: 129,
@@ -34,6 +34,10 @@ export default function LoginPage() {
   }, [username, password]);
 
   useEffect(() => {
+    router.prefetch('/register');
+    router.prefetch('/dashboard');
+    router.prefetch('/forgot-password');
+
     fetch(`${API_ORIGIN}/api/v1/billing/public/pricing`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -285,7 +289,7 @@ export default function LoginPage() {
             </form>
 
             {/* Botón de Google */}
-            <div className="mt-4 flex justify-center w-full">
+            <div className="mt-4 flex justify-center w-full max-w-full overflow-hidden">
               <GoogleLogin
                 onSuccess={handleGoogleSuccess}
                 onError={() => {
@@ -304,7 +308,6 @@ export default function LoginPage() {
                 ¿Nueva incorporación?{' '}
                 <Link
                   href="/register"
-                  prefetch={false}
                   className="text-[#D97706] hover:text-[#B45309] transition-colors font-black"
                 >
                   Registro de Usuario

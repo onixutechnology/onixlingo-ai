@@ -9,6 +9,8 @@ import { User, Mail, Lock, Loader2, AlertCircle, ArrowRight, CheckCircle2, Shiel
 import Cookies from 'js-cookie';
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 import apiClient, { API_ORIGIN, extractApiError } from '@/lib/apiClient';
+import { useAuthStore } from '@/store/useAuthStore';
+import { useUIStore } from '@/store/uiStore';
 
 function RegisterForm() {
   const router = useRouter();
@@ -20,7 +22,7 @@ function RegisterForm() {
   const isPaidPlan = selectedTier === 'pro' || selectedTier === 'executive';
 
   const [billingPeriod, setBillingPeriod] = useState<'monthly' | 'yearly'>(
-    searchParams.get('billing') === 'monthly' ? 'monthly' : 'yearly'
+    searchParams.get('billing') === 'yearly' ? 'yearly' : 'monthly'
   );
   const [dynamicPrices, setDynamicPrices] = useState({
     pro_monthly: 129,
@@ -112,6 +114,20 @@ function RegisterForm() {
       });
 
       if (data.access_token) {
+        const rawTier = (data.tier || 'free').toLowerCase();
+        const normalizedTier = rawTier === 'titanium' || rawTier === 'executive' ? 'executive' : rawTier === 'pro' ? 'pro' : 'free';
+        useUIStore.getState().setUserTier(normalizedTier);
+        useAuthStore.getState().login(
+          {
+            id: String(data.user_id || data.id || ''),
+            username: data.username,
+            role: data.role || 'student',
+            tier: rawTier,
+            is_pro: normalizedTier !== 'free',
+            chess_elo: 1200,
+          },
+          data.access_token
+        );
         Cookies.set('access_token', data.access_token, {
           expires: 30,
           secure: typeof window !== 'undefined' && window.location.protocol === 'https:',
@@ -443,7 +459,7 @@ function RegisterForm() {
       </div>
 
       <div>
-        <label className="block text-[9px] font-black text-black uppercase tracking-widest mb-1.5 text-center">Código de Acceso PRO (Opcional)</label>
+        <label className="block text-[9px] font-black text-black uppercase tracking-widest mb-1.5 text-center">Código PRO o Executive (1 Mes · Opcional)</label>
         <div className="relative">
           <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
             <ShieldPlus className="h-4 w-4 text-[#D4AF37]" />
@@ -458,7 +474,7 @@ function RegisterForm() {
           />
         </div>
         <p className="mt-1.5 text-[8px] font-black text-black uppercase tracking-[0.15em] leading-normal text-center">
-          Si tienes un código de acceso PRO, ingrésalo aquí para activar todos los beneficios.
+          Si tienes un código de membresía PRO o Executive (1 mes), ingrésalo aquí para activarla al registrarte.
         </p>
       </div>
 
@@ -491,7 +507,7 @@ function RegisterForm() {
       </div>
 
       {/* Botón de Google */}
-      <div className="flex justify-center w-full">
+      <div className="flex justify-center w-full max-w-full overflow-hidden">
         <GoogleLogin
           onSuccess={handleGoogleSuccess}
           onError={() => {

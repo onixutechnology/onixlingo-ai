@@ -29,6 +29,7 @@ export const ChessHeaderStats = ({ user, stats }: ChessHeaderStatsProps) => {
       value: tacticalElo,
       desc: 'Problemas de táctica',
       detail: 'Mide tu nivel resolviendo problemas tácticos. Inicia en 800 y sube según tu desempeño en cada ejercicio.',
+      formula: `Base inicial 800 → Valor actual en tu cuenta: ${tacticalElo}`,
       Icon: Trophy,
       color: 'text-[#B45309]',
       bg: 'bg-[#D4AF37]/15',
@@ -38,6 +39,7 @@ export const ChessHeaderStats = ({ user, stats }: ChessHeaderStatsProps) => {
       value: arenaElo,
       desc: 'Combate en vivo',
       detail: 'Mide tu nivel competitivo en la Arena PvP. Inicia en 1200 y se ajusta tras cada partida según el rival.',
+      formula: `Base inicial 1200 → Valor actual en tu cuenta: ${arenaElo}`,
       Icon: Swords,
       color: 'text-blue-700',
       bg: 'bg-blue-100',
@@ -47,6 +49,7 @@ export const ChessHeaderStats = ({ user, stats }: ChessHeaderStatsProps) => {
       value: stats.puzzlesSolved,
       desc: 'Módulos completados',
       detail: 'Conteo total de lecciones y módulos tácticos completados exitosamente en tu progreso.',
+      formula: `Registros con estado "completed" en BD: ${stats.puzzlesSolved}`,
       Icon: Target,
       color: 'text-emerald-700',
       bg: 'bg-emerald-100',
@@ -56,6 +59,7 @@ export const ChessHeaderStats = ({ user, stats }: ChessHeaderStatsProps) => {
       value: `${stats.streakDays ?? 0} ${(stats.streakDays ?? 0) === 1 ? 'Día' : 'Días'}`,
       desc: 'Días entrenando',
       detail: 'Días consecutivos de práctica en ajedrez registrados en tu cuenta.',
+      formula: `streak_days actual en tu perfil: ${stats.streakDays ?? 0}`,
       Icon: Flame,
       color: 'text-orange-600',
       bg: 'bg-orange-100',
@@ -65,6 +69,7 @@ export const ChessHeaderStats = ({ user, stats }: ChessHeaderStatsProps) => {
       value: rankLabel,
       desc: 'Jerarquía Arena',
       detail: 'Se calcula con tu ELO Arena: Asociado (<1400), Manager (1400–1599) y CEO (1600 o más).',
+      formula: `ELO Arena (${arenaElo}) → ${arenaElo >= 1600 ? '≥ 1600 = CEO' : arenaElo >= 1400 ? '1400–1599 = Manager' : '< 1400 = Asociado'}`,
       Icon: Crown,
       color: 'text-[#B45309]',
       bg: 'bg-[#D4AF37]/15',
@@ -74,6 +79,7 @@ export const ChessHeaderStats = ({ user, stats }: ChessHeaderStatsProps) => {
       value: stats.xp ?? stats.puzzlesSolved * 15,
       desc: 'Experiencia en ajedrez',
       detail: 'Experiencia real acumulada en ajedrez (15 XP por cada lección o puzzle completado).',
+      formula: `${stats.puzzlesSolved} resueltos × 15 XP = ${stats.xp ?? stats.puzzlesSolved * 15} XP`,
       Icon: Zap,
       color: 'text-sky-700',
       bg: 'bg-sky-100',
@@ -83,6 +89,9 @@ export const ChessHeaderStats = ({ user, stats }: ChessHeaderStatsProps) => {
       value: stats.winRate !== null && stats.winRate !== undefined ? `${stats.winRate}%` : '—',
       desc: 'Efectividad PvP',
       detail: 'Porcentaje real de partidas ganadas o empatadas frente al total de encuentros en la Arena.',
+      formula: stats.winRate !== null && stats.winRate !== undefined
+        ? `(Victorias + Empates) ÷ Partidas PvP completadas × 100 = ${stats.winRate}%`
+        : 'Sin partidas PvP completadas todavía en ChessMatch',
       Icon: Shield,
       color: 'text-rose-700',
       bg: 'bg-rose-100',
@@ -92,6 +101,9 @@ export const ChessHeaderStats = ({ user, stats }: ChessHeaderStatsProps) => {
       value: stats.accuracy !== null && stats.accuracy !== undefined && stats.puzzlesSolved > 0 ? `${stats.accuracy}%` : '—',
       desc: 'Efectividad táctica',
       detail: 'Porcentaje real de ejercicios completados respecto a tus intentos registrados en la base de datos.',
+      formula: stats.puzzlesSolved > 0 && stats.accuracy !== null && stats.accuracy !== undefined
+        ? `${stats.puzzlesSolved} completados ÷ total de intentos × 100 = ${stats.accuracy}%`
+        : 'Completa o recarga el progreso para calcular completados ÷ intentos',
       Icon: Layers,
       color: 'text-purple-700',
       bg: 'bg-purple-100',
@@ -147,6 +159,9 @@ export const ChessHeaderStats = ({ user, stats }: ChessHeaderStatsProps) => {
               </p>
               <p className="text-[11px] font-medium text-black leading-snug mt-0.5">
                 {activeItem.detail}
+              </p>
+              <p className="text-[10.5px] font-mono font-bold text-amber-900 bg-amber-50 border border-amber-200 rounded-md px-2 py-1 mt-1.5 inline-block">
+                Cálculo: {activeItem.formula}
               </p>
             </div>
           </div>

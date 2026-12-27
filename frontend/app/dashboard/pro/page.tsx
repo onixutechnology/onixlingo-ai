@@ -299,7 +299,7 @@ export default function ExecutiveDashboard() {
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
-            onClick={() => router.back()}
+            onClick={() => router.push('/dashboard')}
             className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
             aria-label="Regresar a la página anterior"
           >
@@ -308,7 +308,6 @@ export default function ExecutiveDashboard() {
           </button>
           <Link
             href="/dashboard"
-            prefetch={false}
             className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
             aria-label="Regresar a la página principal"
           >
@@ -338,7 +337,6 @@ export default function ExecutiveDashboard() {
           </div>
           <Link
             href="/dashboard/leaderboard?tab=ranking&from=pro"
-            prefetch={false}
             className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-black text-black transition-colors uppercase tracking-wider flex items-center gap-1.5"
           >
             <Trophy size={14} className="text-[#D4AF37]" /> Ranking
@@ -408,7 +406,6 @@ export default function ExecutiveDashboard() {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
               <Link
                 href="/dashboard/pro/meeting-room"
-                prefetch={false}
                 className="group flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white/95 p-3 hover:border-[#D4AF37]/50 transition-all shadow-xs"
               >
                 <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 shrink-0">

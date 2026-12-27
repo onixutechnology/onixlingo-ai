@@ -14,7 +14,7 @@ from google.oauth2 import id_token
 from google.auth.transport import requests
 
 from app.database import get_db
-from app.db.models import User, BetaCode, GlobalSetting, Referral
+from app.db.models import User, BetaCode, PromoCoupon, GlobalSetting, Referral
 from app.config import settings 
 from app.core.security import verify_password, get_password_hash, create_access_token
 
@@ -72,12 +72,14 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
     if registration_setting and registration_setting.value.lower() == "false":
         raise HTTPException(status_code=403, detail="El registro de nuevos alumnos está cerrado por mantenimiento.")
 
-    # 1. Verificar si el código de acceso único o referido existe (si fue provisto)
+    # 1. Verificar si el código de acceso único, cupón 1 mes o referido existe (si fue provisto)
     beta_code_record = None
+    promo_coupon_record = None
     referrer_user = None
     clean_code = user.invited_by_code.strip() if user.invited_by_code else None
     
     if clean_code:
+        upper_code = clean_code.upper()
         beta_code_record = db.query(BetaCode).filter(BetaCode.code == clean_code).first()
         if beta_code_record:
             if beta_code_record.is_used:
@@ -86,12 +88,20 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
                     detail="El código de acceso ingresado ya ha sido utilizado."
                 )
         else:
-            referrer_user = db.query(User).filter(User.referral_code == clean_code.upper()).first()
-            if not referrer_user:
-                raise HTTPException(
-                    status_code=400,
-                    detail="El código de acceso o referido ingresado no es válido."
-                )
+            promo_coupon_record = db.query(PromoCoupon).filter(PromoCoupon.code == upper_code).first()
+            if promo_coupon_record:
+                if promo_coupon_record.is_used:
+                    raise HTTPException(
+                        status_code=400,
+                        detail="El código promocional ingresado ya ha sido utilizado."
+                    )
+            else:
+                referrer_user = db.query(User).filter(User.referral_code == upper_code).first()
+                if not referrer_user:
+                    raise HTTPException(
+                        status_code=400,
+                        detail="El código de acceso, cupón o referido ingresado no es válido."
+                    )
 
     # 2. Verificar si existe el usuario o el correo
     existing_user = db.query(User).filter(
@@ -118,9 +128,15 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
     valid_until_value = None
     
     if beta_code_record:
-        tier_value = "executive"
+        upper_beta = clean_code.upper()
+        tier_value = "pro" if "PRO" in upper_beta else "executive"
         is_pro_value = True
-        valid_until_value = now + timedelta(days=365)
+        valid_until_value = now + timedelta(days=30 if ("1M" in upper_beta or "30D" in upper_beta or "MES" in upper_beta) else 365)
+    elif promo_coupon_record:
+        upper_promo = clean_code.upper()
+        tier_value = "executive" if ("EXEC" in upper_promo or "TITANIUM" in upper_promo) else "pro"
+        is_pro_value = True
+        valid_until_value = now + timedelta(days=30)
 
     db_user = User(
         username=user.username, 
@@ -137,11 +153,15 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
     # 5. Guardar en base de datos y marcar el código/referido como usado
     try:
         db.add(db_user)
-        # Marcar el código de acceso como utilizado si fue provisto
+        # Marcar el código de acceso o cupón como utilizado si fue provisto
         if beta_code_record:
             beta_code_record.is_used = True
             beta_code_record.used_by_email = user.email
             beta_code_record.used_at = now
+        if promo_coupon_record:
+            promo_coupon_record.is_used = True
+            promo_coupon_record.used_by_email = user.email
+            promo_coupon_record.used_at = now
         
         db.commit()
         db.refresh(db_user)

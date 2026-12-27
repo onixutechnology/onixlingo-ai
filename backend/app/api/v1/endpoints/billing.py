@@ -96,13 +96,17 @@ def redeem_coupon(
     user_valid_until = current_user.valid_until if current_user.valid_until and current_user.valid_until > now else now
     current_user.valid_until = user_valid_until + timedelta(days=30)
     current_user.is_pro = True
-    if (current_user.tier or "free").lower() == "free":
+    is_exec_coupon = "EXEC" in code_upper or "TITANIUM" in code_upper
+    if is_exec_coupon:
+        current_user.tier = "executive"
+    elif (current_user.tier or "free").lower() == "free":
         current_user.tier = "pro"
 
     db.commit()
 
+    plan_label = "Executive" if is_exec_coupon else "PRO"
     return {
-        "message": "¡Cupón canjeado con éxito! Tu plan Titanium Pro se ha activado por 30 días.",
+        "message": f"¡Cupón canjeado con éxito! Tu plan {plan_label} se ha activado por 30 días.",
         "valid_until": current_user.valid_until.strftime("%Y-%m-%d %H:%M:%S")
     }
 

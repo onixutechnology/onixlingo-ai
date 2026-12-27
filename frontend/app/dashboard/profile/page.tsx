@@ -37,7 +37,7 @@ export default function ProfilePage() {
   const [visibleCount, setVisibleCount] = useState(16);
   const [trophiesOpen, setTrophiesOpen] = useState(false);
   const [skillsOpen, setSkillsOpen] = useState(false);
-  const [passOpen, setPassOpen] = useState(false);
+  const [passOpen, setPassOpen] = useState(true);
   const [activityOpen, setActivityOpen] = useState(false);
   const [identityOpen, setIdentityOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
@@ -755,7 +755,7 @@ export default function ProfilePage() {
         <div className="flex items-center gap-2 min-w-0">
           <button
             type="button"
-            onClick={() => router.back()}
+            onClick={() => router.push('/dashboard')}
             className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
             aria-label="Regresar a la página anterior"
           >
@@ -783,9 +783,10 @@ export default function ProfilePage() {
         </button>
       </nav>
 
-      <div className="max-w-[1860px] mx-auto px-3.5 sm:px-6 pt-4 pb-24 relative z-10 space-y-5">
+      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 pt-4 pb-16 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
 
-        {/* ─── HERO DE CUENTA (SIEMPRE VISIBLE) ─── */}
+        {/* ─── COLUMNA IZQUIERDA: HERO DE CUENTA ─── */}
+        <div className="lg:col-span-5 space-y-4">
         <section className="bg-white/95 border border-[#D4AF37]/40 rounded-2xl shadow-xs p-4">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -863,9 +864,122 @@ export default function ProfilePage() {
           </div>
         </section>
 
+        {/* ─── GRUPO 3: COMUNIDAD E HISTORIAL ─── */}
+        <div className="space-y-2">
+          <p className="px-1 text-xs font-black uppercase tracking-widest text-black">
+            Comunidad e Historial
+          </p>
+          <div className="bg-white/95 border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden divide-y divide-slate-100">
+
+            {/* RED DE REFERIDOS (FOLDABLE) */}
+            <div>
+              <button
+                type="button"
+                onClick={() => setReferralOpen(v => !v)}
+                className="w-full px-4 py-3.5 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <Award size={16} className="text-[#b5952f] shrink-0" />
+                  <div className="min-w-0">
+                    <h3 className="text-sm font-black uppercase tracking-wider text-black">Red de referidos</h3>
+                    <p className="text-xs text-black font-semibold mt-0.5 leading-snug">
+                      Código: {profile?.referral_code || '------'} • {profile?.referral_count ?? 0} invitaciones
+                    </p>
+                  </div>
+                </div>
+                <ChevronDown size={16} className={`text-black shrink-0 transition-transform duration-200 ${referralOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {referralOpen && (
+                <div className="p-4 border-t border-slate-100">
+                  <p className="text-[13px] text-black font-medium mb-3 leading-snug">
+                    Comparte tu código personal con colegas para que se registren en OnixLingo y suma puntos de elocuencia por cada cuenta activa.
+                  </p>
+                  <div className="bg-amber-50/60 border border-[#D4AF37]/40 rounded-xl p-3 mb-2">
+                    <span className="text-[11px] font-black text-[#78590b] uppercase tracking-wider block mb-1">Código personal</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <code className="text-base font-mono font-black tracking-widest text-black">{profile?.referral_code || '------'}</code>
+                      <div className="flex items-center gap-1.5">
+                        <button onClick={copyReferral} className="px-2.5 py-1.5 bg-white hover:bg-slate-50 rounded-lg transition-colors border border-slate-200 text-black text-[11px] font-black uppercase flex items-center gap-1">
+                          {copied ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />} Copiar
+                        </button>
+                        <button onClick={shareReferral} className="px-2.5 py-1.5 bg-amber-400 hover:bg-amber-500 border border-amber-500 rounded-lg transition-colors text-black text-[11px] font-black uppercase shadow-xs">
+                          Compartir
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="text-xs text-black font-bold uppercase text-center tracking-wider">{profile?.referral_count ?? 0} Invitaciones confirmadas</p>
+                </div>
+              )}
+            </div>
+
+            {/* TIMELINE DE ACTIVIDAD REAL (FOLDABLE) */}
+            <div>
+              <button
+                type="button"
+                onClick={() => setActivityOpen(v => !v)}
+                className="w-full px-4 py-3.5 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
+              >
+                <div className="flex items-center gap-2">
+                  <Activity size={15} className="text-blue-600" />
+                  <h3 className="text-sm font-black uppercase tracking-wider text-black">Actividad reciente</h3>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[11px] font-black text-blue-800">
+                    {completedLessons.length}
+                  </span>
+                  <ChevronDown size={16} className={`text-black transition-transform duration-200 ${activityOpen ? 'rotate-180' : ''}`} />
+                </div>
+              </button>
+              {activityOpen && (
+                <div className="divide-y divide-slate-100 max-h-[360px] overflow-y-auto border-t border-slate-100">
+                {completedLessons.length > 0 ? (
+                  completedLessons.slice(0, 10).map((item, i) => (
+                    <div key={i} className="flex items-start gap-3 px-4 py-3 hover:bg-slate-50/60 transition-colors">
+                      <div className="w-7 h-7 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0 mt-0.5">
+                        {item.lesson_type === 'pro' ? (
+                          <Briefcase size={12} className="text-[#78590b]" />
+                        ) : item.lesson_type === 'vocab' ? (
+                          <Star size={12} className="text-[#78590b]" />
+                        ) : item.lesson_type === 'chess' ? (
+                          <Swords size={12} className="text-blue-700" />
+                        ) : (
+                          <BookOpen size={12} className="text-[#78590b]" />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[14px] font-black uppercase tracking-tight text-black">
+                          {item.lesson_type === 'pro' ? 'Lección Exec' : item.lesson_type === 'vocab' ? 'Vocabulario' : item.lesson_type === 'chess' ? 'Ajedrez Táctico' : 'Lección Estándar'}
+                        </p>
+                        <p className="text-xs text-black font-bold truncate mt-0.5">
+                          ID: {item.lesson_id.toUpperCase()} · Precisión: {item.score}%
+                        </p>
+                      </div>
+                      <span className="text-[11.5px] text-black font-black uppercase tracking-widest whitespace-nowrap">
+                        {formatActivityTime(item.updated_at)}
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  <div className="p-8 text-center text-black flex flex-col items-center justify-center gap-2">
+                    <Clock size={16} />
+                    <p className="text-[11px] font-black uppercase tracking-widest">Sin actividad registrada aún</p>
+                  </div>
+                )}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+        </div>
+
+        {/* ─── COLUMNA DERECHA: MEMBRESÍA, TROFEOS Y CONFIGURACIÓN ─── */}
+        <div className="lg:col-span-7 space-y-4">
+
         {/* ─── GRUPO 1: MEMBRESÍA Y DESEMPEÑO ─── */}
         <div className="space-y-2">
-          <p className="px-1 text-[15px] font-black uppercase tracking-widest text-black">
+          <p className="px-1 text-xs font-black uppercase tracking-widest text-black">
             Membresía y Desempeño
           </p>
           <div className="bg-white/95 border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden divide-y divide-slate-100">
@@ -883,7 +997,7 @@ export default function ProfilePage() {
                     <h3 className="text-sm font-black uppercase tracking-wider text-black">
                       Membresía y Pase Digital
                     </h3>
-                    <p className="text-[15.5px] text-black font-semibold mt-0.5 leading-snug">
+                    <p className="text-xs text-black font-semibold mt-0.5 leading-snug">
                       Plan {userTier.toUpperCase()} • Renovación: {renewalDateText}
                     </p>
                   </div>
@@ -956,7 +1070,7 @@ export default function ProfilePage() {
                     <h3 className="text-sm font-black uppercase tracking-wider text-black">
                       Vitrina de Trofeos Directivos
                     </h3>
-                    <p className="text-[15.5px] text-black font-semibold mt-0.5 leading-snug">
+                    <p className="text-xs text-black font-semibold mt-0.5 leading-snug">
                       Insignias, logros desbloqueados y méritos de todas tus secciones.
                     </p>
                   </div>
@@ -1073,7 +1187,7 @@ export default function ProfilePage() {
                     <h3 className="text-sm font-black uppercase tracking-wider text-black">
                       Habilidades Corporativas Reales
                     </h3>
-                    <p className="text-[15.5px] text-black font-semibold mt-0.5 leading-snug">
+                    <p className="text-xs text-black font-semibold mt-0.5 leading-snug">
                       Desglose de tu dominio en habla, escucha, lectura, escritura y gramática.
                     </p>
                   </div>
@@ -1107,7 +1221,7 @@ export default function ProfilePage() {
 
         {/* ─── GRUPO 2: CUENTA Y CONFIGURACIÓN ─── */}
         <div className="space-y-2">
-          <p className="px-1 text-[15px] font-black uppercase tracking-widest text-black">
+          <p className="px-1 text-xs font-black uppercase tracking-widest text-black">
             Cuenta y Configuración
           </p>
           <section className="bg-white/95 border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
@@ -1122,7 +1236,7 @@ export default function ProfilePage() {
                     <h3 className="text-sm font-black uppercase tracking-wider text-black">
                       Información Personal y Seguridad
                     </h3>
-                    <p className="text-[15.5px] text-black font-semibold mt-0.5 leading-snug">
+                    <p className="text-xs text-black font-semibold mt-0.5 leading-snug">
                       Edita tu nombre, correo, país, contraseña y notificaciones.
                     </p>
                   </div>
@@ -1308,114 +1422,6 @@ export default function ProfilePage() {
                 </div>
               )}
             </section>
-        </div>
-
-        {/* ─── GRUPO 3: COMUNIDAD E HISTORIAL ─── */}
-        <div className="space-y-2">
-          <p className="px-1 text-[15px] font-black uppercase tracking-widest text-black">
-            Comunidad e Historial
-          </p>
-          <div className="bg-white/95 border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden divide-y divide-slate-100">
-
-            {/* RED DE REFERIDOS (FOLDABLE) */}
-            <div>
-              <button
-                type="button"
-                onClick={() => setReferralOpen(v => !v)}
-                className="w-full px-4 py-3.5 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Award size={16} className="text-[#b5952f] shrink-0" />
-                  <div className="min-w-0">
-                    <h3 className="text-sm font-black uppercase tracking-wider text-black">Red de referidos</h3>
-                    <p className="text-[15.5px] text-black font-semibold mt-0.5 leading-snug">
-                      Código: {profile?.referral_code || '------'} • {profile?.referral_count ?? 0} invitaciones
-                    </p>
-                  </div>
-                </div>
-                <ChevronDown size={16} className={`text-black shrink-0 transition-transform duration-200 ${referralOpen ? 'rotate-180' : ''}`} />
-              </button>
-
-              {referralOpen && (
-                <div className="p-4 border-t border-slate-100">
-                  <p className="text-[13px] text-black font-medium mb-3 leading-snug">
-                    Comparte tu código personal con colegas para que se registren en OnixLingo y suma puntos de elocuencia por cada cuenta activa.
-                  </p>
-                  <div className="bg-amber-50/60 border border-[#D4AF37]/40 rounded-xl p-3 mb-2">
-                    <span className="text-[11px] font-black text-[#78590b] uppercase tracking-wider block mb-1">Código personal</span>
-                    <div className="flex items-center justify-between gap-2">
-                      <code className="text-base font-mono font-black tracking-widest text-black">{profile?.referral_code || '------'}</code>
-                      <div className="flex items-center gap-1.5">
-                        <button onClick={copyReferral} className="px-2.5 py-1.5 bg-white hover:bg-slate-50 rounded-lg transition-colors border border-slate-200 text-black text-[11px] font-black uppercase flex items-center gap-1">
-                          {copied ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />} Copiar
-                        </button>
-                        <button onClick={shareReferral} className="px-2.5 py-1.5 bg-amber-400 hover:bg-amber-500 border border-amber-500 rounded-lg transition-colors text-black text-[11px] font-black uppercase shadow-xs">
-                          Compartir
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                  <p className="text-xs text-black font-bold uppercase text-center tracking-wider">{profile?.referral_count ?? 0} Invitaciones confirmadas</p>
-                </div>
-              )}
-            </div>
-
-            {/* TIMELINE DE ACTIVIDAD REAL (FOLDABLE) */}
-            <div>
-              <button
-                type="button"
-                onClick={() => setActivityOpen(v => !v)}
-                className="w-full px-4 py-3.5 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
-              >
-                <div className="flex items-center gap-2">
-                  <Activity size={15} className="text-blue-600" />
-                  <h3 className="text-sm font-black uppercase tracking-wider text-black">Actividad reciente</h3>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[11px] font-black text-blue-800">
-                    {completedLessons.length}
-                  </span>
-                  <ChevronDown size={16} className={`text-black transition-transform duration-200 ${activityOpen ? 'rotate-180' : ''}`} />
-                </div>
-              </button>
-              {activityOpen && (
-                <div className="divide-y divide-slate-100 max-h-[360px] overflow-y-auto border-t border-slate-100">
-                {completedLessons.length > 0 ? (
-                  completedLessons.slice(0, 10).map((item, i) => (
-                    <div key={i} className="flex items-start gap-3 px-4 py-3 hover:bg-slate-50/60 transition-colors">
-                      <div className="w-7 h-7 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0 mt-0.5">
-                        {item.lesson_type === 'pro' ? (
-                          <Briefcase size={12} className="text-[#78590b]" />
-                        ) : item.lesson_type === 'vocab' ? (
-                          <Star size={12} className="text-[#78590b]" />
-                        ) : item.lesson_type === 'chess' ? (
-                          <Swords size={12} className="text-blue-700" />
-                        ) : (
-                          <BookOpen size={12} className="text-[#78590b]" />
-                        )}
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <p className="text-[14px] font-black uppercase tracking-tight text-black">
-                          {item.lesson_type === 'pro' ? 'Lección Exec' : item.lesson_type === 'vocab' ? 'Vocabulario' : item.lesson_type === 'chess' ? 'Ajedrez Táctico' : 'Lección Estándar'}
-                        </p>
-                        <p className="text-xs text-black font-bold truncate mt-0.5">
-                          ID: {item.lesson_id.toUpperCase()} · Precisión: {item.score}%
-                        </p>
-                      </div>
-                      <span className="text-[11.5px] text-black font-black uppercase tracking-widest whitespace-nowrap">
-                        {formatActivityTime(item.updated_at)}
-                      </span>
-                    </div>
-                  ))
-                ) : (
-                  <div className="p-8 text-center text-black flex flex-col items-center justify-center gap-2">
-                    <Clock size={16} />
-                    <p className="text-[11px] font-black uppercase tracking-widest">Sin actividad registrada aún</p>
-                  </div>
-                )}
-                </div>
-              )}
-            </div>
           </div>
         </div>
       </div>

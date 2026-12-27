@@ -125,10 +125,30 @@ def get_engine_move(board: chess.Board, difficulty: str):
         # Minimax profundidad 2 con poda alfa-beta
         return _minimax_best(board, 2)
 
-    if diff in ("ceo", "titanium"):
-        # Minimax profundidad 3 con ordenamiento táctico
-        depth = 3
-        return _minimax_best(board, depth)
+    if diff == "ceo":
+        # Maestro: Minimax profundidad 3 con poda alfa-beta
+        return _minimax_best(board, 3)
+
+    if diff == "titanium":
+        # Gran Maestro: Minimax profundidad 4 sobre las mejores 12 jugadas ordenadas
+        legal_ordered = _ordered_moves(board)[:12]
+        if not legal_ordered:
+            return None
+        best_move = None
+        best_value = float('inf') if board.turn == chess.BLACK else -float('inf')
+        for move in legal_ordered:
+            board.push(move)
+            board_value = minimax(board, 3, -float('inf'), float('inf'), board.turn == chess.WHITE)
+            board.pop()
+            if board.turn == chess.BLACK:
+                if board_value < best_value:
+                    best_value = board_value
+                    best_move = move
+            else:
+                if board_value > best_value:
+                    best_value = board_value
+                    best_move = move
+        return best_move or legal_ordered[0]
 
     return random.choice(legal_moves)
 

@@ -50,7 +50,7 @@ export default function LeaderboardPage() {
   const { mode, setMode } = useUIStore();
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
   const [globalStats, setGlobalStats] = useState({ total_active_users: 0, avg_eloquence: 0 });
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [userStats, setUserStats] = useState<any>({ total_xp: 0, streak_days: 0, completed_modules: 0 });
   const [completedLessons, setCompletedLessons] = useState<any[]>([]);
 
@@ -77,7 +77,22 @@ export default function LeaderboardPage() {
 
   useEffect(() => {
     const fetchData = async () => {
-      setIsLoading(true);
+      const cacheKey = `onix_leaderboard_cache_${activeCountry}`;
+      let hasCache = false;
+      try {
+        const cachedRaw = sessionStorage.getItem(cacheKey);
+        if (cachedRaw) {
+          const cached = JSON.parse(cachedRaw);
+          if (cached.leaderboard) setLeaderboard(cached.leaderboard);
+          if (cached.globalStats) setGlobalStats(cached.globalStats);
+          if (cached.userStats) setUserStats(cached.userStats);
+          if (cached.completedLessons) setCompletedLessons(cached.completedLessons);
+          hasCache = true;
+          setIsLoading(false);
+        }
+      } catch {}
+
+      if (!hasCache) setIsLoading(true);
       try {
         const url = activeCountry === 'all'
           ? '/progress/eloquence-leaderboard'
@@ -114,6 +129,15 @@ export default function LeaderboardPage() {
           ? (mapRes as PromiseFulfilledResult<any>).value.data
           : { standard: [] };
         setCompletedLessons(mapData.standard || []);
+
+        try {
+          sessionStorage.setItem(cacheKey, JSON.stringify({
+            leaderboard: leaderboardData.leaderboard || [],
+            globalStats: leaderboardData.stats || { total_active_users: 0, avg_eloquence: 0 },
+            userStats: statsData,
+            completedLessons: mapData.standard || [],
+          }));
+        } catch {}
       } catch (e) {
         console.error('Error fetching leaderboard:', e);
       } finally {

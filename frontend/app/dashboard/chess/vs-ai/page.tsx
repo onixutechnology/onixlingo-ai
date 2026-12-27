@@ -21,19 +21,19 @@ interface EngineLevel {
 }
 
 const ENGINE_LEVELS: EngineLevel[] = [
-  { id: 'principiante', label: 'Principiante', elo: 600, xpReward: 10, desc: 'Ideal para practicar aperturas y capturas básicas.' },
-  { id: 'asociado', label: 'Asociado', elo: 900, xpReward: 20, desc: 'Detecta capturas directas y jaques inmediatos.' },
-  { id: 'analista', label: 'Analista', elo: 1150, xpReward: 40, desc: 'Evalúa posición y control del centro.' },
-  { id: 'manager', label: 'Manager', elo: 1400, xpReward: 75, desc: 'Cálculo táctico intermedio con búsqueda alfa-beta.' },
-  { id: 'ceo', label: 'CEO', elo: 1750, xpReward: 120, desc: 'Juego sólido de alta exigencia táctica.' },
-  { id: 'titanium', label: 'Titanium', elo: 2200, xpReward: 250, desc: 'Máxima profundidad y castigo a errores posicionales.' },
+  { id: 'principiante', label: 'Novato', elo: 600, xpReward: 10, desc: 'Ideal para practicar aperturas y capturas básicas.' },
+  { id: 'asociado', label: 'Aprendiz', elo: 900, xpReward: 20, desc: 'Detecta capturas directas y jaques inmediatos.' },
+  { id: 'analista', label: 'Intermedio', elo: 1150, xpReward: 40, desc: 'Evalúa posición y control del centro.' },
+  { id: 'manager', label: 'Avanzado', elo: 1400, xpReward: 75, desc: 'Cálculo táctico sólido con búsqueda alfa-beta.' },
+  { id: 'ceo', label: 'Maestro', elo: 1750, xpReward: 120, desc: 'Juego exigente de alta precisión táctica.' },
+  { id: 'titanium', label: 'Gran Maestro', elo: 2200, xpReward: 250, desc: 'Máxima profundidad y castigo a errores posicionales.' },
 ];
 
 const QUICK_OPENINGS = [
   { name: 'Estándar', fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1' },
   { name: 'Defensa Siciliana', fen: 'rnbqkbnr/pp1ppppp/8/2p5/4P3/8/PPPP1PPP/RNBQKBNR w KQkq c6 0 2' },
-  { name: 'Gambito de Dama', fen: 'rnbqkbnr/ppp1pppp/8/3p4/2PP4/8/PP2PPPP/RNBQKBNR b KQkq c3 0 2' },
-  { name: 'Apertura Italiana', fen: 'r1bqkbnr/pppp1ppp/2n5/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R b KQkq - 3 3' },
+  { name: 'Gambito de Dama', fen: 'rnbqkbnr/ppp2ppp/4p3/3p4/2PP4/8/PP2PPPP/RNBQKBNR w KQkq - 0 3' },
+  { name: 'Apertura Italiana', fen: 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4' },
 ];
 
 function computeMaterialAdvantage(chess: Chess): number {
@@ -52,14 +52,43 @@ function computeMaterialAdvantage(chess: Chess): number {
 function pickLocalFallbackMove(chess: Chess, levelId: string): Move | null {
   const legal = chess.moves({ verbose: true }) as Move[];
   if (legal.length === 0) return null;
+
   if (levelId === 'principiante') {
     return legal[Math.floor(Math.random() * legal.length)];
   }
-  const captures = legal.filter((m) => m.captured);
-  if (captures.length > 0) {
-    return captures[Math.floor(Math.random() * captures.length)];
+
+  const pieceVal: Record<string, number> = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 0 };
+  if (levelId === 'asociado') {
+    const good = legal.filter((m) => m.captured || m.san.includes('+'));
+    if (good.length > 0) return good[Math.floor(Math.random() * good.length)];
+    return legal[Math.floor(Math.random() * legal.length)];
   }
-  return legal[Math.floor(Math.random() * legal.length)];
+
+  // Evaluación posicional/material local para Intermedio, Avanzado, Maestro y Gran Maestro
+  let bestMove = legal[0];
+  let bestScore = Infinity; // El motor juega Negras y busca minimizar el balance blanco
+  for (const mv of legal) {
+    chess.move(mv);
+    if (chess.isCheckmate()) {
+      chess.undo();
+      return mv;
+    }
+    let score = 0;
+    for (const row of chess.board()) {
+      for (const sq of row) {
+        if (!sq) continue;
+        const v = pieceVal[sq.type] || 0;
+        score += sq.color === 'w' ? v : -v;
+      }
+    }
+    if (mv.san.includes('+')) score -= 25;
+    chess.undo();
+    if (score < bestScore) {
+      bestScore = score;
+      bestMove = mv;
+    }
+  }
+  return bestMove;
 }
 
 export default function ChessVsAIPage() {
@@ -435,11 +464,11 @@ export default function ChessVsAIPage() {
             </div>
 
             {/* Controles */}
-            <div className="grid grid-cols-3 gap-2 pt-1">
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => startNewGame()}
-                className="py-2 bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black rounded-xl text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1"
+                className="py-2 px-1.5 bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black rounded-xl text-[10px] sm:text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1"
               >
                 <RotateCcw size={13} /> Nueva
               </button>
@@ -447,7 +476,7 @@ export default function ChessVsAIPage() {
                 type="button"
                 onClick={handleUndoMove}
                 disabled={isLoading || isGameOver || moveHistory.length === 0}
-                className="py-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-black rounded-xl text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1 disabled:opacity-40"
+                className="py-2 px-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-black rounded-xl text-[10px] sm:text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1 disabled:opacity-40"
               >
                 <Undo2 size={13} /> Deshacer
               </button>
@@ -455,7 +484,7 @@ export default function ChessVsAIPage() {
                 type="button"
                 onClick={handleResign}
                 disabled={isGameOver}
-                className="py-2 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 rounded-xl text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1 disabled:opacity-40"
+                className="py-2 px-1.5 bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-800 rounded-xl text-[10px] sm:text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1 disabled:opacity-40"
               >
                 <Flag size={13} /> Rendirse
               </button>
