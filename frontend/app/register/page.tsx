@@ -247,7 +247,7 @@ function RegisterForm() {
         {isPaidPlan ? (
           <div className="space-y-3">
             <p className="text-xs font-medium text-slate-700">
-              Estás contratando el plan <strong className="uppercase">{selectedTier}</strong> (${selectedPlanPrice} MXN / {billingPeriod === 'monthly' ? 'mes' : 'año'}).
+              Estás contratando el plan <strong className="uppercase">{selectedTier}</strong> con <strong>7 días de prueba gratis ($0 hoy)</strong>. Solo se hará el registro de tu método de pago; <strong>no se te cobrará nada hasta después de los 7 días</strong> (${selectedPlanPrice} MXN / {billingPeriod === 'monthly' ? 'mes' : 'año'}).
             </p>
             {checkoutError && (
               <p className="text-[11px] font-bold text-amber-700 bg-amber-50 border border-amber-200 p-2">
@@ -298,19 +298,19 @@ function RegisterForm() {
           )}
 
           <div className="p-3.5 space-y-3">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-[10px] font-bold uppercase tracking-wider text-black">
+            <div className="flex items-center justify-between gap-3">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
                   {isPaidPlan ? 'Membresía elegida' : 'Cuenta seleccionada'}
                 </p>
-                <div className="flex items-center gap-2 mt-0.5">
+                <div className="flex items-center gap-2 mt-0.5 flex-wrap">
                   <Crown size={15} className="text-[#D4AF37] shrink-0" />
-                  <span className="text-sm font-black uppercase tracking-tight text-black">
+                  <span className="text-sm font-black uppercase tracking-tight text-black whitespace-nowrap">
                     Plan {selectedTier}
                   </span>
                   <Link
                     href="/planes"
-                    className="text-[10px] font-bold text-[#D97706] hover:text-[#B45309] underline"
+                    className="text-[10px] font-bold text-[#D97706] hover:text-[#B45309] underline whitespace-nowrap"
                   >
                     Cambiar
                   </Link>
@@ -318,15 +318,26 @@ function RegisterForm() {
               </div>
 
               <div className="text-right shrink-0">
-                <p className="text-lg font-black text-black leading-none font-mono">
+                <p className="text-lg font-black text-black leading-none font-mono whitespace-nowrap">
                   ${selectedPlanPrice}
                   <span className="text-[10px] font-bold text-black ml-1">MXN</span>
                 </p>
-                <p className="text-[10px] font-semibold text-black mt-0.5">
-                  {selectedTier === 'free' ? 'Gratis para siempre' : billingPeriod === 'monthly' ? 'por mes' : 'por año'}
+                <p className="text-[10px] font-semibold text-slate-600 mt-1 whitespace-nowrap">
+                  {selectedTier === 'free' ? 'Gratis para siempre' : billingPeriod === 'monthly' ? 'por mes después' : 'por año después'}
                 </p>
               </div>
             </div>
+
+            {isPaidPlan && (
+              <div className="bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-2 text-left">
+                <p className="text-[11px] font-black text-emerald-800 uppercase tracking-wide">
+                  7 días de prueba gratis · $0 MXN hoy
+                </p>
+                <p className="text-[11px] font-medium text-emerald-900 leading-snug mt-0.5">
+                  Solo se realizará el registro de tu método de pago; no se te cobrará nada hasta después de los 7 días.
+                </p>
+              </div>
+            )}
 
             {isPaidPlan && (
               <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-lg">
@@ -348,14 +359,14 @@ function RegisterForm() {
                       : 'hover:bg-white/60'
                     }`}
                 >
-                  Anual (${selectedTier === 'executive' ? dynamicPrices.exec_yearly : dynamicPrices.pro_yearly} · -20%)
+                  Anual (${selectedTier === 'executive' ? dynamicPrices.exec_yearly : dynamicPrices.pro_yearly} · Ahorra)
                 </button>
               </div>
             )}
 
-            <p className="text-[11px] text-black leading-snug">
+            <p className="text-[11px] text-slate-700 leading-snug">
               {isPaidPlan
-                ? 'Completa tus datos abajo y enseguida se abrirá el pago con Paddle.'
+                ? 'Completa tus datos abajo para crear tu cuenta y registrar tu prueba de 7 días en Paddle.'
                 : 'Completa tus datos abajo para activar tu acceso gratuito.'}
             </p>
           </div>
@@ -534,8 +545,8 @@ export default function RegisterPage() {
           <LandingNavbar />
 
           {/* CENTERED FORM */}
-          <div className="w-full flex-1 flex flex-col justify-center items-center py-8 pt-20 md:pt-24 px-4">
-            <div className="max-w-[400px] w-full mx-auto space-y-6 animate-fade-in-up bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-white via-slate-50 to-slate-100 border border-slate-200 p-8 shadow-2xl">
+          <div className="w-full flex-1 flex flex-col justify-center items-center py-6 sm:py-8 pt-20 md:pt-24 px-3 sm:px-4">
+            <div className="max-w-[420px] w-full mx-auto space-y-5 sm:space-y-6 animate-fade-in-up bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-white via-slate-50 to-slate-100 border border-slate-200 p-5 sm:p-8 shadow-2xl">
 
               {/* Logo and Header */}
               <div className="flex flex-col items-center text-center mb-2">

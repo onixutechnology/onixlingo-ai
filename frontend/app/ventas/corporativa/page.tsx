@@ -4,7 +4,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';
-import { API_V1_URL } from '@/lib/apiClient';
+import { API_V1_URL, API_ORIGIN } from '@/lib/apiClient';
 import LandingNavbar from '@/components/LandingNavbar';
 import LandingFooter from '@/components/LandingFooter';
 import {
@@ -36,6 +36,10 @@ function CorporativaFormContent() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [formError, setFormError] = useState('');
+  const [dynamicPrices, setDynamicPrices] = useState({
+    pro_yearly: 799,
+    exec_yearly: 1499,
+  });
 
   // Sincronizar parámetros si cambian en la URL
   useEffect(() => {
@@ -43,7 +47,20 @@ function CorporativaFormContent() {
     if (urlTier) setTier(urlTier === 'pro' ? 'pro' : 'executive');
   }, [urlLicenses, urlTier]);
 
-  // Cálculos de costo dinámicos en base a MXN para reflejar el embudo de ventas
+  useEffect(() => {
+    fetch(`${API_ORIGIN}/api/v1/billing/public/pricing`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        setDynamicPrices({
+          pro_yearly: data.display_price_pro_yearly || 799,
+          exec_yearly: data.display_price_exec_yearly || 1499,
+        });
+      })
+      .catch(() => {});
+  }, []);
+
+  // Cálculos de costo dinámicos alineados con /planes
   const getB2bDiscount = (count: number) => {
     if (count < 5) return 0;
     if (count <= 10) return 10;
@@ -51,11 +68,12 @@ function CorporativaFormContent() {
     return 30;
   };
 
-  const baseMonthlyPrice = tier === 'pro' ? 66 : 125; // Precios de base anual equivalentes
+  const annualUnit = tier === 'pro' ? dynamicPrices.pro_yearly : dynamicPrices.exec_yearly;
+  const rawAnnual = Math.round(annualUnit * licenses);
   const discountPercent = getB2bDiscount(licenses);
-  const costPerMonthRaw = baseMonthlyPrice * licenses;
-  const costPerMonthFinal = Math.round(costPerMonthRaw * (1 - discountPercent / 100));
-  const annualSavings = Math.round((costPerMonthRaw - costPerMonthFinal) * 12);
+  const finalAnnual = Math.round(rawAnnual * (1 - discountPercent / 100));
+  const annualSavings = rawAnnual - finalAnnual;
+  const costPerMonthFinal = Math.round(finalAnnual / 12);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -144,11 +162,11 @@ function CorporativaFormContent() {
             </div>
             <div className="flex justify-between pt-2 border-t border-black/10 items-baseline">
               <span className="text-black font-bold">Inversión Mensual Proyectada:</span>
-              <span className="text-base font-black text-black font-mono">${costPerMonthFinal} MXN</span>
+              <span className="text-base font-black text-black font-mono">${costPerMonthFinal.toLocaleString()} MXN</span>
             </div>
             {annualSavings > 0 && (
               <div className="p-2 bg-[#D4AF37]/20 border border-[#D4AF37] text-[10px] text-black font-bold mt-1 text-center">
-                ?? Ahorro Anual Proyectado: ${annualSavings} MXN
+                Ahorro Anual Proyectado: ${annualSavings.toLocaleString()} MXN
               </div>
             )}
           </div>

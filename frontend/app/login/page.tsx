@@ -37,6 +37,7 @@ export default function LoginPage() {
     router.prefetch('/register');
     router.prefetch('/dashboard');
     router.prefetch('/forgot-password');
+    router.prefetch('/planes');
 
     fetch(`${API_ORIGIN}/api/v1/billing/public/pricing`)
       .then((res) => (res.ok ? res.json() : null))

@@ -311,14 +311,14 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
             <div>
               <div className="flex items-center justify-between gap-2 mb-1">
                 <span className="text-[11px] font-black text-blue-800 uppercase tracking-widest">Estándar</span>
-                <span className="bg-blue-600 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">
-                  Recomendado
+                <span className="bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">
+                  7 Días Gratis
                 </span>
               </div>
               <h3 className="text-lg font-black text-black mb-1">PRO</h3>
               <p className="text-xs text-black font-medium leading-snug mb-3">Acceso completo a todos los niveles estándar del idioma.</p>
               
-              <div className="flex items-baseline gap-1.5 text-black mb-3 flex-wrap">
+              <div className="flex items-baseline gap-1.5 text-black mb-1 flex-wrap">
                 <span className="text-xs text-black/50 line-through">{billingPeriod === 'monthly' ? '$199' : '$1,499'}</span>
                 <span className="text-2xl font-black text-blue-800">{billingPeriod === 'monthly' ? '$129' : '$799'}</span>
                 <span className="text-black font-bold text-xs">MXN / {billingPeriod === 'monthly' ? 'mes' : 'año'}</span>
@@ -326,6 +326,7 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
                   <span className="text-[11px] text-[#78590b] font-black">($66/mes)</span>
                 )}
               </div>
+              <p className="text-[10px] font-bold text-emerald-700 mb-3 leading-snug">$0 MXN hoy · Solo registro; no se cobrará nada hasta después de los 7 días.</p>
               
               <hr className="border-blue-200/70 mb-3" />
               
@@ -360,7 +361,7 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
                 className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-sm"
               >
                 {loading ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} fill="currentColor" />}
-                Adquirir Plan Pro
+                Probar 7 Días Gratis
               </button>
             </div>
           </div>
@@ -371,13 +372,13 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
               <div className="flex items-center justify-between gap-2 mb-1">
                 <span className="text-[11px] font-black text-[#78590b] uppercase tracking-widest">Titanium</span>
                 <span className="bg-amber-400 text-black border border-amber-500 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                  <Crown size={10} /> Élite
+                  <Crown size={10} /> 7 Días Gratis
                 </span>
               </div>
               <h3 className="text-lg font-black text-black mb-1">EXECUTIVE</h3>
               <p className="text-xs text-black font-medium leading-snug mb-3">Desbloqueo definitivo. Inglés de negocios y tutoría avanzada.</p>
               
-              <div className="flex items-baseline gap-1.5 text-black mb-3 flex-wrap">
+              <div className="flex items-baseline gap-1.5 text-black mb-1 flex-wrap">
                 <span className="text-xs text-black/50 line-through">
                   {billingPeriod === 'monthly' ? '$399' : '$2,999'}
                 </span>
@@ -389,6 +390,7 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
                   <span className="text-[11px] text-[#78590b] font-black">($125/mes)</span>
                 )}
               </div>
+              <p className="text-[10px] font-bold text-emerald-700 mb-3 leading-snug">$0 MXN hoy · Solo registro; no se cobrará nada hasta después de los 7 días.</p>
               
               <hr className="border-amber-200 mb-3" />
               
@@ -419,7 +421,7 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
                 className="w-full py-2.5 bg-amber-400 hover:bg-amber-500 text-black border border-amber-500 font-black text-xs uppercase tracking-wider rounded-xl transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-sm"
               >
                 {loading ? <Loader2 size={14} className="animate-spin" /> : <Crown size={14} fill="currentColor" />}
-                Adquirir Executive
+                Probar 7 Días Gratis
               </button>
             </div>
           </div>
@@ -463,7 +465,7 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
         <div className="mt-5 text-center border-t border-slate-200 pt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
           <span className="text-xs text-black flex items-center gap-1.5 font-semibold">
             <ShieldCheck size={15} className="text-emerald-600" />
-            Pagos seguros encriptados SSL por Paddle.
+            Solo registro ($0 hoy) · No se cobrará nada hasta después de los 7 días.
           </span>
           {!isEmbedded && (
             <button 

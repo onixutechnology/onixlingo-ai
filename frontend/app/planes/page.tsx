@@ -45,7 +45,7 @@ const plans = [
       'Participación automática en sorteos de hardware',
       'Soporte prioritario por correo'
     ],
-    cta: 'Obtener Pro',
+    cta: 'Probar 7 Días Gratis',
     popular: false,
     color: 'indigo'
   },
@@ -64,7 +64,7 @@ const plans = [
       'Descuentos en licencias corporativas adicionales',
       'Soporte prioritario 24/7 de OnixLingo'
     ],
-    cta: 'Adquirir Executive',
+    cta: 'Probar 7 Días Gratis',
     popular: true,
     color: 'amber'
   }
@@ -111,19 +111,23 @@ export default function PlanesPage() {
     return 30;
   };
 
+  const annualSavingsPercent = Math.max(
+    0,
+    Math.round((1 - dynamicPrices.exec_yearly / Math.max(1, dynamicPrices.exec_monthly * 12)) * 100)
+  );
+
   const calculateB2bCost = () => {
-    // Para B2B usamos el equivalente mensual del plan anual
-    const proMonthlyEq = Math.round(dynamicPrices.pro_yearly / 12);
-    const execMonthlyEq = Math.round(dynamicPrices.exec_yearly / 12);
-    const basePrice = b2bPlanType === 'pro' ? proMonthlyEq : execMonthlyEq; 
-    const rawCost = basePrice * employeeCount;
+    const annualUnit = b2bPlanType === 'pro' ? dynamicPrices.pro_yearly : dynamicPrices.exec_yearly;
+    const rawAnnual = Math.round(annualUnit * employeeCount);
     const discount = getB2bDiscount(employeeCount);
-    const discountedCost = rawCost * (1 - discount / 100);
+    const finalAnnual = Math.round(rawAnnual * (1 - discount / 100));
+    const savedAnnual = rawAnnual - finalAnnual;
     return {
-      raw: Math.round(rawCost),
+      rawAnnual,
       discountPercent: discount,
-      saved: Math.round(rawCost * (discount / 100)),
-      final: Math.round(discountedCost)
+      savedAnnual,
+      finalAnnual,
+      finalMonthly: Math.round(finalAnnual / 12),
     };
   };
 
@@ -166,7 +170,7 @@ export default function PlanesPage() {
             </button>
             <div className="flex items-center gap-1.5">
               <span className={`text-[11px] font-bold uppercase tracking-wider ${billingPeriod === 'yearly' ? 'text-slate-900' : 'text-black'}`}>Anual</span>
-              <span className="px-1.5 py-0.5 bg-[#D4AF37]/20 text-[#D4AF37] text-[8px] font-black uppercase tracking-widest">Ahorra 20%</span>
+              <span className="px-1.5 py-0.5 bg-[#D4AF37]/20 text-[#D4AF37] text-[8px] font-black uppercase tracking-widest">Ahorra hasta {annualSavingsPercent}%</span>
             </div>
           </div>
         </div>
@@ -208,6 +212,7 @@ export default function PlanesPage() {
               priceYearly = dynamicPrices.exec_yearly;
             }
             
+            const isPaid = isPro || isExecutive;
             const price = billingPeriod === 'monthly' ? priceMonthly : priceYearly;
             const equivalentMonthly = Math.round(priceYearly / 12);
             
@@ -224,7 +229,14 @@ export default function PlanesPage() {
 
                 <div className="space-y-3.5">
                   <div>
-                    <h3 className="font-black text-lg md:text-xl text-black uppercase tracking-tight">{p.name}</h3>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="font-black text-lg md:text-xl text-black uppercase tracking-tight">{p.name}</h3>
+                      {isPaid && (
+                        <span className="px-2 py-0.5 bg-emerald-50 border border-emerald-200 text-emerald-800 text-[9px] font-black uppercase tracking-wider rounded-full">
+                          7 días gratis
+                        </span>
+                      )}
+                    </div>
                     <p className="text-xs text-black mt-1 font-medium leading-relaxed">{p.desc}</p>
                   </div>
 
@@ -237,6 +249,11 @@ export default function PlanesPage() {
                     {billingPeriod === 'yearly' && equivalentMonthly > 0 && (
                       <span className="text-[9px] font-bold text-black/70">
                         (Equivale a ${equivalentMonthly} MXN/mes)
+                      </span>
+                    )}
+                    {isPaid && (
+                      <span className="text-[10px] font-bold text-emerald-700 leading-snug">
+                        $0 MXN hoy · Solo registras tu método de pago; no se cobrará nada hasta después de los 7 días.
                       </span>
                     )}
                   </div>
@@ -260,7 +277,7 @@ export default function PlanesPage() {
                     </button>
                   </Link>
                   <p className="text-[8px] text-black text-center font-bold uppercase tracking-wider mt-2">
-                    Garantía Paddle de 14 días
+                    {isPaid ? 'Solo registro · Sin cobro hasta después de los 7 días · Garantía Paddle 14 días' : 'Sin tarjeta requerida'}
                   </p>
                 </div>
               </div>
@@ -333,7 +350,7 @@ export default function PlanesPage() {
                 <div className="bg-slate-50/70 border border-slate-200 rounded-lg p-3.5 md:p-4 space-y-2 font-mono text-[11px]">
                   <div className="flex justify-between text-black">
                     <span>Costo base anual:</span>
-                    <span className="line-through">${b2bResults.raw * 12} MXN</span>
+                    <span className={b2bResults.discountPercent > 0 ? 'line-through' : ''}>${b2bResults.rawAnnual.toLocaleString()} MXN</span>
                   </div>
 
                   <div className="flex justify-between items-center text-black font-bold">
@@ -343,14 +360,14 @@ export default function PlanesPage() {
 
                   <div className="flex justify-between text-black pb-2 border-b border-black/15">
                     <span>Ahorro total:</span>
-                    <span className="text-black font-bold">-${b2bResults.saved * 12} MXN / año</span>
+                    <span className="text-black font-bold">-${b2bResults.savedAnnual.toLocaleString()} MXN / año</span>
                   </div>
 
                   <div className="flex justify-between items-baseline pt-1">
                     <span className="text-xs font-bold text-black">Costo total proyectado:</span>
                     <div className="text-right">
-                      <p className="text-xl font-black text-black font-mono">${b2bResults.final} <span className="text-[10px] font-bold text-black">MXN / mes</span></p>
-                      <p className="text-[9px] text-black uppercase mt-0.5">Anualizado: ${b2bResults.final * 12} MXN</p>
+                      <p className="text-xl font-black text-black font-mono">${b2bResults.finalMonthly.toLocaleString()} <span className="text-[10px] font-bold text-black">MXN / mes</span></p>
+                      <p className="text-[9px] text-black uppercase mt-0.5">Anualizado: ${b2bResults.finalAnnual.toLocaleString()} MXN</p>
                     </div>
                   </div>
                 </div>

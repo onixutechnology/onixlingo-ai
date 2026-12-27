@@ -43,7 +43,10 @@ def _require_b2b_access(user: models.User):
 
 @router.post("/corporate-lead")
 def submit_corporate_lead(payload: CorporateLeadRequest, db: Session = Depends(get_db)):
-    """Registra una solicitud comercial B2B y la guarda en el log de auditoría del sistema."""
+    """Registra una solicitud comercial B2B, la guarda en auditoría y notifica por correo vía Resend."""
+    import html
+    import os
+
     try:
         details = (
             f"B2B Lead | Empresa: {payload.companyName} | Contacto: {payload.contactName} "
@@ -58,8 +61,56 @@ def submit_corporate_lead(payload: CorporateLeadRequest, db: Session = Depends(g
         logger.error(f"Error guardando lead corporativo: {e}")
         raise HTTPException(status_code=500, detail="No se pudo registrar la solicitud.")
 
+    email_sent = False
+    resend_key = os.getenv("RESEND_API_KEY")
+    if resend_key:
+        try:
+            import resend
+            resend.api_key = resend_key
+            sales_email = os.getenv("B2B_SALES_EMAIL", "soporte@onixu.company")
+            safe_company = html.escape(payload.companyName)
+            safe_contact = html.escape(payload.contactName)
+            safe_email = html.escape(str(payload.email))
+            safe_phone = html.escape(payload.phone)
+            safe_tier = html.escape(payload.tier.upper())
+            safe_impl = html.escape(payload.implementationDate)
+            safe_notes = html.escape(payload.notes or "Sin notas adicionales")
+            est_str = f"${payload.costPerMonthFinal:,.0f} MXN/mes" if payload.costPerMonthFinal is not None else "Por cotizar"
+
+            resend.Emails.send({
+                "from": "OnixLingo B2B <soporte@onixu.company>",
+                "to": sales_email,
+                "subject": f"Nueva Cotización B2B: {safe_company} ({payload.licenses} licencias {safe_tier})",
+                "html": (
+                    f"<h2>Nueva Solicitud Corporativa B2B</h2>"
+                    f"<p><strong>Empresa:</strong> {safe_company}</p>"
+                    f"<p><strong>Contacto:</strong> {safe_contact}</p>"
+                    f"<p><strong>Correo:</strong> {safe_email}</p>"
+                    f"<p><strong>Teléfono:</strong> {safe_phone}</p>"
+                    f"<p><strong>Plan:</strong> {safe_tier} | <strong>Licencias:</strong> {payload.licenses}</p>"
+                    f"<p><strong>Inicio:</strong> {safe_impl} | <strong>Estimado:</strong> {est_str}</p>"
+                    f"<p><strong>Notas:</strong> {safe_notes}</p>"
+                ),
+            })
+
+            resend.Emails.send({
+                "from": "OnixLingo B2B <soporte@onixu.company>",
+                "to": str(payload.email),
+                "subject": f"Recibimos tu solicitud de cotización - {safe_company} | OnixLingo",
+                "html": (
+                    f"<h2>Hola {safe_contact},</h2>"
+                    f"<p>Hemos recibido la solicitud formal de cotización para <strong>{safe_company}</strong> "
+                    f"({payload.licenses} licencias <strong>{safe_tier}</strong>, estimado {est_str}).</p>"
+                    f"<p>Nuestro equipo comercial de Onixu Technology se pondrá en contacto contigo a la brevedad.</p>"
+                ),
+            })
+            email_sent = True
+        except Exception as mail_err:
+            logger.error(f"Error enviando correo B2B vía Resend: {mail_err}")
+
     return {
         "status": "success",
+        "email_sent": email_sent,
         "message": "Solicitud corporativa registrada correctamente. Un asesor se pondrá en contacto contigo.",
     }
 

@@ -6,7 +6,7 @@ from typing import Optional
 from datetime import datetime, timedelta
 from jose import jwt, JWTError
 
-from fastapi import APIRouter, Depends, HTTPException, status, Response
+from fastapi import APIRouter, Depends, HTTPException, status, Response, BackgroundTasks
 from sqlalchemy.orm import Session
 from sqlalchemy import or_ # 🚀 IMPORTANTE: Para permitir búsqueda múltiple
 from pydantic import BaseModel, EmailStr
@@ -382,8 +382,11 @@ def logout(response: Response):
 # ==============================================================================
 
 @router.post("/forgot-password", status_code=200)
-def forgot_password(request: ForgotPasswordRequest, db: Session = Depends(get_db)):
-    """Genera un token de un solo uso y envía el correo mediante Resend"""
+def forgot_password(request: ForgotPasswordRequest, background_tasks: BackgroundTasks, db: Session = Depends(get_db)):
+    """Genera un token de un solo uso y envía el correo mediante Resend en segundo plano."""
+    if not os.getenv("RESEND_API_KEY"):
+        raise HTTPException(status_code=500, detail="Error de configuración de correo.")
+
     user = db.query(User).filter(User.email == request.email).first()
     
     if not user:
@@ -396,7 +399,7 @@ def forgot_password(request: ForgotPasswordRequest, db: Session = Depends(get_db
         user_id=user.id,
     )
     
-    send_password_reset_email(to_email=user.email, token=reset_token)
+    background_tasks.add_task(send_password_reset_email, to_email=user.email, token=reset_token)
     return {"message": "Si el correo está registrado, recibirás un enlace de recuperación."}
 
 @router.post("/reset-password", status_code=200)

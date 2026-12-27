@@ -266,7 +266,8 @@ export default function Home() {
               <div>
                 <h3 className="font-bold text-sm md:text-lg uppercase tracking-widest text-slate-900 mb-0.5">Pro</h3>
                 <p className="text-black text-[11px] md:text-xs mb-2.5 md:mb-3.5">Profesionales independientes.</p>
-                <div className="text-2xl md:text-[33px] font-black text-slate-900 font-mono mb-2.5 md:mb-3.5">${prices.pro} <span className="text-[10px] md:text-xs font-medium text-black uppercase tracking-widest">/ mes</span></div>
+                <div className="text-2xl md:text-[33px] font-black text-slate-900 font-mono mb-1">${prices.pro} <span className="text-[10px] md:text-xs font-medium text-black uppercase tracking-widest">/ mes</span></div>
+                <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider mb-2.5">7 días gratis · No se cobra nada hasta después del día 7</p>
                 <ul className="space-y-1 md:space-y-1.5 mb-3.5 md:mb-5 text-[11px] md:text-xs text-black font-medium">
                   <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-[#D4AF37]"/> <span>Acceso ilimitado A1-C2</span></li>
                   <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-[#D4AF37]"/> <span>Ajedrez táctico ilimitado</span></li>
@@ -285,7 +286,8 @@ export default function Home() {
               <div>
                 <h3 className="font-bold text-sm md:text-lg uppercase tracking-widest text-slate-900 mb-0.5">Executive</h3>
                 <p className="text-black text-[11px] md:text-xs mb-2.5 md:mb-3.5">Membresía Alta Dirección.</p>
-                <div className="text-2xl md:text-[33px] font-black text-slate-900 font-mono mb-2.5 md:mb-3.5">${prices.exec} <span className="text-[10px] md:text-xs font-medium text-black uppercase tracking-widest">/ mes</span></div>
+                <div className="text-2xl md:text-[33px] font-black text-slate-900 font-mono mb-1">${prices.exec} <span className="text-[10px] md:text-xs font-medium text-black uppercase tracking-widest">/ mes</span></div>
+                <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider mb-2.5">7 días gratis · No se cobra nada hasta después del día 7</p>
                 <ul className="space-y-1 md:space-y-1.5 mb-3.5 md:mb-5 text-[11px] md:text-xs text-black">
                   <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-[#D4AF37]"/> <span>Simulador Corporativo IA</span></li>
                   <li className="flex items-center gap-1.5"><CheckCircle2 size={12} className="text-[#D4AF37]"/> <span>Speech Analytics Avanzado</span></li>
@@ -294,7 +296,7 @@ export default function Home() {
               </div>
               <Link href="/planes">
                 <button className="w-full bg-slate-900 text-white font-bold py-2 md:py-2.5 rounded-lg hover:bg-slate-800 transition-colors text-[10px] md:text-[11px] uppercase tracking-widest flex items-center justify-center gap-1.5">
-                  Adquirir Executive <ChevronRight size={11} />
+                  Probar Executive 7 Días <ChevronRight size={11} />
                 </button>
               </Link>
             </div>

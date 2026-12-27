@@ -276,7 +276,13 @@ async def paddle_webhook(request: Request, db: Session = Depends(get_db)):
             print(f"Usuario no encontrado para el evento: {event_type}")
             return {"status": "User not found"}
 
-        if event_type in ["subscription.created", "subscription.activated", "subscription.updated", "transaction.completed"]:
+        if event_type in [
+            "subscription.created",
+            "subscription.trialing",
+            "subscription.activated",
+            "subscription.updated",
+            "transaction.completed",
+        ]:
             user.is_pro = True
 
             price_id = ""
@@ -297,7 +303,24 @@ async def paddle_webhook(request: Request, db: Session = Depends(get_db)):
                     tier = "pro"
 
             user.tier = tier
-            user.valid_until = datetime.utcnow() + timedelta(days=32)
+            sub_status = str(data.get("status") or "").lower()
+            is_trialing = event_type == "subscription.trialing" or sub_status == "trialing"
+
+            parsed_end = None
+            billing_period = data.get("current_billing_period") or {}
+            ends_at_raw = billing_period.get("ends_at") if isinstance(billing_period, dict) else None
+            if ends_at_raw:
+                try:
+                    parsed_end = datetime.fromisoformat(str(ends_at_raw).replace("Z", "+00:00")).replace(tzinfo=None)
+                except Exception:
+                    parsed_end = None
+
+            if parsed_end:
+                user.valid_until = parsed_end
+            elif is_trialing:
+                user.valid_until = datetime.utcnow() + timedelta(days=7)
+            else:
+                user.valid_until = datetime.utcnow() + timedelta(days=32)
             user.paddle_customer_id = data.get("customer_id") or user.paddle_customer_id
             if event_type.startswith("subscription."):
                 user.paddle_subscription_id = data.get("id") or user.paddle_subscription_id
@@ -358,7 +381,8 @@ def get_public_pricing(db: Session = Depends(get_db)):
         "display_price_pro_monthly": 129,
         "display_price_pro_yearly": 799,
         "display_price_exec_monthly": 249,
-        "display_price_exec_yearly": 1499
+        "display_price_exec_yearly": 1499,
+        "trial_days": 7
     }
 
     for s in global_settings:
