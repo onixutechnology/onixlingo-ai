@@ -17,7 +17,7 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  if (pathname === '/login' && token) {
+  if (pathname === '/login' && token && !request.nextUrl.searchParams.get('expired')) {
     return NextResponse.redirect(new URL('/dashboard', request.url));
   }
 

@@ -70,6 +70,14 @@ export default function AchievementsPage() {
   const [stats, setStats] = useState({ totalXP: 0, lessonsCompleted: 0, streak: 0 });
 
   useEffect(() => {
+    try {
+      const cachedRaw = sessionStorage.getItem('onix_achievements_cache');
+      if (cachedRaw) {
+        setStats(JSON.parse(cachedRaw));
+        setIsLoading(false);
+      }
+    } catch {}
+
     const fetchStats = async () => {
       try {
         const token = Cookies.get('access_token');
@@ -84,11 +92,15 @@ export default function AchievementsPage() {
         
         if (res.ok) {
           const data = await res.json();
-          setStats({
+          const nextStats = {
             totalXP: data.total_xp || 0,
-            lessonsCompleted: data.completed_lessons || Math.floor((data.total_xp || 0) / 150),
-            streak: 5 
-          });
+            lessonsCompleted: data.completed_modules || data.completed_lessons || Math.floor((data.total_xp || 0) / 150),
+            streak: data.streak_days || data.streak || 0
+          };
+          setStats(nextStats);
+          try {
+            sessionStorage.setItem('onix_achievements_cache', JSON.stringify(nextStats));
+          } catch {}
         }
       } catch (error) {
         console.error("Error cargando logros:", error);
@@ -178,25 +190,25 @@ export default function AchievementsPage() {
       
       {/* HEADER STICKY */}
       <div className="bg-white/80 backdrop-blur-xl border-b border-slate-200/60 sticky top-0 z-40 shadow-none">
-        <div className="max-w-[1860px] mx-auto px-4 md:px-8 h-16 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5">
+        <div className="max-w-[1860px] mx-auto px-2.5 md:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
             <Link
               href="/dashboard"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all"
+              className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all shrink-0"
             >
               <ArrowLeft size={14} strokeWidth={2.5} />
-              <span>Inicio</span>
+              <span className="hidden sm:inline">Inicio</span>
             </Link>
             <Link
               href="/dashboard/pro"
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all"
+              className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all shrink-0 whitespace-nowrap"
             >
               <Briefcase size={13} />
-              <span>Modo Executive</span>
+              <span><span className="hidden sm:inline">Modo </span>Exec</span>
             </Link>
-            <h1 className="text-base md:text-lg font-black tracking-tight flex items-center gap-2 text-slate-900 ml-1">
-              <div className="p-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-700">
-                <Trophy size={18} />
+            <h1 className="text-sm sm:text-base md:text-lg font-black tracking-tight flex items-center gap-1.5 text-slate-900 ml-0.5 whitespace-nowrap">
+              <div className="p-1 sm:p-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 shrink-0">
+                <Trophy size={16} />
               </div>
               <span>Mis Logros</span>
             </h1>

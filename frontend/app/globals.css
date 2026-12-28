@@ -34,7 +34,7 @@ body {
 
 /* Vista App PWA dentro del teléfono / standalone: escala móvil legible */
 html[data-pwa-app="true"] {
-  font-size: 15.5px;
+  font-size: 15px;
   max-width: 100%;
   overflow-x: hidden;
   scrollbar-width: none;
@@ -44,7 +44,7 @@ html[data-pwa-app="true"] {
 body[data-pwa-app="true"] {
   max-width: 100%;
   overflow-x: hidden;
-  padding-bottom: 5.5rem;
+  padding-bottom: 6rem;
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -101,32 +101,7 @@ body[data-pwa-app="true"] .onix-cookie-banner {
   bottom: 5rem !important;
 }
 
-/* Tipografía y espaciado legible estilo app móvil en toda la PWA */
-body[data-pwa-app="true"] h1 {
-  font-size: 1.5rem !important;
-  line-height: 1.2 !important;
-}
-
-body[data-pwa-app="true"] h2 {
-  font-size: 1.25rem !important;
-  line-height: 1.25 !important;
-}
-
-body[data-pwa-app="true"] h3 {
-  font-size: 1.075rem !important;
-  line-height: 1.3 !important;
-}
-
-body[data-pwa-app="true"] h4 {
-  font-size: 0.975rem !important;
-  line-height: 1.3 !important;
-}
-
-body[data-pwa-app="true"] [class*="tracking-widest"],
-body[data-pwa-app="true"] [class*="tracking-[0."] {
-  letter-spacing: 0.04em !important;
-}
-
+/* Espaciado limpio estilo app móvil en toda la PWA sin romper jerarquía de títulos */
 body[data-pwa-app="true"] .p-8 {
   padding: 1.25rem !important;
 }

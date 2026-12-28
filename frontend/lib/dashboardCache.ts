@@ -50,4 +50,10 @@ export const fetchDashboardDataCached = async (force = false): Promise<Dashboard
 
 export const clearDashboardCache = () => {
   globalCache = null;
+  activePromise = null;
 };
+
+if (typeof window !== 'undefined') {
+  window.addEventListener('onix_logout', clearDashboardCache);
+  window.addEventListener('onix_login', clearDashboardCache);
+}

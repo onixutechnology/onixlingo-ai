@@ -6,8 +6,8 @@ import { BrandLogo } from '@/components/BrandLogo';
 import { useRouter } from 'next/navigation'; 
 import Cookies from 'js-cookie'; 
 import { useUIStore } from '@/store/uiStore';
-import { motion, AnimatePresence, Variants } from 'framer-motion';
 import apiClient from '@/lib/apiClient';
+import { fetchDashboardDataCached } from '@/lib/dashboardCache';
 import { AdBanner } from '@/components/ads/AdBanner';
 
 import { 
@@ -22,7 +22,6 @@ import { VocabLanguageModal } from './components/VocabLanguageModal';
 import { VocabLeaderboardWidget, VocabTrophiesWidget } from './components/VocabStatsWidgets';
 import { getVocabularyTrophies } from '@/lib/vocabTrophies';
 import { PulseLoader } from '@/components/PulseLoader';
-import AnimatedMeshBackground from '@/components/AnimatedMeshBackground';
 
 const ITEMS_PER_PAGE = 8;
 
@@ -80,18 +79,16 @@ export default function VocabularyPage() {
 
     const fetchCoreData = async () => {
       try {
-        const [mapSettled, statsSettled] = await Promise.allSettled([
-          apiClient.get('/progress/map'),
-          apiClient.get('/progress/stats')
-        ]);
-
-        const nextVocab = mapSettled.status === 'fulfilled' && mapSettled.value?.data ? (mapSettled.value.data.vocab || []) : null;
-        const nextStats = statsSettled.status === 'fulfilled' && statsSettled.value?.data
-          ? { streak: statsSettled.value.data.streak || 0, totalXP: statsSettled.value.data.total_xp || 0 }
+        const cache = await fetchDashboardDataCached();
+        const nextVocab = cache.mapRes?.vocab || null;
+        const nextStats = cache.statsRes
+          ? { streak: cache.statsRes.streak_days || cache.statsRes.streak || 0, totalXP: cache.statsRes.total_xp || 0 }
           : null;
+        const nextLb = cache.leadRes?.leaderboard || null;
 
         if (nextVocab) setVocabProgress(nextVocab);
         if (nextStats) setUserStats(nextStats);
+        if (nextLb) setLeaderboard(nextLb);
 
         try {
           const prev = JSON.parse(sessionStorage.getItem(cacheKey) || '{}');
@@ -99,6 +96,7 @@ export default function VocabularyPage() {
             ...prev,
             ...(nextVocab ? { vocab: nextVocab } : {}),
             ...(nextStats ? { stats: nextStats } : {}),
+            ...(nextLb ? { leaderboard: nextLb } : {}),
           }));
         } catch {}
       } catch {
@@ -108,22 +106,7 @@ export default function VocabularyPage() {
       }
     };
 
-    const fetchLeaderboard = async () => {
-      try {
-        const res = await apiClient.get('/progress/leaderboard');
-        const nextLb = res.data.leaderboard || [];
-        setLeaderboard(nextLb);
-        try {
-          const prev = JSON.parse(sessionStorage.getItem(cacheKey) || '{}');
-          sessionStorage.setItem(cacheKey, JSON.stringify({ ...prev, leaderboard: nextLb }));
-        } catch {}
-      } catch (error) {
-        console.warn("No se pudo cargar el leaderboard");
-      }
-    };
-
     fetchCoreData();
-    fetchLeaderboard();
   }, [router, activeLanguage]);
 
   const dynamicLeaderboard = useMemo(() => {
@@ -165,35 +148,24 @@ export default function VocabularyPage() {
     return lessonData ? lessonData.score : 0;
   };
 
-  const containerVariants: Variants = {
-    hidden: { opacity: 0 },
-    show: { opacity: 1, transition: { staggerChildren: 0.008 } }
-  };
-  
-  const itemVariants: Variants = {
-    hidden: { opacity: 0, y: 10 },
-    show: { opacity: 1, y: 0 } 
-  };
-
   if (isLoading) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-orange-50 relative">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-orange-50/70 relative">
         <PulseLoader />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-orange-50 pb-32 font-sans text-black selection:bg-orange-100 selection:text-black relative overflow-hidden">
-      <AnimatedMeshBackground className="absolute inset-0 z-[0]" />
+    <div className="min-h-screen bg-transparent pb-32 font-sans text-black selection:bg-orange-100 selection:text-black relative overflow-hidden">
       {/* --- HEADER --- */}
       <div className="bg-white/95 backdrop-blur-md border-b border-slate-200/80 sticky top-0 z-40 pt-[14px] pb-3 sm:py-0 sm:h-16 flex items-center shadow-xs">
-        <div className="max-w-[1860px] mx-auto w-full px-4 sm:px-6 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+        <div className="max-w-[1860px] mx-auto w-full px-2.5 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <button
               type="button"
               onClick={() => router.push('/dashboard')}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
+              className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
               aria-label="Regresar a la página anterior"
             >
               <ArrowLeft size={14} />
@@ -201,19 +173,19 @@ export default function VocabularyPage() {
             </button>
             <Link
               href="/dashboard"
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
+              className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
               aria-label="Regresar a la página principal"
             >
               <span>Inicio</span>
             </Link>
-            <BrandLogo className="w-10 h-10 sm:w-11 sm:h-11" />
-            <h1 className="text-base font-black uppercase tracking-tight text-black">OnixLingo <span className="text-amber-700">Vocab</span></h1>
+            <BrandLogo className="w-7 h-7 sm:w-10 sm:h-10 shrink-0" />
+            <h1 className="text-[13px] sm:text-base font-black uppercase tracking-tight text-black whitespace-nowrap">OnixLingo <span className="text-amber-700">Vocab</span></h1>
           </div>
           
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
              <button 
                onClick={() => setShowLangModal(true)} 
-               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 text-black hover:border-[#D4AF37] transition-all font-black text-[11px] uppercase tracking-wider bg-white shadow-sm"
+               className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl border border-slate-200 text-black hover:border-[#D4AF37] transition-all font-black text-[11px] uppercase tracking-wider bg-white shadow-sm shrink-0 whitespace-nowrap"
              >
                <Languages size={13} className="text-[#B45309]" />
                <span>{activeLanguage === 'en' ? 'Inglés' : activeLanguage === 'fr' ? 'Francés' : 'Chino'}</span>
@@ -412,10 +384,7 @@ export default function VocabularyPage() {
             </div>
 
             {/* --- GRID DE LECCIONES --- */}
-            <motion.div 
-              variants={containerVariants}
-              initial="hidden"
-              animate="show"
+            <div 
               key={activeCat}
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"
             >
@@ -495,17 +464,17 @@ export default function VocabularyPage() {
                 );
 
                 return (
-                  <motion.div variants={itemVariants} key={lessonId} className="h-full">
+                  <div key={lessonId} className="h-full">
                     {isLocked ? CardContent : (
                       <Link href={`/lesson/vocabulary/${lessonId}?type=vocab`} className="h-full block">
                         {CardContent}
                       </Link>
                     )}
-                  </motion.div>
+                  </div>
                 );
                 });
               })}
-            </motion.div>
+            </div>
           </>
         )}
         </div> {/* CIERRE CONTENEDOR CENTRAL */}
@@ -519,15 +488,13 @@ export default function VocabularyPage() {
 
       </div>
 
-      <AnimatePresence>
-        {showLangModal && (
-          <VocabLanguageModal 
-            activeLanguage={activeLanguage}
-            setLanguage={setLanguage}
-            onClose={() => setShowLangModal(false)}
-          />
-        )}
-      </AnimatePresence>
+      {showLangModal && (
+        <VocabLanguageModal 
+          activeLanguage={activeLanguage}
+          setLanguage={setLanguage}
+          onClose={() => setShowLangModal(false)}
+        />
+      )}
     </div>
   );
 }

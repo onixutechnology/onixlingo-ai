@@ -13,13 +13,13 @@ import {
 import dynamic from 'next/dynamic';
 import { BASE_MODULES, LOGICAL_MODULES } from './chess-data';
 import apiClient from '@/lib/apiClient';
+import { fetchDashboardDataCached } from '@/lib/dashboardCache';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useUIStore } from '@/store/uiStore';
 import PracticeReminderWidget from '@/components/dashboard/PracticeReminderWidget';
 import { AdBanner } from '@/components/ads/AdBanner';
 import MiniVortexTransition from '@/components/MiniVortexTransition';
 
-import AnimatedMeshBackground from '@/components/AnimatedMeshBackground';
 import { ChessHeaderStats } from './components/ChessHeaderStats';
 import { ChessLeaderboardWidget, ChessTrophiesWidget } from './components/ChessStatsWidgets';
 import { ChessLevelAccordion } from './components/ChessLevelAccordion';
@@ -110,38 +110,40 @@ export default function ChessLobbyPage() {
       let latestArenaElo = 1200;
 
       try {
-        const results = await Promise.allSettled([
-          apiClient.get('/users/me'),
-          apiClient.get('/chess/progress')
+        const [cacheSettled, chessSettled] = await Promise.allSettled([
+          fetchDashboardDataCached(),
+          apiClient.get('/chess/progress'),
         ]);
 
-        const rejected = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
-        if (rejected.length > 0) {
-          const firstRealError = rejected.find(r => {
-            const err = r.reason;
-            const isAbort = err?.code === 'ERR_CANCELED' || err?.message === 'canceled' || err?.name === 'AbortError';
-            const is401 = err?.response?.status === 401;
-            return !isAbort && !is401;
-          });
-          if (firstRealError) {
-            throw firstRealError.reason;
-          }
-          return; 
+        const cache = cacheSettled.status === 'fulfilled' ? cacheSettled.value : null;
+        const userData = cache?.userRes;
+        const chessData = chessSettled.status === 'fulfilled' ? chessSettled.value?.data : null;
+
+        if (!userData && chessSettled.status === 'rejected') {
+          const err = chessSettled.reason;
+          const isAbort = err?.code === 'ERR_CANCELED' || err?.message === 'canceled' || err?.name === 'AbortError';
+          const is401 = err?.response?.status === 401;
+          if (!isAbort && !is401) throw err;
+          return;
         }
 
-        const [userRes, chessRes] = results.map(r => (r as PromiseFulfilledResult<any>).value);
-        
-        latestTacticalElo = userRes.data.chess_tactical_elo ?? 800;
-        latestArenaElo = userRes.data.chess_elo ?? 1200;
-        updateUser({
-          chess_elo: userRes.data.chess_elo,
-          chess_tactical_elo: userRes.data.chess_tactical_elo,
-        });
-        completedLessons = chessRes.data.completed_lessons || [];
-        const streakDays = chessRes.data.streak_days ?? 0;
-        const chessXp = chessRes.data.xp ?? completedLessons.length * 15;
-        const winRate = chessRes.data.win_rate ?? null;
-        const accuracy = chessRes.data.accuracy ?? null;
+        if (cache?.leadRes?.leaderboard) {
+          setLeaderboard(cache.leadRes.leaderboard);
+        }
+
+        latestTacticalElo = userData?.chess_tactical_elo ?? 800;
+        latestArenaElo = userData?.chess_elo ?? 1200;
+        if (userData) {
+          updateUser({
+            chess_elo: userData.chess_elo,
+            chess_tactical_elo: userData.chess_tactical_elo,
+          });
+        }
+        completedLessons = chessData?.completed_lessons || [];
+        const streakDays = chessData?.streak_days ?? 0;
+        const chessXp = chessData?.xp ?? completedLessons.length * 15;
+        const winRate = chessData?.win_rate ?? null;
+        const accuracy = chessData?.accuracy ?? null;
 
         const dynamicModules = MODULES_UI_CONFIG.map((mod, index) => {
           const lessons = mod.lessons.map((lesson) => ({
@@ -171,6 +173,7 @@ export default function ChessLobbyPage() {
             ...prev,
             completedLessons,
             stats: nextStats,
+            ...(cache?.leadRes?.leaderboard ? { leaderboard: cache.leadRes.leaderboard } : {}),
           }));
         } catch {}
       } catch (e) {
@@ -189,21 +192,14 @@ export default function ChessLobbyPage() {
       }
     };
 
-    const fetchLeaderboard = async () => {
-      try {
-        const res = await apiClient.get('/progress/leaderboard');
-        setLeaderboard(res.data.leaderboard || []);
-      } catch (e) {
-        console.warn("No se pudo cargar el leaderboard");
-      }
-    };
-
     fetchCoreData();
-    fetchLeaderboard();
-    router.prefetch('/dashboard');
-    router.prefetch('/dashboard/chess/vs-ai');
-    router.prefetch('/dashboard/chess/arena');
-    router.prefetch('/dashboard/chess/practice');
+    const prefetchTimer = window.setTimeout(() => {
+      router.prefetch('/dashboard');
+      router.prefetch('/dashboard/chess/vs-ai');
+      router.prefetch('/dashboard/chess/arena');
+      router.prefetch('/dashboard/chess/practice');
+    }, 450);
+    return () => window.clearTimeout(prefetchTimer);
   }, [updateUser, userTier, router]);
 
   const getChessLeaderboard = () => {
@@ -240,15 +236,14 @@ export default function ChessLobbyPage() {
   return (
     <MiniVortexTransition>
     <div className="min-h-screen bg-transparent text-slate-900 font-sans pb-24 relative overflow-hidden">
-      <AnimatedMeshBackground className="fixed inset-0 z-[-1]" />
 
       {/* ─── HEADER SUPERIOR UNIFICADO ─── */}
-      <nav className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 pt-[14px] pb-3 sm:py-0 sm:h-16 flex items-center justify-between gap-2 shadow-xs">
-        <div className="flex items-center gap-2 min-w-0">
+      <nav className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-2.5 sm:px-6 pt-[14px] pb-3 sm:py-0 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-2 shadow-xs">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
             onClick={() => router.push('/dashboard')}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
+            className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
             aria-label="Regresar al inicio"
           >
             <ArrowLeft size={14} />
@@ -256,22 +251,22 @@ export default function ChessLobbyPage() {
           </button>
           <Link
             href="/dashboard"
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
+            className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
             aria-label="Regresar a la página principal"
           >
             <span>Inicio</span>
           </Link>
-          <BrandLogo className="w-10 h-10 sm:w-11 sm:h-11" />
-          <span className="font-black text-base tracking-tight uppercase text-black truncate">
+          <BrandLogo className="w-7 h-7 sm:w-10 sm:h-10 shrink-0" />
+          <span className="font-black text-[13px] sm:text-base tracking-tight uppercase text-black whitespace-nowrap">
             OnixLingo <span className="text-amber-700">Ajedrez</span>
           </span>
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <Link
             href="/dashboard/leaderboard?tab=ranking&from=chess"
-            className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-black text-black transition-colors uppercase tracking-wider flex items-center gap-1.5"
+            className="px-2 sm:px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] sm:text-xs font-black text-black transition-colors uppercase tracking-wider flex items-center gap-1 shrink-0 whitespace-nowrap"
           >
-            <Trophy size={14} className="text-[#D4AF37]" /> Ranking
+            <Trophy size={13} className="text-[#D4AF37]" /> Ranking
           </Link>
         </div>
       </nav>
@@ -348,8 +343,8 @@ export default function ChessLobbyPage() {
                       <span className="text-[8px] bg-red-100 text-red-800 px-1.5 py-0.2 rounded border border-red-200 font-black uppercase">Difícil</span>
                       <span className="text-[8px] bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded border border-emerald-200 font-black uppercase">+25 XP</span>
                     </div>
-                    <h3 className="text-xs font-black text-black leading-tight truncate">Reto Diario: Entrenamiento de Élite</h3>
-                    <p className="text-[10px] font-medium text-black leading-snug truncate">Resuelve el problema de hoy para mantener tu racha.</p>
+                    <h3 className="text-xs font-black text-black leading-tight">Reto Diario: Entrenamiento de Élite</h3>
+                    <p className="text-[10px] font-medium text-black leading-snug mt-0.5">Resuelve el problema de hoy para mantener tu racha.</p>
                   </div>
                 </div>
                 

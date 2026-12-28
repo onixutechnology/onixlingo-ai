@@ -250,30 +250,30 @@ export default function SimulatorPage() {
   return (
     <div className="min-h-screen bg-white flex flex-col font-sans">
       {/* HEADER GLOBAL */}
-      <header className="h-16 bg-white border-b-4 border-[#D4AF37] flex items-center justify-between px-6 shrink-0">
-        <div className="flex items-center gap-4">
-          <button onClick={() => setShowExitConfirm(true)} className="text-black hover:text-slate-900 transition-colors" aria-label="Salir del simulador">
-            <ArrowLeft size={20} />
+      <header className="h-14 sm:h-16 bg-white border-b-4 border-[#D4AF37] flex items-center justify-between px-2.5 sm:px-6 gap-2 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+          <button onClick={() => setShowExitConfirm(true)} className="text-black hover:text-slate-900 transition-colors shrink-0" aria-label="Salir del simulador">
+            <ArrowLeft size={18} />
           </button>
-          <div className="h-6 w-px bg-slate-200" />
-          <div>
-            <h1 className="font-black text-sm uppercase tracking-widest text-slate-900">{simulatorId.replace('_v1', '').toUpperCase()} OFFICIAL SIMULATOR</h1>
-            <p className="text-[10px] text-black font-medium tracking-wider">Candidate Testing Station</p>
+          <div className="h-5 w-px bg-slate-200 shrink-0" />
+          <div className="min-w-0">
+            <h1 className="font-black text-xs sm:text-sm uppercase tracking-wider sm:tracking-widest text-slate-900 truncate">{simulatorId.replace('_v1', '').toUpperCase()} SIMULATOR</h1>
+            <p className="text-[9.5px] sm:text-[10px] text-black font-medium tracking-wide truncate hidden sm:block">Candidate Testing Station</p>
           </div>
         </div>
 
-        <div className="flex items-center gap-6">
-          <div className="flex items-center gap-2 bg-slate-50 px-4 py-1.5 rounded-full border border-slate-200">
-            <Clock size={14} className={timeLeft < 300 ? "text-red-500" : "text-emerald-500"} />
-            <span className={`font-mono font-bold text-sm ${timeLeft < 300 ? "text-red-500 animate-pulse" : "text-slate-900"}`}>
+        <div className="flex items-center gap-2 sm:gap-6 shrink-0">
+          <div className="flex items-center gap-1.5 bg-slate-50 px-2.5 sm:px-4 py-1 sm:py-1.5 rounded-full border border-slate-200">
+            <Clock size={13} className={timeLeft < 300 ? "text-red-500" : "text-emerald-500"} />
+            <span className={`font-mono font-bold text-xs sm:text-sm ${timeLeft < 300 ? "text-red-500 animate-pulse" : "text-slate-900"}`}>
               {formatTime(timeLeft)}
             </span>
           </div>
           <button
             onClick={() => setIsFinished(true)}
-            className="text-[10px] uppercase font-black tracking-widest bg-red-600 hover:bg-red-700 text-white px-4 py-2 transition-colors"
+            className="text-[10px] uppercase font-black tracking-wider sm:tracking-widest bg-red-600 hover:bg-red-700 text-white px-2.5 sm:px-4 py-1.5 sm:py-2 transition-colors whitespace-nowrap"
           >
-            Finalizar Examen
+            Finalizar
           </button>
         </div>
       </header>

@@ -152,9 +152,22 @@ function RegisterForm() {
         return;
       }
 
+      if (typeof window !== 'undefined') {
+        try {
+          sessionStorage.removeItem('onix_chess_cache');
+        } catch {}
+        window.dispatchEvent(new Event('onix_login'));
+        try {
+          window.top?.dispatchEvent(new Event('onix_login'));
+        } catch {}
+      }
+
       setStatus('success');
-      router.push('/dashboard');
-      router.refresh();
+      if (typeof window !== 'undefined') {
+        window.location.replace('/dashboard');
+      } else {
+        router.replace('/dashboard');
+      }
     } catch (error: any) {
       setStatus('error');
       setErrorMessage(extractApiError(error, 'Fallo de autenticación con Google.'));
@@ -528,7 +541,7 @@ function RegisterForm() {
           theme="outline"
           shape="square"
           text="signup_with"
-          width="360"
+          width="290"
         />
       </div>
     </form>

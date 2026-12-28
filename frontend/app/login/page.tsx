@@ -10,6 +10,7 @@ import { User, Lock, Loader2, AlertCircle, ArrowRight, Eye, EyeOff, Check, Shiel
 import { GoogleOAuthProvider, GoogleLogin } from '@react-oauth/google';
 
 import apiClient, { API_ORIGIN, extractApiError } from '@/lib/apiClient';
+import { clearDashboardCache } from '@/lib/dashboardCache';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useUIStore } from '@/store/uiStore';
 
@@ -35,7 +36,6 @@ export default function LoginPage() {
 
   useEffect(() => {
     router.prefetch('/register');
-    router.prefetch('/dashboard');
     router.prefetch('/forgot-password');
     router.prefetch('/planes');
 
@@ -95,6 +95,13 @@ export default function LoginPage() {
   };
 
   const completeSession = async (data: any, fallbackUsername: string) => {
+    clearDashboardCache();
+    if (typeof window !== 'undefined') {
+      try {
+        sessionStorage.removeItem('onix_chess_cache');
+      } catch {}
+    }
+
     if (data.access_token) {
       Cookies.set('access_token', data.access_token, {
         expires: 30,
@@ -121,17 +128,27 @@ export default function LoginPage() {
         {
           id: String(data.user_id || data.id || ''),
           username: resolvedUsername,
-          role: data.role,
+          role: data.role || 'student',
           tier: data.tier || normalizedTier,
           is_pro: Boolean(data.is_pro || normalizedTier !== 'free'),
           chess_elo: 1200,
         },
         data.access_token
       );
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(new Event('onix_login'));
+        try {
+          window.top?.dispatchEvent(new Event('onix_login'));
+        } catch {}
+      }
     }
 
     const targetRoute = data.role === 'admin' ? '/admin' : '/dashboard';
-    router.replace(targetRoute);
+    if (typeof window !== 'undefined') {
+      window.location.replace(targetRoute);
+    } else {
+      router.replace(targetRoute);
+    }
   };
 
   const handleGoogleSuccess = async (credentialResponse: any) => {
@@ -300,7 +317,7 @@ export default function LoginPage() {
                 theme="outline"
                 shape="square"
                 text="signin_with"
-                width="360"
+                width="290"
               />
             </div>
 
@@ -328,7 +345,7 @@ export default function LoginPage() {
                 Elige tu Plan de Membresía
               </h3>
               <p className="text-[9px] text-slate-600 font-medium">
-                Pagos seguros procesados por Paddle con garantía de reembolso de 14 días.
+                7 días de prueba gratis en Pro y Executive ($0 hoy) · Garantía Paddle de 14 días.
               </p>
 
               <div className="flex items-center justify-center gap-2 pt-0.5">
@@ -348,7 +365,7 @@ export default function LoginPage() {
                     Anual
                   </span>
                   <span className="px-1 py-0 bg-[#D4AF37]/20 text-[#B45309] text-[8px] font-black uppercase tracking-widest">
-                    -20%
+                    Ahorra {Math.max(0, Math.round((1 - dynamicPrices.exec_yearly / Math.max(1, dynamicPrices.exec_monthly * 12)) * 100))}%
                   </span>
                 </div>
               </div>
@@ -376,7 +393,7 @@ export default function LoginPage() {
                   desc: 'Ideal para profesionales y entusiastas.',
                   price: billingPeriod === 'monthly' ? dynamicPrices.pro_monthly : dynamicPrices.pro_yearly,
                   equiv: Math.round(dynamicPrices.pro_yearly / 12),
-                  cta: 'Obtener Pro',
+                  cta: 'Probar 7 Días Gratis',
                   highlighted: false,
                   features: [
                     'Currículum completo A1-C2 ilimitado',
@@ -390,7 +407,7 @@ export default function LoginPage() {
                   desc: 'Membresía Alta Dirección con simuladores élite.',
                   price: billingPeriod === 'monthly' ? dynamicPrices.exec_monthly : dynamicPrices.exec_yearly,
                   equiv: Math.round(dynamicPrices.exec_yearly / 12),
-                  cta: 'Adquirir Executive',
+                  cta: 'Probar 7 Días Gratis',
                   highlighted: true,
                   features: [
                     'Todos los idiomas + Coach ejecutivo',

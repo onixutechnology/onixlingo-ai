@@ -378,20 +378,20 @@ export default function ChessArenaPage() {
             </div>
 
             {/* Navigation Header */}
-            <nav className="w-full h-14 border-b-2 border-[#3c1e0a] px-6 flex items-center justify-between bg-[#25140b] shadow-none z-40 text-[#ecd3b5]">
-                <div className="flex items-center gap-2.5">
-                    <button onClick={() => router.back()} className="flex items-center gap-1 px-2.5 py-1.5 bg-[#361d0f] hover:bg-[#502b16] text-[#ecd3b5] text-xs font-black uppercase tracking-wider border border-[#502b16] transition-colors">
-                        <ChevronLeft size={16} />
-                        <span>Atrás</span>
+            <nav className="w-full h-14 border-b-2 border-[#3c1e0a] px-2.5 sm:px-6 flex items-center justify-between bg-[#25140b] shadow-none z-40 text-[#ecd3b5] gap-2">
+                <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+                    <button onClick={() => router.back()} className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 bg-[#361d0f] hover:bg-[#502b16] text-[#ecd3b5] text-[11px] sm:text-xs font-black uppercase tracking-wider border border-[#502b16] transition-colors shrink-0">
+                        <ChevronLeft size={15} />
+                        <span className="hidden sm:inline">Atrás</span>
                     </button>
-                    <button onClick={() => router.push('/dashboard')} className="flex items-center gap-1 px-2.5 py-1.5 bg-amber-400 hover:bg-amber-500 text-black text-xs font-black uppercase tracking-wider border border-amber-500 transition-colors">
+                    <button onClick={() => router.push('/dashboard')} className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 bg-amber-400 hover:bg-amber-500 text-black text-xs font-black uppercase tracking-wider border border-amber-500 transition-colors shrink-0">
                         <span>Inicio</span>
                     </button>
-                    <div className="flex items-center gap-2 pl-1">
-                        <div className="w-6 h-6 bg-[#3d200c] border border-[#502b16] flex items-center justify-center">
+                    <div className="flex items-center gap-1.5 sm:gap-2 pl-0.5 sm:pl-1 min-w-0">
+                        <div className="w-6 h-6 bg-[#3d200c] border border-[#502b16] flex items-center justify-center shrink-0">
                             <Gamepad2 size={14} className="text-[#ecd3b5]" />
                         </div>
-                        <h1 className="font-black text-[13px] tracking-[0.2em] uppercase text-white">Onix Chess <span className="text-amber-400 font-bold">Arena PvP</span></h1>
+                        <h1 className="font-black text-xs sm:text-[13px] tracking-wider sm:tracking-[0.2em] uppercase text-white whitespace-nowrap">Onix Chess <span className="text-amber-400 font-bold">Arena</span></h1>
                     </div>
                 </div>
 

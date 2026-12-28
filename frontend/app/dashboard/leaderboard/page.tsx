@@ -179,14 +179,14 @@ export default function LeaderboardPage() {
       <AnimatedMeshBackground className="absolute inset-0 z-[0] opacity-30 mix-blend-screen" />
 
       {/* ── HEADER COMPACTO ── */}
-      <nav className="h-12 border-b border-slate-200/80 px-4 md:px-6 flex items-center justify-between bg-white/95 backdrop-blur-md z-40 sticky top-0 shadow-xs gap-2">
-        <div className="flex items-center gap-2 min-w-0">
+      <nav className="h-12 border-b border-slate-200/80 px-2.5 md:px-6 flex items-center justify-between bg-white/95 backdrop-blur-md z-40 sticky top-0 shadow-xs gap-1.5 sm:gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             onClick={() => {
               setMode('student');
               router.push('/dashboard');
             }}
-            className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-[11px] font-black uppercase tracking-wider transition-all shrink-0"
+            className="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-[10px] sm:text-[11px] font-black uppercase tracking-wider transition-all shrink-0 whitespace-nowrap"
           >
             <ChevronLeft size={14} />
             <span>Inicio</span>
@@ -197,16 +197,16 @@ export default function LeaderboardPage() {
                 setMode('professional');
                 router.push('/dashboard/pro');
               }}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-[11px] font-black uppercase tracking-wider transition-all shrink-0"
+              className="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-[10px] sm:text-[11px] font-black uppercase tracking-wider transition-all shrink-0 whitespace-nowrap"
             >
               <Crown size={12} />
-              <span>Modo Executive</span>
+              <span>Exec</span>
             </button>
           )}
           {fromSection === 'chess' && (
             <button
               onClick={() => router.push('/dashboard/chess')}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-[11px] font-black uppercase tracking-wider transition-all shrink-0"
+              className="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-[10px] sm:text-[11px] font-black uppercase tracking-wider transition-all shrink-0 whitespace-nowrap"
             >
               <Crown size={12} />
               <span>Ajedrez</span>
@@ -214,23 +214,23 @@ export default function LeaderboardPage() {
           )}
           <div className="hidden sm:flex items-center gap-2 min-w-0 pl-1">
             <BrandLogo className="w-8 h-8" />
-            <h1 className="font-black text-xs tracking-wider uppercase text-black truncate">
+            <h1 className="font-black text-xs tracking-wider uppercase text-black whitespace-nowrap">
               Cognitive <span className="text-amber-700">Achievements</span>
             </h1>
           </div>
         </div>
 
         {/* TAB SWITCHER */}
-        <div className="flex bg-slate-100 p-0.5 rounded-xl border border-slate-200 gap-0.5">
+        <div className="flex bg-slate-100 p-0.5 rounded-xl border border-slate-200 gap-0.5 shrink-0">
           <button
             onClick={() => setActiveTab('trophies')}
-            className={`px-2.5 md:px-3 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all ${activeTab === 'trophies' ? 'bg-white text-black shadow-xs' : 'text-slate-600 hover:text-black'}`}
+            className={`px-2 md:px-3 py-1 rounded-lg text-[10px] md:text-[11px] font-black uppercase tracking-wider transition-all whitespace-nowrap ${activeTab === 'trophies' ? 'bg-white text-black shadow-xs' : 'text-slate-600 hover:text-black'}`}
           >
-            🏆 Vitrina (1,000)
+            🏆 Vitrina<span className="hidden sm:inline"> (1,000)</span>
           </button>
           <button
             onClick={() => setActiveTab('ranking')}
-            className={`px-2.5 md:px-3 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all ${activeTab === 'ranking' ? 'bg-amber-400 text-black shadow-xs' : 'text-slate-600 hover:text-black'}`}
+            className={`px-2 md:px-3 py-1 rounded-lg text-[10px] md:text-[11px] font-black uppercase tracking-wider transition-all whitespace-nowrap ${activeTab === 'ranking' ? 'bg-amber-400 text-black shadow-xs' : 'text-slate-600 hover:text-black'}`}
           >
             📊 Ranking
           </button>

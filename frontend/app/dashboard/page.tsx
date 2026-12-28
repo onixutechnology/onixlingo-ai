@@ -116,11 +116,13 @@ export default function DashboardPage() {
     setCurrentUser(storedUsername);
 
     if (token) {
-      router.prefetch('/dashboard/vocabulary');
-      router.prefetch('/dashboard/chess');
-      router.prefetch('/dashboard/leaderboard');
-      router.prefetch('/dashboard/profile');
-      router.prefetch('/dashboard/pro');
+      const prefetchTimer = window.setTimeout(() => {
+        router.prefetch('/dashboard/vocabulary');
+        router.prefetch('/dashboard/chess');
+        router.prefetch('/dashboard/leaderboard');
+        router.prefetch('/dashboard/profile');
+        router.prefetch('/dashboard/pro');
+      }, 350);
       const loadData = async () => {
         try {
           const cache = await fetchDashboardDataCached();
@@ -158,6 +160,7 @@ export default function DashboardPage() {
         }
       };
       loadData();
+      return () => window.clearTimeout(prefetchTimer);
     } else {
       router.push('/login');
     }
@@ -244,10 +247,10 @@ export default function DashboardPage() {
     <MiniVortexTransition>
     <div className={`min-h-screen bg-transparent font-sans text-sky-950 pb-20 lg:pb-0 ${theme.selection} selection:${theme.bg}`}>
 
-      <nav className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 pt-[14px] pb-3 sm:py-0 sm:h-16 flex items-center justify-between gap-3 shadow-sm">
+      <nav className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 px-2.5 sm:px-6 pt-[12px] pb-2.5 sm:py-0 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-3 shadow-sm">
         {/* Izquierda: Marca */}
-        <div className="flex items-center gap-2.5 shrink-0">
-          <BrandLogo className="w-10 h-10 sm:w-11 sm:h-11" />
+        <div className="flex items-center gap-2 shrink-0">
+          <BrandLogo className="w-8 h-8 sm:w-10 sm:h-10 shrink-0" />
           <span className="font-black text-sky-950 text-sm tracking-[0.2em] uppercase hidden sm:block">OnixLingo Hub</span>
         </div>
 
@@ -281,7 +284,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Derecha: Métricas + Modo Executive */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
           <HeaderStats
             xp={userStats.xp}
             streak={userStats.streak}
@@ -293,10 +296,10 @@ export default function DashboardPage() {
 
           <Link
             href="/dashboard/leaderboard?tab=ranking"
-            className="lg:hidden w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-slate-100/90 hover:bg-sky-100 border border-slate-200/80 flex items-center justify-center transition-all text-black shrink-0"
+            className="lg:hidden w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl bg-slate-100/90 hover:bg-sky-100 border border-slate-200/80 flex items-center justify-center transition-all text-black shrink-0"
             aria-label="Ranking"
           >
-            <Trophy size={17} className="text-amber-600" />
+            <Trophy size={15} className="text-amber-600" />
           </Link>
 
           <button
@@ -306,7 +309,7 @@ export default function DashboardPage() {
               setMode('professional');
               router.push('/dashboard/pro');
             }}
-            className="bg-amber-400 hover:bg-amber-500 disabled:opacity-75 text-black border border-amber-500 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wider sm:tracking-[0.12em] shadow-sm transition-all active:scale-95 shrink-0 whitespace-nowrap"
+            className="bg-amber-400 hover:bg-amber-500 disabled:opacity-75 text-black border border-amber-500 px-2.5 sm:px-4 py-1 sm:py-2 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-wide sm:tracking-[0.12em] shadow-sm transition-all active:scale-95 shrink-0 whitespace-nowrap"
           >
             <span className="sm:hidden">{navigatingExec ? 'Abriendo...' : 'Executive'}</span>
             <span className="hidden sm:inline">{navigatingExec ? 'Abriendo Executive...' : 'Modo Executive'}</span>

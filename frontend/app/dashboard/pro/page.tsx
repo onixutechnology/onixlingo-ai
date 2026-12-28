@@ -21,8 +21,8 @@ const ExecutiveCommandCenter = dynamic(() => import('@/components/pro/ExecutiveC
 const SpeechCalibrateModal = dynamic(() => import('@/components/pro/SpeechCalibrateModal').then(m => m.SpeechCalibrateModal), { ssr: false });
 const RaffleModal = dynamic(() => import('@/components/pro/RaffleModal').then(m => m.RaffleModal), { ssr: false });
 import apiClient from '@/lib/apiClient';
+import { fetchDashboardDataCached } from '@/lib/dashboardCache';
 import { PRO_CURRICULUM, PRO_CURRICULUM_FR } from '@/data/curriculum_pro_fr';
-import AnimatedMeshBackground from '@/components/AnimatedMeshBackground';
 import PracticeReminderWidget from '@/components/dashboard/PracticeReminderWidget';
 import { AdBanner } from '@/components/ads/AdBanner';
 
@@ -174,38 +174,21 @@ export default function ExecutiveDashboard() {
 
     const fetchCoreData = async () => {
       try {
-        const results = await Promise.allSettled([
-          apiClient.get('/users/me'),
-          apiClient.get('/progress/map'),
-          apiClient.get('/progress/stats')
-        ]);
+        const cache = await fetchDashboardDataCached();
+        const userData = cache.userRes;
+        const mapData = cache.mapRes;
+        const statsData = cache.statsRes || {};
 
-        const rejected = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
-        if (rejected.length > 0) {
-          const firstRealError = rejected.find(r => {
-            const err = r.reason;
-            const isAbort = err?.code === 'ERR_CANCELED' || err?.message === 'canceled' || err?.message?.includes('aborted') || err?.name === 'AbortError';
-            const is401 = err?.response?.status === 401;
-            return !isAbort && !is401;
-          });
-          if (firstRealError) {
-            throw firstRealError.reason;
-          }
-          return;
+        if (userData) {
+          const tier = (userData.membership?.tier || userData.tier || 'free').toLowerCase();
+          const isExecutive = tier === 'executive' || tier === 'titanium';
+          setIsUserPremium(isExecutive);
+          setIsPremiumChecked(true);
         }
 
-        const [userRes, mapRes, statsRes] = results.map(
-          r => (r as PromiseFulfilledResult<any>).value
-        );
-
-        const tier = (userRes.data.membership?.tier || userRes.data.tier || 'free').toLowerCase();
-        const isExecutive = tier === 'executive' || tier === 'titanium';
-        setIsUserPremium(isExecutive);
-        setIsPremiumChecked(true);
-        const nextProProgress = mapRes.data.pro || [];
+        const nextProProgress = mapData?.pro || [];
         setProProgress(nextProProgress);
 
-        const statsData = statsRes.data;
         const totalXP = statsData.total_xp || 0;
         const currentLevel = statsData.level || calculateLevel(totalXP);
         const nextKpis = {
@@ -219,13 +202,17 @@ export default function ExecutiveDashboard() {
         };
         setKpis(nextKpis);
 
+        const nextLb = cache.leadRes?.leaderboard || [];
+        if (nextLb.length > 0) setLeaderboard(nextLb);
+
         try {
           const prev = JSON.parse(sessionStorage.getItem('onix_pro_cache') || '{}');
           sessionStorage.setItem('onix_pro_cache', JSON.stringify({
             ...prev,
-            isUserPremium: isExecutive,
+            ...(userData ? { isUserPremium: ((userData.membership?.tier || userData.tier || 'free').toLowerCase() === 'executive' || (userData.membership?.tier || userData.tier || 'free').toLowerCase() === 'titanium') } : {}),
             proProgress: nextProProgress,
             kpis: nextKpis,
+            ...(nextLb.length > 0 ? { leaderboard: nextLb } : {}),
           }));
         } catch {}
       } catch (error) {
@@ -235,22 +222,7 @@ export default function ExecutiveDashboard() {
       }
     };
 
-    const fetchLeaderboard = async () => {
-      try {
-        const res = await apiClient.get('/progress/leaderboard');
-        const nextLb = res.data.leaderboard || [];
-        setLeaderboard(nextLb);
-        try {
-          const prev = JSON.parse(sessionStorage.getItem('onix_pro_cache') || '{}');
-          sessionStorage.setItem('onix_pro_cache', JSON.stringify({ ...prev, leaderboard: nextLb }));
-        } catch {}
-      } catch (e) {
-        console.warn("No se pudo cargar el leaderboard");
-      }
-    };
-
     fetchCoreData();
-    fetchLeaderboard();
   }, [activeLanguage]);
 
   const getProLeaderboard = () => {
@@ -284,8 +256,7 @@ export default function ExecutiveDashboard() {
   }
 
   return (
-    <div className="min-h-screen text-black font-sans selection:bg-teal-400/30 selection:text-teal-900 pb-24 bg-white relative">
-      <AnimatedMeshBackground className="absolute inset-0 z-[0]" />
+    <div className="min-h-screen text-black font-sans selection:bg-teal-400/30 selection:text-teal-900 pb-24 bg-transparent relative">
       {/* Ambient glow layer */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-[0]">
         <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-teal-200/10 rounded-full blur-[120px]" />
@@ -295,12 +266,12 @@ export default function ExecutiveDashboard() {
       {isPremiumChecked && !isUserPremium && <UpgradeModal />}
 
       {/* ─── NAVBAR COMPACTO ─── */}
-      <nav className="sticky top-0 z-50 border-b border-slate-200/80 px-4 sm:px-6 pt-[14px] pb-3 sm:py-0 sm:h-16 flex items-center justify-between bg-white/95 backdrop-blur-md shadow-xs">
-        <div className="flex items-center gap-2 min-w-0">
+      <nav className="sticky top-0 z-50 border-b border-slate-200/80 px-2.5 sm:px-6 pt-[14px] pb-3 sm:py-0 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-2 bg-white/95 backdrop-blur-md shadow-xs">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
             onClick={() => router.push('/dashboard')}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
+            className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
             aria-label="Regresar a la página anterior"
           >
             <ArrowLeft size={14} />
@@ -308,13 +279,13 @@ export default function ExecutiveDashboard() {
           </button>
           <Link
             href="/dashboard"
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
+            className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
             aria-label="Regresar a la página principal"
           >
             <span>Inicio</span>
           </Link>
-          <BrandLogo className="w-10 h-10 sm:w-11 sm:h-11" />
-          <span className="font-black text-black text-base tracking-tight truncate">
+          <BrandLogo className="w-7 h-7 sm:w-10 sm:h-10 shrink-0" />
+          <span className="font-black text-black text-[13px] sm:text-base tracking-tight uppercase whitespace-nowrap">
             OnixLingo <span className="text-amber-700">Exec</span>
           </span>
           <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-amber-400 bg-amber-50 text-[11px] font-black text-amber-800 uppercase tracking-wider">
@@ -323,7 +294,7 @@ export default function ExecutiveDashboard() {
           </span>
         </div>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           <div className="hidden md:flex items-center gap-4 text-xs font-black text-black uppercase tracking-wider mr-2">
             <span className="flex items-center gap-1 text-amber-700">
               <Crown size={12} /> LVL {kpis.currentLevel}
@@ -337,9 +308,9 @@ export default function ExecutiveDashboard() {
           </div>
           <Link
             href="/dashboard/leaderboard?tab=ranking&from=pro"
-            className="px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-black text-black transition-colors uppercase tracking-wider flex items-center gap-1.5"
+            className="px-2 sm:px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-[11px] sm:text-xs font-black text-black transition-colors uppercase tracking-wider flex items-center gap-1 shrink-0 whitespace-nowrap"
           >
-            <Trophy size={14} className="text-[#D4AF37]" /> Ranking
+            <Trophy size={13} className="text-[#D4AF37]" /> Ranking
           </Link>
         </div>
       </nav>

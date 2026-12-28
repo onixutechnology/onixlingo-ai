@@ -76,6 +76,17 @@ function PracticeArena() {
 
   const isFreePlay = lessonData?.solution === 'FREE_PLAY';
 
+  const nextLesson = useMemo(() => {
+    if (!lessonId || lessonId === 'daily-puzzle') return null;
+    const idx = BASE_MODULES.findIndex((b) => b.id === lessonId);
+    if (idx < 0 || idx + 1 >= BASE_MODULES.length) return null;
+    const candidate = BASE_MODULES[idx + 1];
+    if (userTier === 'free' && !candidate.id.startsWith('lvl1-mod1-')) {
+      return null;
+    }
+    return candidate;
+  }, [lessonId, userTier]);
+
   useEffect(() => {
     mountedRef.current = true;
     return () => {
@@ -175,6 +186,7 @@ function PracticeArena() {
         setIsLoading(false);
         return;
       }
+      setIsLoading(true);
       try {
         const token = Cookies.get('access_token');
         if (!token) {
@@ -451,17 +463,17 @@ function PracticeArena() {
     <div className="min-h-screen bg-slate-50 text-black font-sans flex flex-col">
       {/* HEADER SUPERIOR BLANCO */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <Link
               href="/dashboard/chess"
-              className="inline-flex items-center gap-1.5 text-black hover:bg-slate-200 font-black text-xs uppercase tracking-wider bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 shrink-0"
+              className="inline-flex items-center gap-1 text-black hover:bg-slate-200 font-black text-[11px] sm:text-xs uppercase tracking-wider bg-slate-100 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 shrink-0"
             >
               <ArrowLeft size={14} /> Atrás
             </Link>
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 text-black hover:bg-amber-500 font-black text-xs uppercase tracking-wider bg-amber-400 px-3 py-1.5 rounded-xl border border-amber-500 shrink-0"
+              className="hidden sm:inline-flex items-center gap-1.5 text-black hover:bg-amber-500 font-black text-xs uppercase tracking-wider bg-amber-400 px-3 py-1.5 rounded-xl border border-amber-500 shrink-0"
             >
               Inicio
             </Link>
@@ -586,13 +598,32 @@ function PracticeArena() {
             {/* Botones de Acción */}
             <div className="pt-1">
               {status === 'correct' || status === 'gameover' ? (
-                <button
-                  type="button"
-                  onClick={() => router.push('/dashboard/chess')}
-                  className="w-full py-2.5 bg-amber-400 hover:bg-amber-500 text-black rounded-xl font-black text-xs uppercase tracking-wider border border-amber-500 flex items-center justify-center gap-1.5 transition-all"
-                >
-                  Continuar Ruta <ChevronRight size={15} />
-                </button>
+                nextLesson ? (
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      onClick={() => router.push(`/dashboard/chess/practice?lessonId=${nextLesson.id}`)}
+                      className="w-full py-2.5 px-3 bg-amber-400 hover:bg-amber-500 text-black rounded-xl font-black text-xs uppercase tracking-wider border border-amber-500 flex items-center justify-center gap-1.5 transition-all"
+                    >
+                      Siguiente Lección <ChevronRight size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => router.push('/dashboard/chess')}
+                      className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-black rounded-xl font-black text-xs uppercase tracking-wider border border-slate-300 flex items-center justify-center gap-1.5 transition-all"
+                    >
+                      Volver al Menú
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => router.push('/dashboard/chess')}
+                    className="w-full py-2.5 bg-amber-400 hover:bg-amber-500 text-black rounded-xl font-black text-xs uppercase tracking-wider border border-amber-500 flex items-center justify-center gap-1.5 transition-all"
+                  >
+                    Continuar Ruta <ChevronRight size={15} />
+                  </button>
+                )
               ) : (
                 <div className={`grid gap-2 ${isFreePlay ? 'grid-cols-1' : 'grid-cols-2'}`}>
                   <button

@@ -478,20 +478,20 @@ export default function VocabularyLessonPage() {
         className="flex-1 flex flex-col"
       >
         {/* HEADER (Punto 2: Glassmorphism) */}
-        <header className="px-6 h-20 flex items-center justify-between bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-none transition-all">
+        <header className="px-2.5 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-1.5 sm:gap-2 bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-none transition-all">
           
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button 
                 onClick={() => setShowExitConfirm(true)} 
-                className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all active:scale-95"
+                className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all active:scale-95"
                 aria-label="Salir de la lección"
             >
               <ArrowLeft size={14} strokeWidth={2.5} />
-              <span>Atrás</span>
+              <span className="hidden sm:inline">Atrás</span>
             </button>
             <button
               onClick={() => router.push('/dashboard')}
-              className="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all active:scale-95"
+              className="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all active:scale-95"
             >
               Inicio
             </button>
@@ -499,15 +499,15 @@ export default function VocabularyLessonPage() {
             {/* (Punto 13) Mute Button */}
             <button
                 onClick={() => setIsMuted(!isMuted)}
-                className="p-2.5 rounded-full hover:bg-white text-black hover:text-[#D4AF37] transition-all active:scale-95"
+                className="p-1.5 sm:p-2.5 rounded-full hover:bg-white text-black hover:text-[#D4AF37] transition-all active:scale-95"
                 aria-label={isMuted ? "Activar sonido" : "Silenciar"}
             >
-                {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
+                {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
             </button>
           </div>
 
-          <div className="font-bold text-black truncate max-w-[150px] md:max-w-md text-center flex flex-col items-center">
-              <span className="text-sm font-black truncate max-w-[150px] md:max-w-md">{lesson.title}</span>
+          <div className="font-bold text-black min-w-0 flex-1 px-1 text-center flex flex-col items-center">
+              <span className="text-xs sm:text-sm font-black truncate max-w-full">{lesson.title}</span>
               {(difficulty === 'medium' || difficulty === 'pro') && (
                 <span className={`text-[10px] font-mono font-black mt-0.5 px-2 py-0.5 border flex items-center gap-1.5 ${timeLeft <= 20 ? 'bg-[#D4AF37]/10 text-[#D4AF37] border-red-200 animate-pulse animate-bounce' : 'bg-indigo-50 text-[#D4AF37] border-indigo-200'}`}>
                   <Clock size={10} className={timeLeft <= 20 ? 'animate-bounce' : ''} />
@@ -516,8 +516,8 @@ export default function VocabularyLessonPage() {
               )}
           </div>
 
-          <div className="w-[88px] flex justify-end"> {/* Espaciador para equilibrar el header */}
-             <div className="text-xs font-bold bg-indigo-50 text-[#D4AF37] px-3 py-1 rounded-full border border-indigo-100">
+          <div className="shrink-0 flex justify-end">
+             <div className="text-[11px] sm:text-xs font-bold bg-indigo-50 text-[#D4AF37] px-2.5 sm:px-3 py-1 rounded-full border border-indigo-100 whitespace-nowrap">
                 {pairs.length} Cards
              </div>
           </div>

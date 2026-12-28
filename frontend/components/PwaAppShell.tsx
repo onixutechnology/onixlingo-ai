@@ -25,6 +25,7 @@ export default function PwaAppShell() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
   const [resumeLesson, setResumeLesson] = useState<{ section: string; title: string; href: string; timestamp: number } | null>(null);
+  const [desktopModeNotice, setDesktopModeNotice] = useState<boolean>(false);
   const [resumeModalOpen, setResumeModalOpen] = useState(false);
   const [recentLessons, setRecentLessons] = useState<Array<{ id: string; section: string; href: string; score: number; updatedAt: string }>>([]);
   const [loadingRecent, setLoadingRecent] = useState(false);
@@ -103,11 +104,13 @@ export default function PwaAppShell() {
 
     syncAuth();
     window.addEventListener('focus', syncAuth);
+    window.addEventListener('onix_login', syncAuth);
     window.addEventListener('onix_logout', syncAuth);
     window.addEventListener('storage', syncAuth);
     document.addEventListener('visibilitychange', syncAuth);
     return () => {
       window.removeEventListener('focus', syncAuth);
+      window.removeEventListener('onix_login', syncAuth);
       window.removeEventListener('onix_logout', syncAuth);
       window.removeEventListener('storage', syncAuth);
       document.removeEventListener('visibilitychange', syncAuth);
@@ -154,6 +157,8 @@ export default function PwaAppShell() {
     const isPort2999 = window.location.port === '2999';
     const isStandalone =
       window.matchMedia('(display-mode: standalone)').matches ||
+      window.matchMedia('(display-mode: fullscreen)').matches ||
+      window.matchMedia('(display-mode: minimal-ui)').matches ||
       (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
     const isInIframe = window.self !== window.top;
     const isDesktop = window.innerWidth > 520;
@@ -212,13 +217,123 @@ export default function PwaAppShell() {
   }, [mode, isAuthenticated, pathname, router]);
 
   useEffect(() => {
+    if (mode !== 'app' || !isAuthenticated) return;
+    const timer = window.setTimeout(() => {
+      router.prefetch('/dashboard');
+      router.prefetch('/dashboard/vocabulary');
+      router.prefetch('/dashboard/chess');
+      router.prefetch('/dashboard/pro');
+      router.prefetch('/dashboard/profile');
+    }, 350);
+    return () => window.clearTimeout(timer);
+  }, [mode, isAuthenticated, router]);
+
+  useEffect(() => {
     if (mode !== 'app') return;
     checkAndFireScheduledReminders();
     const interval = window.setInterval(checkAndFireScheduledReminders, 30000);
     return () => window.clearInterval(interval);
   }, [mode]);
 
-  if (mode === 'web') return null;
+  useEffect(() => {
+    if (mode === 'frame') {
+      setDesktopModeNotice(false);
+      return;
+    }
+
+    const DISMISS_KEY = 'onix_desktop_mode_notice_dismissed_at';
+    const COOLDOWN_MS = 20 * 60 * 1000;
+    let reappearTimer: number | undefined;
+
+    const evaluateDesktopOnMobile = () => {
+      const isCoarseTouch =
+        window.matchMedia('(pointer: coarse)').matches &&
+        window.matchMedia('(any-hover: none)').matches;
+      const uaMobileHint = /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent);
+      const wideViewport = window.innerWidth >= 768;
+      const smallPhysicalScreen = Math.min(window.screen.width, window.screen.height) < 600;
+      const zoomedDesktopLayout = window.innerWidth > window.screen.width * 1.15;
+      const androidDesktopSpoof =
+        window.innerWidth === 980 ||
+        (window.devicePixelRatio >= 2.25 && window.innerWidth >= 900 && isCoarseTouch);
+
+      const isPhoneInDesktopMode =
+        (isCoarseTouch || uaMobileHint) &&
+        wideViewport &&
+        (smallPhysicalScreen || zoomedDesktopLayout || androidDesktopSpoof);
+
+      if (!isPhoneInDesktopMode) {
+        setDesktopModeNotice(false);
+        return;
+      }
+
+      try {
+        const dismissedRaw = sessionStorage.getItem(DISMISS_KEY);
+        if (dismissedRaw) {
+          const elapsed = Date.now() - Number(dismissedRaw);
+          if (!Number.isNaN(elapsed) && elapsed < COOLDOWN_MS) {
+            setDesktopModeNotice(false);
+            if (reappearTimer) window.clearTimeout(reappearTimer);
+            reappearTimer = window.setTimeout(evaluateDesktopOnMobile, COOLDOWN_MS - elapsed + 100);
+            return;
+          }
+        }
+      } catch {}
+
+      setDesktopModeNotice(true);
+    };
+
+    evaluateDesktopOnMobile();
+    window.addEventListener('resize', evaluateDesktopOnMobile);
+    document.addEventListener('visibilitychange', evaluateDesktopOnMobile);
+    const interval = window.setInterval(evaluateDesktopOnMobile, 60000);
+
+    return () => {
+      if (reappearTimer) window.clearTimeout(reappearTimer);
+      window.clearInterval(interval);
+      window.removeEventListener('resize', evaluateDesktopOnMobile);
+      document.removeEventListener('visibilitychange', evaluateDesktopOnMobile);
+    };
+  }, [mode, pathname]);
+
+  const dismissDesktopModeNotice = () => {
+    try {
+      sessionStorage.setItem('onix_desktop_mode_notice_dismissed_at', String(Date.now()));
+    } catch {}
+    setDesktopModeNotice(false);
+  };
+
+  const desktopModeBanner = desktopModeNotice ? (
+    <div
+      role="status"
+      className="fixed top-3 left-3 right-3 max-w-xl mx-auto rounded-xl px-4 py-3 flex items-center justify-between gap-3 shadow-xl border-2 border-amber-400 bg-white text-slate-900"
+      style={{ zIndex: 98 }}
+    >
+      <div className="flex items-start gap-2.5 min-w-0">
+        <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 mt-0.5">
+          <Smartphone size={17} />
+        </div>
+        <div className="min-w-0">
+          <p className="text-xs font-black uppercase tracking-wide text-black">
+            Vista de escritorio detectada en celular
+          </p>
+          <p className="text-xs font-medium text-slate-800 leading-snug mt-0.5">
+            Desactiva <strong>&quot;Sitio para computadora&quot;</strong> en el menú (⋮) de tu navegador y recarga para ver OnixLingo en tamaño móvil.
+          </p>
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={dismissDesktopModeNotice}
+        aria-label="Cerrar aviso de vista de escritorio"
+        className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-black text-[11px] font-black uppercase shrink-0 flex items-center gap-1 transition-colors"
+      >
+        <X size={13} /> Cerrar
+      </button>
+    </div>
+  ) : null;
+
+  if (mode === 'web') return desktopModeBanner;
 
   if (mode === 'frame') {
     return (
@@ -299,6 +414,7 @@ export default function PwaAppShell() {
 
   return (
     <>
+      {desktopModeBanner}
       {expandedFromFrame && mode === 'app' && (
         <button
           type="button"
@@ -608,7 +724,6 @@ export default function PwaAppShell() {
               <Link
                 key={href}
                 href={targetHref}
-                prefetch={false}
                 className="flex flex-col items-center justify-center gap-1 w-[72px] h-14 rounded-xl transition-all active:scale-95"
                 style={{
                   color: active ? '#b5952f' : '#000000',

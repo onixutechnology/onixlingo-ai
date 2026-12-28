@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { initializePaddle, Paddle } from '@paddle/paddle-js';
+import type { Paddle } from '@paddle/paddle-js';
 
 export function PaddleProvider({ children }: { children: React.ReactNode }) {
   const [paddleInfo, setPaddleInfo] = useState<Paddle | undefined>();
@@ -18,8 +18,11 @@ export function PaddleProvider({ children }: { children: React.ReactNode }) {
       !window.matchMedia('(display-mode: standalone)').matches;
     if (isOuterPwaShell) return;
 
+    let cancelled = false;
     const init = async () => {
       try {
+        const { initializePaddle } = await import('@paddle/paddle-js');
+        if (cancelled) return;
         const paddleInstance = await initializePaddle({
           environment: (process.env.NEXT_PUBLIC_PADDLE_ENV as 'sandbox' | 'production') || 'sandbox',
           token: process.env.NEXT_PUBLIC_PADDLE_CLIENT_TOKEN || '',
@@ -50,8 +53,11 @@ export function PaddleProvider({ children }: { children: React.ReactNode }) {
       }
     };
 
-    const timer = window.setTimeout(init, 400);
-    return () => window.clearTimeout(timer);
+    const timer = window.setTimeout(init, 900);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
   }, [paddleInfo]);
 
   // Si hay un error crítico (ej. AdBlocker bloqueando el script), podríamos mostrar una alerta sutil

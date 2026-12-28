@@ -39,36 +39,18 @@ export default function AnimatedMeshBackground({ className = "fixed inset-0 z-[-
         }}
       />
 
-      {/* Capa 2: Piso 3D en perspectiva con hexágonos detallados y nodos */}
+      {/* Capa 2: Piso 3D ligero con hexágonos (sin animación continua en móvil) */}
       <div
-        className="absolute inset-x-[-60vw] bottom-[-20vh] h-[140vh]"
+        className="hidden md:block absolute inset-x-[-60vw] bottom-[-20vh] h-[140vh]"
         style={{ perspective: '900px' }}
       >
         <div
-          className="w-full h-full opacity-40"
+          className="w-full h-full opacity-35"
           style={{
             backgroundImage: bgUrl,
             backgroundSize: '120px 207.846px',
             transform: 'rotateX(66deg) scale(1.35)',
             transformOrigin: 'center bottom',
-            animation: 'onixlingoGridMove 24s linear infinite',
-          }}
-        />
-      </div>
-
-      {/* Capa 3: Techo 3D sutil para profundidad arquitectónica */}
-      <div
-        className="absolute inset-x-[-60vw] top-[-35vh] h-[95vh]"
-        style={{ perspective: '900px' }}
-      >
-        <div
-          className="w-full h-full opacity-15"
-          style={{
-            backgroundImage: bgUrl,
-            backgroundSize: '120px 207.846px',
-            transform: 'rotateX(-66deg) scale(1.25)',
-            transformOrigin: 'center top',
-            animation: 'onixlingoGridMoveReverse 30s linear infinite',
           }}
         />
       </div>

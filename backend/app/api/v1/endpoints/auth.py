@@ -8,7 +8,7 @@ from jose import jwt, JWTError
 
 from fastapi import APIRouter, Depends, HTTPException, status, Response, BackgroundTasks
 from sqlalchemy.orm import Session
-from sqlalchemy import or_ # 🚀 IMPORTANTE: Para permitir búsqueda múltiple
+from sqlalchemy import or_, func # 🚀 IMPORTANTE: Para permitir búsqueda múltiple
 from pydantic import BaseModel, EmailStr
 from google.oauth2 import id_token
 from google.auth.transport import requests
@@ -195,16 +195,27 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
 
 @router.post("/login")
 def login(user: UserLogin, response: Response, db: Session = Depends(get_db)):
-    # 1. Buscar usuario (AHORA ACEPTA USERNAME O EMAIL)
+    # 1. Buscar usuario (acepta username o email sin distinguir mayúsculas o espacios)
+    identifier = (user.username or "").strip()
+    if not identifier:
+        raise HTTPException(status_code=401, detail="Credenciales inválidas")
+
     db_user = db.query(User).filter(
         or_(
-            User.username == user.username,
-            User.email == user.username
+            func.lower(User.username) == identifier.lower(),
+            func.lower(User.email) == identifier.lower(),
         )
     ).first()
     
-    # 2. Verificar password
-    if not db_user or not verify_password(user.password, db_user.hashed_password):
+    # 2. Verificar password (protegiendo cuentas creadas solo con Google OAuth)
+    if not db_user:
+        raise HTTPException(status_code=401, detail="Credenciales inválidas")
+    if db_user.hashed_password == "OAUTH_LOGIN_GOOGLE_ACCOUNT":
+        raise HTTPException(
+            status_code=401,
+            detail="Esta cuenta usa acceso con Google. Pulsa 'Acceder con Google' o recupera tu contraseña."
+        )
+    if not verify_password(user.password, db_user.hashed_password):
         raise HTTPException(status_code=401, detail="Credenciales inválidas")
     if not db_user.is_active:
         raise HTTPException(status_code=403, detail="Usuario inactivo")
@@ -234,6 +245,7 @@ def login(user: UserLogin, response: Response, db: Session = Depends(get_db)):
         "username": db_user.username,
         "role": db_user.role or "student",
         "tier": db_user.tier or "free",
+        "is_pro": bool(db_user.is_pro),
         "access_token": access_token,
         "progress": progress_map
     }
@@ -360,7 +372,11 @@ def authenticate_google(payload: GoogleAuthRequest, response: Response, db: Sess
 
     return {
         "message": "Autenticado",
+        "id": str(db_user.id),
         "username": db_user.username,
+        "role": db_user.role or "student",
+        "tier": db_user.tier or "free",
+        "is_pro": bool(db_user.is_pro),
         "access_token": access_token,
         "progress": progress_map
     }

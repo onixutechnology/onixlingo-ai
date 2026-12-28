@@ -1895,18 +1895,18 @@ export default function LessonRunnerEngine() {
 
       {/* HEADER */}
       {isPro ? (
-        <header className="h-16 bg-white/90 backdrop-blur-md border-b border-slate-200 px-6 flex items-center justify-between sticky top-0 z-20">
-          <div className="flex items-center gap-2.5">
+        <header className="h-14 sm:h-16 bg-white/90 backdrop-blur-md border-b border-slate-200 px-2.5 sm:px-6 flex items-center justify-between gap-2 sticky top-0 z-20">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
             <button
               onClick={handleExit}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all"
+              className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all shrink-0"
             >
               <X size={14} />
               <span>Atrás</span>
             </button>
             <button
               onClick={() => router.push('/dashboard')}
-              className="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all"
+              className="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
             >
               Inicio
             </button>
@@ -1918,25 +1918,25 @@ export default function LessonRunnerEngine() {
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-1.5 sm:gap-4 shrink-0">
             {showAnalytics && (
-              <div className="flex items-center gap-4 bg-white px-4 py-2 rounded-none border border-slate-200 text-[10px] font-black uppercase text-slate-700">
+              <div className="hidden sm:flex items-center gap-4 bg-white px-4 py-2 rounded-none border border-slate-200 text-[10px] font-black uppercase text-slate-700">
                 <div>⚡ {Math.round(stats.xpAccumulated / Math.max(seconds, 1) * 60)} XP/min</div>
                 <div>📊 {calculateAccuracy()}%</div>
               </div>
             )}
-            <div className={`flex items-center gap-3 px-4 py-2 rounded-none border shadow-none transition-colors duration-300 ${timeMode !== 'basic' && seconds < 60 ? 'bg-[#D4AF37]/10 border-red-200 animate-pulse' : 'bg-white border-slate-200'}`}>
-              <Clock size={16} className={timeMode !== 'basic' && seconds < 60 ? 'text-[#D4AF37] animate-bounce' : 'text-[#D4AF37]'} />
-              <span className={`font-mono text-xl font-black tracking-widest ${timeMode !== 'basic' && seconds < 60 ? 'text-[#D4AF37]' : 'text-teal-850'}`}>{formatTime(seconds)}</span>
+            <div className={`flex items-center gap-2 sm:gap-3 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-none border shadow-none transition-colors duration-300 ${timeMode !== 'basic' && seconds < 60 ? 'bg-[#D4AF37]/10 border-red-200 animate-pulse' : 'bg-white border-slate-200'}`}>
+              <Clock size={14} className={timeMode !== 'basic' && seconds < 60 ? 'text-[#D4AF37] animate-bounce' : 'text-[#D4AF37]'} />
+              <span className={`font-mono text-sm sm:text-xl font-black tracking-wider sm:tracking-widest ${timeMode !== 'basic' && seconds < 60 ? 'text-[#D4AF37]' : 'text-teal-850'}`}>{formatTime(seconds)}</span>
             </div>
-            <button onClick={() => setShowSettings(!showSettings)} className="p-2 hover:bg-white rounded-none border border-transparent hover:border-slate-200 text-slate-600 hover:text-slate-900">
-              <Settings size={20} />
+            <button onClick={() => setShowSettings(!showSettings)} className="p-1.5 sm:p-2 hover:bg-white rounded-none border border-transparent hover:border-slate-200 text-slate-600 hover:text-slate-900">
+              <Settings size={18} />
             </button>
           </div>
         </header>
       ) : (
-        <header className="h-12 bg-white border-b border-slate-200 px-6 flex items-center justify-between sticky top-0 z-20">
-          <div className="flex items-center gap-2">
+        <header className="h-12 bg-white border-b border-slate-200 px-2.5 sm:px-6 flex items-center justify-between gap-2 sticky top-0 z-20">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button
               onClick={handleExit}
               className="flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-[11px] font-black uppercase tracking-wider transition-colors"
@@ -1946,7 +1946,7 @@ export default function LessonRunnerEngine() {
             </button>
             <button
               onClick={() => router.push('/dashboard')}
-              className="px-2 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-[11px] font-black uppercase tracking-wider transition-colors"
+              className="hidden sm:inline-flex px-2 py-1 rounded-lg bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-[11px] font-black uppercase tracking-wider transition-colors"
             >
               Inicio
             </button>

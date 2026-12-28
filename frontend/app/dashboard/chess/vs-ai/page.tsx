@@ -298,17 +298,17 @@ export default function ChessVsAIPage() {
     <div className="min-h-screen bg-slate-50 text-black font-sans flex flex-col">
       {/* HEADER BLANCO */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-xs">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 min-w-0">
+        <div className="max-w-7xl mx-auto px-2.5 sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <Link
               href="/dashboard/chess"
-              className="inline-flex items-center gap-1.5 text-black hover:bg-slate-200 font-black text-xs uppercase tracking-wider bg-slate-100 px-3 py-1.5 rounded-xl border border-slate-200 shrink-0"
+              className="inline-flex items-center gap-1 text-black hover:bg-slate-200 font-black text-[11px] sm:text-xs uppercase tracking-wider bg-slate-100 px-2.5 sm:px-3 py-1.5 rounded-xl border border-slate-200 shrink-0"
             >
               <ArrowLeft size={14} /> Atrás
             </Link>
             <Link
               href="/dashboard"
-              className="inline-flex items-center gap-1.5 text-black hover:bg-amber-500 font-black text-xs uppercase tracking-wider bg-amber-400 px-3 py-1.5 rounded-xl border border-amber-500 shrink-0"
+              className="hidden sm:inline-flex items-center gap-1.5 text-black hover:bg-amber-500 font-black text-xs uppercase tracking-wider bg-amber-400 px-3 py-1.5 rounded-xl border border-amber-500 shrink-0"
             >
               Inicio
             </Link>

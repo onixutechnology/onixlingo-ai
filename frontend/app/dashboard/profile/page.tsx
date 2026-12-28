@@ -1,5 +1,4 @@
 'use client';
-import AnimatedMeshBackground from '@/components/AnimatedMeshBackground';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
@@ -11,6 +10,7 @@ import {
   Percent
 } from 'lucide-react';
 import apiClient, { performFullLogout } from '@/lib/apiClient';
+import { fetchDashboardDataCached } from '@/lib/dashboardCache';
 import { useAuthStore } from '@/store/useAuthStore';
 import { motion, AnimatePresence } from 'framer-motion';
 import Cookies from 'js-cookie';
@@ -130,20 +130,22 @@ export default function ProfilePage() {
     } catch {}
 
     try {
-      const [profileRes, statsRes, mapRes, chessRes] = await Promise.all([
-        apiClient.get('/users/me'),
-        apiClient.get('/progress/stats'),
-        apiClient.get('/progress/map'),
+      const [cache, chessRes] = await Promise.all([
+        fetchDashboardDataCached(),
         apiClient.get('/chess/progress').catch(() => ({ data: { completed_lessons: [] } }))
       ]);
 
-      setProfile(profileRes.data);
-      setStats(statsRes.data);
+      const profileData = cache.userRes;
+      const statsData = cache.statsRes;
+      const mapData = cache.mapRes || {};
+
+      if (profileData) setProfile(profileData);
+      if (statsData) setStats(statsData);
 
       // Cargar lista de lecciones completadas para timeline e historial real
-      const standardList = (mapRes.data.standard || []).map((p: any) => ({ ...p, lesson_type: p.lesson_type || 'standard' }));
-      const proList = (mapRes.data.pro || []).map((p: any) => ({ ...p, lesson_type: p.lesson_type || 'pro' }));
-      const vocabList = (mapRes.data.vocab || []).map((p: any) => ({ ...p, lesson_type: p.lesson_type || 'vocab' }));
+      const standardList = (mapData.standard || []).map((p: any) => ({ ...p, lesson_type: p.lesson_type || 'standard' }));
+      const proList = (mapData.pro || []).map((p: any) => ({ ...p, lesson_type: p.lesson_type || 'pro' }));
+      const vocabList = (mapData.vocab || []).map((p: any) => ({ ...p, lesson_type: p.lesson_type || 'vocab' }));
       const chessIds: string[] = chessRes.data?.completed_lessons || [];
       const chessList = chessIds.map((id: string) => ({
         lesson_id: id,
@@ -162,26 +164,28 @@ export default function ProfilePage() {
         });
       setCompletedLessons(completed);
 
-      try {
-        sessionStorage.setItem('onix_profile_cache', JSON.stringify({
-          profile: profileRes.data,
-          stats: statsRes.data,
-          completedLessons: completed.slice(0, 60),
-        }));
-      } catch {}
+      if (profileData) {
+        try {
+          sessionStorage.setItem('onix_profile_cache', JSON.stringify({
+            profile: profileData,
+            stats: statsData,
+            completedLessons: completed.slice(0, 60),
+          }));
+        } catch {}
 
-      // Cargar avatar desde localStorage si existe, o usar el del perfil
-      const cachedAvatar = localStorage.getItem(`onix_avatar_${profileRes.data.username}`);
+        // Cargar avatar desde localStorage si existe, o usar el del perfil
+        const cachedAvatar = localStorage.getItem(`onix_avatar_${profileData.username}`);
 
-      setFormData({
-        full_name: profileRes.data.full_name || '',
-        email: profileRes.data.email || '',
-        phone: profileRes.data.phone || '',
-        country_code: profileRes.data.country_code || 'MX',
-        avatar_url: cachedAvatar || profileRes.data.avatar_url || '',
-        password: '',
-        confirm_password: ''
-      });
+        setFormData({
+          full_name: profileData.full_name || '',
+          email: profileData.email || '',
+          phone: profileData.phone || '',
+          country_code: profileData.country_code || 'MX',
+          avatar_url: cachedAvatar || profileData.avatar_url || '',
+          password: '',
+          confirm_password: ''
+        });
+      }
     } catch (err) {
       console.error('Error fetching profile:', err);
       showToastMsg('Error al conectar con el servidor', 'error');
@@ -581,10 +585,14 @@ export default function ProfilePage() {
   };
 
   const ALL_TROPHIES = useMemo(
-    () => generateTrophies(completedLessons, userPoints, streakDays, stats, profile),
-    [completedLessons, userPoints, streakDays, stats, profile]
+    () => (trophiesOpen ? generateTrophies(completedLessons, userPoints, streakDays, stats, profile) : []),
+    [trophiesOpen, completedLessons, userPoints, streakDays, stats, profile]
   );
-  const unlockedCount = useMemo(() => ALL_TROPHIES.filter(t => t.isUnlocked).length, [ALL_TROPHIES]);
+  const unlockedCount = useMemo(() => {
+    if (trophiesOpen) return ALL_TROPHIES.filter(t => t.isUnlocked).length;
+    const streakUnlocked = streakDays >= 1 ? Math.min(163, Math.floor((streakDays - 1) / 2) + 1) : 0;
+    return (completedLessons.length > 0 ? 1 : 0) + streakUnlocked + (userPoints >= 1000 && profile?.is_pro ? 1 : 0);
+  }, [trophiesOpen, ALL_TROPHIES, completedLessons.length, streakDays, userPoints, profile]);
 
   const filteredTrophies = useMemo(() => {
     if (trophyFilter === 'all') return ALL_TROPHIES;
@@ -711,7 +719,6 @@ export default function ProfilePage() {
 
   if (loading) return (
     <div className="relative overflow-hidden min-h-screen flex items-center justify-center bg-[#F8FAFC]">
-      <AnimatedMeshBackground className="absolute inset-0 z-[0] opacity-30 mix-blend-screen" />
       <div className="flex flex-col items-center gap-3">
         <div className="w-10 h-10 border-4 border-slate-950 border-t-teal-500 animate-spin" />
         <p className="text-[10px] font-black uppercase tracking-[0.2em] text-black">Cargando credenciales...</p>
@@ -751,12 +758,12 @@ export default function ProfilePage() {
       </AnimatePresence>
 
       {/* ─── NAVEGACIÓN PRINCIPAL ─── */}
-      <nav className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 pt-[14px] pb-3 sm:py-0 sm:h-16 flex items-center justify-between gap-2 shadow-xs">
-        <div className="flex items-center gap-2 min-w-0">
+      <nav className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 px-2.5 sm:px-6 pt-[14px] pb-3 sm:py-0 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-2 shadow-xs">
+        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
             onClick={() => router.push('/dashboard')}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
+            className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
             aria-label="Regresar a la página anterior"
           >
             <ArrowLeft size={14} />
@@ -765,35 +772,36 @@ export default function ProfilePage() {
           <button
             type="button"
             onClick={() => router.push('/dashboard')}
-            className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
+            className="hidden sm:flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
             aria-label="Regresar a la página principal"
           >
             <span>Inicio</span>
           </button>
-          <BrandLogo className="w-10 h-10 sm:w-11 sm:h-11" />
-          <span className="font-black text-base tracking-tight uppercase text-black truncate">
+          <BrandLogo className="w-7 h-7 sm:w-10 sm:h-10 shrink-0" />
+          <span className="font-black text-[13px] sm:text-base tracking-tight uppercase text-black whitespace-nowrap">
             OnixLingo <span className="text-[#78590b]">Perfil</span>
           </span>
         </div>
         <button
           onClick={handleLogout}
-          className="border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-700 px-3 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 shrink-0"
+          className="border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-700 px-2.5 sm:px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 shrink-0 whitespace-nowrap"
         >
-          <LogOut size={13} /> Cerrar sesión
+          <LogOut size={13} />
+          <span className="sm:hidden">Salir</span>
+          <span className="hidden sm:inline">Cerrar sesión</span>
         </button>
       </nav>
 
-      <div className="max-w-7xl mx-auto px-3.5 sm:px-6 pt-4 pb-16 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+      <div className="max-w-7xl mx-auto px-2.5 sm:px-4 pt-2.5 pb-24 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
 
-        {/* ─── COLUMNA IZQUIERDA: HERO DE CUENTA ─── */}
-        <div className="lg:col-span-5 space-y-4">
-        <section className="bg-white/95 border border-[#D4AF37]/40 rounded-2xl shadow-xs p-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 min-w-0">
+        {/* ─── BLOQUE 1 (MÓVIL ARRIBA / PC IZQUIERDA): HERO DE CUENTA ─── */}
+        <section className="order-1 lg:col-start-1 lg:col-span-5 bg-white/95 border border-[#D4AF37]/40 rounded-lg shadow-xs p-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
               <button
                 type="button"
                 onClick={() => setShowAvatarPicker(true)}
-                className="relative w-14 h-14 rounded-2xl bg-slate-50 border-2 border-[#D4AF37]/60 flex items-center justify-center text-black text-lg font-black shrink-0 overflow-hidden group"
+                className="relative w-9 h-9 rounded-lg bg-slate-50 border border-[#D4AF37]/60 flex items-center justify-center text-black text-xs font-black shrink-0 overflow-hidden group"
                 title="Cambiar avatar"
               >
                 {formData.avatar_url
@@ -802,13 +810,13 @@ export default function ProfilePage() {
                 }
               </button>
               <div className="min-w-0">
-                <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-lg font-black tracking-tight uppercase text-black truncate">{profile?.username || 'Usuario'}</h2>
-                  <span className={`inline-flex items-center gap-1 border rounded-full text-[10px] font-black px-2 py-0.5 uppercase tracking-wider ${rank.badge}`}>
-                    <Star size={9} fill="currentColor" /> {rank.label}
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <h2 className="text-[13px] font-black tracking-tight uppercase text-black truncate">{profile?.username || 'Usuario'}</h2>
+                  <span className={`inline-flex items-center gap-1 border rounded-full text-[8.5px] font-black px-1.5 py-0.5 uppercase tracking-wider ${rank.badge}`}>
+                    <Star size={7} fill="currentColor" /> {rank.label}
                   </span>
                 </div>
-                <p className="text-xs font-semibold text-black mt-0.5 flex flex-wrap items-center gap-x-2">
+                <p className="text-[10.5px] font-medium text-slate-600 mt-0.5 flex flex-wrap items-center gap-x-1.5">
                   <span>{(userTier === 'executive' || userTier === 'pro' || profile?.is_pro) ? 'Cuenta Ejecutiva' : 'Cuenta Estándar'}</span>
                   {formData.country_code && (
                     <span>• {COUNTRIES.find(c => c.code === formData.country_code)?.label || formData.country_code}</span>
@@ -818,98 +826,103 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <div className="mt-3 pt-3 border-t border-slate-100">
+          <div className="mt-2 pt-2 border-t border-slate-100">
             <div className="flex justify-between items-center mb-1">
-              <span className="text-xs font-black text-black uppercase tracking-wider">Nivel de elocuencia</span>
-              <span className="text-xs font-black text-black font-mono">{userPoints.toLocaleString()} / {rank.max.toLocaleString()} XP</span>
+              <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Nivel de elocuencia</span>
+              <span className="text-[10px] font-black text-black font-mono">{userPoints.toLocaleString()} / {rank.max.toLocaleString()} XP</span>
             </div>
-            <div className="w-full h-2 bg-slate-100 rounded-full border border-slate-200 overflow-hidden">
+            <div className="w-full h-1.5 bg-slate-100 rounded-full border border-slate-200 overflow-hidden">
               <div
                 style={{ width: `${progressPct}%` }}
                 className={`h-full rounded-full bg-gradient-to-r ${rank.color} transition-all duration-700`}
               />
             </div>
-            <div className="flex justify-between mt-1">
-              <span className="text-[11px] text-black font-bold uppercase">{rank.label}</span>
-              <span className="text-[11px] text-black font-bold uppercase flex items-center gap-0.5"><ChevronUp size={10} />{rank.nextLabel}</span>
+            <div className="flex justify-between mt-0.5">
+              <span className="text-[9px] text-slate-500 font-bold uppercase">{rank.label}</span>
+              <span className="text-[9px] text-slate-500 font-bold uppercase flex items-center gap-0.5"><ChevronUp size={8} />{rank.nextLabel}</span>
             </div>
           </div>
 
           {/* Resumen rápido clickable */}
-          <div className="grid grid-cols-3 gap-2 mt-3 pt-3 border-t border-slate-100">
+          <div className="grid grid-cols-3 gap-1.5 mt-2 pt-2 border-t border-slate-100">
             <button
               type="button"
               onClick={() => { setHistoryTab('xp'); setShowHistoryModal(true); }}
-              className="p-2 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-[#D4AF37]/50 text-center transition-all"
+              className="py-1 px-1.5 rounded-lg bg-slate-50 border border-slate-200/80 hover:border-[#D4AF37]/50 text-center transition-all"
             >
-              <p className="text-[10px] font-black uppercase text-black">Elocuencia</p>
-              <p className="text-xs sm:text-sm font-black text-[#78590b] font-mono mt-0.5">{userPoints.toLocaleString()} XP</p>
+              <p className="text-[8.5px] font-bold uppercase text-slate-500 leading-none">Elocuencia</p>
+              <p className="text-[11px] font-black text-[#78590b] font-mono mt-0.5 leading-tight">{userPoints.toLocaleString()} XP</p>
             </button>
             <button
               type="button"
               onClick={() => { setHistoryTab('streak'); setShowHistoryModal(true); }}
-              className="p-2 rounded-xl bg-slate-50 border border-slate-200/80 hover:border-[#D4AF37]/50 text-center transition-all"
+              className="py-1 px-1.5 rounded-lg bg-slate-50 border border-slate-200/80 hover:border-[#D4AF37]/50 text-center transition-all"
             >
-              <p className="text-[10px] font-black uppercase text-black">Racha</p>
-              <p className="text-xs sm:text-sm font-black text-black font-mono mt-0.5">🔥 {streakDays} d</p>
+              <p className="text-[8.5px] font-bold uppercase text-slate-500 leading-none">Racha</p>
+              <p className="text-[11px] font-black text-black font-mono mt-0.5 leading-tight">🔥 {streakDays} d</p>
             </button>
             <button
               type="button"
               onClick={() => setShowUpgradeModal(true)}
-              className="p-2 rounded-xl bg-amber-50/70 border border-[#D4AF37]/40 hover:border-[#D4AF37] text-center transition-all"
+              className="py-1 px-1.5 rounded-lg bg-amber-50/70 border border-[#D4AF37]/40 hover:border-[#D4AF37] text-center transition-all"
             >
-              <p className="text-[10px] font-black uppercase text-black">Plan</p>
-              <p className="text-xs sm:text-sm font-black text-[#78590b] uppercase mt-0.5">{userTier}</p>
+              <p className="text-[8.5px] font-bold uppercase text-slate-600 leading-none">Plan</p>
+              <p className="text-[11px] font-black text-[#78590b] uppercase mt-0.5 leading-tight">{userTier}</p>
             </button>
           </div>
         </section>
 
-        {/* ─── GRUPO 3: COMUNIDAD E HISTORIAL ─── */}
-        <div className="space-y-2">
-          <p className="px-1 text-xs font-black uppercase tracking-widest text-black">
-            Comunidad e Historial
-          </p>
-          <div className="bg-white/95 border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden divide-y divide-slate-100">
+        {/* ─── BLOQUE 4 (MÓVIL ABAJO / PC IZQUIERDA): COMUNIDAD E HISTORIAL ─── */}
+        <div className="order-3 lg:order-none lg:col-start-1 lg:col-span-5 space-y-1">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-[11px] font-black uppercase tracking-wider text-slate-800">
+              3. Comunidad e Historial
+            </span>
+            <span className="text-[9.5px] font-bold uppercase tracking-wider text-slate-500">
+              Social
+            </span>
+          </div>
+          <div className="bg-white/95 border border-slate-200/90 rounded-lg shadow-xs overflow-hidden divide-y divide-slate-100">
 
             {/* RED DE REFERIDOS (FOLDABLE) */}
             <div>
               <button
                 type="button"
                 onClick={() => setReferralOpen(v => !v)}
-                className="w-full px-4 py-3.5 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
+                className="w-full px-2.5 py-2 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Award size={16} className="text-[#b5952f] shrink-0" />
+                <div className="flex items-center gap-2 min-w-0">
+                  <Award size={13} className="text-[#b5952f] shrink-0" />
                   <div className="min-w-0">
-                    <h3 className="text-sm font-black uppercase tracking-wider text-black">Red de referidos</h3>
-                    <p className="text-xs text-black font-semibold mt-0.5 leading-snug">
+                    <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-black leading-snug">Red de referidos</h3>
+                    <p className="text-[10.5px] text-slate-600 font-medium leading-tight">
                       Código: {profile?.referral_code || '------'} • {profile?.referral_count ?? 0} invitaciones
                     </p>
                   </div>
                 </div>
-                <ChevronDown size={16} className={`text-black shrink-0 transition-transform duration-200 ${referralOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown size={13} className={`text-slate-600 shrink-0 transition-transform duration-200 ${referralOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {referralOpen && (
-                <div className="p-4 border-t border-slate-100">
-                  <p className="text-[13px] text-black font-medium mb-3 leading-snug">
+                <div className="p-2.5 border-t border-slate-100">
+                  <p className="text-[11px] text-slate-700 font-medium mb-2 leading-snug">
                     Comparte tu código personal con colegas para que se registren en OnixLingo y suma puntos de elocuencia por cada cuenta activa.
                   </p>
-                  <div className="bg-amber-50/60 border border-[#D4AF37]/40 rounded-xl p-3 mb-2">
-                    <span className="text-[11px] font-black text-[#78590b] uppercase tracking-wider block mb-1">Código personal</span>
+                  <div className="bg-amber-50/60 border border-[#D4AF37]/40 rounded-lg p-2 mb-1.5">
+                    <span className="text-[9px] font-black text-[#78590b] uppercase tracking-wider block mb-0.5">Código personal</span>
                     <div className="flex items-center justify-between gap-2">
-                      <code className="text-base font-mono font-black tracking-widest text-black">{profile?.referral_code || '------'}</code>
-                      <div className="flex items-center gap-1.5">
-                        <button onClick={copyReferral} className="px-2.5 py-1.5 bg-white hover:bg-slate-50 rounded-lg transition-colors border border-slate-200 text-black text-[11px] font-black uppercase flex items-center gap-1">
-                          {copied ? <Check size={13} className="text-emerald-600" /> : <Copy size={13} />} Copiar
+                      <code className="text-xs font-mono font-black tracking-widest text-black">{profile?.referral_code || '------'}</code>
+                      <div className="flex items-center gap-1">
+                        <button onClick={copyReferral} className="px-2 py-1 bg-white hover:bg-slate-50 rounded-md transition-colors border border-slate-200 text-black text-[9.5px] font-black uppercase flex items-center gap-1">
+                          {copied ? <Check size={11} className="text-emerald-600" /> : <Copy size={11} />} Copiar
                         </button>
-                        <button onClick={shareReferral} className="px-2.5 py-1.5 bg-amber-400 hover:bg-amber-500 border border-amber-500 rounded-lg transition-colors text-black text-[11px] font-black uppercase shadow-xs">
+                        <button onClick={shareReferral} className="px-2 py-1 bg-amber-400 hover:bg-amber-500 border border-amber-500 rounded-md transition-colors text-black text-[9.5px] font-black uppercase shadow-xs">
                           Compartir
                         </button>
                       </div>
                     </div>
                   </div>
-                  <p className="text-xs text-black font-bold uppercase text-center tracking-wider">{profile?.referral_count ?? 0} Invitaciones confirmadas</p>
+                  <p className="text-[10px] text-slate-600 font-bold uppercase text-center tracking-wider">{profile?.referral_count ?? 0} Invitaciones confirmadas</p>
                 </div>
               )}
             </div>
@@ -919,52 +932,57 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => setActivityOpen(v => !v)}
-                className="w-full px-4 py-3.5 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
+                className="w-full px-2.5 py-2 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
               >
-                <div className="flex items-center gap-2">
-                  <Activity size={15} className="text-blue-600" />
-                  <h3 className="text-sm font-black uppercase tracking-wider text-black">Actividad reciente</h3>
+                <div className="flex items-center gap-2 min-w-0">
+                  <Activity size={13} className="text-blue-600 shrink-0" />
+                  <div className="min-w-0">
+                    <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-black leading-snug">Actividad reciente</h3>
+                    <p className="text-[10.5px] text-slate-600 font-medium leading-tight">
+                      Historial de tus últimas lecciones completadas.
+                    </p>
+                  </div>
                 </div>
-                <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[11px] font-black text-blue-800">
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="px-1.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[9.5px] font-black text-blue-800">
                     {completedLessons.length}
                   </span>
-                  <ChevronDown size={16} className={`text-black transition-transform duration-200 ${activityOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown size={13} className={`text-slate-600 transition-transform duration-200 ${activityOpen ? 'rotate-180' : ''}`} />
                 </div>
               </button>
               {activityOpen && (
-                <div className="divide-y divide-slate-100 max-h-[360px] overflow-y-auto border-t border-slate-100">
+                <div className="divide-y divide-slate-100 max-h-[280px] overflow-y-auto border-t border-slate-100">
                 {completedLessons.length > 0 ? (
                   completedLessons.slice(0, 10).map((item, i) => (
-                    <div key={i} className="flex items-start gap-3 px-4 py-3 hover:bg-slate-50/60 transition-colors">
-                      <div className="w-7 h-7 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0 mt-0.5">
+                    <div key={i} className="flex items-start gap-2 px-2.5 py-2 hover:bg-slate-50/60 transition-colors">
+                      <div className="w-5 h-5 rounded bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0 mt-0.5">
                         {item.lesson_type === 'pro' ? (
-                          <Briefcase size={12} className="text-[#78590b]" />
+                          <Briefcase size={10} className="text-[#78590b]" />
                         ) : item.lesson_type === 'vocab' ? (
-                          <Star size={12} className="text-[#78590b]" />
+                          <Star size={10} className="text-[#78590b]" />
                         ) : item.lesson_type === 'chess' ? (
-                          <Swords size={12} className="text-blue-700" />
+                          <Swords size={10} className="text-blue-700" />
                         ) : (
-                          <BookOpen size={12} className="text-[#78590b]" />
+                          <BookOpen size={10} className="text-[#78590b]" />
                         )}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <p className="text-[14px] font-black uppercase tracking-tight text-black">
+                        <p className="text-[11px] font-black uppercase tracking-tight text-black">
                           {item.lesson_type === 'pro' ? 'Lección Exec' : item.lesson_type === 'vocab' ? 'Vocabulario' : item.lesson_type === 'chess' ? 'Ajedrez Táctico' : 'Lección Estándar'}
                         </p>
-                        <p className="text-xs text-black font-bold truncate mt-0.5">
+                        <p className="text-[10px] text-slate-600 font-semibold truncate mt-0.5">
                           ID: {item.lesson_id.toUpperCase()} · Precisión: {item.score}%
                         </p>
                       </div>
-                      <span className="text-[11.5px] text-black font-black uppercase tracking-widest whitespace-nowrap">
+                      <span className="text-[9.5px] text-slate-500 font-bold uppercase tracking-wider whitespace-nowrap">
                         {formatActivityTime(item.updated_at)}
                       </span>
                     </div>
                   ))
                 ) : (
-                  <div className="p-8 text-center text-black flex flex-col items-center justify-center gap-2">
-                    <Clock size={16} />
-                    <p className="text-[11px] font-black uppercase tracking-widest">Sin actividad registrada aún</p>
+                  <div className="p-4 text-center text-slate-600 flex flex-col items-center justify-center gap-1">
+                    <Clock size={13} />
+                    <p className="text-[9.5px] font-bold uppercase tracking-wider">Sin actividad registrada aún</p>
                   </div>
                 )}
                 </div>
@@ -972,85 +990,89 @@ export default function ProfilePage() {
             </div>
           </div>
         </div>
-        </div>
 
-        {/* ─── COLUMNA DERECHA: MEMBRESÍA, TROFEOS Y CONFIGURACIÓN ─── */}
-        <div className="lg:col-span-7 space-y-4">
+        {/* ─── BLOQUES 2 Y 3 (MÓVIL EN MEDIO / PC DERECHA): MEMBRESÍA, TROFEOS Y CONFIGURACIÓN ─── */}
+        <div className="order-2 lg:order-none lg:col-start-6 lg:col-span-7 lg:row-start-1 lg:row-span-2 space-y-2.5">
 
         {/* ─── GRUPO 1: MEMBRESÍA Y DESEMPEÑO ─── */}
-        <div className="space-y-2">
-          <p className="px-1 text-xs font-black uppercase tracking-widest text-black">
-            Membresía y Desempeño
-          </p>
-          <div className="bg-white/95 border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden divide-y divide-slate-100">
+        <div className="space-y-1">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-[11px] font-black uppercase tracking-wider text-slate-800">
+              1. Membresía y Desempeño
+            </span>
+            <span className="text-[9.5px] font-bold uppercase tracking-wider text-slate-500">
+              Plan y Logros
+            </span>
+          </div>
+          <div className="bg-white/95 border border-slate-200/90 rounded-lg shadow-xs overflow-hidden divide-y divide-slate-100">
 
             {/* PASE DIGITAL Y MEMBRESÍA (FOLDABLE) */}
             <div>
               <button
                 type="button"
                 onClick={() => setPassOpen(v => !v)}
-                className="w-full px-4 py-3.5 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
+                className="w-full px-2.5 py-2 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <CreditCard size={16} className="text-[#b5952f] shrink-0" />
+                <div className="flex items-center gap-2 min-w-0">
+                  <CreditCard size={13} className="text-[#b5952f] shrink-0" />
                   <div className="min-w-0">
-                    <h3 className="text-sm font-black uppercase tracking-wider text-black">
+                    <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-black leading-snug">
                       Membresía y Pase Digital
                     </h3>
-                    <p className="text-xs text-black font-semibold mt-0.5 leading-snug">
+                    <p className="text-[10.5px] text-slate-600 font-medium leading-tight">
                       Plan {userTier.toUpperCase()} • Renovación: {renewalDateText}
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[11px] font-black text-emerald-700 uppercase">
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="px-1.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[9px] font-black text-emerald-700 uppercase">
                     Activo
                   </span>
-                  <ChevronDown size={16} className={`text-black transition-transform duration-200 ${passOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown size={13} className={`text-slate-600 transition-transform duration-200 ${passOpen ? 'rotate-180' : ''}`} />
                 </div>
               </button>
 
               {passOpen && (
-                <div className="p-4 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
+                <div className="p-2.5 border-t border-slate-100 grid grid-cols-1 md:grid-cols-2 gap-2.5 items-center">
                   {/* Tarjeta metálica premium */}
-                  <div className="w-full rounded-xl bg-gradient-to-br from-slate-50 via-white to-amber-50/50 border border-[#D4AF37]/40 p-4 flex flex-col justify-between gap-4 shadow-xs">
+                  <div className="w-full rounded-lg bg-gradient-to-br from-slate-50 via-white to-amber-50/50 border border-[#D4AF37]/40 p-2.5 flex flex-col justify-between gap-2 shadow-xs">
                     <div className="flex justify-between items-start gap-2">
                       <div>
-                        <p className="text-[11px] text-[#78590b] font-black tracking-widest uppercase">OnixLingo Corporate</p>
-                        <p className="text-xs text-black font-black tracking-wider uppercase mt-0.5">Pase de Miembro</p>
+                        <p className="text-[9px] text-[#78590b] font-black tracking-widest uppercase">OnixLingo Corporate</p>
+                        <p className="text-[10px] text-slate-700 font-bold tracking-wider uppercase mt-0.5">Pase de Miembro</p>
                       </div>
                       {userTier !== 'executive' && (
-                        <button onClick={() => setShowUpgradeModal(true)} className="bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 text-black px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider transition-colors">
+                        <button onClick={() => setShowUpgradeModal(true)} className="bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 text-black px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider transition-colors">
                           Mejorar
                         </button>
                       )}
                     </div>
-                    <div className="flex justify-between items-end pt-2 border-t border-slate-200/70">
-                      <div>
-                        <p className="text-[10px] text-black font-bold uppercase tracking-wider">Titular</p>
-                        <p className="text-xs text-black font-black font-mono uppercase mt-0.5">{profile?.username}</p>
+                    <div className="flex justify-between items-end pt-1.5 border-t border-slate-200/70 gap-2">
+                      <div className="min-w-0">
+                        <p className="text-[8.5px] text-slate-500 font-bold uppercase tracking-wider">Titular</p>
+                        <p className="text-[10px] text-black font-black font-mono uppercase mt-0.5 truncate">{profile?.username}</p>
                       </div>
-                      <div className="text-right">
-                        <p className="text-[10px] text-black font-bold uppercase tracking-wider">ID de Pase</p>
-                        <p className="text-xs text-black font-black font-mono uppercase mt-0.5">ONX-{profile?.referral_code || 'EX-0000'}</p>
+                      <div className="text-right min-w-0">
+                        <p className="text-[8.5px] text-slate-500 font-bold uppercase tracking-wider">ID de Pase</p>
+                        <p className="text-[10px] text-black font-black font-mono uppercase mt-0.5 truncate">ONX-{profile?.referral_code || 'EX-0000'}</p>
                       </div>
                     </div>
                   </div>
 
                   {/* Beneficios corporativos */}
-                  <div className="space-y-2">
+                  <div className="space-y-1">
                     {[
                       'Acceso completo a lecciones A1 hasta C1',
                       'Tutoría conversacional interactiva',
                       'Energía ilimitada y sin publicidad corporativa',
                     ].map((b, i) => (
-                      <div key={i} className="flex items-center gap-2">
-                        <CheckCircle2 size={13} className="text-[#D4AF37] shrink-0" />
-                        <span className="text-[13px] font-semibold text-black">{b}</span>
+                      <div key={i} className="flex items-center gap-1.5">
+                        <CheckCircle2 size={11} className="text-[#D4AF37] shrink-0" />
+                        <span className="text-[11px] font-medium text-slate-800">{b}</span>
                       </div>
                     ))}
-                    <p className="text-xs text-black font-black uppercase pt-2 border-t border-slate-200">
-                      Fecha de renovación: {renewalDateText}
+                    <p className="text-[10px] text-slate-600 font-bold uppercase pt-1 border-t border-slate-200">
+                      Renovación: {renewalDateText}
                     </p>
                   </div>
                 </div>
@@ -1062,31 +1084,31 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => setTrophiesOpen(v => !v)}
-                className="w-full px-4 py-3.5 bg-white flex items-center justify-between gap-3 hover:bg-slate-50/70 transition-colors text-left"
+                className="w-full px-2.5 py-2 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <Trophy size={16} className="text-[#D4AF37] shrink-0" />
+                <div className="flex items-center gap-2 min-w-0">
+                  <Trophy size={13} className="text-[#D4AF37] shrink-0" />
                   <div className="min-w-0">
-                    <h3 className="text-sm font-black uppercase tracking-wider text-black">
+                    <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-black leading-snug">
                       Vitrina de Trofeos Directivos
                     </h3>
-                    <p className="text-xs text-black font-semibold mt-0.5 leading-snug">
-                      Insignias, logros desbloqueados y méritos de todas tus secciones.
+                    <p className="text-[10.5px] text-slate-600 font-medium leading-tight">
+                      Insignias, logros y méritos desbloqueados.
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  <span className="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-[11px] font-black text-[#78590b]">
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="px-1.5 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-[9px] font-black text-[#78590b]">
                     {unlockedCount} / 500
                   </span>
-                  <ChevronDown size={16} className={`text-black transition-transform duration-200 ${trophiesOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown size={13} className={`text-slate-600 transition-transform duration-200 ${trophiesOpen ? 'rotate-180' : ''}`} />
                 </div>
               </button>
 
               {trophiesOpen && (
-                <div className="p-4 border-t border-slate-100 bg-white space-y-4">
+                <div className="p-2.5 border-t border-slate-100 bg-white space-y-2.5">
                   {/* Pestañas de categorías */}
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="flex flex-wrap gap-1">
                     {[
                       { id: 'all', label: 'Todos' },
                       { id: 'business', label: 'Negocios' },
@@ -1100,7 +1122,7 @@ export default function ProfilePage() {
                           setTrophyFilter(tab.id as any);
                           setVisibleCount(16);
                         }}
-                        className={`px-3 py-1.5 rounded-xl text-[11px] font-black uppercase tracking-wider border transition-all ${
+                        className={`px-2 py-1 rounded-md text-[9.5px] font-black uppercase tracking-wider border transition-all ${
                           trophyFilter === tab.id
                             ? 'bg-[#D4AF37]/20 border-[#D4AF37] text-black'
                             : 'bg-slate-50 border-slate-200 text-black hover:border-slate-300'
@@ -1112,45 +1134,45 @@ export default function ProfilePage() {
                   </div>
 
                   {/* Rejilla de Trofeos */}
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
                     {filteredTrophies.slice(0, visibleCount).map(trophy => (
                       <div
                         key={trophy.id}
-                        className={`flex flex-col items-center justify-between p-3 rounded-xl border text-center min-h-[160px] ${
+                        className={`flex flex-col items-center justify-between p-2 rounded-lg border text-center min-h-[115px] ${
                           trophy.isUnlocked
                             ? 'bg-amber-50/40 border-[#D4AF37]/40'
                             : 'bg-slate-50/60 border-slate-200'
                         }`}
                       >
-                        <div className="relative flex items-center justify-center w-12 h-12 mb-2 shrink-0">
+                        <div className="relative flex items-center justify-center w-8 h-8 mb-1 shrink-0">
                           {trophy.isUnlocked ? (
-                            <div className="w-11 h-11 bg-white border border-[#D4AF37]/40 rounded-full flex items-center justify-center text-black font-black shadow-xs relative">
+                            <div className="w-8 h-8 bg-white border border-[#D4AF37]/40 rounded-full flex items-center justify-center text-black font-black shadow-xs relative">
                               {trophy.icon}
                               <div className="absolute -bottom-1 -right-1 bg-white text-emerald-600 border border-emerald-200 p-0.5 rounded-full">
-                                <CheckCircle2 size={9} />
+                                <CheckCircle2 size={7} />
                               </div>
                             </div>
                           ) : (
-                            <div className="w-11 h-11 bg-red-50 border border-red-200 rounded-full flex items-center justify-center text-red-600">
-                              <Lock size={15} />
+                            <div className="w-8 h-8 bg-red-50 border border-red-200 rounded-full flex items-center justify-center text-red-600">
+                              <Lock size={11} />
                             </div>
                           )}
                         </div>
 
                         <div className="flex-1 flex flex-col justify-center">
-                          <p className="text-[14px] font-black uppercase tracking-tight mb-1 text-black">{trophy.title}</p>
-                          <p className="text-[13px] text-black font-medium leading-snug line-clamp-2">
+                          <p className="text-[11px] font-black uppercase tracking-tight mb-0.5 text-black">{trophy.title}</p>
+                          <p className="text-[10px] text-slate-600 font-medium leading-snug line-clamp-2">
                             {trophy.isUnlocked ? trophy.desc : trophy.req}
                           </p>
                         </div>
 
-                        <div className="mt-2 w-full pt-2 border-t border-slate-200/60 shrink-0">
+                        <div className="mt-1 w-full pt-1 border-t border-slate-200/60 shrink-0">
                           {trophy.isUnlocked ? (
-                            <span className="text-[11.5px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-2 py-0.5 uppercase">
+                            <span className="text-[9px] font-black text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-full px-1.5 py-0.5 uppercase">
                               Verificado
                             </span>
                           ) : (
-                            <span className="text-[11.5px] font-black text-red-700 bg-red-50 border border-red-200 rounded-full px-2 py-0.5 uppercase">
+                            <span className="text-[9px] font-black text-red-700 bg-red-50 border border-red-200 rounded-full px-1.5 py-0.5 uppercase">
                               Bloqueado
                             </span>
                           )}
@@ -1164,7 +1186,7 @@ export default function ProfilePage() {
                       <button
                         type="button"
                         onClick={() => setVisibleCount(prev => Math.min(prev + 16, filteredTrophies.length))}
-                        className="bg-slate-50 hover:bg-slate-100 text-black border border-slate-200 rounded-xl px-5 py-2 text-xs font-black uppercase tracking-wider transition-all"
+                        className="bg-slate-50 hover:bg-slate-100 text-black border border-slate-200 rounded-lg px-3.5 py-1 text-[10px] font-black uppercase tracking-wider transition-all"
                       >
                         Cargar más trofeos (+16)
                       </button>
@@ -1179,38 +1201,38 @@ export default function ProfilePage() {
               <button
                 type="button"
                 onClick={() => setSkillsOpen(v => !v)}
-                className="w-full px-4 py-3.5 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
+                className="w-full px-2.5 py-2 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
               >
-                <div className="flex items-center gap-2.5">
-                  <BarChart2 size={16} className="text-blue-600 shrink-0" />
-                  <div>
-                    <h3 className="text-sm font-black uppercase tracking-wider text-black">
+                <div className="flex items-center gap-2 min-w-0">
+                  <BarChart2 size={13} className="text-blue-600 shrink-0" />
+                  <div className="min-w-0">
+                    <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-black leading-snug">
                       Habilidades Corporativas Reales
                     </h3>
-                    <p className="text-xs text-black font-semibold mt-0.5 leading-snug">
-                      Desglose de tu dominio en habla, escucha, lectura, escritura y gramática.
+                    <p className="text-[10.5px] text-slate-600 font-medium leading-tight">
+                      Habla, escucha, lectura, escritura y gramática.
                     </p>
                   </div>
                 </div>
-                <ChevronDown size={16} className={`text-black transition-transform duration-200 ${skillsOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown size={13} className={`text-slate-600 shrink-0 transition-transform duration-200 ${skillsOpen ? 'rotate-180' : ''}`} />
               </button>
               {skillsOpen && (
-                <div className="p-4 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="p-2.5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {skills.map(skill => (
-                    <div key={skill.name} className="p-3.5 rounded-xl bg-slate-50/70 border border-slate-200/80">
-                      <div className="flex justify-between items-center mb-1.5">
-                        <div className="flex items-center gap-2">
+                    <div key={skill.name} className="p-2 rounded-lg bg-slate-50/70 border border-slate-200/80">
+                      <div className="flex justify-between items-center mb-1">
+                        <div className="flex items-center gap-1.5">
                           {skill.icon}
-                          <span className="text-[14px] font-black uppercase text-black">
+                          <span className="text-[11px] font-black uppercase text-black">
                             {skill.name === 'Speaking' ? 'Habla' : skill.name === 'Listening' ? 'Escucha' : skill.name === 'Reading' ? 'Lectura' : skill.name === 'Writing' ? 'Escritura' : skill.name === 'Grammar' ? 'Gramática' : 'Vocabulario'}
                           </span>
                         </div>
-                        <span className="text-[14px] font-black font-mono text-black">{skill.val}%</span>
+                        <span className="text-[11px] font-black font-mono text-black">{skill.val}%</span>
                       </div>
-                      <div className="w-full h-2.5 bg-white rounded-full border border-slate-200 overflow-hidden">
+                      <div className="w-full h-1.5 bg-white rounded-full border border-slate-200 overflow-hidden">
                         <div className={`h-full rounded-full bg-gradient-to-r ${skill.color}`} style={{ width: `${skill.val}%` }} />
                       </div>
-                      <p className="text-[13px] text-black font-medium mt-1.5">{skill.desc}</p>
+                      <p className="text-[10px] text-slate-600 font-medium mt-1">{skill.desc}</p>
                     </div>
                   ))}
                 </div>
@@ -1220,34 +1242,39 @@ export default function ProfilePage() {
         </div>
 
         {/* ─── GRUPO 2: CUENTA Y CONFIGURACIÓN ─── */}
-        <div className="space-y-2">
-          <p className="px-1 text-xs font-black uppercase tracking-widest text-black">
-            Cuenta y Configuración
-          </p>
-          <section className="bg-white/95 border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
+        <div className="space-y-1">
+          <div className="flex items-center justify-between px-1">
+            <span className="text-[11px] font-black uppercase tracking-wider text-slate-800">
+              2. Cuenta y Configuración
+            </span>
+            <span className="text-[9.5px] font-bold uppercase tracking-wider text-slate-500">
+              Seguridad
+            </span>
+          </div>
+          <section className="bg-white/95 border border-slate-200/90 rounded-lg shadow-xs overflow-hidden">
               <button
                 type="button"
                 onClick={() => setAccountOpen(v => !v)}
-                className="w-full px-4 py-3.5 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
+                className="w-full px-2.5 py-2 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
               >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <User size={16} className="text-[#b5952f] shrink-0" />
+                <div className="flex items-center gap-2 min-w-0">
+                  <User size={13} className="text-[#b5952f] shrink-0" />
                   <div className="min-w-0">
-                    <h3 className="text-sm font-black uppercase tracking-wider text-black">
+                    <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-black leading-snug">
                       Información Personal y Seguridad
                     </h3>
-                    <p className="text-xs text-black font-semibold mt-0.5 leading-snug">
-                      Edita tu nombre, correo, país, contraseña y notificaciones.
+                    <p className="text-[10.5px] text-slate-600 font-medium leading-tight">
+                      Nombre, correo, país, contraseña y alertas.
                     </p>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-1.5 shrink-0">
                   {hasUnsavedChanges && (
-                    <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-black text-[#8f7119] uppercase">
+                    <span className="px-1.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[8.5px] font-black text-[#8f7119] uppercase">
                       Sin guardar
                     </span>
                   )}
-                  <ChevronDown size={16} className={`text-black transition-transform duration-200 ${accountOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown size={13} className={`text-slate-600 transition-transform duration-200 ${accountOpen ? 'rotate-180' : ''}`} />
                 </div>
               </button>
 
@@ -1257,15 +1284,15 @@ export default function ProfilePage() {
                   <div className="flex border-b border-slate-200">
                     <button
                       onClick={() => setActiveTab('info')}
-                      className={`flex-1 px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors flex items-center justify-center gap-2 ${activeTab === 'info' ? 'bg-amber-50/50 border-b-2 border-[#D4AF37] text-black' : 'bg-white text-black hover:bg-slate-50'}`}
+                      className={`flex-1 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 ${activeTab === 'info' ? 'bg-amber-50/50 border-b-2 border-[#D4AF37] text-black' : 'bg-white text-black hover:bg-slate-50'}`}
                     >
-                      <User size={13} /> Información personal
+                      <User size={11} /> Información personal
                     </button>
                     <button
                       onClick={() => setActiveTab('security')}
-                      className={`flex-1 px-4 py-3 text-xs font-black uppercase tracking-wider transition-colors flex items-center justify-center gap-2 ${activeTab === 'security' ? 'bg-amber-50/50 border-b-2 border-[#D4AF37] text-black' : 'bg-white text-black hover:bg-slate-50'}`}
+                      className={`flex-1 px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5 ${activeTab === 'security' ? 'bg-amber-50/50 border-b-2 border-[#D4AF37] text-black' : 'bg-white text-black hover:bg-slate-50'}`}
                     >
-                      <Lock size={13} /> Seguridad y acceso
+                      <Lock size={11} /> Seguridad y acceso
                     </button>
                   </div>
 
@@ -1277,36 +1304,36 @@ export default function ProfilePage() {
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: 10 }}
                     transition={{ duration: 0.2 }}
-                    className="p-8 grid grid-cols-1 md:grid-cols-2 gap-6"
+                    className="p-3 sm:p-4 grid grid-cols-1 md:grid-cols-2 gap-2.5"
                   >
                     {[
-                      { label: 'Nombre completo', field: 'full_name', type: 'text', icon: <User size={13} />, placeholder: 'Ej. Nombre Apellido' },
-                      { label: 'Correo electrónico', field: 'email', type: 'email', icon: <Mail size={13} />, placeholder: 'correo@empresa.com' },
-                      { label: 'Teléfono de contacto', field: 'phone', type: 'tel', icon: <Phone size={13} />, placeholder: '+52 000 000 0000' },
+                      { label: 'Nombre completo', field: 'full_name', type: 'text', icon: <User size={12} />, placeholder: 'Ej. Nombre Apellido' },
+                      { label: 'Correo electrónico', field: 'email', type: 'email', icon: <Mail size={12} />, placeholder: 'correo@empresa.com' },
+                      { label: 'Teléfono de contacto', field: 'phone', type: 'tel', icon: <Phone size={12} />, placeholder: '+52 000 000 0000' },
                     ].map(({ label, field, type, icon, placeholder }) => (
-                      <div key={field} className="space-y-1.5">
-                        <label className="text-[11px] font-black text-black uppercase tracking-widest block">{label}</label>
+                      <div key={field} className="space-y-1">
+                        <label className="text-[9.5px] font-black text-black uppercase tracking-widest block">{label}</label>
                         <div className="relative">
-                          <div className="absolute left-3 top-1/2 -translate-y-1/2 text-black">{icon}</div>
+                          <div className="absolute left-2.5 top-1/2 -translate-y-1/2 text-black">{icon}</div>
                           <input
                             type={type}
                             value={(formData as any)[field]}
                             onChange={e => setFormData({ ...formData, [field]: e.target.value })}
-                            className="w-full bg-white border border-slate-200 py-3 pl-10 pr-4 text-xs font-semibold text-slate-900 focus:outline-none focus:border-teal-500 focus:bg-white transition-all"
+                            className="w-full bg-white border border-slate-200 py-1.5 pl-8 pr-2.5 text-[11px] font-semibold text-slate-900 focus:outline-none focus:border-teal-500 focus:bg-white transition-all"
                             placeholder={placeholder}
                           />
                         </div>
                       </div>
                     ))}
                     {/* Región */}
-                    <div className="space-y-1.5">
-                      <label className="text-[11px] font-black text-black uppercase tracking-widest block">Región de residencia</label>
+                    <div className="space-y-1">
+                      <label className="text-[9.5px] font-black text-black uppercase tracking-widest block">Región de residencia</label>
                       <div className="relative">
-                        <Globe className="absolute left-3 top-1/2 -translate-y-1/2 text-black" size={13} />
+                        <Globe className="absolute left-2.5 top-1/2 -translate-y-1/2 text-black" size={12} />
                         <select
                           value={formData.country_code}
                           onChange={e => setFormData({ ...formData, country_code: e.target.value })}
-                          className="w-full bg-white border border-slate-200 py-3 pl-10 pr-4 text-xs font-semibold text-slate-900 focus:outline-none focus:border-teal-500 focus:bg-white appearance-none transition-all"
+                          className="w-full bg-white border border-slate-200 py-1.5 pl-8 pr-2.5 text-[11px] font-semibold text-slate-900 focus:outline-none focus:border-teal-500 focus:bg-white appearance-none transition-all"
                         >
                           {COUNTRIES.map(c => <option key={c.code} value={c.code}>{c.flag} {c.label}</option>)}
                         </select>
@@ -1322,87 +1349,87 @@ export default function ProfilePage() {
                     animate={{ opacity: 1, x: 0 }}
                     exit={{ opacity: 0, x: -10 }}
                     transition={{ duration: 0.2 }}
-                    className="p-8"
+                    className="p-3 sm:p-4"
                   >
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-2xl">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-w-2xl">
                       {/* Nueva contraseña */}
-                      <div className="space-y-1.5">
-                        <label className="text-[11px] font-black text-black uppercase tracking-widest block">Nueva contraseña</label>
+                      <div className="space-y-1">
+                        <label className="text-[9.5px] font-black text-black uppercase tracking-widest block">Nueva contraseña</label>
                         <div className="relative">
-                          <Shield className="absolute left-3 top-1/2 -translate-y-1/2 text-black" size={13} />
+                          <Shield className="absolute left-2.5 top-1/2 -translate-y-1/2 text-black" size={12} />
                           <input
                             type={showPassword ? 'text' : 'password'}
                             value={formData.password}
                             onChange={e => setFormData({ ...formData, password: e.target.value })}
-                            className="w-full bg-white border border-slate-200 py-3 pl-10 pr-10 text-xs font-semibold text-slate-900 focus:outline-none focus:border-teal-500 focus:bg-white transition-all"
+                            className="w-full bg-white border border-slate-200 py-1.5 pl-8 pr-8 text-[11px] font-semibold text-slate-900 focus:outline-none focus:border-teal-500 focus:bg-white transition-all"
                             placeholder="Mínimo 6 caracteres"
                           />
-                          <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3 top-1/2 -translate-y-1/2 text-black hover:text-slate-900">
-                            {showPassword ? <EyeOff size={13} /> : <Eye size={13} />}
+                          <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-black hover:text-slate-900">
+                            {showPassword ? <EyeOff size={12} /> : <Eye size={12} />}
                           </button>
                         </div>
                       </div>
                       {/* Confirmar contraseña */}
-                      <div className="space-y-1.5">
-                        <label className="text-[11px] font-black text-black uppercase tracking-widest block">Confirmar contraseña</label>
+                      <div className="space-y-1">
+                        <label className="text-[9.5px] font-black text-black uppercase tracking-widest block">Confirmar contraseña</label>
                         <div className="relative">
-                          <Shield className="absolute left-3 top-1/2 -translate-y-1/2 text-black" size={13} />
+                          <Shield className="absolute left-2.5 top-1/2 -translate-y-1/2 text-black" size={12} />
                           <input
                             type={showPassword ? 'text' : 'password'}
                             value={formData.confirm_password}
                             onChange={e => setFormData({ ...formData, confirm_password: e.target.value })}
-                            className={`w-full bg-white border py-3 pl-10 pr-4 text-xs font-semibold text-slate-900 focus:outline-none focus:bg-white transition-all ${passwordError ? 'border-rose-400 focus:border-rose-500' : 'border-slate-200 focus:border-teal-500'}`}
+                            className={`w-full bg-white border py-1.5 pl-8 pr-2.5 text-[11px] font-semibold text-slate-900 focus:outline-none focus:bg-white transition-all ${passwordError ? 'border-rose-400 focus:border-rose-500' : 'border-slate-200 focus:border-teal-500'}`}
                             placeholder="Confirma la contraseña"
                           />
                         </div>
                       </div>
                       {/* Error de contraseña */}
                       {passwordError && (
-                        <div className="md:col-span-2 flex items-center gap-2 text-[#D4AF37] bg-[#D4AF37]/10 border border-[#D4AF37]/30 px-3 py-2">
-                          <X size={11} />
-                          <span className="text-[11px] font-black uppercase tracking-widest">{passwordError}</span>
+                        <div className="md:col-span-2 flex items-center gap-2 text-[#D4AF37] bg-[#D4AF37]/10 border border-[#D4AF37]/30 px-2.5 py-1.5">
+                          <X size={10} />
+                          <span className="text-[9.5px] font-black uppercase tracking-widest">{passwordError}</span>
                         </div>
                       )}
                     </div>
                     {/* Preferencias de notificaciones In-App */}
-                    <div className="mt-6">
+                    <div className="mt-3">
                       <PushNotificationManager />
                     </div>
                     {/* Información de accesos */}
-                    <div className="mt-6 pt-6 border-t border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-4">
-                      <div className="p-4 bg-white border border-slate-200">
-                        <p className="text-[10px] font-black text-black uppercase tracking-widest mb-1">Último acceso</p>
-                        <p className="text-xs font-black text-slate-900 flex items-center gap-1">
-                          <Clock size={10} className="text-[#D4AF37]" />
+                    <div className="mt-3 pt-3 border-t border-slate-200 grid grid-cols-1 md:grid-cols-3 gap-2">
+                      <div className="p-2 bg-white border border-slate-200">
+                        <p className="text-[8.5px] font-black text-black uppercase tracking-widest mb-0.5">Último acceso</p>
+                        <p className="text-[11px] font-black text-slate-900 flex items-center gap-1">
+                          <Clock size={9} className="text-[#D4AF37]" />
                           {new Date().toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' })}
                         </p>
                       </div>
-                      <div className="p-4 bg-white border border-slate-200">
-                        <p className="text-[10px] font-black text-black uppercase tracking-widest mb-1">Sesiones activas</p>
-                        <p className="text-xs font-black text-slate-900 flex items-center gap-1">
-                          <Activity size={10} className="text-[#D4AF37]" />1 dispositivo
+                      <div className="p-2 bg-white border border-slate-200">
+                        <p className="text-[8.5px] font-black text-black uppercase tracking-widest mb-0.5">Sesiones activas</p>
+                        <p className="text-[11px] font-black text-slate-900 flex items-center gap-1">
+                          <Activity size={9} className="text-[#D4AF37]" />1 dispositivo
                         </p>
                       </div>
-                      <div className="p-4 bg-white border border-slate-200">
-                        <p className="text-[10px] font-black text-black uppercase tracking-widest mb-1">Fecha de registro</p>
-                        <p className="text-xs font-black text-slate-900 flex items-center gap-1">
-                          <Calendar size={10} className="text-[#D4AF37]" />
+                      <div className="p-2 bg-white border border-slate-200">
+                        <p className="text-[8.5px] font-black text-black uppercase tracking-widest mb-0.5">Fecha de registro</p>
+                        <p className="text-[11px] font-black text-slate-900 flex items-center gap-1">
+                          <Calendar size={9} className="text-[#D4AF37]" />
                           {profile?.created_at ? new Date(profile.created_at).toLocaleDateString('es-MX', { month: 'short', year: 'numeric' }) : 'No disponible'}
                         </p>
                       </div>
                     </div>
-                    <p className="text-[10px] text-black font-bold uppercase italic mt-4">Deja los campos en blanco si no deseas cambiar tu contraseña.</p>
+                    <p className="text-[9.5px] text-black font-bold uppercase italic mt-2.5">Deja los campos en blanco si no deseas cambiar tu contraseña.</p>
                   </motion.div>
                 )}
               </AnimatePresence>
 
-              <div className="px-4 py-3 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between gap-2">
+              <div className="px-2.5 py-2 bg-slate-50/70 border-t border-slate-100 flex items-center justify-between gap-2">
                 {hasUnsavedChanges ? (
-                  <span className="text-[11px] font-black text-[#8f7119] bg-amber-50 border border-amber-200 px-2.5 py-1 rounded-full uppercase">
+                  <span className="text-[9.5px] font-black text-[#8f7119] bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full uppercase">
                     Cambios sin guardar
                   </span>
                 ) : (
-                  <span className="text-[11px] font-semibold text-black">
+                  <span className="text-[10px] font-semibold text-black">
                     Datos sincronizados
                   </span>
                 )}
@@ -1410,7 +1437,7 @@ export default function ProfilePage() {
                   type="button"
                   onClick={() => handleSave()}
                   disabled={saving}
-                  className="bg-amber-400 hover:bg-amber-500 text-black border border-amber-500 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider flex items-center gap-2 disabled:opacity-50 transition-all shadow-xs"
+                  className="bg-amber-400 hover:bg-amber-500 text-black border border-amber-500 px-3 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider flex items-center gap-1.5 disabled:opacity-50 transition-all shadow-xs"
                 >
                   {saving ? (
                     <span className="flex items-center gap-1.5"><span className="w-3 h-3 border-2 border-[#D4AF37]/30 border-t-[#D4AF37] rounded-full animate-spin" /> Guardando...</span>
