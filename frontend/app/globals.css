@@ -32,9 +32,9 @@ body {
   background-color: #94a3b8;
 }
 
-/* Vista App PWA dentro del teléfono / standalone: escala compacta móvil global */
+/* Vista App PWA dentro del teléfono / standalone: escala móvil legible */
 html[data-pwa-app="true"] {
-  font-size: 11.5px;
+  font-size: 15.5px;
   max-width: 100%;
   overflow-x: hidden;
   scrollbar-width: none;
@@ -101,31 +101,25 @@ body[data-pwa-app="true"] .onix-cookie-banner {
   bottom: 5rem !important;
 }
 
-/* Tipografía y espaciado compacto estilo app móvil en toda la PWA */
+/* Tipografía y espaciado legible estilo app móvil en toda la PWA */
 body[data-pwa-app="true"] h1 {
-  font-size: 1.35rem !important;
+  font-size: 1.5rem !important;
   line-height: 1.2 !important;
 }
 
 body[data-pwa-app="true"] h2 {
-  font-size: 1.15rem !important;
+  font-size: 1.25rem !important;
   line-height: 1.25 !important;
 }
 
 body[data-pwa-app="true"] h3 {
-  font-size: 1rem !important;
+  font-size: 1.075rem !important;
   line-height: 1.3 !important;
 }
 
 body[data-pwa-app="true"] h4 {
-  font-size: 0.9rem !important;
+  font-size: 0.975rem !important;
   line-height: 1.3 !important;
-}
-
-body[data-pwa-app="true"] p,
-body[data-pwa-app="true"] li {
-  font-size: 0.9rem !important;
-  line-height: 1.35 !important;
 }
 
 body[data-pwa-app="true"] [class*="tracking-widest"],
@@ -134,15 +128,15 @@ body[data-pwa-app="true"] [class*="tracking-[0."] {
 }
 
 body[data-pwa-app="true"] .p-8 {
-  padding: 1rem !important;
+  padding: 1.25rem !important;
 }
 
 body[data-pwa-app="true"] .p-6 {
-  padding: 0.875rem !important;
+  padding: 1rem !important;
 }
 
 body[data-pwa-app="true"] .p-5 {
-  padding: 0.75rem !important;
+  padding: 0.875rem !important;
 }
 
 body[data-pwa-app="true"] .gap-6 {
