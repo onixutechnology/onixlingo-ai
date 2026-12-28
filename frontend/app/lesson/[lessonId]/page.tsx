@@ -12,7 +12,6 @@ import {
   Radio, Grid, List, Search, Calendar, Users, Repeat2, RotateCw, ChevronRight, Star as Sparkles
 } from 'lucide-react';
 
-import Avatar3D from '@/components/avatar/Avatar3D';
 import LessonComplete from '@/components/lesson/LessonComplete';
 import WritingEvaluator from '@/components/lesson/WritingEvaluator';
 import SpeakingEvaluator from '@/components/lesson/SpeakingEvaluator';
@@ -424,30 +423,41 @@ export default function LessonRunnerEngine() {
 
   // [FUNCIÓN 8] Manejar salida de la lección
   const handleExit = useCallback((): void => {
-    // GUARDAR PROGRESO AL SALIR
-    const sessionState = {
-      currentStageIndex,
-      currentQuestionIndex,
-      stats,
-      answerHistory,
-      timestamp: Date.now()
-    };
-    try {
-      localStorage.setItem(`session_${params?.lessonId}`, JSON.stringify(sessionState));
-    } catch(e){}
+    const hasRealProgress =
+      currentStageIndex > 0 || currentQuestionIndex > 0 || answerHistory.length > 0;
+    if (hasRealProgress) {
+      const sessionState = {
+        currentStageIndex,
+        currentQuestionIndex,
+        stats,
+        answerHistory,
+        timestamp: Date.now()
+      };
+      try {
+        localStorage.setItem(`session_${params?.lessonId}`, JSON.stringify(sessionState));
+      } catch(e){}
+    } else {
+      try {
+        localStorage.removeItem(`session_${params?.lessonId}`);
+      } catch(e){}
+    }
 
     if (lessonType === 'vocab') router.push('/dashboard/vocabulary'); 
     else if (isPro || (params?.lessonId as string || '').includes('mock')) router.push('/dashboard/pro');
     else router.push('/dashboard');
   }, [router, isPro, lessonType, currentStageIndex, currentQuestionIndex, stats, answerHistory, params?.lessonId]);
 
-  // AUTOGUARDADO EN TIEMPO REAL
+  // AUTOGUARDADO EN TIEMPO REAL (solo cuando existe avance real)
   useEffect(() => {
     if (!lesson || isSimulator) return;
     if (showResults) {
       try { localStorage.removeItem('onix_resume_lesson'); } catch {}
       return;
     }
+    const hasRealProgress =
+      currentStageIndex > 0 || currentQuestionIndex > 0 || answerHistory.length > 0;
+    if (!hasRealProgress) return;
+
     const sessionState = {
       currentStageIndex,
       currentQuestionIndex,
@@ -1418,9 +1428,17 @@ export default function LessonRunnerEngine() {
         // estas llamadas NO deben meter dependencias nuevas:
         if (!isSim) {
           const savedSession = loadFromLocalStorage(`session_${lessonId}`, null);
-          if (savedSession && Date.now() - savedSession.timestamp < 24 * 60 * 60 * 1000) {
+          const hasRealSavedProgress = Boolean(
+            savedSession &&
+            ((savedSession.currentStageIndex ?? 0) > 0 ||
+              (savedSession.currentQuestionIndex ?? 0) > 0 ||
+              (Array.isArray(savedSession.answerHistory) && savedSession.answerHistory.length > 0))
+          );
+          if (savedSession && hasRealSavedProgress && Date.now() - savedSession.timestamp < 24 * 60 * 60 * 1000) {
             setPendingResumeState(savedSession);
             setShowResumePrompt(true);
+          } else if (savedSession) {
+            try { localStorage.removeItem(`session_${lessonId}`); } catch {}
           }
         }
         loadSavedBookmarks();       // useCallback
@@ -1979,8 +1997,8 @@ export default function LessonRunnerEngine() {
               </div>
             )}
           </div>
-          <div className="w-1/3 h-1 bg-white rounded-none overflow-hidden">
-            <div className="h-full bg-[#D4AF37]/20 transition-all duration-500" style={{ width: `${getProgressPercentage()}%` }}></div>
+          <div className="w-1/3 h-1.5 bg-slate-200 rounded-full overflow-hidden">
+            <div className="h-full bg-blue-600 rounded-full transition-all duration-500" style={{ width: `${getProgressPercentage()}%` }}></div>
           </div>
           <span className="font-black text-slate-900 hidden sm:block truncate w-48 text-right text-[10px] uppercase tracking-widest font-serif italic">{lesson?.title}</span>
         </header>
@@ -2071,7 +2089,7 @@ export default function LessonRunnerEngine() {
       )}
 
       {/* MAIN CONTENT */}
-      <main className="flex-1 p-4 md:p-8 flex justify-center overflow-y-auto relative">
+      <main className="flex-1 px-3 py-3.5 sm:p-6 flex items-start justify-center overflow-y-auto relative bg-slate-50/40">
 
         {/* Efectos de fondo Pro */}
         {isPro && (
@@ -2081,62 +2099,182 @@ export default function LessonRunnerEngine() {
           </div>
         )}
 
-        {/* MODO 1: LECTURE */}
+        {/* MODO 1: LECTURE / THEORY (Jerarquía visual: contenido principal arriba, guía compacta abajo) */}
         {(currentStage.type === 'lecture' || currentStage.type === 'theory') && currentStage.parts && (
-          <div className="max-w-5xl w-full grid grid-cols-1 lg:grid-cols-2 gap-8 animate-in fade-in relative z-10">
-            <div className="rounded-none border-2 shadow-none relative min-h-[400px] flex items-end justify-center overflow-hidden bg-white border-slate-200">
-              <div className="absolute inset-0"><Avatar3D /></div>
-            </div>
-            <div className="flex flex-col justify-center">
-              <div className="p-4 md:p-8 rounded-none border bg-white border-slate-200 shadow-none">
-                <div className="flex items-center gap-2 mb-4">
-                   <Zap size={14} className="text-[#D4AF37]" />
-                   <h2 className={`text-xs font-black uppercase tracking-[0.3em] font-serif italic ${isPro ? 'text-teal-700' : 'text-slate-900'}`}>{currentStage.title}</h2>
+          <div className="max-w-3xl lg:max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 items-start animate-in fade-in relative z-10">
+            {/* Nivel 1 (Protagonista): Tarjeta principal de explicación */}
+            <section className="order-1 lg:order-2 lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-xs flex flex-col gap-3.5">
+              {/* Encabezado de etapa */}
+              <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 mb-1">
+                    <Zap size={13} className="text-amber-600 shrink-0" />
+                    <span className="text-[10px] font-black uppercase tracking-wider text-amber-700">
+                      Fase {currentStageIndex + 1} de {lesson.stages.length} · Explicación
+                    </span>
+                  </div>
+                  <h2 className="text-base sm:text-lg font-black text-slate-900 leading-snug">
+                    {currentStage.title}
+                  </h2>
                 </div>
-                <div className={`text-sm font-black uppercase tracking-widest mb-8 leading-relaxed opacity-90 ${isPro ? 'text-slate-900' : 'text-slate-700'}`}>
-                  {currentStage.parts[lecturePartIndex]?.visual}
-                </div>
-                <div className="flex gap-2">
-                  <button onClick={() => speakText(currentStage.parts![lecturePartIndex]?.visual, 0.95, "es", "es")} className="p-4 rounded-none border transition-colors bg-white border-slate-200 hover:bg-white text-slate-900">
-                    <Volume2 size={18} />
-                  </button>
+                <span className="text-[10px] font-black font-mono px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-blue-800 shrink-0">
+                  Parte {lecturePartIndex + 1}/{currentStage.parts.length}
+                </span>
+              </div>
+
+              {/* Cuerpo de lectura */}
+              <div className="bg-slate-50/80 border border-slate-200/80 rounded-xl p-3.5 sm:p-4 text-[14px] sm:text-[15px] font-medium leading-relaxed text-slate-900 whitespace-pre-line">
+                {currentStage.parts[lecturePartIndex]?.visual}
+              </div>
+
+              {/* Barra de controles proporcionada */}
+              <div className="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+                <div className="flex items-center gap-1.5">
                   <button
-                    onClick={() => {
-                      if (lecturePartIndex < (currentStage.parts?.length || 0) - 1) setLecturePartIndex(prev => prev + 1);
-                      else nextStage();
-                    }}
-                    className={`flex-1 font-black py-4 rounded-none flex justify-center gap-3 text-[10px] uppercase tracking-[0.2em] transition-all ${isPro ? 'bg-[#D4AF37]/20 hover:bg-amber-700 text-slate-900 shadow-none shadow-amber-900/20' : 'bg-[#D4AF37]/20 hover:bg-amber-700 text-slate-900'}`}
+                    type="button"
+                    onClick={() => speakText(currentStage.parts![lecturePartIndex]?.visual, playbackSpeed, activeLanguage, activeLanguage)}
+                    className="px-3 py-2 rounded-xl border transition-colors bg-slate-100 border-slate-300 hover:bg-slate-200 text-slate-900 flex items-center gap-1.5 text-xs font-black uppercase tracking-wider"
+                    aria-label="Escuchar explicación"
                   >
-                    SIGUIENTE FASE <ArrowRight size={14} />
+                    <Volume2 size={15} />
+                    <span>Escuchar</span>
                   </button>
+                  <div className="flex items-center gap-0.5 bg-slate-100 p-0.5 rounded-lg border border-slate-200">
+                    {[
+                      { label: '0.85x', val: 0.85 },
+                      { label: '1.0x', val: 1 },
+                    ].map((spd) => (
+                      <button
+                        key={spd.label}
+                        type="button"
+                        onClick={() => setPlaybackSpeed(spd.val)}
+                        className={`px-2 py-1.5 rounded-md text-[10px] font-black uppercase transition-colors ${
+                          playbackSpeed === spd.val
+                            ? 'bg-white text-slate-900 shadow-xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                      >
+                        {spd.label}
+                      </button>
+                    ))}
+                  </div>
                 </div>
 
-                {isPro && (
-                  <div className="mt-6 flex gap-2">
-                    <button onClick={() => addBookmark(currentStage.id)} className={`flex-1 py-2 rounded-none flex items-center justify-center gap-2 text-sm ${bookmarks.includes(currentStage.id) ? 'bg-[#D4AF37]/20 text-slate-900' : 'bg-white text-slate-700 border border-slate-200 hover:bg-white'}`}>
-                      <Heart size={16} /> {bookmarks.includes(currentStage.id) ? 'Guardado' : 'Guardar'}
-                    </button>
-                  </div>
-                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (lecturePartIndex < (currentStage.parts?.length || 0) - 1) setLecturePartIndex(prev => prev + 1);
+                    else nextStage();
+                  }}
+                  className="flex-1 sm:flex-initial font-black py-2.5 px-4 rounded-xl border border-amber-500 bg-amber-400 hover:bg-amber-500 text-black flex items-center justify-center gap-2 text-xs uppercase tracking-wider transition-all"
+                >
+                  {lecturePartIndex < (currentStage.parts?.length || 0) - 1 ? 'Siguiente Parte' : 'Comenzar Práctica'} <ArrowRight size={14} />
+                </button>
               </div>
-            </div>
+
+              {isPro && (
+                <button
+                  type="button"
+                  onClick={() => addBookmark(currentStage.id)}
+                  className={`w-full py-2 rounded-xl flex items-center justify-center gap-2 text-xs font-black uppercase border ${
+                    bookmarks.includes(currentStage.id)
+                      ? 'bg-amber-50 border-amber-300 text-amber-800'
+                      : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100'
+                  }`}
+                >
+                  <Heart size={13} /> {bookmarks.includes(currentStage.id) ? 'Guardado en marcadores' : 'Guardar explicación'}
+                </button>
+              )}
+            </section>
+
+            {/* Nivel 2 (Secundario): Guía rápida y mapa de fases compacto */}
+            <aside className="order-2 lg:order-1 lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-xs space-y-3">
+              <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0">
+                    <BookOpen size={14} />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-[9.5px] font-black uppercase tracking-wider text-amber-700">
+                      Guía Rápida · {isPro ? 'Executive' : 'Curso General'}
+                    </p>
+                    <h3 className="text-xs font-black text-slate-900 truncate">
+                      Ruta de esta lección
+                    </h3>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={nextStage}
+                  className="text-[10px] font-black uppercase tracking-wider text-blue-700 hover:text-blue-900 flex items-center gap-1 shrink-0 px-2 py-1 rounded-lg bg-blue-50 border border-blue-200"
+                >
+                  Ir a práctica <ArrowRight size={11} />
+                </button>
+              </div>
+
+              {/* Recomendación compacta */}
+              <div className="bg-amber-50/70 border border-amber-200/80 rounded-xl px-3 py-2 flex items-start gap-2">
+                <Lightbulb size={13} className="text-amber-700 shrink-0 mt-0.5" />
+                <p className="text-[11.5px] font-medium text-slate-800 leading-snug">
+                  {isPro
+                    ? 'Lee la estructura clave, escucha el audio e identifica 2 frases de alto impacto antes de pasar a la práctica.'
+                    : 'Escucha la explicación completa, repite en voz alta las palabras nuevas y avanza al quiz para fijar el contenido.'}
+                </p>
+              </div>
+
+              {/* Fases compactas */}
+              <div className="space-y-1">
+                {lesson.stages.map((st: LessonStage, sIdx: number) => {
+                  const isCurr = sIdx === currentStageIndex;
+                  const isDone = sIdx < currentStageIndex;
+                  return (
+                    <div
+                      key={st.id || sIdx}
+                      className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] ${
+                        isCurr
+                          ? 'bg-blue-50/80 border-blue-300 text-slate-900 font-black'
+                          : isDone
+                            ? 'bg-emerald-50/60 border-emerald-200 text-emerald-800 font-bold'
+                            : 'bg-slate-50/70 border-slate-200/80 text-slate-600 font-semibold'
+                      }`}
+                    >
+                      <span className="truncate">
+                        {sIdx + 1}. {st.title || (st.type === 'lecture' || st.type === 'theory' ? 'Explicación' : 'Práctica')}
+                      </span>
+                      <span className="text-[9.5px] font-black uppercase shrink-0">
+                        {isDone ? '✓ Listo' : isCurr ? 'Actual' : 'Pendiente'}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </aside>
           </div>
         )}
 
         {/* MODO: PAIRING DRILL */}
         {currentStage.type === 'pairing_drill' && (
-          <div className="max-w-2xl w-full flex flex-col justify-center animate-in zoom-in-95 relative z-10">
-            <div className="p-4 md:p-8 rounded-none border bg-white border-slate-200 shadow-none">
-              <div className="flex items-center gap-2 mb-6 border-b border-slate-200 pb-4">
-                 <Zap size={14} className="text-[#D4AF37]" />
-                 <h2 className={`text-xs font-black uppercase tracking-[0.3em] font-serif italic ${isPro ? 'text-teal-700' : 'text-slate-900'}`}>{currentStage.title || "Vocabulario Clé"}</h2>
+          <div className="max-w-3xl w-full flex flex-col justify-center animate-in zoom-in-95 relative z-10">
+            <div className="p-4 sm:p-6 rounded-2xl border bg-white border-slate-200 shadow-xs">
+              <div className="flex items-center justify-between gap-2 mb-3 border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Zap size={14} className="text-amber-600 shrink-0" />
+                  <h2 className="text-xs font-black uppercase tracking-wider text-slate-900 truncate">
+                    {currentStage.title || "Emparejar Vocabulario"}
+                  </h2>
+                </div>
+                <span className="text-[10px] font-black font-mono px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-blue-800 shrink-0">
+                  {matchedPairs.length}/{(currentStage as any).pairs?.length || 0}
+                </span>
               </div>
-              
-              <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-8">Empareja cada palabra en inglés con su traducción en francés:</p>
-              
-              <div className="grid grid-cols-2 gap-8 mb-8">
-                {/* Columna Izquierda: Inglés */}
-                <div className="space-y-4">
+
+              <p className="text-xs font-semibold text-slate-600 mb-4">
+                Empareja cada término con su equivalente correcto:
+              </p>
+
+              <div className="grid grid-cols-2 gap-3 sm:gap-5 mb-5">
+                {/* Columna Izquierda */}
+                <div className="space-y-2.5">
                   {shuffledLeft.map((item) => {
                     const isMatched = matchedPairs.includes(item.id);
                     const isSelected = selectedLeft?.id === item.id;
@@ -2145,12 +2283,12 @@ export default function LessonRunnerEngine() {
                         key={`left-${item.id}`}
                         onClick={() => handleLeftClick(item)}
                         disabled={isMatched}
-                        className={`w-full p-4 border-2 text-center font-bold text-xs uppercase tracking-wider transition-all
-                          ${isMatched 
-                            ? 'bg-[#D4AF37]/10 border-[#D4AF37]/30 text-[#D4AF37] opacity-60 cursor-not-allowed'
+                        className={`w-full px-3 py-2.5 rounded-xl border text-center font-bold text-xs sm:text-sm transition-all
+                          ${isMatched
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-700 opacity-75 cursor-not-allowed'
                             : isSelected
-                              ? 'bg-[#D4AF37]/10 border-[#D4AF37]/30 text-[#D4AF37] scale-[0.98]'
-                              : 'bg-white border-slate-200 text-slate-700 hover:border-amber-400 hover:bg-white/50'
+                              ? 'bg-blue-50 border-blue-500 text-blue-900 scale-[0.99] shadow-xs'
+                              : 'bg-white border-slate-200 text-slate-800 hover:border-blue-400 hover:bg-slate-50/70'
                           }
                         `}
                       >
@@ -2160,8 +2298,8 @@ export default function LessonRunnerEngine() {
                   })}
                 </div>
 
-                {/* Columna Derecha: Francés */}
-                <div className="space-y-4">
+                {/* Columna Derecha */}
+                <div className="space-y-2.5">
                   {shuffledRight.map((item) => {
                     const isMatched = matchedPairs.includes(item.id);
                     const isSelected = selectedRight?.id === item.id;
@@ -2170,12 +2308,12 @@ export default function LessonRunnerEngine() {
                         key={`right-${item.id}`}
                         onClick={() => handleRightClick(item)}
                         disabled={isMatched}
-                        className={`w-full p-4 border-2 text-center font-bold text-xs uppercase tracking-wider transition-all
-                          ${isMatched 
-                            ? 'bg-[#D4AF37]/10 border-[#D4AF37]/30 text-[#D4AF37] opacity-60 cursor-not-allowed'
+                        className={`w-full px-3 py-2.5 rounded-xl border text-center font-bold text-xs sm:text-sm transition-all
+                          ${isMatched
+                            ? 'bg-emerald-50 border-emerald-200 text-emerald-700 opacity-75 cursor-not-allowed'
                             : isSelected
-                              ? 'bg-[#D4AF37]/10 border-[#D4AF37]/30 text-[#D4AF37] scale-[0.98]'
-                              : 'bg-white border-slate-200 text-slate-700 hover:border-amber-400 hover:bg-white/50'
+                              ? 'bg-blue-50 border-blue-500 text-blue-900 scale-[0.99] shadow-xs'
+                              : 'bg-white border-slate-200 text-slate-800 hover:border-blue-400 hover:bg-slate-50/70'
                           }
                         `}
                       >
@@ -2187,23 +2325,23 @@ export default function LessonRunnerEngine() {
               </div>
 
               {matchedPairs.length > 0 && matchedPairs.length === ((currentStage as any).pairs?.length || 0) ? (
-                <div className="animate-in fade-in duration-300">
-                  <div className="p-4 mb-6 rounded-none text-center font-bold text-xs uppercase tracking-wider bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37]">
-                    🎉 ¡Perfecto! Todas las parejas han sido emparejadas con éxito.
+                <div className="animate-in fade-in duration-300 space-y-3">
+                  <div className="p-3 rounded-xl text-center font-bold text-xs bg-emerald-50 border border-emerald-200 text-emerald-800">
+                    ¡Perfecto! Todas las parejas han sido completadas.
                   </div>
                   <button
                     onClick={nextStage}
-                    className={`w-full font-black py-4 rounded-none flex justify-center gap-3 text-[10px] uppercase tracking-[0.2em] transition-all bg-[#D4AF37]/20 hover:bg-amber-700 text-slate-900 shadow-none`}
+                    className="w-full font-black py-3 rounded-xl flex items-center justify-center gap-2 text-xs uppercase tracking-wider transition-all bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black"
                   >
-                    CONTINUAR A LA SIGUIENTE FASE <ArrowRight size={14} />
+                    Continuar a la siguiente fase <ArrowRight size={14} />
                   </button>
                 </div>
               ) : (
                 <button
                   disabled
-                  className="w-full font-black py-4 rounded-none flex justify-center gap-3 text-[10px] uppercase tracking-[0.2em] bg-white text-slate-500 cursor-not-allowed border border-slate-200"
+                  className="w-full font-black py-3 rounded-xl flex justify-center gap-2 text-[11px] uppercase tracking-wider bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200"
                 >
-                  EMPAREJA TODO PARA CONTINUAR
+                  Empareja todas las tarjetas para continuar
                 </button>
               )}
             </div>
@@ -2212,18 +2350,25 @@ export default function LessonRunnerEngine() {
 
         {/* MODO 2: QUIZ */}
         {['quiz', 'gamified_quiz', 'quiz_choice', 'fill_input', 'listening_match'].includes(currentStage.type) && currentStage.questions && (
-          <div className="max-w-2xl w-full flex flex-col justify-center animate-in zoom-in-95 relative z-10">
-            <div className="p-4 md:p-8 rounded-none border bg-white border-slate-200 shadow-none">
-              <div className="flex justify-between items-center mb-8 border-b border-slate-200 pb-4">
-                <span className="text-[9px] font-black uppercase tracking-[0.4em] text-slate-500">
-                  MOD {currentQuestionIndex + 1} / {currentStage.questions.length}
-                </span>
-                {isPro && (
-                  <div className="flex items-center gap-6 text-[9px] font-black uppercase tracking-widest text-[#D4AF37]">
-                    <span>ACC: {calculateAccuracy()}%</span>
-                    <span>🔥 {stats.streakCount}</span>
-                  </div>
-                )}
+          <div className="max-w-3xl w-full flex flex-col justify-center animate-in zoom-in-95 relative z-10">
+            <div className="p-4 sm:p-6 rounded-2xl border bg-white border-slate-200 shadow-xs">
+              <div className="flex justify-between items-center gap-2 mb-4 border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-blue-700">
+                    Fase {currentStageIndex + 1} · {currentStage.title || 'Práctica'}
+                  </span>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  {isPro && (
+                    <div className="flex items-center gap-3 text-[10px] font-black uppercase tracking-wider text-amber-700">
+                      <span>ACC: {calculateAccuracy()}%</span>
+                      <span>🔥 {stats.streakCount}</span>
+                    </div>
+                  )}
+                  <span className="text-[10px] font-black font-mono px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-800">
+                    {currentQuestionIndex + 1} / {currentStage.questions.length}
+                  </span>
+                </div>
               </div>
 
               {(() => {
@@ -2232,61 +2377,62 @@ export default function LessonRunnerEngine() {
 
                 return (
                   <>
-                    <h2 className="text-sm font-black uppercase tracking-widest mb-10 font-serif italic text-slate-900">{activeQuestion.question}</h2>
+                    <h2 className="text-base sm:text-lg font-black leading-snug mb-5 text-slate-900">{activeQuestion.question}</h2>
 
                     {activeQuestion.type === 'listening_match' && (
-                      <div className="mb-8 flex justify-center">
+                      <div className="mb-5 flex justify-center">
                         <button
                           onClick={() => speakText(activeQuestion.tts_text || activeQuestion.correct_answer || "")}
-                          className={`w-20 h-20 rounded-full flex items-center justify-center shadow-none hover:scale-105 transition-transform ${isPro ? 'bg-[#D4AF37]/20 shadow-indigo-500/30' : 'bg-[#D4AF37]/20'}`}
+                          className="w-16 h-16 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center shadow-sm hover:scale-105 transition-all"
+                          aria-label="Reproducir audio"
                         >
-                          <Volume2 size={32} className="text-slate-900" />
+                          <Volume2 size={28} />
                         </button>
                       </div>
                     )}
 
                     {activeQuestion.type === 'order_sentence' && (
-                      <div className="space-y-6">
-                        <div className="min-h-[80px] p-4 border-2 border-dashed rounded-none flex flex-wrap gap-2 items-center transition-colors bg-white border-slate-200">
-                          {sentenceBuilder.length === 0 && <span className="text-slate-600 text-sm italic">Toca las palabras abajo...</span>}
+                      <div className="space-y-4">
+                        <div className="min-h-[68px] p-3.5 border-2 border-dashed rounded-xl flex flex-wrap gap-2 items-center transition-colors bg-slate-50/70 border-slate-300">
+                          {sentenceBuilder.length === 0 && <span className="text-slate-500 text-xs italic">Toca las palabras abajo para construir la oración...</span>}
                           {sentenceBuilder.map((word, idx) => (
-                            <button key={`built-${idx}`} onClick={() => handleWordClick(word, idx, false)} className="px-4 py-2 font-bold rounded-none shadow-none transition-colors animate-in zoom-in bg-[#D4AF37]/20 text-slate-900">
+                            <button key={`built-${idx}`} onClick={() => handleWordClick(word, idx, false)} className="px-3 py-1.5 font-bold text-xs sm:text-sm rounded-lg border border-blue-300 bg-blue-50 text-blue-900 transition-colors animate-in zoom-in">
                               {word}
                             </button>
                           ))}
                         </div>
-                        <div className="flex flex-wrap gap-3 justify-center">
+                        <div className="flex flex-wrap gap-2 justify-center">
                           {wordPool.map((word, idx) => (
-                            <button key={`pool-${idx}`} onClick={() => handleWordClick(word, idx, true)} className="px-4 py-2 border-2 font-medium rounded-none hover:-translate-y-1 transition-all shadow-none bg-white border-slate-200 text-slate-700 hover:border-blue-400">
+                            <button key={`pool-${idx}`} onClick={() => handleWordClick(word, idx, true)} className="px-3 py-1.5 border font-semibold text-xs sm:text-sm rounded-lg hover:-translate-y-0.5 transition-all bg-white border-slate-200 text-slate-800 hover:border-blue-400">
                               {word}
                             </button>
                           ))}
                         </div>
-                        <div className="flex justify-end pt-4">
-                          <button onClick={() => { setSentenceBuilder([]); setWordPool([...(activeQuestion.parts || [])]); }} className="text-slate-500 hover:text-[#D4AF37] flex items-center gap-1 text-sm font-bold">
-                            <RefreshCw size={14} /> REINICIAR
+                        <div className="flex items-center justify-between gap-2 pt-2">
+                          <button onClick={() => { setSentenceBuilder([]); setWordPool([...(activeQuestion.parts || [])]); }} className="text-slate-500 hover:text-slate-900 flex items-center gap-1 text-xs font-bold">
+                            <RefreshCw size={13} /> Reiniciar
+                          </button>
+                          <button onClick={() => validateAnswer(activeQuestion)} disabled={sentenceBuilder.length === 0 || !!feedback} className="font-black py-2.5 px-5 rounded-xl text-xs uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black">
+                            {isSimulator ? "Siguiente pregunta" : "Comprobar orden"}
                           </button>
                         </div>
-                        <button onClick={() => validateAnswer(activeQuestion)} disabled={sentenceBuilder.length === 0 || !!feedback} className="w-full font-bold py-3 rounded-none disabled:opacity-50 disabled:cursor-not-allowed shadow-none bg-[#D4AF37]/20 hover:bg-blue-700 text-slate-900 shadow-blue-200">
-                          {isSimulator ? "SIGUIENTE PREGUNTA" : "COMPROBAR ORDEN"}
-                        </button>
                       </div>
                     )}
 
                     {activeQuestion.type === 'fill_input' && (
-                      <div className="space-y-4">
-                        <input type="text" value={textInput} onChange={(e) => setTextInput(e.target.value)} placeholder="Escribe tu respuesta aquí..." className="w-full p-4 text-lg border-2 rounded-none outline-none transition-all bg-white border-slate-200 text-slate-900 focus:border-blue-500" disabled={!!feedback} autoFocus onKeyDown={(e) => { if (e.key === 'Enter' && !feedback) validateAnswer(activeQuestion); }} />
+                      <div className="space-y-3.5">
+                        <input type="text" value={textInput} onChange={(e) => setTextInput(e.target.value)} placeholder="Escribe tu respuesta aquí..." className="w-full px-3.5 py-3 text-sm sm:text-base border rounded-xl outline-none transition-all bg-slate-50/60 border-slate-300 text-slate-900 focus:border-blue-500 focus:bg-white" disabled={!!feedback} autoFocus onKeyDown={(e) => { if (e.key === 'Enter' && !feedback) validateAnswer(activeQuestion); }} />
                         {isPro && showHints && (
-                          <div className="p-3 rounded-none bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-[#D4AF37] text-sm">
+                          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-medium">
                             💡 {getIntelligentHint(activeQuestion, 1)}
                           </div>
                         )}
                         <div className="flex gap-2">
-                          <button onClick={() => validateAnswer(activeQuestion)} disabled={!textInput.trim() || !!feedback} className="flex-1 font-bold py-3 rounded-none disabled:opacity-50 bg-[#D4AF37]/20 hover:bg-blue-700 text-slate-900">
-                            {isSimulator ? "SIGUIENTE PREGUNTA" : "COMPROBAR"}
+                          <button onClick={() => validateAnswer(activeQuestion)} disabled={!textInput.trim() || !!feedback} className="flex-1 font-black py-3 rounded-xl text-xs uppercase tracking-wider disabled:opacity-50 bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black">
+                            {isSimulator ? "Siguiente pregunta" : "Comprobar"}
                           </button>
                           {isPro && (
-                            <button onClick={() => { setShowHints(!showHints); setHintsUsed(prev => prev + 1); }} className="px-4 py-3 rounded-none bg-white hover:bg-white text-slate-700 border border-slate-200">
+                            <button onClick={() => { setShowHints(!showHints); setHintsUsed(prev => prev + 1); }} className="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200">
                               💡
                             </button>
                           )}
@@ -2295,32 +2441,32 @@ export default function LessonRunnerEngine() {
                     )}
 
                     {(activeQuestion.type === 'quiz_choice' || activeQuestion.type === 'listening_match' || (!activeQuestion.type && activeQuestion.options)) && activeQuestion.options && (
-                      <div className="space-y-3">
+                      <div className="space-y-2.5">
                         {activeQuestion.options.map((opt, idx) => (
                           <button
                             key={idx}
                             onClick={() => { setSelectedOption(opt); }}
                             disabled={!!feedback}
-                            className={`w-full p-5 rounded-none border-2 text-left font-black text-[10px] uppercase tracking-widest transition-all group
+                            className={`w-full px-4 py-3 rounded-xl border text-left font-semibold text-xs sm:text-sm transition-all
                               ${selectedOption === opt
-                                ? 'bg-[#D4AF37]/10 border-amber-600 text-amber-900'
-                                : 'bg-white border-slate-200 text-slate-600 hover:border-amber-400'
+                                ? 'bg-blue-50 border-blue-600 text-blue-950 shadow-xs'
+                                : 'bg-white border-slate-200 text-slate-800 hover:border-blue-400 hover:bg-slate-50/60'
                               }
                             `}
                           >
-                            <div className="flex justify-between items-center">
+                            <div className="flex justify-between items-center gap-2">
                               <span>{opt}</span>
-                              {selectedOption === opt && <div className="w-2 h-2 bg-[#D4AF37]/20"></div>}
+                              {selectedOption === opt && <div className="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0"></div>}
                             </div>
                           </button>
                         ))}
-                        <div className="flex gap-2 pt-6">
-                          <button onClick={() => validateAnswer(activeQuestion)} disabled={!selectedOption || !!feedback} className="flex-1 font-black py-4 rounded-none text-[10px] uppercase tracking-[0.2em] disabled:opacity-50 transition-all bg-[#D4AF37]/20 hover:bg-amber-700 text-slate-900">
-                            {isSimulator ? "SIGUIENTE PREGUNTA" : "VALIDAR RESPUESTA"}
+                        <div className="flex gap-2 pt-3">
+                          <button onClick={() => validateAnswer(activeQuestion)} disabled={!selectedOption || !!feedback} className="flex-1 font-black py-3 rounded-xl text-xs uppercase tracking-wider disabled:opacity-50 transition-all bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black">
+                            {isSimulator ? "Siguiente pregunta" : "Validar respuesta"}
                           </button>
                           {isPro && (
-                            <button onClick={() => skipQuestion()} className="px-5 py-4 rounded-none bg-white border border-slate-200 hover:bg-white transition-colors">
-                              <SkipForward size={18} className="text-slate-600" />
+                            <button onClick={() => skipQuestion()} className="px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 hover:bg-slate-200 transition-colors" title="Saltar pregunta">
+                              <SkipForward size={16} className="text-slate-700" />
                             </button>
                           )}
                         </div>
@@ -2328,30 +2474,30 @@ export default function LessonRunnerEngine() {
                     )}
 
                     {feedback && (
-                      <div className={`mt-8 p-6 rounded-none border-l-4 animate-in slide-in-from-bottom-2 duration-300 ${feedback.isCorrect ? 'bg-[#D4AF37]/10 border-amber-600 text-amber-900' : 'bg-[#D4AF37]/10 border-[#D4AF37]/30 text-[#D4AF37]'}`}>
-                        <div className="flex items-center gap-3 mb-4">
-                          {feedback.isCorrect ? <CheckCircle2 size={24} className="text-[#D4AF37]" /> : <XIcon size={24} className="text-[#D4AF37]" />}
-                          <h3 className={`text-[10px] font-black uppercase tracking-[0.3em] ${feedback.isCorrect ? 'text-[#D4AF37]' : 'text-[#D4AF37]'}`}>{feedback.isCorrect ? "Sync Correct" : "Sync Error"}</h3>
+                      <div className={`mt-5 p-4 rounded-xl border border-l-4 animate-in slide-in-from-bottom-2 duration-300 ${feedback.isCorrect ? 'bg-emerald-50/80 border-emerald-200 border-l-emerald-600 text-emerald-950' : 'bg-rose-50/80 border-rose-200 border-l-rose-600 text-rose-950'}`}>
+                        <div className="flex items-center gap-2 mb-2.5">
+                          {feedback.isCorrect ? <CheckCircle2 size={18} className="text-emerald-600 shrink-0" /> : <XIcon size={18} className="text-rose-600 shrink-0" />}
+                          <h3 className={`text-xs font-black uppercase tracking-wider ${feedback.isCorrect ? 'text-emerald-800' : 'text-rose-800'}`}>
+                            {feedback.isCorrect ? "Respuesta correcta" : "Respuesta incorrecta"}
+                          </h3>
                         </div>
-                        
-                        {/* 1. MOSTRAR RESPUESTA CORRECTA CON ALTO CONTRASTE */}
+
                         {!feedback.isCorrect && feedback.correctAnswer && (
-                          <div className="mb-4 p-4 bg-white/70 border border-red-200 text-[11px] font-bold uppercase tracking-widest rounded-none">
-                            <span className="text-slate-600 block mb-1">Respuesta Correcta:</span>
-                            <span className="text-[#D4AF37] font-extrabold text-sm block">{feedback.correctAnswer}</span>
+                          <div className="mb-2.5 px-3 py-2 bg-white/90 border border-rose-200 text-xs rounded-lg">
+                            <span className="text-slate-500 font-bold uppercase text-[10px] block mb-0.5">Respuesta correcta:</span>
+                            <span className="text-rose-800 font-black">{feedback.correctAnswer}</span>
                           </div>
                         )}
 
-                        {/* 2. MOSTRAR EVALUACIÓN Y ANÁLISIS DE LA DIAPOSITIVA */}
                         {feedback.explanation && (
-                          <div className="mb-4 p-4 bg-white/80 border border-slate-200 text-[11px] leading-relaxed uppercase tracking-wider text-slate-700 rounded-none">
-                            <span className="font-black text-[9px] tracking-widest text-teal-700 block mb-1">Análisis de la Diapositiva / Evaluación:</span>
+                          <div className="mb-3 px-3 py-2 bg-white/90 border border-slate-200 text-xs leading-relaxed text-slate-700 rounded-lg">
+                            <span className="font-black text-[10px] uppercase tracking-wider text-blue-700 block mb-0.5">Explicación:</span>
                             {feedback.explanation}
                           </div>
                         )}
 
-                        <button onClick={nextQuestionOrStage} className={`w-full mt-6 py-4 rounded-none font-black text-[10px] uppercase tracking-[0.3em] transition-all ${feedback.isCorrect ? 'bg-[#D4AF37]/20 hover:bg-amber-700 text-slate-900 shadow-none' : 'bg-[#D4AF37]/20 hover:bg-red-700 text-slate-900 shadow-none'}`}>
-                          PROCESAR SIGUIENTE
+                        <button onClick={nextQuestionOrStage} className={`w-full py-2.5 rounded-xl font-black text-xs uppercase tracking-wider transition-all ${feedback.isCorrect ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-rose-600 hover:bg-rose-700 text-white'}`}>
+                          Continuar <ArrowRight size={13} className="inline ml-1" />
                         </button>
                       </div>
                     )}

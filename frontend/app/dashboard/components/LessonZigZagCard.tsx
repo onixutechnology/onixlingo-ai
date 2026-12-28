@@ -3,6 +3,7 @@
 import { Play, Lock, Check, Trophy, ArrowRight, Clock, CheckCircle2, Timer } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { getStandardLessonMinutes } from '@/data/lessonDurations';
 
 export type LessonStatus = 'locked' | 'active' | 'completed';
 
@@ -34,8 +35,10 @@ export const LessonZigZagCard = ({
   const isCompleted = status === 'completed';
   const targetHref = `/lesson/${lesson.id}?type=standard&timeMode=${timeMode}`;
 
+  const estimatedMinutes = getStandardLessonMinutes(lesson.id);
+
   // Stable pseudo-random time to fix Hydration Mismatch
-  const fakeMinutes = 10 + (lesson.id.length % 5);
+  const fakeMinutes = Math.max(1, estimatedMinutes - 1 + (lesson.id.length % 3));
   const fakeSeconds = lesson.id.charCodeAt(0) % 60;
 
   const handleCardClick = () => {
@@ -45,7 +48,7 @@ export const LessonZigZagCard = ({
   };
 
   const innerCardClass = `
-    block w-full max-w-[290px] px-2.5 py-1.5 rounded-lg border border-l-[3px] transition-all duration-150 relative overflow-hidden group/card
+    block w-full md:max-w-[340px] px-2.5 py-1.5 rounded-lg border border-l-[3px] transition-all duration-150 relative overflow-hidden group/card
     ${isLocked
       ? 'bg-gradient-to-r from-red-50/60 via-white to-white border-red-200 border-l-red-500 cursor-not-allowed'
       : isActive
@@ -91,7 +94,18 @@ export const LessonZigZagCard = ({
         </div>
 
         {/* Acción derecha */}
-        <div className="shrink-0 flex items-center">
+        <div className="shrink-0 flex items-center gap-1.5">
+          <span
+            className={`md:hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[9px] font-bold whitespace-nowrap ${
+              isLocked
+                ? 'bg-red-50/80 border-red-200/80 text-red-700'
+                : 'bg-sky-50 border-sky-200/80 text-slate-700'
+            }`}
+            title="Tiempo promedio estimado"
+          >
+            <Clock size={9} className={isLocked ? 'text-red-500' : 'text-blue-600'} />
+            ~{estimatedMinutes} min
+          </span>
           {isActive && (
             <span className="w-6 h-6 rounded-md bg-blue-600 text-white flex items-center justify-center shadow-sm group-hover/card:translate-x-0.5 transition-transform">
               <ArrowRight size={12} />
@@ -155,11 +169,11 @@ export const LessonZigZagCard = ({
             {isEven ? (
               <>
                 <Clock size={10} className={isLocked ? 'opacity-60' : 'text-slate-900'} />
-                <span>Estimado: 15m</span>
+                <span>Estimado: ~{estimatedMinutes}m</span>
               </>
             ) : (
               <>
-                <span>Estimado: 15m</span>
+                <span>Estimado: ~{estimatedMinutes}m</span>
                 <Clock size={10} className={isLocked ? 'opacity-60' : 'text-slate-900'} />
               </>
             )}

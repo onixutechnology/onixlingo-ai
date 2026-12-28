@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, Lock, Play, Shield, Star } from 'lucide-react';
+import { ChevronDown, Lock, Play, Shield, Star, Clock } from 'lucide-react';
 import { CHESS_LEVELS } from '../chess-data';
+import { getChessLessonMinutes, getChessModuleAverageMinutes } from '@/data/lessonDurations';
 
 interface ChessLevelAccordionProps {
   modules: any[];
@@ -109,13 +110,19 @@ export const ChessLevelAccordion = ({
 
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center justify-between gap-2 mb-0.5">
-                            <span
-                              className={`text-[9.5px] font-black uppercase tracking-wider ${
-                                module.locked ? 'text-red-700' : 'text-blue-700'
-                              }`}
-                            >
-                              {module.locked ? 'Bloqueado · PRO' : `${currentProgress}% Completado`}
-                            </span>
+                            <div className="flex items-center gap-1.5 min-w-0">
+                              <span
+                                className={`text-[9.5px] font-black uppercase tracking-wider ${
+                                  module.locked ? 'text-red-700' : 'text-blue-700'
+                                }`}
+                              >
+                                {module.locked ? 'Bloqueado · PRO' : `${currentProgress}% Completado`}
+                              </span>
+                              <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-[9px] font-bold text-slate-700 whitespace-nowrap">
+                                <Clock size={9} className="text-blue-600" />
+                                ~{getChessModuleAverageMinutes(module.lessons, level.id)} min/lec
+                              </span>
+                            </div>
                             {!module.locked && (
                               <ChevronDown
                                 size={14}
@@ -193,19 +200,37 @@ export const ChessLevelAccordion = ({
                                 </div>
 
                                 {lesson.completed ? (
-                                  <div className="flex gap-0.5 shrink-0 ml-2">
-                                    {[1, 2, 3].map((star) => (
-                                      <Star key={star} size={10} className="text-[#D4AF37]" fill="currentColor" />
-                                    ))}
+                                  <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                                    <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-slate-500 whitespace-nowrap">
+                                      <Clock size={8} />
+                                      ~{getChessLessonMinutes(lesson.id, level.id)}m
+                                    </span>
+                                    <div className="flex gap-0.5">
+                                      {[1, 2, 3].map((star) => (
+                                        <Star key={star} size={10} className="text-[#D4AF37]" fill="currentColor" />
+                                      ))}
+                                    </div>
                                   </div>
                                 ) : isLessonLocked ? (
-                                  <span className="text-[9.5px] font-black uppercase text-red-700 shrink-0 ml-2">
-                                    Bloqueado
-                                  </span>
+                                  <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                                    <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-red-700 whitespace-nowrap">
+                                      <Clock size={8} />
+                                      ~{getChessLessonMinutes(lesson.id, level.id)}m
+                                    </span>
+                                    <span className="text-[9.5px] font-black uppercase text-red-700">
+                                      Bloqueado
+                                    </span>
+                                  </div>
                                 ) : (
-                                  <span className="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center shrink-0 ml-2">
-                                    <Play size={10} fill="currentColor" />
-                                  </span>
+                                  <div className="flex items-center gap-1.5 shrink-0 ml-2">
+                                    <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-[9px] font-bold text-slate-700 whitespace-nowrap">
+                                      <Clock size={8} className="text-blue-600" />
+                                      ~{getChessLessonMinutes(lesson.id, level.id)}m
+                                    </span>
+                                    <span className="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center">
+                                      <Play size={10} fill="currentColor" />
+                                    </span>
+                                  </div>
                                 )}
                               </div>
                             );

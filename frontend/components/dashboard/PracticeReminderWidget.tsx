@@ -109,38 +109,54 @@ export default function PracticeReminderWidget({
     }
   };
 
-  const colorMap: Record<string, { primary: string, bg: string, border: string, text: string, button: string }> = {
+  const themeStyles: Record<string, {
+    accentBar: string;
+    iconBg: string;
+    iconColor: string;
+    pillActive: string;
+    pillIdle: string;
+    rowBg: string;
+    addBtn: string;
+  }> = {
     orange: {
-      primary: 'bg-orange-600',
-      bg: 'bg-orange-50/50',
-      border: 'border-orange-200',
-      text: 'text-orange-600',
-      button: 'bg-orange-600 hover:bg-orange-700'
+      accentBar: 'border-l-orange-500',
+      iconBg: 'bg-orange-100 border-orange-200',
+      iconColor: 'text-orange-700',
+      pillActive: 'bg-orange-600 text-white border-orange-700',
+      pillIdle: 'bg-orange-50 text-orange-800 border-orange-200 hover:bg-orange-100',
+      rowBg: 'bg-orange-50/60 border-orange-200',
+      addBtn: 'border-orange-300 text-orange-800 hover:bg-orange-50',
     },
     teal: {
-      primary: 'bg-[#D4AF37]/20',
-      bg: 'bg-teal-50/50',
-      border: 'border-teal-200',
-      text: 'text-teal-650',
-      button: 'bg-[#D4AF37]/20 hover:bg-teal-700'
+      accentBar: 'border-l-teal-600',
+      iconBg: 'bg-teal-50 border-teal-200',
+      iconColor: 'text-teal-700',
+      pillActive: 'bg-teal-600 text-white border-teal-700',
+      pillIdle: 'bg-teal-50 text-teal-800 border-teal-200 hover:bg-teal-100',
+      rowBg: 'bg-slate-50 border-slate-200',
+      addBtn: 'border-teal-300 text-teal-800 hover:bg-teal-50',
     },
     blue: {
-      primary: 'bg-[#D4AF37]/20',
-      bg: 'bg-blue-50/50',
-      border: 'border-blue-200',
-      text: 'text-[#D4AF37]',
-      button: 'bg-[#D4AF37]/20 hover:bg-blue-700'
+      accentBar: 'border-l-blue-600',
+      iconBg: 'bg-blue-50 border-blue-200',
+      iconColor: 'text-blue-700',
+      pillActive: 'bg-blue-600 text-white border-blue-700',
+      pillIdle: 'bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100',
+      rowBg: 'bg-slate-50/90 border-slate-200',
+      addBtn: 'border-sky-300 text-sky-800 hover:bg-sky-50',
     },
     wood: {
-      primary: 'bg-[#D4AF37]/20',
-      bg: 'bg-[#2a1409]',
-      border: 'border-[#4a240f]',
-      text: 'text-[#D4AF37]',
-      button: 'bg-[#D4AF37]/20 hover:bg-amber-700'
-    }
+      accentBar: 'border-l-[#D4AF37]',
+      iconBg: 'bg-[#361d0f] border-[#5d3017]',
+      iconColor: 'text-[#D4AF37]',
+      pillActive: 'bg-[#D4AF37] text-slate-950 border-[#b5952f]',
+      pillIdle: 'bg-[#361d0f] text-[#ecd3b5] border-[#5d3017] hover:bg-[#462614]',
+      rowBg: 'bg-[#100501]/70 border-[#3c1e0a]',
+      addBtn: 'border-[#5d3017] text-[#D4AF37] hover:bg-[#361d0f]',
+    },
   };
 
-  const colors = colorMap[themeColor] || colorMap.orange;
+  const st = themeStyles[themeColor] || themeStyles.blue;
   const isWood = themeColor === 'wood';
 
   const woodPanelStyle = {
@@ -160,133 +176,153 @@ export default function PracticeReminderWidget({
     <div
       className={
         isWood
-          ? `border ${colors.border} px-3.5 py-2 rounded-xl shadow-[0_6px_24px_rgba(14,165,233,0.06)] flex flex-col justify-between relative overflow-hidden group text-[#ecd3b5] animate-fade-in-up opacity-0 [animation-delay:200ms]`
-          : `bg-white border ${colors.border} px-3.5 py-2 rounded-xl shadow-[0_6px_24px_rgba(14,165,233,0.06)] flex flex-col justify-between relative overflow-hidden group animate-fade-in-up opacity-0 [animation-delay:200ms]`
+          ? `border border-l-4 ${st.accentBar} p-2 rounded-xl shadow-sm flex flex-col relative overflow-hidden text-[#ecd3b5]`
+          : `bg-gradient-to-r from-sky-50/95 via-blue-50/45 to-slate-50 border border-sky-200 border-l-4 ${st.accentBar} px-2 py-1.5 rounded-xl shadow-[0_2px_10px_rgba(14,165,233,0.06)] flex flex-col relative overflow-hidden`
       }
       style={isWood ? woodPanelStyle : undefined}
     >
-      <div className="relative z-10">
-        {/* Single-row foldable header */}
-        <div
-          role="button"
-          tabIndex={0}
-          aria-expanded={isExpanded}
-          onClick={toggleExpanded}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              toggleExpanded();
-            }
-          }}
-          className="flex items-center justify-between gap-2 cursor-pointer select-none"
-        >
-          <div className="flex items-center gap-2 min-w-0">
-            <Sparkles size={13} className={`${colors.text} shrink-0`} />
-            <h3
-              className={`font-black uppercase tracking-tight truncate ${
-                isWood ? 'text-white' : themeColor === 'orange' ? 'text-orange-950' : 'text-sky-950'
-              }`}
-              style={{ fontSize: '12.5px' }}
-            >
-              Recordatorio de Práctica
-            </h3>
-            <span
-              className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md shrink-0 ${
-                isWood ? 'bg-[#361d0f] text-amber-200/80' : 'bg-slate-100 text-slate-600'
-              }`}
-            >
-              {reminderTimes.length}
-            </span>
+      <div className="relative z-10 space-y-1.5">
+        {/* Cabecera compacta (~15% más pequeña) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+          <div
+            role="button"
+            tabIndex={0}
+            aria-expanded={isExpanded}
+            onClick={toggleExpanded}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggleExpanded();
+              }
+            }}
+            className="flex items-center gap-1.5 min-w-0 flex-1 cursor-pointer select-none"
+          >
+            <div className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${st.iconBg} ${st.iconColor}`}>
+              <Sparkles size={13} />
+            </div>
+
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center justify-between gap-1">
+                <h3
+                  className={`font-black uppercase tracking-tight leading-tight truncate ${
+                    isWood ? 'text-white' : 'text-black'
+                  }`}
+                  style={{ fontSize: '11.5px' }}
+                >
+                  Recordatorio de Práctica
+                </h3>
+                <span
+                  className={`text-[8.5px] font-black uppercase tracking-wider px-1.5 py-[1px] rounded border shrink-0 ${
+                    enabled
+                      ? 'bg-emerald-100/90 text-emerald-900 border-emerald-300'
+                      : isWood
+                        ? 'bg-[#361d0f] text-amber-200/80 border-[#5d3017]'
+                        : 'bg-white/90 text-slate-800 border-sky-200'
+                  }`}
+                >
+                  {enabled ? 'Activo' : 'Inactivo'} · {reminderTimes.length}
+                </span>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1 mt-0.5">
+                {reminderTimes.map((t, i) => (
+                  <span
+                    key={i}
+                    className={`text-[9px] font-mono font-bold px-1 py-[1px] rounded border leading-none ${
+                      isWood
+                        ? 'bg-[#361d0f] border-[#5d3017] text-amber-200'
+                        : 'bg-white/90 border-sky-200/90 text-sky-950'
+                    }`}
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center gap-1.5 shrink-0">
+          {/* Botones compactos ocupando todo el ancho en móvil */}
+          <div className="grid grid-cols-2 sm:flex items-center gap-1 shrink-0">
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                handleToggle();
-              }}
-              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
-                enabled
-                  ? `${colors.primary} text-slate-900 border border-[#D4AF37]/50`
-                  : isWood
-                    ? 'bg-[#361d0f] text-[#D4AF37] border border-[#5d3017] hover:bg-[#462614]'
-                    : themeColor === 'orange'
-                      ? 'bg-orange-100 text-orange-700 hover:bg-orange-200'
-                      : 'bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100'
+              onClick={handleToggle}
+              className={`inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg border text-[9.5px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+                enabled ? st.pillActive : st.pillIdle
               }`}
               title={enabled ? 'Desactivar recordatorios' : 'Activar recordatorios'}
             >
-              {enabled ? <Bell size={12} /> : <BellOff size={12} />}
-              <span>{enabled ? 'Activo' : 'Activar'}</span>
+              {enabled ? <Bell size={11} /> : <BellOff size={11} />}
+              <span>{enabled ? 'Activado' : 'Activar'}</span>
             </button>
 
-            <span
-              className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
-                isWood ? 'text-amber-200/80 hover:bg-[#361d0f]' : 'text-slate-500 hover:bg-slate-100'
+            <button
+              type="button"
+              onClick={toggleExpanded}
+              aria-expanded={isExpanded}
+              className={`inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg border text-[9.5px] font-black uppercase tracking-wider transition-colors cursor-pointer ${
+                isWood
+                  ? 'border-[#5d3017] bg-[#361d0f] text-amber-200 hover:bg-[#462614]'
+                  : 'border-sky-200 bg-white/90 text-black hover:bg-white'
               }`}
-              aria-hidden="true"
             >
-              {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-            </span>
+              <span>Editar ({reminderTimes.length})</span>
+              {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+            </button>
           </div>
         </div>
 
         {isExpanded && (
-          <div className="mt-3 pt-3 border-t border-slate-200/70 space-y-3">
-            <p
-              className={`text-[11px] font-medium leading-snug ${
-                isWood ? 'text-amber-100/80' : themeColor === 'orange' ? 'text-orange-700' : 'text-slate-600'
-              }`}
-            >
-              Mantén activa tu racha y no pierdas tu XP diario.
-            </p>
+          <div className={`pt-2 border-t space-y-2 ${isWood ? 'border-[#3c1e0a]' : 'border-slate-200/80'}`}>
+            <div className="flex items-center justify-between gap-2">
+              <p
+                className={`text-[10px] font-semibold leading-snug ${
+                  isWood ? 'text-amber-100/85' : 'text-slate-700'
+                }`}
+              >
+                Configura hasta 5 alertas diarias para proteger tu racha.
+              </p>
+              {reminderTimes.length < 5 && (
+                <button
+                  type="button"
+                  onClick={addReminder}
+                  className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-dashed text-[9px] font-black uppercase tracking-wider transition-all cursor-pointer shrink-0 ${st.addBtn}`}
+                >
+                  <Plus size={11} /> Añadir
+                </button>
+              )}
+            </div>
 
-            {/* Lista organizada de alertas (sin scroll interno ni recortes) */}
-            <div className="grid grid-cols-1 gap-2">
+            {/* Cuadrícula compacta de horarios */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5">
               {reminderTimes.map((time, idx) => (
                 <div
                   key={idx}
-                  className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${
-                    isWood
-                      ? 'bg-[#100501]/70 border-[#3c1e0a]'
-                      : themeColor === 'orange'
-                        ? 'bg-orange-50/70 border-orange-200'
-                        : 'bg-slate-50/90 border-slate-200'
-                  }`}
+                  className={`flex items-center justify-between gap-1.5 px-2 py-1.5 rounded-lg border ${st.rowBg}`}
                 >
                   <div
-                    className={`flex items-center gap-2 text-xs font-bold shrink-0 ${
-                      isWood ? 'text-[#ecd3b5]' : themeColor === 'orange' ? 'text-orange-900' : 'text-slate-800'
+                    className={`flex items-center gap-1 text-[10px] font-black uppercase tracking-wider shrink-0 ${
+                      isWood ? 'text-[#ecd3b5]' : 'text-black'
                     }`}
                   >
-                    <span
-                      className={`w-6 h-6 rounded-lg flex items-center justify-center ${
-                        isWood ? 'bg-[#2a1409] text-[#D4AF37]' : themeColor === 'orange' ? 'bg-orange-100 text-orange-600' : 'bg-sky-100 text-sky-700'
-                      }`}
-                    >
-                      <Clock size={12} />
-                    </span>
+                    <Clock size={11} className={st.iconColor} />
                     <span>Alerta {idx + 1}</span>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-1 shrink-0">
                     <input
                       type="time"
                       value={time}
                       onChange={(e) => handleTimeChange(idx, e.target.value)}
-                      className={`px-2 py-1 text-xs font-bold font-mono outline-none rounded-lg min-w-[106px] ${
+                      className={`px-1.5 py-0.5 text-[11px] font-bold font-mono outline-none rounded-md min-w-[88px] ${
                         isWood
                           ? 'bg-[#1b0e06] border border-[#5d3017] text-white focus:border-[#ecd3b5]/60'
-                          : themeColor === 'orange'
-                            ? 'bg-white border border-orange-200 text-orange-950 focus:border-orange-400'
-                            : 'bg-white border border-slate-200 text-slate-900 focus:border-sky-400'
+                          : 'bg-white border border-slate-200 text-slate-900 focus:border-sky-400'
                       }`}
                     />
                     <button
                       type="button"
                       onClick={() => removeReminder(idx)}
-                      className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors cursor-pointer ${
+                      className={`w-5 h-5 rounded flex items-center justify-center transition-colors cursor-pointer ${
                         isWood
                           ? 'text-amber-200/70 hover:bg-red-950/60 hover:text-red-400'
                           : 'text-slate-500 hover:bg-red-50 hover:text-red-600'
@@ -294,34 +330,17 @@ export default function PracticeReminderWidget({
                       title="Eliminar alerta"
                       aria-label={`Eliminar alerta ${idx + 1}`}
                     >
-                      <X size={13} />
+                      <X size={12} />
                     </button>
                   </div>
                 </div>
               ))}
             </div>
-
-            {/* Botón añadir */}
-            {reminderTimes.length < 5 && (
-              <button
-                type="button"
-                onClick={addReminder}
-                className={`w-full py-2 rounded-xl border border-dashed flex items-center justify-center gap-1.5 text-[10px] font-black uppercase tracking-wider transition-all cursor-pointer ${
-                  isWood
-                    ? 'border-[#5d3017] text-[#D4AF37] hover:bg-[#361d0f]'
-                    : themeColor === 'orange'
-                      ? 'border-orange-300 text-orange-700 hover:bg-orange-50'
-                      : 'border-sky-300 text-sky-700 hover:bg-sky-50'
-                }`}
-              >
-                <Plus size={12} /> Añadir Alerta ({reminderTimes.length}/5)
-              </button>
-            )}
           </div>
         )}
 
         {statusMessage && (
-          <div className="mt-2 text-[10px] font-bold text-center text-[#B45309] bg-[#D4AF37]/15 border border-[#D4AF37]/30 rounded-lg py-1.5 px-2">
+          <div className="text-[10.5px] font-bold text-center text-[#B45309] bg-[#D4AF37]/15 border border-[#D4AF37]/30 rounded-lg py-1.5 px-2">
             {statusMessage}
           </div>
         )}

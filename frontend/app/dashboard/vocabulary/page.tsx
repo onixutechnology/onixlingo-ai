@@ -11,11 +11,12 @@ import { fetchDashboardDataCached } from '@/lib/dashboardCache';
 import { AdBanner } from '@/components/ads/AdBanner';
 
 import { 
-  ArrowLeft, BookA, Play,
+  ArrowLeft, BookA, Play, Clock,
   Briefcase, Plane, Users, Coffee, 
   Lock, CheckCircle2, Crown, Languages, Flame, Zap, Star as Sparkles,
   MessageSquare, Coins, Handshake, Lightbulb
 } from 'lucide-react';
+import { getVocabLessonMinutes } from '@/data/lessonDurations';
 
 // Extracted Components
 import { VocabLanguageModal } from './components/VocabLanguageModal';
@@ -450,6 +451,7 @@ export default function VocabularyPage() {
 
                   const displayTitle = `${CATEGORY_NAMES[activeCat] || activeCat.toUpperCase()} • ${level}`;
                   const subTitle = `Part ${part}: ${CATEGORY_SUBTITLES[activeCat] || 'Technical Assets'}`;
+                  const estimatedMinutes = getVocabLessonMinutes(lessonId, activeLanguage, level);
 
                 const CardContent = (
                   <div className={`
@@ -482,11 +484,19 @@ export default function VocabularyPage() {
                       </p>
                     </div>
 
-                    <div className={`
-                      w-8 h-8 rounded-lg flex items-center justify-center transition-all border shrink-0
-                      ${isLocked ? 'bg-red-100 text-red-700 border-red-200' : 'bg-blue-600 text-white border-blue-700 group-hover:translate-x-0.5'}
-                    `}>
-                      {isLocked ? <Lock size={13} /> : (status === 'completed' ? <CheckCircle2 size={14} /> : <Play size={13} fill="currentColor" />)}
+                    <div className="shrink-0 flex items-center gap-1.5">
+                      <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[9px] font-bold whitespace-nowrap ${
+                        isLocked ? 'bg-red-50/90 border-red-200 text-red-700' : 'bg-sky-50 border-sky-200 text-slate-700'
+                      }`}>
+                        <Clock size={9} className={isLocked ? 'text-red-500' : 'text-blue-600'} />
+                        ~{estimatedMinutes} min
+                      </span>
+                      <div className={`
+                        w-8 h-8 rounded-lg flex items-center justify-center transition-all border shrink-0
+                        ${isLocked ? 'bg-red-100 text-red-700 border-red-200' : 'bg-blue-600 text-white border-blue-700 group-hover:translate-x-0.5'}
+                      `}>
+                        {isLocked ? <Lock size={13} /> : (status === 'completed' ? <CheckCircle2 size={14} /> : <Play size={13} fill="currentColor" />)}
+                      </div>
                     </div>
                   </div>
                 );

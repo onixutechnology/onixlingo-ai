@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { ChevronDown, Play, Check, Lock } from 'lucide-react';
+import { ChevronDown, Play, Check, Lock, Clock } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { getProLessonMinutes } from '@/data/lessonDurations';
 
 interface ProLevelAccordionProps {
   currentCurriculum: any[];
@@ -135,6 +136,7 @@ export const ProLevelAccordion = ({
                     const isCompleted = completedIds.has(lesson.id);
                     const isActive = activeIds.has(lesson.id) || lesson.id === 'pro-exec-b1-1' || lesson.id === 'pro-b1-1';
                     const isLocked = !isCompleted && !isActive;
+                    const estimatedMinutes = getProLessonMinutes(lesson.id, activeLanguage, section.level);
 
                     return (
                       <button
@@ -164,11 +166,25 @@ export const ProLevelAccordion = ({
                             {lesson.title}
                           </span>
                         </div>
-                        <Play
-                          size={11}
-                          className={`flex-shrink-0 ml-2 transition-transform group-hover/lesson:translate-x-0.5
-                            ${isLocked ? 'text-red-400' : isCompleted ? 'text-emerald-600' : 'text-blue-600'}`}
-                        />
+                        <div className="flex items-center gap-2 shrink-0 ml-2">
+                          <span
+                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10px] font-bold whitespace-nowrap ${
+                              isLocked
+                                ? 'bg-red-50/90 border-red-200 text-red-700'
+                                : isCompleted
+                                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                                  : 'bg-white/90 border-blue-200 text-blue-800'
+                            }`}
+                          >
+                            <Clock size={10} />
+                            ~{estimatedMinutes} min
+                          </span>
+                          <Play
+                            size={11}
+                            className={`flex-shrink-0 transition-transform group-hover/lesson:translate-x-0.5
+                              ${isLocked ? 'text-red-400' : isCompleted ? 'text-emerald-600' : 'text-blue-600'}`}
+                          />
+                        </div>
                       </button>
                     );
                   })}

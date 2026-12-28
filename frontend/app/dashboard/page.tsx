@@ -27,17 +27,17 @@ import { motion, Variants } from 'framer-motion';
 import { AdBanner } from '@/components/ads/AdBanner';
 
 import {
-  Lock, Trophy, Award, Zap, Flame, Headphones, BookOpen, ArrowRight,
-  Shield, LayoutGrid, Loader2, User, ChevronDown, ChevronUp, Star as Sparkles, Crown, LogOut
+  Lock, Trophy, Headphones, BookOpen, ArrowRight,
+  Shield, LayoutGrid, Loader2, User, ChevronDown, Star as Sparkles, Crown, LogOut, Clock
 } from 'lucide-react';
 import PracticeReminderWidget from '@/components/dashboard/PracticeReminderWidget';
+import { getStandardSectionAverageMinutes, SIMULATOR_MINUTES } from '@/data/lessonDurations';
 
 // Extracted Components
 import { PulseLoader } from '@/components/PulseLoader';
 import { EnergyRegenerator } from '@/components/EnergyRegenerator';
 import { HeaderStats, type StatsSectionTab } from './components/HeaderStats';
 import { LessonZigZagCard, LessonStatus } from './components/LessonZigZagCard';
-import { generateGeneralTrophies } from '@/lib/trophies';
 
 const LANGUAGE_COLORS: Record<string, { primary: string, barBg: string, secondary: string, accent: string, selection: string, bg: string }> = {
   en: { primary: 'sky-400', barBg: 'bg-sky-500', secondary: 'sky-50', accent: 'sky-500', selection: 'bg-sky-100', bg: 'text-sky-900' },
@@ -58,7 +58,6 @@ export default function DashboardPage() {
   const [currentUser, setCurrentUser] = useState<string | null>(null);
   const [dashboardData, setDashboardData] = useState<any>({ standard: [], pro: [], vocab: [] });
   const [userStats, setUserStats] = useState<any>({ xp: 0, lessons: 0, streak: 0, premiumCount: 0, xp_history: [], level_details: null, last_activity_at: null });
-  const [leaderboard, setLeaderboard] = useState<any[]>([]);
   const [isUserPremium, setIsUserPremium] = useState(false);
   const [globalProgress, setGlobalProgress] = useState(0);
   const [timeMode, setTimeMode] = useState<'basic' | 'intermediate' | 'advanced'>('basic');
@@ -67,7 +66,6 @@ export default function DashboardPage() {
   const [statsModalTab, setStatsModalTab] = useState<StatsSectionTab>('level');
 
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
-  const [isActivityRowExpanded, setIsActivityRowExpanded] = useState(false);
   const [navigatingExec, setNavigatingExec] = useState(false);
   const [currentCurriculum, setCurrentCurriculum] = useState<any[]>([]);
 
@@ -122,6 +120,9 @@ export default function DashboardPage() {
         router.prefetch('/dashboard/leaderboard');
         router.prefetch('/dashboard/profile');
         router.prefetch('/dashboard/pro');
+        router.prefetch('/simulator/toeic_listening_v1');
+        router.prefetch('/simulator/toeic_reading_v1');
+        router.prefetch('/simulator/toeic_mock_v1');
       }, 350);
       const loadData = async () => {
         try {
@@ -151,9 +152,6 @@ export default function DashboardPage() {
               Cookies.set('username', cache.userRes.username);
             }
           }
-          if (cache.leadRes) {
-            setLeaderboard(cache.leadRes.leaderboard || []);
-          }
         } catch (error) {
           console.error("Error fetching dashboard data:", error);
           if (!dashboardData) setDashboardData({ standard: [] });
@@ -165,30 +163,6 @@ export default function DashboardPage() {
       router.push('/login');
     }
   }, [router]);
-
-  const dynamicLeaderboard = useMemo(() => {
-    let list = [...leaderboard].filter(item => item.alias?.toLowerCase() !== 'diana');
-
-    if (!list.some(item => item.isMe)) {
-      list.push({
-        rank: '-',
-        alias: currentUser || 'Tú',
-        xp: userStats.xp,
-        isMe: true
-      });
-    }
-
-    return list
-      .sort((a, b) => b.xp - a.xp)
-      .map((item, idx) => ({
-        rank: item.rank === '-' ? '-' : idx + 1,
-        name: item.alias,
-        count: `${(item.xp || 0).toLocaleString()} XP`,
-        isMe: item.isMe
-      }));
-  }, [leaderboard, currentUser, userStats.xp]);
-
-  const generalTrophies = useMemo(() => generateGeneralTrophies(userStats.xp, userStats.streak, userStats.lessons), [userStats.xp, userStats.streak, userStats.lessons]);
 
   const handleSimulatorClick = (e: React.MouseEvent, lessonId: string) => {
     e.preventDefault();
@@ -367,25 +341,20 @@ export default function DashboardPage() {
 
         <div className="flex-1 min-w-0">
 
-          <div className="mb-3 bg-white border border-sky-200/80 px-3.5 py-2.5 rounded-xl shadow-[0_6px_24px_rgba(14,165,233,0.06)] flex flex-col sm:flex-row sm:items-center justify-between gap-2 animate-fade-in-up">
-            <div className="space-y-1">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="font-black text-slate-900 tracking-tight uppercase leading-none" style={{ fontSize: '15px' }}>
-                  Bienvenido, {currentUser ? currentUser.substring(0, 2).toUpperCase() : '??'}
-                </h1>
-                <span
-                  className={`px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider ${
-                    userTier === 'executive' || userTier === 'pro'
-                      ? 'bg-[#D4AF37]/15 text-[#B45309] border border-[#D4AF37]/35'
-                      : 'bg-slate-100 text-slate-700 border border-slate-200'
-                  }`}
-                >
-                  {userTier === 'executive' ? 'Executive Tier' : userTier === 'pro' ? 'Pro Tier' : 'Free Tier'}
-                </span>
-              </div>
-              <p className="text-[10px] font-bold text-slate-600 uppercase tracking-wider leading-none">
-                Curso activo · {activeLanguage === 'en' ? 'Inglés' : activeLanguage === 'fr' ? 'Francés' : 'Chino'} General
-              </p>
+          <div className="mb-2.5 bg-white border border-sky-200/80 px-3 py-2 rounded-xl shadow-[0_6px_24px_rgba(14,165,233,0.06)] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 animate-fade-in-up">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h1 className="font-black text-slate-900 tracking-tight uppercase leading-none" style={{ fontSize: '14.5px' }}>
+                Bienvenido, {currentUser ? currentUser.substring(0, 2).toUpperCase() : '??'}
+              </h1>
+              <span
+                className={`px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider ${
+                  userTier === 'executive' || userTier === 'pro'
+                    ? 'bg-[#D4AF37]/15 text-[#B45309] border border-[#D4AF37]/35'
+                    : 'bg-slate-100 text-slate-700 border border-slate-200'
+                }`}
+              >
+                {userTier === 'executive' ? 'Executive Tier' : userTier === 'pro' ? 'Pro Tier' : 'Free Tier'}
+              </span>
             </div>
 
             <div className="grid grid-cols-3 sm:inline-flex bg-slate-100 p-0.5 rounded-xl border border-slate-200/80 gap-1">
@@ -439,162 +408,14 @@ export default function DashboardPage() {
 
           <div className="flex items-center justify-between px-1 mb-1.5">
             <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
-              2. Seguimiento y Logros
+              2. Hábito y Recordatorio
             </span>
             <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
-              Actividad
+              Práctica diaria
             </span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 sm:gap-6 mb-4">
-            <PracticeReminderWidget
-              themeColor="blue"
-              isExpanded={isActivityRowExpanded}
-              onToggle={() => setIsActivityRowExpanded((prev) => !prev)}
-            />
-
-            {(() => {
-              const myRankIndex = dynamicLeaderboard.findIndex((item) => item.isMe);
-              const myEntry = myRankIndex >= 0 ? dynamicLeaderboard[myRankIndex] : null;
-              const myPosition = myRankIndex >= 0 ? `#${myRankIndex + 1}` : '#—';
-              const myName = myEntry?.name ? myEntry.name.substring(0, 2).toUpperCase() : (currentUser ? currentUser.substring(0, 2).toUpperCase() : 'TÚ');
-              const myScore = myEntry?.count ?? `${userStats.xp} XP`;
-
-              return (
-                <div className="bg-white border border-sky-200/80 px-3.5 py-2 rounded-xl shadow-[0_6px_24px_rgba(14,165,233,0.06)] flex flex-col justify-between relative overflow-hidden group animate-fade-in-up opacity-0 [animation-delay:300ms]">
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    aria-expanded={isActivityRowExpanded}
-                    onClick={() => setIsActivityRowExpanded((prev) => !prev)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setIsActivityRowExpanded((prev) => !prev);
-                      }
-                    }}
-                    className="flex items-center justify-between gap-2 cursor-pointer select-none"
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Trophy size={13} className="text-[#D4AF37] shrink-0" />
-                      <h3 className="font-black uppercase tracking-tight text-sky-950 truncate" style={{ fontSize: '12.5px' }}>
-                        Ranking Global
-                      </h3>
-                      <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-sky-50 text-sky-900 border border-sky-200 shrink-0 font-mono">
-                        {myPosition}
-                      </span>
-                    </div>
-
-                    <span className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 shrink-0" aria-hidden="true">
-                      {isActivityRowExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-                    </span>
-                  </div>
-
-                  {isActivityRowExpanded && (
-                    <div className="mt-3 pt-3 border-t border-slate-200/70 space-y-2.5">
-                      <p className="text-[11px] font-medium text-slate-600 leading-snug">
-                        Tu posición actual en la clasificación global de XP.
-                      </p>
-
-                      <div className="flex items-center justify-between p-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-sky-950 font-extrabold">
-                        <div className="flex items-center gap-2.5">
-                          <span
-                            className={`w-6 h-6 rounded-lg flex items-center justify-center font-mono text-xs font-black ${
-                              myRankIndex === 0
-                                ? 'bg-[#D4AF37]/25 text-slate-900'
-                                : myRankIndex === 1
-                                  ? 'bg-slate-300 text-slate-900'
-                                  : 'bg-sky-900 text-white'
-                            }`}
-                          >
-                            {myRankIndex >= 0 ? myRankIndex + 1 : '—'}
-                          </span>
-                          <span className="text-xs font-black">{myName} (Tú)</span>
-                        </div>
-                        <span className="font-mono text-xs font-black text-sky-950">{myScore}</span>
-                      </div>
-
-                      <Link
-                        href="/dashboard/leaderboard"
-                        className="block text-center text-[10px] font-black uppercase tracking-wider text-sky-700 hover:text-sky-950 pt-0.5"
-                      >
-                        Ver tabla completa →
-                      </Link>
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
-
-            {(() => {
-              const unlockedCount = generalTrophies.filter((t) => t.unlocked).length;
-              return (
-                <div className="bg-white border border-sky-200/80 px-3.5 py-2 rounded-xl shadow-[0_6px_24px_rgba(14,165,233,0.06)] flex flex-col justify-between relative overflow-hidden group animate-fade-in-up opacity-0 [animation-delay:400ms]">
-                  <div
-                    role="button"
-                    tabIndex={0}
-                    aria-expanded={isActivityRowExpanded}
-                    onClick={() => setIsActivityRowExpanded((prev) => !prev)}
-                    onKeyDown={(e) => {
-                      if (e.key === 'Enter' || e.key === ' ') {
-                        e.preventDefault();
-                        setIsActivityRowExpanded((prev) => !prev);
-                      }
-                    }}
-                    className="flex items-center justify-between gap-2 cursor-pointer select-none"
-                  >
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Award size={13} className="text-[#D4AF37] shrink-0" />
-                      <h3 className="font-black uppercase tracking-tight text-sky-950 truncate" style={{ fontSize: '12.5px' }}>
-                        Trofeos Generales
-                      </h3>
-                      <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-sky-50 text-sky-900 border border-sky-200 shrink-0 font-mono">
-                        {unlockedCount}/200
-                      </span>
-                    </div>
-
-                    <span className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 shrink-0" aria-hidden="true">
-                      {isActivityRowExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
-                    </span>
-                  </div>
-
-                  {isActivityRowExpanded && (
-                    <div className="mt-3 pt-3 border-t border-slate-200/70 space-y-2.5">
-                      <p className="text-[11px] font-medium text-slate-600 leading-snug">
-                        Consigue metas para desbloquear tus insignias.
-                      </p>
-
-                      <div className="space-y-1.5 max-h-[200px] overflow-y-auto pr-1 custom-scrollbar">
-                        {generalTrophies.map((badge, idx) => (
-                          <div
-                            key={idx}
-                            className={`flex items-center justify-between p-2 rounded-lg border ${
-                              badge.unlocked
-                                ? 'border-[#D4AF37]/40 bg-[#D4AF37]/10 text-slate-900'
-                                : 'border-sky-100 text-slate-600 opacity-70'
-                            }`}
-                          >
-                            <div className="flex items-center gap-2 min-w-0">
-                              {badge.icon === 'Crown' && <Crown size={12} className={badge.unlocked ? 'text-[#D4AF37]' : 'text-blue-900'} />}
-                              {badge.icon === 'Flame' && <Flame size={12} className={badge.unlocked ? 'text-[#D4AF37]' : 'text-blue-900'} />}
-                              {badge.icon === 'Award' && <Award size={12} className={badge.unlocked ? 'text-[#D4AF37]' : 'text-blue-900'} />}
-                              {badge.icon === 'Sparkles' && <Sparkles size={12} className={badge.unlocked ? 'text-[#D4AF37]' : 'text-blue-900'} />}
-
-                              <div className="text-left min-w-0">
-                                <p className="text-xs font-black leading-tight truncate">{badge.title}</p>
-                                <p className="text-[10px] font-semibold text-blue-900 mt-0.5 leading-tight">{badge.desc}</p>
-                              </div>
-                            </div>
-                            <span className="text-[10px] font-black uppercase tracking-widest shrink-0 ml-2">
-                              {badge.unlocked ? '✓' : '🔒'}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
+          <div className="mb-3.5">
+            <PracticeReminderWidget themeColor="blue" />
           </div>
 
           <div className="flex items-center justify-between px-1 mb-1.5 mt-1">
@@ -639,6 +460,7 @@ export default function DashboardPage() {
               const sectionTotalCount = section.lessons.length;
               const isExpanded = !!expandedSections[section.id];
               const isLockedTier = userTier === 'free' && sIdx !== 0;
+              const sectionAvgMinutes = getStandardSectionAverageMinutes(section.id);
 
               return (
                 <div key={section.id} className="bg-white border border-sky-200/80 rounded-xl shadow-[0_4px_16px_rgba(14,165,233,0.06)] overflow-hidden">
@@ -678,7 +500,18 @@ export default function DashboardPage() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                      <span
+                        className={`inline-flex items-center gap-1 text-[9.5px] font-bold px-1.5 py-0.5 rounded-md border whitespace-nowrap ${
+                          isLockedTier
+                            ? 'bg-red-50/80 border-red-200 text-red-700'
+                            : 'bg-sky-50 border-sky-200 text-sky-900'
+                        }`}
+                        title="Duración promedio por lección en este nivel"
+                      >
+                        <Clock size={9} />
+                        ~{sectionAvgMinutes}m/lec
+                      </span>
                       {!isLockedTier ? (
                         <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-sky-50 text-sky-900 border border-sky-200 font-mono">
                           {sectionCompletedCount}/{sectionTotalCount}
@@ -765,21 +598,21 @@ export default function DashboardPage() {
               {[
                 {
                   id: 'toeic_listening',
-                  href: '/lesson/toeic_listening',
+                  href: '/simulator/toeic_listening_v1',
                   title: 'TOEIC Listening',
                   subtitle: 'Comprensión auditiva ejecutiva',
                   Icon: Headphones,
                 },
                 {
                   id: 'toeic_reading',
-                  href: '/lesson/toeic_reading',
+                  href: '/simulator/toeic_reading_v1',
                   title: 'TOEIC Reading',
                   subtitle: 'Análisis lector y vocabulario',
                   Icon: BookOpen,
                 },
                 {
                   id: 'toeic_mock',
-                  href: '/lesson/toeic_mock',
+                  href: '/simulator/toeic_mock_v1',
                   title: 'Simulador TOEIC®',
                   subtitle: 'Evaluación completa Listening & Reading',
                   Icon: Trophy,
@@ -831,7 +664,17 @@ export default function DashboardPage() {
                       </p>
                     </div>
 
-                    <div className="shrink-0">
+                    <div className="shrink-0 flex items-center gap-1.5">
+                      <span
+                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[9.5px] font-bold whitespace-nowrap ${
+                          isExecLocked
+                            ? 'bg-red-50/90 border-red-200 text-red-700'
+                            : 'bg-sky-50 border-sky-200 text-slate-700'
+                        }`}
+                      >
+                        <Clock size={9} className={isExecLocked ? 'text-red-500' : 'text-blue-600'} />
+                        ~{SIMULATOR_MINUTES[id] ?? 60} min
+                      </span>
                       {isExecLocked ? (
                         <span className="w-7 h-7 rounded-lg bg-red-100 text-red-700 border border-red-200 flex items-center justify-center">
                           <Lock size={13} />
