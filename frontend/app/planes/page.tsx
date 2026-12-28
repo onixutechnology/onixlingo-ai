@@ -40,9 +40,9 @@ const plans = [
     features: [
       'Acceso ilimitado a currículum completo A1-C2',
       'Puzzles de Ajedrez Cognitivo ILIMITADOS',
-      'Modo Pro de Vocabulario con boost de boletos VIP x5',
+      'Modo Pro de Vocabulario (Fácil, Medio y Rápido con +100 XP)',
       'Análisis de voz fonético estándar',
-      'Participación automática en sorteos de hardware',
+      'Seguimiento de experiencia (XP), rachas y 100 trofeos',
       'Soporte prioritario por correo'
     ],
     cta: 'Probar 7 Días Gratis',
@@ -73,7 +73,7 @@ const plans = [
 const faqs = [
   { q: '¿Cómo funciona la garantía de reembolso de 14 días de Paddle?', a: 'En cumplimiento con los Buyer Terms de nuestro Merchant of Record (Paddle.com), cuentas con una garantía incondicional de reembolso mínimo de 14 días calendario desde el momento del pago. Si decides cancelar dentro de este periodo, recibirás la devolución total del 100% de tu dinero de inmediato.' },
   { q: '¿Puedo cambiar de plan o cancelar en cualquier momento?', a: 'Sí, puedes subir de nivel, bajar o cancelar tu suscripción directamente desde tu panel de facturación en el dashboard con un solo clic. Si cancelas, seguirás teniendo acceso completo hasta que termine el periodo facturado.' },
-  { q: '¿Qué es el multiplicador de boletos VIP x5?', a: 'Es un beneficio premium para planes Pro y Executive. Al completar un bloque de 50 palabras en dificultad Pro (velocidad máxima de 2 minutos), el sistema multiplica por cinco tus boletos del Sorteo Mensual de hardware de OnixLingo.' },
+  { q: '¿Cómo se calcula la experiencia (XP) en la plataforma?', a: 'Cada lección completada de idiomas o vocabulario otorga experiencia (hasta +100 XP según tu desempeño) y en Ajedrez sumas +25 XP por ejercicio resuelto en la academia y de +10 XP a +250 XP al vencer al Simulador según la dificultad.' },
   { q: '¿Ofrecen descuentos corporativos para equipos enteros?', a: 'Sí, contamos con una calculadora B2B interactiva para compras por volumen a partir de 5 licencias. Esto incluye acceso multi-tenant de analíticas e integraciones seguras con SSO.' }
 ];
 
@@ -410,7 +410,7 @@ export default function PlanesPage() {
                   { name: 'Cursos de Idiomas (Inglés, Chino, Francés)', f: 'Lecciones básicas', p: 'Completo (A1 a C2)', e: 'Completo + Multi-accent' },
                   { name: 'Ajedrez Cognitivo Estratégico', f: '2 puzzles diarios', p: 'Ilimitado', e: 'Ilimitado + Tutor automatizado' },
                   { name: 'Drills de Vocabulario', f: 'Solo Fácil', p: 'Fácil, Medio y Pro', e: 'Acceso Total + SRS' },
-                  { name: 'Multiplicador de Boletos VIP Sorteos', f: 'No', p: 'x5 Boost en Pro', e: 'x5 Boost en Pro' },
+                  { name: 'Experiencia (XP) y Trofeos', f: 'Estándar', p: 'XP completo + Trofeos', e: 'XP completo + Reportes' },
                   { name: 'Corporativo Simulator Alta Dirección', f: 'No', p: 'No', e: 'Ilimitado (60 unidades)' },
                   { name: 'Speech Analytics Diagnostics', f: 'Standard Feedback', p: 'Standard Feedback', e: 'Avanzado de 8 dimensiones fonéticas' },
                   { name: 'Reportes Ejecutivos de Progreso', f: 'No', p: 'No', e: 'Sí' }

@@ -19,7 +19,6 @@ const ReadingStudio = dynamic(() => import('@/components/pro/ReadingStudio').the
 const B2BNegotiations = dynamic(() => import('@/components/pro/B2BNegotiations').then(m => m.B2BNegotiations), { ssr: false });
 const ExecutiveCommandCenter = dynamic(() => import('@/components/pro/ExecutiveCommandCenter').then(m => m.ExecutiveCommandCenter), { ssr: false });
 const SpeechCalibrateModal = dynamic(() => import('@/components/pro/SpeechCalibrateModal').then(m => m.SpeechCalibrateModal), { ssr: false });
-const RaffleModal = dynamic(() => import('@/components/pro/RaffleModal').then(m => m.RaffleModal), { ssr: false });
 import apiClient from '@/lib/apiClient';
 import { fetchDashboardDataCached } from '@/lib/dashboardCache';
 import { PRO_CURRICULUM, PRO_CURRICULUM_FR } from '@/data/curriculum_pro_fr';
@@ -149,7 +148,6 @@ export default function ExecutiveDashboard() {
   const [showB2BNegotiations, setShowB2BNegotiations] = useState(false);
   const [showCommandCenter, setShowCommandCenter] = useState(false);
   const [showSpeechCalibrate, setShowSpeechCalibrate] = useState(false);
-  const [showRaffleModal, setShowRaffleModal] = useState(false);
 
   const currentCurriculum = useMemo(() => {
     if (activeLanguage === 'fr') return PRO_CURRICULUM_FR;
@@ -360,7 +358,6 @@ export default function ExecutiveDashboard() {
               getLevelProgress={getLevelProgress} 
               setShowCommandCenter={setShowCommandCenter}
               setShowSpeechCalibrate={setShowSpeechCalibrate}
-              setShowRaffleModal={setShowRaffleModal}
             />
           </section>
 
@@ -509,12 +506,6 @@ export default function ExecutiveDashboard() {
           onClose={() => setShowSpeechCalibrate(false)}
           initialAccuracy={kpis.accuracy}
           initialFluency={kpis.fluencyScore}
-        />
-      )}
-      {showRaffleModal && (
-        <RaffleModal 
-          onClose={() => setShowRaffleModal(false)} 
-          totalTickets={kpis.totalTickets} 
         />
       )}
     </div>

@@ -11,6 +11,7 @@ import {
 import Cookies from 'js-cookie';
 import confetti from 'canvas-confetti';
 import { useUIStore } from '@/store/uiStore';
+import { clearDashboardCache } from '@/lib/dashboardCache';
 
 // URL HÍBRIDA: Detecta si estás en Vercel (Prod) o en tu PC (Dev)
 const API_URL = API_ORIGIN;
@@ -25,6 +26,7 @@ interface Props {
   onExit: () => void;
   answerHistory?: any[];
   completionMessage?: string;
+  skipSave?: boolean;
 }
 
 export default function LessonComplete({ 
@@ -36,12 +38,13 @@ export default function LessonComplete({
   onRetry, 
   onExit,
   answerHistory = [],
-  completionMessage
+  completionMessage,
+  skipSave = false
 }: Props) {
   const { mode, activeLanguage } = useUIStore();
   const isPro = mode === 'professional' || lessonType === 'pro' || lessonId.includes('mock');
   
-  const [isSaving, setIsSaving] = useState(true); 
+  const [isSaving, setIsSaving] = useState(!skipSave); 
   const [saveError, setSaveError] = useState<string | null>(null);
   const [studentName, setStudentName] = useState<string>('Estudiante OnixLingo');
   const [activeTab, setActiveTab] = useState<'cert' | 'report' | 'review'>('cert');
@@ -99,7 +102,12 @@ export default function LessonComplete({
         frame();
       }
 
-      // 2. Guardar en Servidor
+      // 2. Guardar en Servidor (omitir si la vista padre ya guardó)
+      if (skipSave) {
+        clearDashboardCache();
+        setIsSaving(false);
+        return;
+      }
       try {
         const token = Cookies.get('access_token');
         if (!token) {
@@ -135,12 +143,14 @@ export default function LessonComplete({
         if (!res.ok) {
             console.error("Error guardando progreso en servidor");
             setSaveError("No se pudo registrar tu puntaje en el servidor.");
+        } else {
+            clearDashboardCache();
         }
       } catch (err) {
         console.error("Save error:", err);
         setSaveError("No se pudo conectar con el servidor online.");
       } finally {
-        setTimeout(() => setIsSaving(false), 900);
+        setTimeout(() => setIsSaving(false), 450);
       }
     };
 

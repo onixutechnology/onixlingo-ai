@@ -1,7 +1,7 @@
 'use client';
 
-import { motion, Variants } from 'framer-motion';
 import { Play, Lock, Check, Trophy, ArrowRight, Clock, CheckCircle2, Timer } from 'lucide-react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 export type LessonStatus = 'locked' | 'active' | 'completed';
@@ -16,11 +16,6 @@ interface LessonZigZagCardProps {
   theme: any;
   timeMode: string;
 }
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 10 },
-  show: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 260, damping: 20 } as any }
-};
 
 export const LessonZigZagCard = ({
   lesson,
@@ -37,6 +32,7 @@ export const LessonZigZagCard = ({
   const isLocked = status === 'locked';
   const isActive = status === 'active';
   const isCompleted = status === 'completed';
+  const targetHref = `/lesson/${lesson.id}?type=standard&timeMode=${timeMode}`;
 
   // Stable pseudo-random time to fix Hydration Mismatch
   const fakeMinutes = 10 + (lesson.id.length % 5);
@@ -44,23 +40,21 @@ export const LessonZigZagCard = ({
 
   const handleCardClick = () => {
     if (!isLocked) {
-      router.push(`/lesson/${lesson.id}?type=standard&timeMode=${timeMode}`);
+      router.push(targetHref);
     }
   };
 
-  const CardMarkup = (
-    <div
-      onClick={handleCardClick}
-      className={`
-        w-full max-w-[290px] px-2.5 py-1.5 rounded-lg border border-l-[3px] transition-all duration-200 relative overflow-hidden group/card
-        ${isLocked
-          ? 'bg-gradient-to-r from-red-50/60 via-white to-white border-red-200 border-l-red-500 cursor-not-allowed'
-          : isActive
-            ? 'bg-gradient-to-r from-blue-50/80 via-white to-white border-blue-400 border-l-blue-600 shadow-xs cursor-pointer hover:border-blue-600'
-            : 'bg-gradient-to-r from-blue-50/50 via-white to-white border-blue-300 border-l-blue-500 cursor-pointer hover:border-blue-500'}
-      `}
-    >
-      <div className="flex items-center gap-2 relative z-10">
+  const innerCardClass = `
+    block w-full max-w-[290px] px-2.5 py-1.5 rounded-lg border border-l-[3px] transition-all duration-150 relative overflow-hidden group/card
+    ${isLocked
+      ? 'bg-gradient-to-r from-red-50/60 via-white to-white border-red-200 border-l-red-500 cursor-not-allowed'
+      : isActive
+        ? 'bg-gradient-to-r from-blue-50/80 via-white to-white border-blue-400 border-l-blue-600 shadow-xs cursor-pointer hover:border-blue-600'
+        : 'bg-gradient-to-r from-blue-50/50 via-white to-white border-blue-300 border-l-blue-500 cursor-pointer hover:border-blue-500'}
+  `;
+
+  const CardBody = (
+    <div className="flex items-center gap-2 relative z-10">
         {/* Ícono de estado integrado (en móvil reemplaza la línea lateral repetitiva) */}
         <div
           className={`w-7 h-7 rounded-lg flex md:hidden items-center justify-center shrink-0 ${
@@ -116,12 +110,18 @@ export const LessonZigZagCard = ({
           )}
         </div>
       </div>
-    </div>
+  );
+
+  const CardMarkup = isLocked ? (
+    <div className={innerCardClass}>{CardBody}</div>
+  ) : (
+    <Link href={targetHref} className={innerCardClass}>
+      {CardBody}
+    </Link>
   );
 
   return (
-    <motion.div
-      variants={itemVariants}
+    <div
       className={`relative flex flex-row md:items-center justify-between w-full ${isEven ? 'md:flex-row' : 'md:flex-row-reverse'}`}
     >
       {/* Columna de la Tarjeta */}
@@ -188,21 +188,20 @@ export const LessonZigZagCard = ({
               <div className={`flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-amber-700 ${isEven ? 'justify-start' : 'justify-end'}`}>
                 {isEven ? (
                   <>
-                    <Timer size={10} className="animate-pulse" />
-                    <span className="animate-pulse">En Progreso</span>
+                    <Timer size={10} />
+                    <span>En Progreso</span>
                   </>
                 ) : (
                   <>
-                    <span className="animate-pulse">En Progreso</span>
-                    <Timer size={10} className="animate-pulse" />
+                    <span>En Progreso</span>
+                    <Timer size={10} />
                   </>
                 )}
               </div>
               <div className={`w-full h-1 bg-sky-100 rounded-full overflow-hidden`}>
-                <motion.div 
-                  initial={{ width: 0 }}
-                  animate={{ width: `${progressPercent}%` }}
-                  className={`h-full bg-amber-600 ${isEven ? 'float-left' : 'float-right'}`}
+                <div
+                  style={{ width: `${progressPercent}%` }}
+                  className={`h-full bg-amber-600 transition-all duration-300 ${isEven ? 'float-left' : 'float-right'}`}
                 />
               </div>
               <div className={`text-[9px] font-black text-blue-900/80 uppercase tracking-wider ${isEven ? 'text-left' : 'text-right'}`}>
@@ -212,6 +211,6 @@ export const LessonZigZagCard = ({
           )}
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 };

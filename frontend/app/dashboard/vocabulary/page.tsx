@@ -40,6 +40,32 @@ const CATEGORIES = [
 
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'];
 
+const CATEGORY_NAMES: Record<string, string> = {
+  basics: 'Life Essentials',
+  travel: 'Global Travel',
+  business: 'Business & Career',
+  marketing: 'Marketing & Growth',
+  networking: 'Social & Networking',
+  leadership: 'Executive Leadership',
+  finance: 'Finance & Wealth',
+  negotiation: 'Negotiation & Deals',
+  lifestyle: 'Lifestyle & Wellness',
+  innovation: 'Science & Tech',
+};
+
+const CATEGORY_SUBTITLES: Record<string, string> = {
+  basics: 'Core Assets',
+  travel: 'Transit Assets',
+  business: 'Executive Assets',
+  marketing: 'Growth Assets',
+  networking: 'Social Assets',
+  leadership: 'Rhetoric Assets',
+  finance: 'Wealth Assets',
+  negotiation: 'Bargaining Assets',
+  lifestyle: 'Wellness Assets',
+  innovation: 'Future Assets',
+};
+
 export default function VocabularyPage() {
   const router = useRouter();
   const { mode, activeLanguage, setLanguage, userTier, energy, checkAndResetDailyLimits } = useUIStore();
@@ -133,8 +159,33 @@ export default function VocabularyPage() {
 
   const vocabTrophies = useMemo(() => getVocabularyTrophies(activeLanguage, vocabProgress, userStats.streak), [activeLanguage, vocabProgress, userStats.streak]);
 
+  const vocabProgressMap = useMemo(() => {
+    const map = new Map<string, any>();
+    for (const p of vocabProgress) {
+      if (p.language === activeLanguage) {
+        map.set(p.lesson_id, p);
+      }
+    }
+    return map;
+  }, [vocabProgress, activeLanguage]);
+
+  const completedVocabStats = useMemo(() => {
+    let count = 0;
+    let scoreSum = 0;
+    for (const p of vocabProgress) {
+      if (p.status === 'completed') {
+        count++;
+        scoreSum += p.score || 0;
+      }
+    }
+    return {
+      pairs: count * 5,
+      accuracy: count > 0 ? Math.round(scoreSum / count) : 0,
+    };
+  }, [vocabProgress]);
+
   const getLessonState = (lessonId: string) => {
-    const lessonData = vocabProgress.find(p => p.lesson_id === lessonId && p.language === activeLanguage);
+    const lessonData = vocabProgressMap.get(lessonId);
     if (lessonData) {
       if (lessonData.status === 'completed') return 'completed';
       if (lessonData.status === 'active' || lessonData.is_unlocked) return 'active';
@@ -143,10 +194,7 @@ export default function VocabularyPage() {
     return 'locked';
   };
 
-  const getScore = (lessonId: string) => {
-    const lessonData = vocabProgress.find(p => p.lesson_id === lessonId && p.language === activeLanguage);
-    return lessonData ? lessonData.score : 0;
-  };
+  const getScore = (lessonId: string) => vocabProgressMap.get(lessonId)?.score ?? 0;
 
   if (isLoading) {
     return (
@@ -272,7 +320,7 @@ export default function VocabularyPage() {
               <div className="py-1.5 px-2 text-center">
                 <p className="text-[8px] text-black font-black uppercase tracking-wider leading-tight">Parejas</p>
                 <p className="text-[11px] font-black text-black tracking-tight leading-tight font-mono mt-0.5">
-                  {vocabProgress.filter(p => p.status === 'completed').length * 5}
+                  {completedVocabStats.pairs}
                 </p>
               </div>
 
@@ -286,12 +334,7 @@ export default function VocabularyPage() {
               <div className="py-1.5 px-2 text-center">
                 <p className="text-[8px] text-black font-black uppercase tracking-wider leading-tight">Acierto</p>
                 <p className="text-[11px] font-black text-[#B45309] font-mono leading-tight mt-0.5">
-                  {(() => {
-                    const completed = vocabProgress.filter(p => p.status === 'completed');
-                    return completed.length > 0
-                      ? Math.round(completed.reduce((acc, curr) => acc + (curr.score || 0), 0) / completed.length)
-                      : 0;
-                  })()}%
+                  {completedVocabStats.accuracy}%
                 </p>
               </div>
             </div>
@@ -405,23 +448,8 @@ export default function VocabularyPage() {
                   const isProgressionLocked = status === 'locked';
                   const isLocked = isProgressionLocked || isTierLocked;
 
-                  const categoryNames: Record<string, string> = {
-                    basics: 'Life Essentials', travel: 'Global Travel', business: 'Business & Career',
-                    marketing: 'Marketing & Growth', networking: 'Social & Networking',
-                    leadership: 'Executive Leadership', finance: 'Finance & Wealth',
-                    negotiation: 'Negotiation & Deals', lifestyle: 'Lifestyle & Wellness',
-                    innovation: 'Science & Tech'
-                  };
-                  
-                  const categorySubtitles: Record<string, string> = {
-                    basics: 'Core Assets', travel: 'Transit Assets', business: 'Executive Assets',
-                    marketing: 'Growth Assets', networking: 'Social Assets', leadership: 'Rhetoric Assets',
-                    finance: 'Wealth Assets', negotiation: 'Bargaining Assets', lifestyle: 'Wellness Assets',
-                    innovation: 'Future Assets'
-                  };
-
-                  const displayTitle = `${categoryNames[activeCat] || activeCat.toUpperCase()} • ${level}`;
-                  const subTitle = `Part ${part}: ${categorySubtitles[activeCat] || 'Technical Assets'}`;
+                  const displayTitle = `${CATEGORY_NAMES[activeCat] || activeCat.toUpperCase()} • ${level}`;
+                  const subTitle = `Part ${part}: ${CATEGORY_SUBTITLES[activeCat] || 'Technical Assets'}`;
 
                 const CardContent = (
                   <div className={`

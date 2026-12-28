@@ -1,11 +1,19 @@
+import { ADVANCED_BASE_MODULES, ADVANCED_LOGICAL_MODULES } from './chess-data-advanced';
+
 export interface ChessLessonBase { id: string; title: string; desc: string; }
 export interface ChessLogicalModule { id: string; title: string; desc: string; level: number; lessonIds: string[]; }
 
 export const CHESS_LEVELS = [
-  { id: 1, title: 'Bloque I: Fundamentos de Nivel A1', desc: 'Aprende los conceptos básicos y movimientos esenciales del ajedrez.' },
-  { id: 2, title: 'Bloque II: Táctica de Nivel A2', desc: 'Clavadas, tenedores, descubiertas y mates del pasillo.' },
-  { id: 3, title: 'Bloque III: Estrategia de Nivel B1', desc: 'Dominio central, estructuras y técnica de finales.' },
-  { id: 4, title: 'Bloque IV: Aperturas Clásicas y Modernas (Nivel B2)', desc: 'Dominio de las aperturas clave del ajedrez competitivo.' }
+  { id: 1, title: 'Bloque I: Iniciación (< 800 ELO · Nivel A1)', desc: 'Tablero, coordenadas, movimiento de piezas, enroque y mates elementales.' },
+  { id: 2, title: 'Bloque II: Táctica Básica (800 – 1,000 ELO · Nivel A2)', desc: 'Clavadas, horquillas, descubiertas, eliminación de defensa y mate del pasillo.' },
+  { id: 3, title: 'Bloque III: Fundamentos Posicionales (1,000 – 1,200 ELO · Nivel B1)', desc: 'Control central, estructura de peones, puestos avanzados y finales básicos.' },
+  { id: 4, title: 'Bloque IV: Aperturas Clásicas y Modernas (1,200 – 1,400 ELO · Nivel B2)', desc: 'Italiana, Española, Siciliana, Francesa, Caro-Kann, Gambito de Dama e Indias.' },
+  { id: 5, title: 'Bloque V: Jugador de Club — Combinaciones y Cálculo (1,400 – 1,600 ELO)', desc: 'Atracción, desviación, obstrucción, rayos X, zwischenzug y redes de mate.' },
+  { id: 6, title: 'Bloque VI: Categoría C / B — Medio Juego Dinámico (1,600 – 1,800 ELO)', desc: 'Enroques opuestos, tormentas de peones, peón aislado, colgantes y contraataque.' },
+  { id: 7, title: 'Bloque VII: Categoría A / Experto — Estrategia y Desequilibrios (1,800 – 2,000 ELO)', desc: 'Pareja de alfiles, alfil bueno vs. malo, sacrificio de calidad y profilaxis.' },
+  { id: 8, title: 'Bloque VIII: Maestro Nacional (NM) — Finales Complejos (2,000 – 2,200 ELO)', desc: 'Alfiles de distinto color, finales de torres y caballos, zugzwang y fortalezas.' },
+  { id: 9, title: 'Bloque IX: Maestro FIDE (FM) — Repertorio Avanzado (2,200 – 2,350 ELO)', desc: 'Planes maestros en Najdorf, Catalana, Grünfeld, Nimzoindia y control de reloj.' },
+  { id: 10, title: 'Bloque X: Maestro Internacional y Gran Maestro (IM / GM · 2,350+ ELO)', desc: 'Partidas clásicas históricas, evaluación crítica y cálculo de alta competición.' },
 ];
 
 export const BASE_MODULES: ChessLessonBase[] = [
@@ -1296,6 +1304,7 @@ export const BASE_MODULES: ChessLessonBase[] = [
   { id: 'lvl4-mod40-lsn28', title: 'Lección 28: Defensas Indias (Nimzo-India y de Rey) - Variante 28', desc: 'Estudio profundo de la variante 28 para el hipermodernismo: controlar el centro con piezas en lugar de peones.' },
   { id: 'lvl4-mod40-lsn29', title: 'Lección 29: Defensas Indias (Nimzo-India y de Rey) - Variante 29', desc: 'Estudio profundo de la variante 29 para el hipermodernismo: controlar el centro con piezas en lugar de peones.' },
   { id: 'lvl4-mod40-lsn30', title: 'Lección 30: Defensas Indias (Nimzo-India y de Rey) - Variante 30', desc: 'Estudio profundo de la variante 30 para el hipermodernismo: controlar el centro con piezas en lugar de peones.' },
+  ...ADVANCED_BASE_MODULES,
 ];
 
 // Para mantener la lógica de tu aplicación estable, definiremos lógicamente las unidades
@@ -1343,4 +1352,5 @@ export const LOGICAL_MODULES: ChessLogicalModule[] = [
   { id: 'lvl4-mod38', title: 'Unidad 38: Gambito de Dama', desc: 'Dominio posicional desde la primera jugada.', level: 4, lessonIds: Array.from({length:30}, (_,i)=> `lvl4-mod38-lsn${i+1}`) },
   { id: 'lvl4-mod39', title: 'Unidad 39: Defensa Eslava y Semieslava', desc: 'El muro de piedra de las negras contra el Gambito de Dama.', level: 4, lessonIds: Array.from({length:30}, (_,i)=> `lvl4-mod39-lsn${i+1}`) },
   { id: 'lvl4-mod40', title: 'Unidad 40: Defensas Indias (Nimzo-India y de Rey)', desc: 'El hipermodernismo: controlar el centro con piezas en lugar de peones.', level: 4, lessonIds: Array.from({length:30}, (_,i)=> `lvl4-mod40-lsn${i+1}`) },
+  ...ADVANCED_LOGICAL_MODULES,
 ];

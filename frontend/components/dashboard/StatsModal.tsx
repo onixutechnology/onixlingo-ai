@@ -424,7 +424,7 @@ export function StatsModal({ onClose, userStats, initialTab = 'level' }: StatsMo
                   <ul className="space-y-1 text-[11px] font-medium text-black">
                     <li className="flex items-center gap-1.5"><Check size={12} className="text-amber-700 shrink-0" /> Energía ilimitada en todo el panel</li>
                     <li className="flex items-center gap-1.5"><Check size={12} className="text-amber-700 shrink-0" /> Vocabulario y Ajedrez sin límite diario</li>
-                    <li className="flex items-center gap-1.5"><Check size={12} className="text-amber-700 shrink-0" /> Multiplicador VIP x5 en sorteos</li>
+                    <li className="flex items-center gap-1.5"><Check size={12} className="text-amber-700 shrink-0" /> Acceso total a niveles y recompensas de XP</li>
                   </ul>
                 </div>
                 <button

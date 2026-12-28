@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 import LandingFooter from '@/components/LandingFooter';
 import LandingNavbar from '@/components/LandingNavbar';
 
@@ -97,7 +97,7 @@ export default function VentasPage() {
                   <Check size={14} className="text-[#D4AF37] shrink-0 mt-0.5" /> <span>Idiomas: Español, Francés, Chino</span>
                 </li>
                 <li className="flex items-start gap-3 text-[10px] font-black text-black uppercase tracking-tight leading-relaxed">
-                  <Check size={14} className="text-[#D4AF37] shrink-0 mt-0.5" /> <span>Sorteos premium por volumen de usuario</span>
+                  <Check size={14} className="text-[#D4AF37] shrink-0 mt-0.5" /> <span>Seguimiento de XP, rachas y trofeos</span>
                 </li>
               </ul>
             </div>
@@ -133,7 +133,7 @@ export default function VentasPage() {
                   <Check size={14} className="text-black shrink-0 mt-0.5" /> <span>Idiomas: Español, Francés, Chino</span>
                 </li>
                 <li className="flex items-start gap-3 text-[10px] font-bold text-black uppercase tracking-tight leading-relaxed">
-                  <Check size={14} className="text-black shrink-0 mt-0.5" /> <span>Acceso ilimitado a sorteos premium</span>
+                  <Check size={14} className="text-black shrink-0 mt-0.5" /> <span>Experiencia ilimitada en todos los módulos</span>
                 </li>
               </ul>
             </div>

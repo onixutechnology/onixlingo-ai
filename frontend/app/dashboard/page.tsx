@@ -39,15 +39,15 @@ import { HeaderStats, type StatsSectionTab } from './components/HeaderStats';
 import { LessonZigZagCard, LessonStatus } from './components/LessonZigZagCard';
 import { generateGeneralTrophies } from '@/lib/trophies';
 
-const LANGUAGE_COLORS: Record<string, { primary: string, secondary: string, accent: string, selection: string, bg: string }> = {
-  en: { primary: 'sky-400', secondary: 'sky-50', accent: 'sky-500', selection: 'bg-sky-100', bg: 'text-sky-900' },
-  fr: { primary: 'cyan-500', secondary: 'cyan-50', accent: 'cyan-600', selection: 'bg-cyan-100', bg: 'text-cyan-900' },
-  zh: { primary: 'indigo-200', secondary: 'indigo-50', accent: 'indigo-300', selection: 'bg-indigo-100', bg: 'text-indigo-900' },
+const LANGUAGE_COLORS: Record<string, { primary: string, barBg: string, secondary: string, accent: string, selection: string, bg: string }> = {
+  en: { primary: 'sky-400', barBg: 'bg-sky-500', secondary: 'sky-50', accent: 'sky-500', selection: 'bg-sky-100', bg: 'text-sky-900' },
+  fr: { primary: 'cyan-500', barBg: 'bg-cyan-600', secondary: 'cyan-50', accent: 'cyan-600', selection: 'bg-cyan-100', bg: 'text-cyan-900' },
+  zh: { primary: 'indigo-200', barBg: 'bg-indigo-500', secondary: 'indigo-50', accent: 'indigo-300', selection: 'bg-indigo-100', bg: 'text-indigo-900' },
 };
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
-  show: { opacity: 1, transition: { staggerChildren: 0.03 } }
+  show: { opacity: 1, transition: { duration: 0.15 } }
 };
 
 export default function DashboardPage() {
@@ -74,13 +74,13 @@ export default function DashboardPage() {
   const getProgressPercentage = () => globalProgress;
 
   const getCompletedCount = (baseId: string) => {
-    if (!dashboardData?.standard) return 0;
-    return Array.from({ length: 10 }).filter((_, i) => {
-      const vNum = i + 1;
-      return dashboardData.standard.some(
-        (l: any) => l.lesson_id === `${baseId}_v${vNum}` && l.status === 'completed'
-      );
-    }).length;
+    let count = 0;
+    for (let i = 1; i <= 10; i++) {
+      if (standardLessonsMap.get(`${baseId}_v${i}`)?.status === 'completed') {
+        count++;
+      }
+    }
+    return count;
   };
 
   useEffect(() => {
@@ -200,6 +200,12 @@ export default function DashboardPage() {
   };
 
   const allLessonsFlat = useMemo(() => currentCurriculum.flatMap(section => section.lessons), [currentCurriculum]);
+
+  const lessonGlobalIndexMap = useMemo(() => {
+    const map = new Map<string, number>();
+    allLessonsFlat.forEach((l: any, idx: number) => map.set(l.id, idx));
+    return map;
+  }, [allLessonsFlat]);
 
   const standardLessonsMap = useMemo(() => {
     const map = new Map();
@@ -421,11 +427,9 @@ export default function DashboardPage() {
                   <span className="text-[#B45309] font-black text-sm">{getProgressPercentage()}%</span>
                 </div>
                 <div className="h-2 bg-sky-100 rounded-none overflow-hidden border border-sky-200">
-                  <motion.div
-                    className={`h-full bg-${theme.primary}`}
-                    initial={{ width: 0 }}
-                    animate={{ width: `${getProgressPercentage()}%` }}
-                    transition={{ duration: 0.8, ease: 'easeOut' }}
+                  <div
+                    className={`h-full ${theme.barBg} transition-all duration-500`}
+                    style={{ width: `${getProgressPercentage()}%` }}
                   />
                 </div>
               </div>
@@ -702,19 +706,14 @@ export default function DashboardPage() {
                   </div>
 
                   {isExpanded && (
-                    <motion.div
-                      initial="hidden"
-                      animate="show"
-                      variants={containerVariants}
-                      className="px-3 py-2.5 sm:p-3.5 relative bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-white via-sky-50 to-sky-100/20 border-t border-sky-200"
-                    >
+                    <div className="px-3 py-2.5 sm:p-3.5 relative bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-white via-sky-50 to-sky-100/20 border-t border-sky-200">
                       <div className="hidden md:block absolute left-1/2 top-4 bottom-4 w-[2px] bg-sky-200 -translate-x-1/2 z-0" />
 
                       <div className="space-y-1.5 md:space-y-2 relative z-10">
                         {section.lessons.map((lesson, lIdx) => {
                           const status = getLessonState(lesson.id);
                           const stars = getStars(lesson.id);
-                          const globalIndex = allLessonsFlat.findIndex(l => l.id === lesson.id);
+                          const globalIndex = lessonGlobalIndexMap.get(lesson.id) ?? lIdx;
                           const isEven = lIdx % 2 === 0;
 
                           return (
@@ -732,7 +731,7 @@ export default function DashboardPage() {
                           );
                         })}
                       </div>
-                    </motion.div>
+                    </div>
                   )}
                 </div>
               );

@@ -21,7 +21,20 @@ export const ChessHeaderStats = ({ user, stats }: ChessHeaderStatsProps) => {
 
   const arenaElo = user?.chess_elo ?? stats.arenaElo;
   const tacticalElo = user?.chess_tactical_elo ?? stats.tacticalElo;
-  const rankLabel = arenaElo >= 1600 ? 'CEO' : arenaElo >= 1400 ? 'Manager' : 'Asociado';
+  const rankLabel =
+    arenaElo >= 2350
+      ? 'IM / GM'
+      : arenaElo >= 2200
+        ? 'Maestro FIDE'
+        : arenaElo >= 2000
+          ? 'Maestro Nacional'
+          : arenaElo >= 1800
+            ? 'Experto'
+            : arenaElo >= 1600
+              ? 'Categoría B'
+              : arenaElo >= 1400
+                ? 'Club'
+                : 'Asociado';
 
   const items = [
     {
@@ -47,9 +60,9 @@ export const ChessHeaderStats = ({ user, stats }: ChessHeaderStatsProps) => {
     {
       label: 'Resueltos',
       value: stats.puzzlesSolved,
-      desc: 'Módulos completados',
-      detail: 'Conteo total de lecciones y módulos tácticos completados exitosamente en tu progreso.',
-      formula: `Registros con estado "completed" en BD: ${stats.puzzlesSolved}`,
+      desc: 'De 3,000 ejercicios',
+      detail: 'Conteo total de ejercicios completados exitosamente en los 10 bloques (3,000 lecciones totales).',
+      formula: `Completados en BD: ${stats.puzzlesSolved} de 3,000`,
       Icon: Target,
       color: 'text-emerald-700',
       bg: 'bg-emerald-100',
@@ -67,9 +80,9 @@ export const ChessHeaderStats = ({ user, stats }: ChessHeaderStatsProps) => {
     {
       label: 'Rango',
       value: rankLabel,
-      desc: 'Jerarquía Arena',
-      detail: 'Se calcula con tu ELO Arena: Asociado (<1400), Manager (1400–1599) y CEO (1600 o más).',
-      formula: `ELO Arena (${arenaElo}) → ${arenaElo >= 1600 ? '≥ 1600 = CEO' : arenaElo >= 1400 ? '1400–1599 = Manager' : '< 1400 = Asociado'}`,
+      desc: 'Categoría Arena',
+      detail: 'Clasificación real según tu ELO Arena: Asociado (<1400), Club (1400+), Categoría B (1600+), Experto (1800+), Maestro Nacional (2000+), Maestro FIDE (2200+) e IM/GM (2350+).',
+      formula: `ELO Arena (${arenaElo}) → Categoría: ${rankLabel}`,
       Icon: Crown,
       color: 'text-[#B45309]',
       bg: 'bg-[#D4AF37]/15',

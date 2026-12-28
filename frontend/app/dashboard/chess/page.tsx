@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { BrandLogo } from '@/components/BrandLogo';
 import { useRouter } from 'next/navigation';
@@ -37,9 +37,11 @@ const COLORS = [
   'from-slate-700 to-slate-900'
 ];
 
+const BASE_MODULES_MAP = new Map(BASE_MODULES.map(b => [b.id, b]));
+
 const MODULES_UI_CONFIG = LOGICAL_MODULES.map((mod, idx) => {
   const lessons = mod.lessonIds.map(l_id => {
-    const base = BASE_MODULES.find(b => b.id === l_id);
+    const base = BASE_MODULES_MAP.get(l_id);
     return {
       id: base?.id || l_id,
       title: base?.title || l_id,
@@ -65,12 +67,19 @@ export default function ChessLobbyPage() {
   const { user, updateUser } = useAuthStore();
   const { userTier, energy, checkAndResetDailyLimits } = useUIStore();
   
-  const [modules, setModules] = useState<any[]>(() =>
-    MODULES_UI_CONFIG.map((mod, index) => ({
+  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>([]);
+
+  const modules = useMemo(() => {
+    const completedSet = new Set(completedLessonIds);
+    return MODULES_UI_CONFIG.map((mod, index) => ({
       ...mod,
       locked: userTier === 'free' && index > 0,
-    }))
-  );
+      lessons: mod.lessons.map((lesson) => ({
+        ...lesson,
+        completed: completedSet.has(lesson.id),
+      })),
+    }));
+  }, [completedLessonIds, userTier]);
   const [stats, setStats] = useState({ tacticalElo: 800, arenaElo: 1200, puzzlesSolved: 0 });
   const [leaderboard, setLeaderboard] = useState<any[]>([]);
   const [isLoading, setIsLoading] = useState(false);
@@ -88,15 +97,7 @@ export default function ChessLobbyPage() {
       if (cachedRaw) {
         const cached = JSON.parse(cachedRaw);
         if (cached?.completedLessons) {
-          const dynamicModules = MODULES_UI_CONFIG.map((mod, index) => {
-            const lessons = mod.lessons.map((lesson) => ({
-              id: lesson.id,
-              title: lesson.title,
-              completed: cached.completedLessons.includes(lesson.id),
-            }));
-            return { ...mod, locked: userTier === 'free' && index > 0, lessons };
-          });
-          setModules(dynamicModules);
+          setCompletedLessonIds(cached.completedLessons);
         }
         if (cached?.stats) setStats(cached.stats);
         if (cached?.leaderboard) setLeaderboard(cached.leaderboard);
@@ -145,17 +146,7 @@ export default function ChessLobbyPage() {
         const winRate = chessData?.win_rate ?? null;
         const accuracy = chessData?.accuracy ?? null;
 
-        const dynamicModules = MODULES_UI_CONFIG.map((mod, index) => {
-          const lessons = mod.lessons.map((lesson) => ({
-            id: lesson.id,
-            title: lesson.title,
-            completed: completedLessons.includes(lesson.id)
-          }));
-          const isModuleLocked = userTier === 'free' && index > 0;
-          return { ...mod, locked: isModuleLocked, lessons };
-        });
-
-        setModules(dynamicModules);
+        setCompletedLessonIds(completedLessons);
         const nextStats = {
           tacticalElo: latestTacticalElo,
           shadowElo: latestArenaElo,
@@ -178,15 +169,6 @@ export default function ChessLobbyPage() {
         } catch {}
       } catch (e) {
         console.error("⚠️ Error de conexión:", e);
-        const dynamicModules = MODULES_UI_CONFIG.map((mod, index) => {
-          const lessons = mod.lessons.map((lesson) => ({
-            id: lesson.id,
-            title: lesson.title,
-            completed: completedLessons.includes(lesson.id)
-          }));
-          return { ...mod, locked: userTier === 'free' && index > 0, lessons };
-        });
-        setModules(dynamicModules);
       } finally {
         setIsLoading(false);
       }
@@ -343,7 +325,7 @@ export default function ChessLobbyPage() {
                       <span className="text-[8px] bg-red-100 text-red-800 px-1.5 py-0.2 rounded border border-red-200 font-black uppercase">Difícil</span>
                       <span className="text-[8px] bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded border border-emerald-200 font-black uppercase">+25 XP</span>
                     </div>
-                    <h3 className="text-xs font-black text-black leading-tight">Reto Diario: Entrenamiento de Élite</h3>
+                    <h3 className="text-xs font-black text-black leading-tight">Reto Diario: Cálculo Táctico</h3>
                     <p className="text-[10px] font-medium text-black leading-snug mt-0.5">Resuelve el problema de hoy para mantener tu racha.</p>
                   </div>
                 </div>

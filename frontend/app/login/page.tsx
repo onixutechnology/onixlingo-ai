@@ -398,7 +398,7 @@ export default function LoginPage() {
                   features: [
                     'Currículum completo A1-C2 ilimitado',
                     'Ajedrez Cognitivo ilimitado',
-                    'Vocabulario Pro con boletos VIP x5',
+                    'Vocabulario Pro con retos contrarreloj y XP',
                   ],
                 },
                 {

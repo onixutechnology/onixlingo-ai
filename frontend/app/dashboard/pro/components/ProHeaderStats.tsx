@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Trophy, Activity, Lock, Crown, Mic, Ticket } from 'lucide-react';
+import { Trophy, Activity, Lock, Crown, Mic } from 'lucide-react';
 
 interface KPIStats {
   totalXP: number;
@@ -19,15 +19,13 @@ interface ProHeaderStatsProps {
   getLevelProgress: (xp: number) => number;
   setShowCommandCenter: (show: boolean) => void;
   setShowSpeechCalibrate: (show: boolean) => void;
-  setShowRaffleModal: (show: boolean) => void;
 }
 
 export const ProHeaderStats = ({
   kpis,
   getLevelProgress,
   setShowCommandCenter,
-  setShowSpeechCalibrate,
-  setShowRaffleModal
+  setShowSpeechCalibrate
 }: ProHeaderStatsProps) => {
   return (
     <div className="grid grid-cols-2 gap-2.5 relative z-10">

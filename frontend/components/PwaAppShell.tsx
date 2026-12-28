@@ -460,7 +460,7 @@ export default function PwaAppShell() {
           >
             <Play size={23} fill="currentColor" className="ml-0.5" />
             {resumeLesson ? (
-              <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-amber-400 border-2 border-white text-slate-950 text-[10px] font-black flex items-center justify-center animate-pulse">
+              <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-amber-400 border-2 border-white text-slate-950 text-[10px] font-black flex items-center justify-center">
                 1
               </span>
             ) : (
@@ -479,18 +479,18 @@ export default function PwaAppShell() {
             role="dialog"
             aria-modal="true"
             onClick={(e) => e.stopPropagation()}
-            className="w-[92%] max-w-[360px] h-[58vh] max-h-[84vh] flex flex-col rounded-none bg-white border-2 border-[#D4AF37]/55 shadow-2xl text-black overflow-hidden"
+            className="w-[92%] max-w-[356px] h-[56vh] max-h-[82vh] flex flex-col rounded-2xl bg-white border border-[#D4AF37]/60 shadow-2xl text-black overflow-hidden"
           >
             {/* Cabecera compacta */}
-            <div className="bg-gradient-to-r from-blue-50 via-white to-amber-50/80 border-b border-slate-200 px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0">
+            <div className="bg-gradient-to-r from-blue-50/90 via-white to-amber-50/70 border-b border-slate-200 px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 <div
-                  className="w-8 h-8 rounded-none text-white flex items-center justify-center shrink-0 shadow-sm"
+                  className="w-7 h-7 rounded-lg text-white flex items-center justify-center shrink-0 shadow-xs"
                   style={{ background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)' }}
                 >
-                  <Play size={14} fill="currentColor" className="ml-0.5" />
+                  <Play size={13} fill="currentColor" className="ml-0.5" />
                 </div>
-                <h3 className="text-sm font-black text-black leading-tight tracking-tight truncate">
+                <h3 className="text-[13.5px] font-black text-black leading-tight tracking-tight truncate">
                   Historial de Lecciones
                 </h3>
               </div>
@@ -498,40 +498,48 @@ export default function PwaAppShell() {
                 type="button"
                 aria-label="Cerrar modal"
                 onClick={() => setResumeModalOpen(false)}
-                className="p-1 rounded-none text-black/60 hover:text-black hover:bg-slate-100 transition-colors shrink-0"
+                className="p-1 rounded-lg text-black/60 hover:text-black hover:bg-slate-100 transition-colors shrink-0"
               >
                 <X size={15} />
               </button>
             </div>
 
-            {/* Cuerpo dividido a la mitad (50% / 50%) */}
-            <div className="flex-1 min-h-0 flex flex-col divide-y-2 divide-slate-200">
-              {/* Mitad superior: Lección en pausa */}
-              <div className="flex-1 min-h-0 p-4 flex flex-col overflow-y-auto">
-                <p className="text-[11px] font-black uppercase tracking-widest text-black mb-2 shrink-0">
-                  1. Lección en pausa
-                </p>
+            {/* Cuerpo optimizado: bloque superior compacto y lista inferior amplia */}
+            <div className="flex-1 min-h-0 flex flex-col divide-y divide-slate-200">
+              {/* Sección superior: Lección en pausa (~15% más compacta y rediseñada) */}
+              <div className="shrink-0 px-3.5 py-2.5 bg-slate-50/40">
+                <div className="flex items-center justify-between mb-1.5">
+                  <p className="text-[10.5px] font-black uppercase tracking-widest text-slate-800">
+                    1. Lección en pausa
+                  </p>
+                  {resumeLesson && (
+                    <span className="text-[9.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
+                      {resumeLesson.section}
+                    </span>
+                  )}
+                </div>
+
                 {resumeLesson ? (
-                  <div className="rounded-none bg-gradient-to-br from-blue-50/80 to-white border-2 border-blue-200 p-3.5 flex-1 flex flex-col justify-between">
-                    <div>
-                      <p className="text-[11px] font-black uppercase tracking-widest text-blue-800">
-                        {resumeLesson.section} • Guardada automáticamente
+                  <div className="rounded-xl bg-white border border-blue-200/90 border-l-4 border-l-blue-600 px-3 py-2.5 shadow-xs space-y-2">
+                    <div className="min-w-0">
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700">
+                        Guardada automáticamente
                       </p>
-                      <p className="text-sm font-black text-black mt-1 leading-snug">
+                      <p className="text-[13px] font-black text-black mt-0.5 leading-snug line-clamp-2">
                         {resumeLesson.title}
                       </p>
                     </div>
-                    <div className="flex items-center gap-2 mt-3">
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
                         onClick={() => {
                           setResumeModalOpen(false);
                           router.push(resumeLesson.href);
                         }}
-                        className="flex-1 py-2 px-3 rounded-none text-white text-xs font-black uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md"
+                        className="flex-1 py-1.5 px-3 rounded-lg text-white text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1 shadow-xs transition-opacity hover:opacity-95"
                         style={{ background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)' }}
                       >
-                        Retomar <ChevronRight size={14} />
+                        Retomar <ChevronRight size={13} />
                       </button>
                       <button
                         type="button"
@@ -539,15 +547,15 @@ export default function PwaAppShell() {
                           try { localStorage.removeItem('onix_resume_lesson'); } catch {}
                           setResumeLesson(null);
                         }}
-                        className="py-2 px-3 rounded-none border border-slate-300 bg-slate-50 hover:bg-slate-100 text-black text-xs font-black uppercase tracking-wider transition-colors"
+                        className="py-1.5 px-3 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-black text-[11px] font-black uppercase tracking-wider transition-colors"
                       >
                         Descartar
                       </button>
                     </div>
                   </div>
                 ) : (
-                  <div className="rounded-none border border-slate-200 bg-slate-50/70 p-4 flex-1 flex items-center justify-center text-center">
-                    <p className="text-xs font-bold text-black">
+                  <div className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 flex items-center justify-center text-center">
+                    <p className="text-[11.5px] font-bold text-slate-700">
                       No tienes ninguna lección inconclusa en este momento.
                     </p>
                   </div>
@@ -555,22 +563,22 @@ export default function PwaAppShell() {
               </div>
 
               {/* Mitad inferior: Últimas lecciones completadas */}
-              <div className="flex-1 min-h-0 p-4 flex flex-col">
-                <div className="flex items-center justify-between mb-2 shrink-0">
-                  <p className="text-[11px] font-black uppercase tracking-widest text-black">
+              <div className="flex-1 min-h-0 px-3.5 py-2.5 flex flex-col">
+                <div className="flex items-center justify-between mb-1.5 shrink-0">
+                  <p className="text-[10.5px] font-black uppercase tracking-widest text-slate-800">
                     2. Últimas lecciones realizadas
                   </p>
-                  <span className="text-[11px] font-black text-blue-800">
+                  <span className="text-[10.5px] font-black px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200">
                     {recentLessons.length}
                   </span>
                 </div>
 
                 {loadingRecent && recentLessons.length === 0 ? (
-                  <div className="p-4 border border-slate-200 bg-slate-50 flex-1 flex items-center justify-center text-center text-xs font-bold text-black">
+                  <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 flex-1 flex items-center justify-center text-center text-xs font-bold text-black">
                     Cargando últimas lecciones...
                   </div>
                 ) : recentLessons.length > 0 ? (
-                  <div className="border border-slate-200 divide-y divide-slate-100 flex-1 min-h-0 overflow-y-auto">
+                  <div className="rounded-xl border border-slate-200 divide-y divide-slate-100 flex-1 min-h-0 overflow-y-auto">
                     {recentLessons.map((item, idx) => (
                       <button
                         key={`${item.section}-${item.id}-${idx}`}
@@ -579,7 +587,7 @@ export default function PwaAppShell() {
                           setResumeModalOpen(false);
                           router.push(item.href);
                         }}
-                        className="w-full px-3 py-2.5 bg-white hover:bg-blue-50/50 transition-colors flex items-center justify-between gap-2 text-left"
+                        className="w-full px-3 py-2 bg-white hover:bg-blue-50/50 transition-colors flex items-center justify-between gap-2 text-left"
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <CheckCircle2 size={14} className="text-emerald-600 shrink-0" />
@@ -587,7 +595,7 @@ export default function PwaAppShell() {
                             <p className="text-xs font-black uppercase text-black truncate">
                               {item.section} • {item.id}
                             </p>
-                            <p className="text-[11px] font-semibold text-black mt-0.5 flex items-center gap-2">
+                            <p className="text-[10.5px] font-semibold text-slate-700 mt-0.5 flex items-center gap-2">
                               <span>Precisión: {item.score}%</span>
                               {item.updatedAt && (
                                 <span className="inline-flex items-center gap-1">
@@ -598,14 +606,14 @@ export default function PwaAppShell() {
                             </p>
                           </div>
                         </div>
-                        <span className="text-[11px] font-black uppercase text-blue-700 shrink-0 flex items-center gap-0.5">
+                        <span className="text-[10.5px] font-black uppercase text-blue-700 shrink-0 flex items-center gap-0.5">
                           Repasar <ChevronRight size={13} />
                         </span>
                       </button>
                     ))}
                   </div>
                 ) : (
-                  <div className="p-4 border border-slate-200 bg-slate-50 flex-1 flex items-center justify-center text-center text-xs font-bold text-black">
+                  <div className="p-4 rounded-xl border border-slate-200 bg-slate-50 flex-1 flex items-center justify-center text-center text-xs font-bold text-black">
                     Aún no hay lecciones completadas registradas.
                   </div>
                 )}
@@ -613,7 +621,7 @@ export default function PwaAppShell() {
             </div>
 
             {/* Pie de resumen */}
-            <div className="px-5 py-3 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-xs font-black uppercase text-black shrink-0">
+            <div className="px-4 py-2.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-[11px] font-black uppercase text-slate-800 shrink-0">
               <span>Completadas recientes: {recentLessons.length}</span>
               <span>{resumeLesson ? '1 pendiente' : '0 pendientes'}</span>
             </div>

@@ -214,7 +214,7 @@ def get_ai_opening(current_user = Depends(get_current_active_user)):
     return {'name': 'Estándar', 'fen': 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'}
 
 
-from app.db.models import MatchmakingQueue, ChessMatch, User, ChessProgress, UserAchievement
+from app.db.models import MatchmakingQueue, ChessMatch, User, ChessProgress, ChessLesson, UserAchievement
 from app.schemas.chess import MatchmakingQueueCreate, MatchmakingQueueResponse, MatchmakingStatusResponse, ChessProgressCreate
 from sqlalchemy import func
 import uuid
@@ -236,15 +236,13 @@ def get_chess_progress(
 
         matches = db.query(ChessMatch).filter(
             or_(ChessMatch.white_player_id == current_user.id, ChessMatch.black_player_id == current_user.id),
-            ChessMatch.status == "completed"
+            ChessMatch.status.in_(["completed", "draw"])
         ).all()
         total_matches = len(matches)
         if total_matches > 0:
             wins = sum(
                 1 for m in matches
-                if (m.winner == "white" and m.white_player_id == current_user.id)
-                or (m.winner == "black" and m.black_player_id == current_user.id)
-                or (m.winner == "draw")
+                if m.winner_id == current_user.id or m.status == "draw"
             )
             win_rate = round((wins / total_matches) * 100)
         else:
@@ -268,7 +266,25 @@ def save_chess_progress(
 ):
     try:
         from app.services.progress_service import _update_user_streak, grant_eloquence_points
-        
+
+        # Asegurar que la lección exista en chess_lessons (evita error de ForeignKey en PostgreSQL para Bloques V-X)
+        if not db.query(ChessLesson.id).filter(ChessLesson.id == payload.lesson_id).first():
+            lesson_data = get_lesson_data(payload.lesson_id)
+            derived_mod = lesson_data.get("module_id") or (
+                payload.lesson_id.rsplit("-lsn", 1)[0] if "-lsn" in payload.lesson_id else "general"
+            )
+            db.add(ChessLesson(
+                id=payload.lesson_id,
+                module_id=derived_mod,
+                title=lesson_data.get("title", payload.lesson_id),
+                instruction=lesson_data.get("instruction", "Encuentra el mejor movimiento."),
+                fen=lesson_data.get("fen", "start"),
+                solution=lesson_data.get("solution", "FREE_PLAY"),
+                hint=lesson_data.get("hint", ""),
+                explanation=lesson_data.get("explanation", ""),
+            ))
+            db.flush()
+
         # Verificar si ya está completada
         existing = db.query(ChessProgress).filter(
             ChessProgress.user_id == current_user.id,
@@ -528,6 +544,145 @@ async def get_chess_lesson(
             "title": data.get("title", f"Lección: {lesson_id}"),
             "instruction": data.get("instruction", "Encuentra el mejor movimiento."),
             "explanation": data.get("explanation", "¡Excelente jugada!")
+        }
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@router.get("/arena-summary")
+def get_arena_summary(
+    db: Session = Depends(get_db),
+    current_user = Depends(get_current_active_user)
+):
+    """
+    Devuelve estadísticas reales de Arena PvP, historial reciente y clasificación global por ELO.
+    """
+    try:
+        from sqlalchemy import or_
+
+        finished_matches = db.query(ChessMatch).filter(
+            or_(ChessMatch.white_player_id == current_user.id, ChessMatch.black_player_id == current_user.id),
+            ChessMatch.status.in_(["completed", "draw"])
+        ).order_by(ChessMatch.created_at.desc()).all()
+
+        total_matches = len(finished_matches)
+        wins = 0
+        draws = 0
+        losses = 0
+
+        opponent_ids = set()
+        for m in finished_matches:
+            opp_id = m.black_player_id if m.white_player_id == current_user.id else m.white_player_id
+            if opp_id:
+                opponent_ids.add(opp_id)
+        opp_map = {}
+        if opponent_ids:
+            for u in db.query(User).filter(User.id.in_(list(opponent_ids))).all():
+                opp_map[u.id] = u
+
+        recent_matches = []
+        for idx, m in enumerate(finished_matches):
+            if m.status == "draw" or m.winner_id is None:
+                draws += 1
+                result_label = "Tablas"
+                elo_delta = "0"
+            elif m.winner_id == current_user.id:
+                wins += 1
+                result_label = "Victoria"
+                elo_delta = "+15"
+            else:
+                losses += 1
+                result_label = "Derrota"
+                elo_delta = "-15"
+
+            if idx < 10:
+                is_white = m.white_player_id == current_user.id
+                opp_id = m.black_player_id if is_white else m.white_player_id
+                opp_user = opp_map.get(opp_id)
+                recent_matches.append({
+                    "match_id": m.id,
+                    "opponent_username": opp_user.username if opp_user else "Oponente Arena",
+                    "opponent_elo": int(getattr(opp_user, "chess_elo", 1200) or 1200) if opp_user else 1200,
+                    "your_color": "Blancas" if is_white else "Negras",
+                    "result": result_label,
+                    "elo_change": elo_delta,
+                    "played_at": m.created_at.isoformat() if m.created_at else None,
+                })
+
+        win_rate = round((wins / total_matches) * 100) if total_matches > 0 else 0
+        draw_rate = round((draws / total_matches) * 100) if total_matches > 0 else 0
+        loss_rate = max(0, 100 - win_rate - draw_rate) if total_matches > 0 else 0
+
+        # Leaderboard global por ELO PvP
+        users = (
+            db.query(User)
+            .filter(User.is_active == True, User.role != "bot")
+            .order_by(User.chess_elo.desc())
+            .all()
+        )
+        all_finished = db.query(ChessMatch).filter(
+            ChessMatch.status.in_(["completed", "draw"])
+        ).all()
+        match_counts: dict[int, list[int]] = {}  # user_id -> [total, wins]
+        for m in all_finished:
+            for pid in (m.white_player_id, m.black_player_id):
+                if not pid:
+                    continue
+                rec = match_counts.setdefault(pid, [0, 0])
+                rec[0] += 1
+                if m.winner_id == pid:
+                    rec[1] += 1
+
+        def elo_rank_label(elo: int) -> str:
+            if elo >= 2350:
+                return "IM / GM"
+            if elo >= 2200:
+                return "Maestro FIDE"
+            if elo >= 2000:
+                return "Maestro Nacional"
+            if elo >= 1800:
+                return "Experto"
+            if elo >= 1600:
+                return "Categoría B"
+            if elo >= 1400:
+                return "Club"
+            return "Asociado"
+
+        leaderboard = []
+        me_included = False
+        for idx, u in enumerate(users):
+            elo_val = int(getattr(u, "chess_elo", 1200) or 1200)
+            rec = match_counts.get(u.id, [0, 0])
+            u_win_rate = round((rec[1] / rec[0]) * 100) if rec[0] > 0 else None
+            is_me = u.id == current_user.id
+            if idx < 15 or is_me:
+                if is_me:
+                    me_included = True
+                leaderboard.append({
+                    "rank": idx + 1,
+                    "username": u.username,
+                    "chess_elo": elo_val,
+                    "tactical_elo": int(getattr(u, "chess_tactical_elo", 800) or 800),
+                    "matches_played": rec[0],
+                    "win_rate": u_win_rate,
+                    "tier_label": elo_rank_label(elo_val),
+                    "is_me": is_me,
+                })
+            if len(leaderboard) >= 15 and me_included:
+                break
+
+        return {
+            "stats": {
+                "total_matches": total_matches,
+                "wins": wins,
+                "draws": draws,
+                "losses": losses,
+                "win_rate": win_rate,
+                "draw_rate": draw_rate,
+                "loss_rate": loss_rate,
+            },
+            "recent_matches": recent_matches,
+            "leaderboard": leaderboard,
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))

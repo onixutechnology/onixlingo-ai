@@ -91,7 +91,7 @@ const features = [
       '60 bloques × 50 palabras = 3,000 términos por idioma',
       'Niveles A1 a C2 sin repetición de vocabulario',
       'Modo Fácil (sin tiempo), Medio (5 min), Pro (2 min)',
-      'Multiplicador x5 de boletos VIP al completar bloques Pro',
+      'Otorga +100 XP al completar cada bloque con repetición SRS',
     ],
     stat: '9,000+', statLabel: 'Palabras en sistema',
     extraDetails: 'Utiliza el algoritmo neuronal modificado SuperMemo2 (SRS). A través de la tasa de decaimiento calculada individualmente, cada palabra se programa en intervalos precisos justo antes del umbral estimado de olvido.',

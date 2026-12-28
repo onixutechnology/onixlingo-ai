@@ -28,6 +28,8 @@ import { API_ORIGIN } from '@/lib/apiClient';
 
 const API_URL = API_ORIGIN;
 const FALLBACK_FEN = '3k4/8/8/3p4/8/8/8/3R2K1 w - - 0 1';
+const BASE_INDEX_MAP = new Map<string, number>(BASE_MODULES.map((b, i) => [b.id, i]));
+const LESSON_DATA_CACHE = new Map<string, LessonData>();
 
 type LessonData = {
   id?: string | number;
@@ -73,18 +75,26 @@ function PracticeArena() {
 
   const gameRef = useRef(new Chess());
   const mountedRef = useRef(true);
+  const hasLoadedOnceRef = useRef(false);
 
   const isFreePlay = lessonData?.solution === 'FREE_PLAY';
 
   const nextLesson = useMemo(() => {
     if (!lessonId || lessonId === 'daily-puzzle') return null;
-    const idx = BASE_MODULES.findIndex((b) => b.id === lessonId);
-    if (idx < 0 || idx + 1 >= BASE_MODULES.length) return null;
+    const idx = BASE_INDEX_MAP.get(lessonId);
+    if (idx === undefined || idx + 1 >= BASE_MODULES.length) return null;
     const candidate = BASE_MODULES[idx + 1];
     if (userTier === 'free' && !candidate.id.startsWith('lvl1-mod1-')) {
       return null;
     }
     return candidate;
+  }, [lessonId, userTier]);
+
+  const isFreeUnitCap = useMemo(() => {
+    if (!lessonId || userTier !== 'free') return false;
+    const idx = BASE_INDEX_MAP.get(lessonId);
+    if (idx === undefined || idx + 1 >= BASE_MODULES.length) return false;
+    return !BASE_MODULES[idx + 1].id.startsWith('lvl1-mod1-');
   }, [lessonId, userTier]);
 
   useEffect(() => {
@@ -111,6 +121,22 @@ function PracticeArena() {
 
     try {
       localStorage.removeItem('onix_resume_lesson');
+      const rawCache = sessionStorage.getItem('onix_chess_cache');
+      const parsed = rawCache ? JSON.parse(rawCache) : {};
+      const prevCompleted: string[] = Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [];
+      if (!prevCompleted.includes(lessonId)) {
+        const nextCompleted = [...prevCompleted, lessonId];
+        sessionStorage.setItem(
+          'onix_chess_cache',
+          JSON.stringify({
+            ...parsed,
+            completedLessons: nextCompleted,
+            stats: parsed.stats
+              ? { ...parsed.stats, puzzlesSolved: nextCompleted.length }
+              : undefined,
+          })
+        );
+      }
     } catch {}
 
     try {
@@ -181,38 +207,75 @@ function PracticeArena() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
     const fetchLesson = async () => {
       if (!lessonId) {
         setIsLoading(false);
         return;
       }
-      setIsLoading(true);
+
+      const token = Cookies.get('access_token');
+      if (!token) {
+        router.push('/login');
+        return;
+      }
+
+      let targetLessonId = lessonId;
+      if (lessonId === 'daily-puzzle') {
+        const dias = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+        const hoy = dias[new Date().getDay()];
+        targetLessonId = `daily-puzzle-${hoy}`;
+      }
+
+      const safeToken = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
+      const baseIdx = BASE_INDEX_MAP.get(lessonId);
+      const baseLesson = baseIdx !== undefined ? BASE_MODULES[baseIdx] : undefined;
+
+      // Precarga en segundo plano la siguiente lección para que "Siguiente Lección" sea instantáneo
+      const prefetchNext = () => {
+        if (!nextLesson || LESSON_DATA_CACHE.has(nextLesson.id)) return;
+        router.prefetch(`/dashboard/chess/practice?lessonId=${nextLesson.id}`);
+        fetch(`${API_URL}/api/v1/chess/lessons/${nextLesson.id}`, {
+          headers: { Authorization: safeToken },
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((nextData: LessonData | null) => {
+            if (!nextData) return;
+            const nIdx = BASE_INDEX_MAP.get(nextLesson.id);
+            const nBase = nIdx !== undefined ? BASE_MODULES[nIdx] : undefined;
+            if (nBase) {
+              nextData.title = nBase.title;
+              if (!nextData.instruction || nextData.instruction === 'Encuentra el mejor movimiento.') {
+                nextData.instruction = nBase.desc;
+              }
+            }
+            LESSON_DATA_CACHE.set(nextLesson.id, nextData);
+          })
+          .catch(() => {});
+      };
+
+      const cachedLesson = LESSON_DATA_CACHE.get(targetLessonId);
+      if (cachedLesson) {
+        hasLoadedOnceRef.current = true;
+        setLessonData(cachedLesson);
+        loadPosition(cachedLesson);
+        setIsLoading(false);
+        prefetchNext();
+        return;
+      }
+
+      if (!hasLoadedOnceRef.current) {
+        setIsLoading(true);
+      }
+
       try {
-        const token = Cookies.get('access_token');
-        if (!token) {
-          router.push('/login');
-          return;
-        }
-
-        let targetLessonId = lessonId;
-        if (lessonId === 'daily-puzzle') {
-          const dias = ['domingo', 'lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
-          const hoy = dias[new Date().getDay()];
-          targetLessonId = `daily-puzzle-${hoy}`;
-        }
-
-        const safeToken = token.startsWith('Bearer ') ? token : `Bearer ${token}`;
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 5000);
 
         let data: LessonData | null = null;
         try {
           const res = await fetch(`${API_URL}/api/v1/chess/lessons/${targetLessonId}`, {
-            headers: {
-              Authorization: safeToken,
-              'Cache-Control': 'no-cache',
-              Pragma: 'no-cache',
-            },
+            headers: { Authorization: safeToken },
             signal: controller.signal,
           });
           if (res.ok) {
@@ -222,7 +285,6 @@ function PracticeArena() {
           clearTimeout(timeoutId);
         }
 
-        const baseLesson = BASE_MODULES.find(b => b.id === lessonId);
         if (!data) {
           if (baseLesson) {
             data = {
@@ -242,22 +304,28 @@ function PracticeArena() {
             data.instruction = baseLesson.desc;
           }
         } else if (lessonId === 'daily-puzzle') {
-          data.title = "Reto Diario: Entrenamiento de Élite";
+          data.title = "Reto Diario: Cálculo Táctico";
           data.instruction = "Resuelve el rompecabezas táctico del día para mantener tu racha.";
         }
 
-        if (!mountedRef.current) return;
+        if (cancelled || !mountedRef.current) return;
+        hasLoadedOnceRef.current = true;
+        LESSON_DATA_CACHE.set(targetLessonId, data);
         setLessonData(data);
         loadPosition(data);
+        prefetchNext();
       } catch (error) {
         console.error('Error cargando lección:', error);
-        if (mountedRef.current) setLessonData(null);
+        if (!cancelled && mountedRef.current) setLessonData(null);
       } finally {
-        if (mountedRef.current) setIsLoading(false);
+        if (!cancelled && mountedRef.current) setIsLoading(false);
       }
     };
     fetchLesson();
-  }, [lessonId, loadPosition, router]);
+    return () => {
+      cancelled = true;
+    };
+  }, [lessonId, loadPosition, router, nextLesson]);
 
   useEffect(() => {
     if (!isFreePlay && mistakes >= 3) {
@@ -508,10 +576,10 @@ function PracticeArena() {
       </header>
 
       {/* CONTENIDO PRINCIPAL COMPACTO Y RESPONSIVE */}
-      <main className="flex-1 max-w-6xl w-full mx-auto p-3 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+      <main className="flex-1 max-w-6xl w-full mx-auto px-2.5 pt-2 pb-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-1.5 sm:gap-4 items-start content-start">
         {/* PANEL COMPACTO DE INSTRUCCIONES Y CONTROLES */}
         <div className="lg:col-span-5 order-2 lg:order-1">
-          <div className="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-xs space-y-2.5">
+          <div className="bg-white border border-slate-200 rounded-2xl p-3 sm:p-4 shadow-xs space-y-2.5">
             {/* Badges + Título compacto */}
             <div className="space-y-1.5 pb-2.5 border-b border-slate-100">
               <div className="flex flex-wrap items-center gap-1.5">
@@ -615,6 +683,23 @@ function PracticeArena() {
                       Volver al Menú
                     </button>
                   </div>
+                ) : isFreeUnitCap ? (
+                  <div className="flex flex-col gap-2">
+                    <button
+                      type="button"
+                      onClick={() => router.push('/planes')}
+                      className="w-full py-2.5 px-3 bg-amber-400 hover:bg-amber-500 text-black rounded-xl font-black text-xs uppercase tracking-wider border border-amber-500 flex items-center justify-center gap-1.5 transition-all"
+                    >
+                      Desbloquear Bloques II–X (Pro / Exec) <ChevronRight size={15} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => router.push('/dashboard/chess')}
+                      className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-black rounded-xl font-black text-xs uppercase tracking-wider border border-slate-300 flex items-center justify-center gap-1.5 transition-all"
+                    >
+                      Volver al Menú
+                    </button>
+                  </div>
                 ) : (
                   <button
                     type="button"
@@ -652,7 +737,7 @@ function PracticeArena() {
 
         {/* TABLERO EN TARJETA BLANCA */}
         <div className="lg:col-span-7 order-1 lg:order-2 flex items-center justify-center">
-          <div className="w-full max-w-[580px] bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-4 shadow-md">
+          <div className="w-full max-w-[580px] bg-white border border-slate-200 rounded-2xl p-1.5 sm:p-4 shadow-md">
             <div className="w-full aspect-square rounded-xl overflow-hidden border-4 border-[#5c3618] shadow-inner bg-[#5c3618]">
               <CustomChessboard
               fen={fen}

@@ -8,6 +8,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import Cookies from 'js-cookie';
 import apiClient, { API_ORIGIN } from '@/lib/apiClient';
 import { useUIStore } from '@/store/uiStore';
+import { clearDashboardCache } from '@/lib/dashboardCache';
 
 // --- IMPORTACIÓN DE COMPONENTES ---
 import PairingDrill from '@/components/lesson/vocabulary/PairingDrill'; 
@@ -202,10 +203,14 @@ export default function VocabularyLessonPage() {
                     score: 100,           // Vocabulario se completa o no (no hay nota parcial)
                     stars: 3,
                     difficulty_completed: difficulty, // 🔥 Enviamos dificultad elegida
-                    language: activeLanguage,
+                    language: effectiveLang,
                     user_timezone: Intl.DateTimeFormat().resolvedOptions().timeZone
                 })
             });
+            clearDashboardCache();
+            try {
+              sessionStorage.removeItem(`onix_vocab_cache_${effectiveLang}`);
+            } catch {}
         }
         // (Punto 14) Haptic feedback si es móvil
         if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
@@ -336,49 +341,38 @@ export default function VocabularyLessonPage() {
        lessonId={lessonId as string}
        lessonType="vocab"
        totalSteps={1}
+       skipSave={true}
     />
   );
 
   // Pantalla de Selección de Dificultad
   if (!hasSelectedDifficulty && lesson) {
-    const isPremium = userTier === 'pro' || userTier === 'executive';
+    const earnedXp = lesson.total_xp || 100;
 
     const difficultyOptions = [
       { 
         id: 'easy', 
         title: 'Nivel Fácil (Easy)', 
         time: 'Sin tiempo límite', 
-        desc: isPremium 
-          ? 'Aprende y asocia palabras sin presión. Otorga 1 boleto para el sorteo mensual.'
-          : 'Aprende y asocia palabras sin presión. Excelente para practicar.',
-        badge: isPremium ? '1 Boleto de Sorteo' : '0 Boletos (Plan Free)',
-        badgeColor: isPremium 
-          ? 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/30' 
-          : 'bg-white text-black border-slate-200'
+        desc: `Aprende y asocia palabras sin presión. Otorga +${earnedXp} XP al completar.`,
+        badge: `+${earnedXp} XP`,
+        badgeColor: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/30'
       },
       { 
         id: 'medium', 
         title: 'Nivel Medio (Medium)', 
         time: 'Límite de 3 Minutos', 
-        desc: isPremium
-          ? 'Pon a prueba tu rapidez mental básica bajo el reloj. Otorga 2 boletos para el sorteo.'
-          : 'Pon a prueba tu rapidez mental básica bajo el reloj (3:00 min).',
-        badge: isPremium ? '2 Boletos de Sorteo' : '0 Boletos (Plan Free)',
-        badgeColor: isPremium 
-          ? 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/30'
-          : 'bg-white text-black border-slate-200'
+        desc: `Pon a prueba tu rapidez mental bajo el reloj (3:00 min). Otorga +${earnedXp} XP al completar.`,
+        badge: `+${earnedXp} XP · Reloj`,
+        badgeColor: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/30'
       },
       { 
         id: 'pro', 
         title: 'Nivel Pro (Rápido)', 
         time: 'Límite de 1 Minuto 30 Segundos', 
-        desc: isPremium
-          ? 'Para maestros del vocabulario. ¡Vale por 5 BOLETOS para el sorteo de recompensas!'
-          : 'Para maestros del vocabulario. Módulo avanzado con límite de tiempo estricto (1:30 min).',
-        badge: isPremium ? '5 Boletos (PRO/Exec)' : '0 Boletos (Plan Free)',
-        badgeColor: isPremium 
-          ? 'bg-amber-100 text-[#D4AF37] border-amber-300'
-          : 'bg-white text-black border-slate-200'
+        desc: `Para maestros del vocabulario con límite estricto (1:30 min). Otorga +${earnedXp} XP al completar.`,
+        badge: `+${earnedXp} XP · Intensivo`,
+        badgeColor: 'bg-amber-100 text-[#D4AF37] border-amber-300'
       }
     ];
 
