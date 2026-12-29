@@ -1,3 +1,4 @@
+import asyncio
 from fastapi import APIRouter, HTTPException, status, Depends, Response
 from pydantic import BaseModel, Field
 from typing import Optional
@@ -46,6 +47,14 @@ class WritingEvaluation(BaseModel):
     coherence_score: int
     mistakes: list[str]
     rewrite_suggestion: str
+
+class TranslateRequest(BaseModel):
+    text: str = Field(..., min_length=1, max_length=600)
+    source_lang: str = Field("en")
+    target_lang: str = Field("es")
+
+class TranslateResponse(BaseModel):
+    translated_text: str
 
 # --- ENDPOINT ---
 
@@ -199,3 +208,41 @@ async def tts_endpoint(
         )
         
     return Response(content=audio_bytes, media_type="audio/mpeg")
+
+
+@router.post("/translate", response_model=TranslateResponse, summary="Traducir frases de estudio de la libreta")
+async def translate_phrase_endpoint(
+    request: TranslateRequest,
+    current_user=Depends(get_current_active_user),
+):
+    clean_text = request.text.strip()
+    if not clean_text:
+        raise HTTPException(status_code=400, detail="Texto vacío.")
+
+    src = (request.source_lang or "en").lower()
+    tgt = (request.target_lang or "es").lower()
+    if src == "zh":
+        src = "zh-CN"
+    if tgt == "zh":
+        tgt = "zh-CN"
+
+    translated = ""
+    try:
+        from deep_translator import GoogleTranslator
+        translated = await asyncio.to_thread(
+            lambda: GoogleTranslator(source=src, target=tgt).translate(clean_text) or ""
+        )
+    except Exception:
+        translated = ""
+
+    if (not translated or translated.strip().lower() == clean_text.lower()) and gemini_service.has_gemini:
+        target_name = "español" if tgt == "es" else "inglés" if tgt == "en" else tgt
+        translated = await gemini_service.translate_text(clean_text, target_name)
+
+    final_text = (translated or "").strip()
+    if not final_text or (src != tgt and final_text.lower() == clean_text.lower()):
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Servicio de traducción no disponible temporalmente.",
+        )
+    return TranslateResponse(translated_text=final_text)

@@ -12,6 +12,7 @@ import {
 import apiClient, { performFullLogout } from '@/lib/apiClient';
 import { fetchDashboardDataCached } from '@/lib/dashboardCache';
 import { useAuthStore } from '@/store/useAuthStore';
+import { getRegisteredWords, WORD_ACHIEVEMENTS, type RegisteredWord } from '@/lib/wordRegistry';
 import { motion, AnimatePresence } from 'framer-motion';
 import Cookies from 'js-cookie';
 import { BrandLogo } from '@/components/BrandLogo';
@@ -36,6 +37,9 @@ export default function ProfilePage() {
   const [historyTab, setHistoryTab] = useState<'xp' | 'streak'>('xp');
   const [visibleCount, setVisibleCount] = useState(16);
   const [trophiesOpen, setTrophiesOpen] = useState(false);
+  const [wordLogOpen, setWordLogOpen] = useState(false);
+  const [wordLangFilter, setWordLangFilter] = useState<'all' | 'en' | 'fr' | 'zh'>('all');
+  const [registeredWords, setRegisteredWords] = useState<RegisteredWord[]>([]);
   const [skillsOpen, setSkillsOpen] = useState(false);
   const [passOpen, setPassOpen] = useState(true);
   const [activityOpen, setActivityOpen] = useState(false);
@@ -196,7 +200,32 @@ export default function ProfilePage() {
 
   useEffect(() => {
     fetchData();
+    setRegisteredWords(getRegisteredWords());
+    if (typeof window !== 'undefined' && window.location.hash === '#logros-palabras') {
+      setWordLogOpen(true);
+    }
   }, []);
+
+  const wordGroupsByLangAndLevel = useMemo(() => {
+    const filtered = wordLangFilter === 'all'
+      ? registeredWords
+      : registeredWords.filter((w) => w.lang === wordLangFilter);
+    const groups = new Map<string, { langLabel: string; lang: string; level: string; words: RegisteredWord[] }>();
+    const LANG_NAMES: Record<string, string> = { en: 'Inglés', fr: 'Francés', zh: 'Chino Mandarín' };
+    for (const item of filtered) {
+      const grpKey = `${item.lang}:${item.level}`;
+      if (!groups.has(grpKey)) {
+        groups.set(grpKey, {
+          langLabel: LANG_NAMES[item.lang] || 'Inglés',
+          lang: item.lang,
+          level: item.level,
+          words: [],
+        });
+      }
+      groups.get(grpKey)!.words.push(item);
+    }
+    return Array.from(groups.values());
+  }, [registeredWords, wordLangFilter]);
 
   const handleSave = async (updatedFields?: any) => {
     // Validar contraseña
@@ -1235,6 +1264,146 @@ export default function ProfilePage() {
                       <p className="text-[10px] text-slate-600 font-medium mt-1">{skill.desc}</p>
                     </div>
                   ))}
+                </div>
+              )}
+            </div>
+
+            {/* REGISTRO Y LOGROS DE PALABRAS (FOLDABLE) */}
+            <div id="logros-palabras">
+              <button
+                type="button"
+                onClick={() => setWordLogOpen(v => !v)}
+                className="w-full px-2.5 py-2 bg-white flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
+              >
+                <div className="flex items-center gap-2 min-w-0">
+                  <BookOpen size={13} className="text-emerald-600 shrink-0" />
+                  <div className="min-w-0">
+                    <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-black leading-snug">
+                      Registro y Logros de Palabras
+                    </h3>
+                    <p className="text-[10.5px] text-slate-600 font-medium leading-tight">
+                      Vocabulario utilizado agrupado por idioma y nivel.
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="px-1.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[9px] font-black text-emerald-700">
+                    {registeredWords.length} palabras
+                  </span>
+                  <ChevronDown size={13} className={`text-slate-600 transition-transform duration-200 ${wordLogOpen ? 'rotate-180' : ''}`} />
+                </div>
+              </button>
+
+              {wordLogOpen && (
+                <div className="p-2.5 border-t border-slate-100 bg-white space-y-3">
+                  {/* Logros por volumen de palabras dominadas */}
+                  <div>
+                    <p className="text-[9.5px] font-black uppercase tracking-wider text-slate-700 mb-1.5">
+                      Hitos de Vocabulario
+                    </p>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                      {WORD_ACHIEVEMENTS.map((ach) => {
+                        const unlocked = registeredWords.length >= ach.threshold;
+                        const pct = Math.min(100, Math.round((registeredWords.length / ach.threshold) * 100));
+                        return (
+                          <div
+                            key={ach.id}
+                            className={`p-2 rounded-lg border ${
+                              unlocked ? 'bg-amber-50/60 border-[#D4AF37]/50' : 'bg-slate-50/70 border-slate-200'
+                            }`}
+                          >
+                            <div className="flex items-center justify-between gap-1 mb-1">
+                              <span className="text-[10px] font-black text-black truncate">{ach.title}</span>
+                              <span className={`text-[8.5px] font-black uppercase px-1.5 py-0.5 rounded-full ${
+                                unlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'
+                              }`}>
+                                {unlocked ? 'Logrado' : `${registeredWords.length}/${ach.threshold}`}
+                              </span>
+                            </div>
+                            <p className="text-[9.5px] text-slate-600 font-medium leading-tight mb-1.5">{ach.desc}</p>
+                            <div className="w-full h-1 bg-white rounded-full overflow-hidden border border-slate-200">
+                              <div
+                                className={`h-full rounded-full ${unlocked ? 'bg-[#D4AF37]' : 'bg-blue-500'}`}
+                                style={{ width: `${pct}%` }}
+                              />
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Filtro de idioma */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                    <span className="text-[9.5px] font-black uppercase tracking-wider text-slate-700">
+                      Palabras agrupadas ({wordGroupsByLangAndLevel.reduce((acc, g) => acc + g.words.length, 0)})
+                    </span>
+                    <div className="flex flex-wrap gap-1">
+                      {[
+                        { id: 'all', label: 'Todos' },
+                        { id: 'en', label: 'Inglés' },
+                        { id: 'fr', label: 'Francés' },
+                        { id: 'zh', label: 'Chino' },
+                      ].map((tab) => (
+                        <button
+                          key={tab.id}
+                          type="button"
+                          onClick={() => setWordLangFilter(tab.id as any)}
+                          className={`px-2 py-0.5 rounded-md text-[9.5px] font-black uppercase tracking-wider border transition-all ${
+                            wordLangFilter === tab.id
+                              ? 'bg-[#D4AF37]/20 border-[#D4AF37] text-black'
+                              : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-300'
+                          }`}
+                        >
+                          {tab.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Grupos por Idioma y Nivel */}
+                  {wordGroupsByLangAndLevel.length > 0 ? (
+                    <div className="space-y-2 max-h-72 overflow-y-auto pr-0.5">
+                      {wordGroupsByLangAndLevel.map((group) => (
+                        <div key={`${group.lang}:${group.level}`} className="p-2 rounded-lg bg-slate-50/70 border border-slate-200/80">
+                          <div className="flex items-center justify-between mb-1.5">
+                            <span className="text-[10px] font-black uppercase tracking-wider text-blue-900">
+                              {group.langLabel} · Nivel {group.level}
+                            </span>
+                            <span className="text-[9px] font-bold text-slate-600">
+                              {group.words.length} {group.words.length === 1 ? 'término' : 'términos'}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap gap-1">
+                            {group.words.map((w) => (
+                              <span
+                                key={w.key}
+                                title={w.note || (w.lessonTitle ? `${w.lessonTitle} (${w.lessonId})` : w.lessonId)}
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white border border-slate-200 text-[10.5px] font-bold text-slate-900"
+                              >
+                                <span>{w.word}</span>
+                                {w.translation && (
+                                  <span className="text-[9.5px] font-medium text-slate-500">· {w.translation}</span>
+                                )}
+                                {w.note && (
+                                  <span className="text-[9.5px] font-medium text-amber-800 bg-amber-50 border border-amber-200 px-1 rounded">
+                                    {w.note}
+                                  </span>
+                                )}
+                                <span className="text-[8.5px] font-black font-mono text-emerald-700 bg-emerald-50 px-1 rounded">
+                                  ×{w.uses}
+                                </span>
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-center text-[11px] font-medium text-slate-600">
+                      Aún no hay palabras registradas. Completa ejercicios o emparejamientos en tus lecciones para ver aquí tu control y logros de vocabulario.
+                    </div>
+                  )}
                 </div>
               )}
             </div>

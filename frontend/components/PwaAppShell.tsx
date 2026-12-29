@@ -7,6 +7,12 @@ import Cookies from 'js-cookie';
 import { Home, BookOpen, Crown, Briefcase, User, Smartphone, Monitor, Lock, X, Play, ChevronRight, Clock, CheckCircle2 } from 'lucide-react';
 import { checkAndFireScheduledReminders } from '@/lib/pwaNotifications';
 import apiClient, { getAuthToken } from '@/lib/apiClient';
+import {
+  getPausedLessons,
+  removePausedLesson,
+  formatPausedRelativeTime,
+  type PausedLessonItem,
+} from '@/lib/resumeLessons';
 
 const NAV_ITEMS = [
   { href: '/dashboard', label: 'Inicio', icon: Home, requiresAuth: false, match: (p: string) => p === '/' || p === '/dashboard' },
@@ -24,7 +30,7 @@ export default function PwaAppShell() {
   const [frameUrl, setFrameUrl] = useState<string>('');
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(false);
   const [lockedNotice, setLockedNotice] = useState<string | null>(null);
-  const [resumeLesson, setResumeLesson] = useState<{ section: string; title: string; href: string; timestamp: number } | null>(null);
+  const [pausedLessons, setPausedLessons] = useState<PausedLessonItem[]>([]);
   const [desktopModeNotice, setDesktopModeNotice] = useState<boolean>(false);
   const [resumeModalOpen, setResumeModalOpen] = useState(false);
   const [recentLessons, setRecentLessons] = useState<Array<{ id: string; section: string; href: string; score: number; updatedAt: string }>>([]);
@@ -85,20 +91,9 @@ export default function PwaAppShell() {
         setLockedNotice(null);
       }
       try {
-        const raw = localStorage.getItem('onix_resume_lesson');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed?.href && parsed?.title && Date.now() - (parsed.timestamp || 0) < 24 * 60 * 60 * 1000) {
-            setResumeLesson(parsed);
-          } else {
-            localStorage.removeItem('onix_resume_lesson');
-            setResumeLesson(null);
-          }
-        } else {
-          setResumeLesson(null);
-        }
+        setPausedLessons(getPausedLessons());
       } catch {
-        setResumeLesson(null);
+        setPausedLessons([]);
       }
     };
 
@@ -106,12 +101,14 @@ export default function PwaAppShell() {
     window.addEventListener('focus', syncAuth);
     window.addEventListener('onix_login', syncAuth);
     window.addEventListener('onix_logout', syncAuth);
+    window.addEventListener('onix_resume_updated', syncAuth);
     window.addEventListener('storage', syncAuth);
     document.addEventListener('visibilitychange', syncAuth);
     return () => {
       window.removeEventListener('focus', syncAuth);
       window.removeEventListener('onix_login', syncAuth);
       window.removeEventListener('onix_logout', syncAuth);
+      window.removeEventListener('onix_resume_updated', syncAuth);
       window.removeEventListener('storage', syncAuth);
       document.removeEventListener('visibilitychange', syncAuth);
     };
@@ -444,7 +441,7 @@ export default function PwaAppShell() {
         !lockedNotice && (
           <button
             type="button"
-            aria-label={resumeLesson ? 'Ver lección pendiente' : 'Estado de práctica'}
+            aria-label={pausedLessons.length > 0 ? 'Ver lecciones en pausa' : 'Estado de práctica'}
             onClick={() => setResumeModalOpen(true)}
             className="fixed right-4 rounded-full border flex items-center justify-center transition-transform active:scale-95"
             style={{
@@ -459,9 +456,9 @@ export default function PwaAppShell() {
             }}
           >
             <Play size={23} fill="currentColor" className="ml-0.5" />
-            {resumeLesson ? (
-              <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-amber-400 border-2 border-white text-slate-950 text-[10px] font-black flex items-center justify-center">
-                1
+            {pausedLessons.length > 0 ? (
+              <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-amber-400 border-2 border-white text-slate-950 text-[10px] font-black flex items-center justify-center">
+                {pausedLessons.length}
               </span>
             ) : (
               <span className="absolute top-0.5 right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-white" />
@@ -471,7 +468,7 @@ export default function PwaAppShell() {
 
       {resumeModalOpen && isAuthenticated && (
         <div
-          className="fixed inset-0 flex items-center justify-center pt-14 pb-6 px-4"
+          className="fixed inset-0 flex items-center justify-center pt-10 pb-4 px-3.5"
           style={{ zIndex: 110, backgroundColor: 'rgba(15, 23, 42, 0.5)', backdropFilter: 'blur(6px)' }}
           onClick={() => setResumeModalOpen(false)}
         >
@@ -479,93 +476,142 @@ export default function PwaAppShell() {
             role="dialog"
             aria-modal="true"
             onClick={(e) => e.stopPropagation()}
-            className="w-[92%] max-w-[356px] h-[56vh] max-h-[82vh] flex flex-col rounded-2xl bg-white border border-[#D4AF37]/60 shadow-2xl text-black overflow-hidden"
+            className="w-[96%] max-w-[440px] h-[78vh] sm:h-[78vh] max-h-[88vh] flex flex-col rounded-2xl bg-white border border-[#D4AF37]/60 shadow-2xl text-black overflow-hidden"
           >
             {/* Cabecera compacta */}
-            <div className="bg-gradient-to-r from-blue-50/90 via-white to-amber-50/70 border-b border-slate-200 px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0">
-              <div className="flex items-center gap-2 min-w-0">
+            <div className="bg-gradient-to-r from-blue-50/90 via-white to-amber-50/70 border-b border-slate-200 px-4 py-2.5 flex items-center justify-between gap-2 shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <div
                   className="w-7 h-7 rounded-lg text-white flex items-center justify-center shrink-0 shadow-xs"
                   style={{ background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)' }}
                 >
                   <Play size={13} fill="currentColor" className="ml-0.5" />
                 </div>
-                <h3 className="text-[13.5px] font-black text-black leading-tight tracking-tight truncate">
-                  Historial de Lecciones
-                </h3>
+                <div className="min-w-0">
+                  <h3 className="text-[14px] font-black text-black leading-tight tracking-tight truncate">
+                    Historial de Lecciones
+                  </h3>
+                  <p className="text-[10px] font-semibold text-slate-600 leading-tight">
+                    Retoma tus prácticas pausadas o repasa las recientes
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
                 aria-label="Cerrar modal"
                 onClick={() => setResumeModalOpen(false)}
-                className="p-1 rounded-lg text-black/60 hover:text-black hover:bg-slate-100 transition-colors shrink-0"
+                className="p-1.5 rounded-lg text-black/60 hover:text-black hover:bg-slate-100 transition-colors shrink-0"
               >
-                <X size={15} />
+                <X size={16} />
               </button>
             </div>
 
-            {/* Cuerpo optimizado: bloque superior compacto y lista inferior amplia */}
+            {/* Cuerpo optimizado: espacio amplio para 3 recuadros en pausa arriba y completadas abajo */}
             <div className="flex-1 min-h-0 flex flex-col divide-y divide-slate-200">
-              {/* Sección superior: Lección en pausa (~15% más compacta y rediseñada) */}
-              <div className="shrink-0 px-3.5 py-2.5 bg-slate-50/40">
-                <div className="flex items-center justify-between mb-1.5">
+              {/* Sección superior: Múltiples lecciones en pausa (hasta 3 visibles simultáneamente) */}
+              <div className="shrink-0 px-3.5 py-2.5 bg-slate-50/50 flex flex-col">
+                <div className="flex items-center justify-between mb-1.5 shrink-0">
                   <p className="text-[10.5px] font-black uppercase tracking-widest text-slate-800">
-                    1. Lección en pausa
+                    1. Lecciones en pausa
                   </p>
-                  {resumeLesson && (
-                    <span className="text-[9.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200">
-                      {resumeLesson.section}
-                    </span>
-                  )}
+                  <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300/80">
+                    {pausedLessons.length}
+                  </span>
                 </div>
 
-                {resumeLesson ? (
-                  <div className="rounded-xl bg-white border border-blue-200/90 border-l-4 border-l-blue-600 px-3 py-2.5 shadow-xs space-y-2">
-                    <div className="min-w-0">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-blue-700">
-                        Guardada automáticamente
-                      </p>
-                      <p className="text-[13px] font-black text-black mt-0.5 leading-snug line-clamp-2">
-                        {resumeLesson.title}
-                      </p>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setResumeModalOpen(false);
-                          router.push(resumeLesson.href);
-                        }}
-                        className="flex-1 py-1.5 px-3 rounded-lg text-white text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1 shadow-xs transition-opacity hover:opacity-95"
-                        style={{ background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)' }}
+                {pausedLessons.length > 0 ? (
+                  <div className="max-h-[42vh] overflow-y-auto space-y-1.5 pr-0.5">
+                    {pausedLessons.map((item) => (
+                      <div
+                        key={item.href}
+                        className="rounded-xl bg-white border border-blue-200/90 border-l-4 border-l-blue-600 px-2.5 py-2 shadow-xs space-y-1.5"
                       >
-                        Retomar <ChevronRight size={13} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          try { localStorage.removeItem('onix_resume_lesson'); } catch {}
-                          setResumeLesson(null);
-                        }}
-                        className="py-1.5 px-3 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-black text-[11px] font-black uppercase tracking-wider transition-colors"
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-blue-100 text-blue-800 border border-blue-200 leading-none">
+                                {item.section}
+                              </span>
+                              {item.progressLabel && (
+                                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 leading-none">
+                                  {item.progressLabel}
+                                </span>
+                              )}
+                              <span className="text-[9.5px] font-semibold text-slate-500 inline-flex items-center gap-1">
+                                <Clock size={9.5} />
+                                {formatPausedRelativeTime(item.timestamp)}
+                              </span>
+                            </div>
+                            <p className="text-[12.5px] font-black text-black leading-snug line-clamp-1 mt-0.5">
+                              {item.title}
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setResumeModalOpen(false);
+                              router.push(item.href);
+                            }}
+                            className="flex-1 py-1 px-2.5 rounded-lg text-white text-[10.5px] font-black uppercase tracking-wider flex items-center justify-center gap-1 shadow-xs transition-opacity hover:opacity-95"
+                            style={{ background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)' }}
+                          >
+                            Retomar <ChevronRight size={12} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setPausedLessons(removePausedLesson(item.href, true));
+                            }}
+                            className="py-1 px-2.5 rounded-lg border border-slate-300 bg-slate-50 hover:bg-slate-100 text-black text-[10.5px] font-black uppercase tracking-wider transition-colors"
+                          >
+                            Descartar
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                    {Array.from({ length: Math.max(0, 3 - pausedLessons.length) }).map((_, slotIdx) => (
+                      <div
+                        key={`empty-paused-slot-${slotIdx}`}
+                        className="rounded-xl border border-dashed border-slate-300/90 bg-white/65 px-3 py-2.5 flex items-center justify-between gap-2 text-slate-500"
                       >
-                        Descartar
-                      </button>
-                    </div>
+                        <div className="min-w-0">
+                          <p className="text-[10px] font-black uppercase tracking-wider text-slate-500">
+                            Espacio disponible #{pausedLessons.length + slotIdx + 1}
+                          </p>
+                          <p className="text-[11px] font-medium text-slate-500 leading-tight mt-0.5">
+                            Si pausas otra lección (Inicio, Vocab, Ajedrez o Exec), se guardará aquí.
+                          </p>
+                        </div>
+                      </div>
+                    ))}
                   </div>
                 ) : (
-                  <div className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 flex items-center justify-center text-center">
-                    <p className="text-[11.5px] font-bold text-slate-700">
-                      No tienes ninguna lección inconclusa en este momento.
-                    </p>
+                  <div className="space-y-1.5">
+                    <div className="rounded-xl border border-slate-200 bg-white px-3 py-3 flex items-center justify-center text-center">
+                      <p className="text-[11.5px] font-bold text-slate-700">
+                        No tienes ninguna lección en pausa en este momento.
+                      </p>
+                    </div>
+                    {[1, 2].map((n) => (
+                      <div
+                        key={`empty-paused-init-${n}`}
+                        className="rounded-xl border border-dashed border-slate-300/85 bg-white/60 px-3 py-2 flex items-center justify-between text-slate-500"
+                      >
+                        <span className="text-[10.5px] font-semibold">
+                          Espacio libre #{n + 1} para otra lección en pausa
+                        </span>
+                      </div>
+                    ))}
                   </div>
                 )}
               </div>
 
               {/* Mitad inferior: Últimas lecciones completadas */}
-              <div className="flex-1 min-h-0 px-3.5 py-2.5 flex flex-col">
-                <div className="flex items-center justify-between mb-1.5 shrink-0">
-                  <p className="text-[10.5px] font-black uppercase tracking-widest text-slate-800">
+              <div className="flex-1 min-h-0 px-4 py-3 flex flex-col">
+                <div className="flex items-center justify-between mb-2 shrink-0">
+                  <p className="text-[11px] font-black uppercase tracking-widest text-slate-800">
                     2. Últimas lecciones realizadas
                   </p>
                   <span className="text-[10.5px] font-black px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200">
@@ -623,7 +669,7 @@ export default function PwaAppShell() {
             {/* Pie de resumen */}
             <div className="px-4 py-2.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-[11px] font-black uppercase text-slate-800 shrink-0">
               <span>Completadas recientes: {recentLessons.length}</span>
-              <span>{resumeLesson ? '1 pendiente' : '0 pendientes'}</span>
+              <span>{pausedLessons.length === 1 ? '1 pendiente' : `${pausedLessons.length} pendientes`}</span>
             </div>
           </div>
         </div>

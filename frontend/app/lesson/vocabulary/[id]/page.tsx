@@ -9,6 +9,8 @@ import Cookies from 'js-cookie';
 import apiClient, { API_ORIGIN } from '@/lib/apiClient';
 import { useUIStore } from '@/store/uiStore';
 import { clearDashboardCache } from '@/lib/dashboardCache';
+import { recordPracticedWords } from '@/lib/wordRegistry';
+import { savePausedLesson, removePausedLesson } from '@/lib/resumeLessons';
 
 // --- IMPORTACIÓN DE COMPONENTES ---
 import PairingDrill from '@/components/lesson/vocabulary/PairingDrill'; 
@@ -216,7 +218,7 @@ export default function VocabularyLessonPage() {
         if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
         if (typeof window !== 'undefined') {
             localStorage.removeItem(`session_vocab_${lessonId}`);
-            localStorage.removeItem('onix_resume_lesson');
+            removePausedLesson(`${window.location.pathname}${window.location.search}`);
         }
         
     } catch (e) {
@@ -227,21 +229,39 @@ export default function VocabularyLessonPage() {
     }
   };
 
+  useEffect(() => {
+    if (!lesson || isLessonComplete || savedProgressIds.length === 0 || typeof window === 'undefined') return;
+    try {
+      localStorage.setItem(`session_vocab_${lessonId}`, JSON.stringify({
+        completedIds: savedProgressIds,
+        timestamp: Date.now()
+      }));
+      savePausedLesson({
+        section: 'Vocab',
+        title: lesson.title || String(lessonId || 'Vocabulario'),
+        href: `${window.location.pathname}${window.location.search}`,
+        sessionKey: `session_vocab_${lessonId}`,
+        progressLabel: `${savedProgressIds.length} pares`,
+      });
+    } catch {}
+  }, [lesson, isLessonComplete, lessonId, savedProgressIds]);
+
   const handleExit = useCallback(() => {
     if (!isLessonComplete && lesson && typeof window !== 'undefined') {
       localStorage.setItem(`session_vocab_${lessonId}`, JSON.stringify({
         completedIds: savedProgressIds,
         timestamp: Date.now()
       }));
-      localStorage.setItem('onix_resume_lesson', JSON.stringify({
+      savePausedLesson({
         section: 'Vocab',
         title: lesson.title || String(lessonId || 'Vocabulario'),
         href: `${window.location.pathname}${window.location.search}`,
-        timestamp: Date.now()
-      }));
+        sessionKey: `session_vocab_${lessonId}`,
+        progressLabel: savedProgressIds.length > 0 ? `${savedProgressIds.length} pares` : undefined,
+      });
     } else if (typeof window !== 'undefined') {
       localStorage.removeItem(`session_vocab_${lessonId}`);
-      localStorage.removeItem('onix_resume_lesson');
+      removePausedLesson(`${window.location.pathname}${window.location.search}`);
     }
     router.push('/dashboard/vocabulary');
   }, [router, isLessonComplete, lesson, lessonId, savedProgressIds]);
@@ -356,7 +376,7 @@ export default function VocabularyLessonPage() {
         time: 'Sin tiempo límite', 
         desc: `Aprende y asocia palabras sin presión. Otorga +${earnedXp} XP al completar.`,
         badge: `+${earnedXp} XP`,
-        badgeColor: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/30'
+        badgeColor: 'bg-amber-100/90 text-[#7A5908] border-[#B4820C]/45'
       },
       { 
         id: 'medium', 
@@ -364,7 +384,7 @@ export default function VocabularyLessonPage() {
         time: 'Límite de 3 Minutos', 
         desc: `Pon a prueba tu rapidez mental bajo el reloj (3:00 min). Otorga +${earnedXp} XP al completar.`,
         badge: `+${earnedXp} XP · Reloj`,
-        badgeColor: 'bg-[#D4AF37]/10 text-[#D4AF37] border-[#D4AF37]/30'
+        badgeColor: 'bg-amber-100/90 text-[#7A5908] border-[#B4820C]/45'
       },
       { 
         id: 'pro', 
@@ -372,41 +392,41 @@ export default function VocabularyLessonPage() {
         time: 'Límite de 1 Minuto 30 Segundos', 
         desc: `Para maestros del vocabulario con límite estricto (1:30 min). Otorga +${earnedXp} XP al completar.`,
         badge: `+${earnedXp} XP · Intensivo`,
-        badgeColor: 'bg-amber-100 text-[#D4AF37] border-amber-300'
+        badgeColor: 'bg-amber-200/80 text-[#6B4B06] border-amber-500/60'
       }
     ];
 
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#D4AF37]/10/95 text-slate-900 p-6 relative overflow-hidden font-sans">
+      <div className="min-h-screen flex items-center justify-center bg-[#D4AF37]/10/95 text-slate-900 p-3 sm:p-4 relative overflow-hidden font-sans">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_var(--tw-gradient-stops))] from-amber-200/40 via-transparent to-transparent"></div>
         <div className="absolute top-0 left-0 w-full h-[1px] bg-[#D4AF37]/20"></div>
         
         <motion.div 
           initial={{ scale: 0.95, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="bg-white border border-amber-100 p-6 md:p-8 max-w-xl w-full shadow-2xl rounded-none relative z-10 backdrop-blur-md"
+          className="bg-white border border-amber-200/80 p-4 md:p-6 max-w-md w-full shadow-2xl rounded-none relative z-10 backdrop-blur-md"
         >
-          <div className="flex justify-between items-start mb-6">
+          <div className="flex justify-between items-start mb-3.5">
             <button 
               onClick={() => router.push('/dashboard/vocabulary')}
-              className="p-2 border border-slate-200 text-black hover:text-[#D4AF37] hover:border-[#D4AF37]/30 transition-all rounded-none bg-white"
+              className="p-1.5 border border-slate-200 text-black hover:text-[#7A5908] hover:border-[#B4820C]/50 transition-all rounded-none bg-white"
             >
-              <ArrowLeft size={16} />
+              <ArrowLeft size={14} />
             </button>
-            <div className="text-center">
-              <span className="text-[11px] font-black uppercase tracking-[0.3em] text-[#D4AF37]">Selector de Nivel</span>
-              <h2 className="text-lg font-serif font-black italic uppercase tracking-wider text-slate-900 mt-1">
+            <div className="text-center px-2">
+              <span className="text-[9.5px] font-black uppercase tracking-[0.28em] text-[#7A5908]">Selector de Nivel</span>
+              <h2 className="text-[15.5px] font-serif font-black italic uppercase tracking-wider text-slate-900 mt-0.5 leading-snug">
                 {lesson.title}
               </h2>
             </div>
-            <div className="w-8"></div>
+            <div className="w-7"></div>
           </div>
 
-          <p className="text-[10px] text-black text-center leading-relaxed mb-8 uppercase tracking-widest">
+          <p className="text-[9px] text-black text-center leading-snug mb-4 uppercase tracking-widest">
             Selecciona la dificultad del Neuro Link. Elige sabiamente, la velocidad premiará a los valientes.
           </p>
 
-          <div className="space-y-4 mb-8">
+          <div className="space-y-2.5 mb-5">
             {difficultyOptions.map((opt) => {
               const isSelected = difficulty === opt.id;
               return (
@@ -414,22 +434,22 @@ export default function VocabularyLessonPage() {
                   key={opt.id}
                   onClick={() => setDifficulty(opt.id as any)}
                   className={`
-                    w-full p-4 border text-left flex flex-col justify-between transition-all rounded-none relative
+                    w-full p-3 border text-left flex flex-col justify-between transition-all rounded-none relative
                     ${isSelected 
-                      ? 'border-[#D4AF37]/30 bg-[#D4AF37]/10 ring-1 ring-amber-500' 
-                      : 'border-slate-200 bg-white hover:border-amber-350'}
+                      ? 'border-[#B4820C]/60 bg-amber-50/75 ring-1 ring-amber-600/70' 
+                      : 'border-slate-200 bg-white hover:border-amber-400'}
                   `}
                 >
-                  <div className="flex justify-between items-start w-full mb-1">
-                    <h3 className={`font-black text-[11px] uppercase tracking-wider ${isSelected ? 'text-[#D4AF37]' : 'text-slate-900'}`}>
+                  <div className="flex justify-between items-start w-full mb-0.5 gap-2">
+                    <h3 className={`font-black text-[10.5px] uppercase tracking-wider ${isSelected ? 'text-[#7A5908]' : 'text-slate-900'}`}>
                       {opt.title}
                     </h3>
-                    <span className={`text-[11px] font-black uppercase tracking-wider px-2 py-0.5 border rounded-none ${opt.badgeColor}`}>
+                    <span className={`text-[9.5px] font-black uppercase tracking-wider px-1.5 py-0.5 border rounded-none shrink-0 ${opt.badgeColor}`}>
                       {opt.badge}
                     </span>
                   </div>
-                  <span className="text-xs font-mono font-black text-black mb-2">{opt.time}</span>
-                  <p className="text-xs text-black font-bold uppercase tracking-wider leading-relaxed">
+                  <span className="text-[11px] font-mono font-black text-black mb-1">{opt.time}</span>
+                  <p className="text-[10.5px] text-black font-bold uppercase tracking-wider leading-snug">
                     {opt.desc}
                   </p>
                 </button>
@@ -448,7 +468,7 @@ export default function VocabularyLessonPage() {
                 setTimerActive(true);
               }
             }}
-            className="w-full py-4 bg-[#D4AF37]/20 hover:bg-amber-400 text-slate-950 font-black text-[10px] uppercase tracking-[0.2em] transition-all rounded-none shadow-none shadow-amber-500/10 active:scale-[0.98]"
+            className="w-full py-3 bg-[#D4AF37]/30 hover:bg-amber-400 border border-[#B4820C]/35 text-slate-950 font-black text-[10px] uppercase tracking-[0.2em] transition-all rounded-none shadow-none active:scale-[0.98]"
           >
             Sincronizar y Comenzar
           </button>
@@ -472,7 +492,7 @@ export default function VocabularyLessonPage() {
         className="flex-1 flex flex-col"
       >
         {/* HEADER (Punto 2: Glassmorphism) */}
-        <header className="px-2.5 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-1.5 sm:gap-2 bg-white/80 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-none transition-all">
+        <header className="px-2.5 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-1.5 sm:gap-2 bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-none transition-all">
           
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button 
@@ -501,24 +521,18 @@ export default function VocabularyLessonPage() {
           </div>
 
           <div className="font-bold text-black min-w-0 flex-1 px-1 text-center flex flex-col items-center">
-              <span className="text-xs sm:text-sm font-black truncate max-w-full">{lesson.title}</span>
-              {(difficulty === 'medium' || difficulty === 'pro') && (
-                <span className={`text-[10px] font-mono font-black mt-0.5 px-2 py-0.5 border flex items-center gap-1.5 ${timeLeft <= 20 ? 'bg-[#D4AF37]/10 text-[#D4AF37] border-red-200 animate-pulse animate-bounce' : 'bg-indigo-50 text-[#D4AF37] border-indigo-200'}`}>
-                  <Clock size={10} className={timeLeft <= 20 ? 'animate-bounce' : ''} />
-                  {formatTime(timeLeft)}
-                </span>
-              )}
+              <span className="text-[14.5px] sm:text-[17px] font-black truncate max-w-full leading-tight">{lesson.title}</span>
           </div>
 
           <div className="shrink-0 flex justify-end">
-             <div className="text-[11px] sm:text-xs font-bold bg-indigo-50 text-[#D4AF37] px-2.5 sm:px-3 py-1 rounded-full border border-indigo-100 whitespace-nowrap">
-                {pairs.length} Cards
+             <div className="text-[10.5px] sm:text-xs font-black bg-amber-50 text-[#7A5908] px-2.5 py-1 rounded-full border border-amber-300/80 whitespace-nowrap">
+                {pairs.length} pares
              </div>
           </div>
         </header>
 
         {/* ÁREA DE JUEGO */}
-        <main className="flex-1 flex flex-col items-center justify-start p-4 md:p-8">
+        <main className="flex-1 flex flex-col items-center justify-start px-1.5 py-2 sm:p-5">
           
           {/* Renderizamos tu componente potente */}
           <PairingDrill 
@@ -528,7 +542,25 @@ export default function VocabularyLessonPage() {
               isPro={true} // Siempre activamos el modo diseño PRO
               onComplete={handleLessonComplete}
               initialCompletedIds={savedProgressIds}
-              onProgressChange={(ids) => setSavedProgressIds(ids)}
+              onProgressChange={(ids) => {
+                  const newlyCompleted = ids.filter((id) => !savedProgressIds.includes(id));
+                  if (newlyCompleted.length > 0) {
+                    const matchedItems = newlyCompleted
+                      .map((pid) => pairs.find((p) => p.id === pid))
+                      .filter(Boolean)
+                      .map((p: any) => ({
+                        word: p.en,
+                        translation: p.es,
+                        lang: effectiveLang,
+                        lessonId,
+                        lessonTitle: lesson?.title,
+                      }));
+                    if (matchedItems.length > 0) {
+                      recordPracticedWords(matchedItems);
+                    }
+                  }
+                  setSavedProgressIds(ids);
+              }}
               onCorrect={() => {
                   // (Punto 25) Sonido condicional
                   if (!isMuted) {
@@ -541,6 +573,21 @@ export default function VocabularyLessonPage() {
                   if (!isMuted && navigator.vibrate) navigator.vibrate(200);
               }}
           />
+
+          {(difficulty === 'medium' || difficulty === 'pro') && (
+            <div className="mt-2.5 flex justify-center w-full max-w-4xl">
+              <div
+                className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full border font-mono text-sm font-black shadow-2xs ${
+                  timeLeft <= 20
+                    ? 'bg-rose-50 text-rose-700 border-rose-300 animate-pulse'
+                    : 'bg-white text-[#7A5908] border-amber-300/80'
+                }`}
+              >
+                <Clock size={14} />
+                <span>Tiempo restante: {formatTime(timeLeft)}</span>
+              </div>
+            </div>
+          )}
 
         </main>
       </motion.div>

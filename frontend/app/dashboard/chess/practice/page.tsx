@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 
 import { API_ORIGIN } from '@/lib/apiClient';
+import { savePausedLesson, removePausedLesson } from '@/lib/resumeLessons';
 
 const API_URL = API_ORIGIN;
 const FALLBACK_FEN = '3k4/8/8/3p4/8/8/8/3R2K1 w - - 0 1';
@@ -120,7 +121,9 @@ function PracticeArena() {
     }
 
     try {
-      localStorage.removeItem('onix_resume_lesson');
+      if (typeof window !== 'undefined') {
+        removePausedLesson(`${window.location.pathname}${window.location.search}`);
+      }
       const rawCache = sessionStorage.getItem('onix_chess_cache');
       const parsed = rawCache ? JSON.parse(rawCache) : {};
       const prevCompleted: string[] = Array.isArray(parsed.completedLessons) ? parsed.completedLessons : [];
@@ -159,12 +162,11 @@ function PracticeArena() {
   const loadPosition = useCallback((data: LessonData) => {
     try {
       if (data?.title && typeof window !== 'undefined') {
-        localStorage.setItem('onix_resume_lesson', JSON.stringify({
+        savePausedLesson({
           section: 'Ajedrez',
           title: data.title,
           href: `${window.location.pathname}${window.location.search}`,
-          timestamp: Date.now()
-        }));
+        });
       }
     } catch {}
     let safeFen = sanitizeFEN(data?.fen);
