@@ -31,12 +31,13 @@ def seed_all():
     create_db()
     db = SessionLocal()
     try:
-        existing_keys = {
-            (row[0], row[1], row[2])
-            for row in db.query(Lesson.lesson_id, Lesson.language, Lesson.category).all()
+        existing_rows = {
+            (row.lesson_id, row.language, row.category): row
+            for row in db.query(Lesson).all()
         }
         batch = []
         inserted = 0
+        updated = 0
         skipped = 0
 
         for category, base_dir in SOURCES:
@@ -46,10 +47,6 @@ def seed_all():
                 lang, lid = _infer_lang_and_id(base_dir, json_file)
                 if category == "standard" and "chess" in json_file.parts:
                     continue
-                key = (lid, lang, category)
-                if key in existing_keys:
-                    skipped += 1
-                    continue
                 try:
                     data = json.loads(json_file.read_text(encoding="utf-8"))
                     if not isinstance(data, dict) or "stages" not in data:
@@ -57,18 +54,30 @@ def seed_all():
                 except Exception:
                     continue
 
-                existing_keys.add(key)
-                batch.append(
-                    Lesson(
-                        lesson_id=lid,
-                        language=lang,
-                        category=category,
-                        title=str(data.get("title") or lid),
-                        level=str(data.get("level") or "A1"),
-                        total_xp=int(data.get("total_xp") or 0),
-                        content_json=data,
-                    )
+                key = (lid, lang, category)
+                existing_row = existing_rows.get(key)
+                if existing_row:
+                    if existing_row.content_json != data:
+                        existing_row.title = str(data.get("title") or lid)
+                        existing_row.level = str(data.get("level") or "A1")
+                        existing_row.total_xp = int(data.get("total_xp") or 0)
+                        existing_row.content_json = data
+                        updated += 1
+                    else:
+                        skipped += 1
+                    continue
+
+                row = Lesson(
+                    lesson_id=lid,
+                    language=lang,
+                    category=category,
+                    title=str(data.get("title") or lid),
+                    level=str(data.get("level") or "A1"),
+                    total_xp=int(data.get("total_xp") or 0),
+                    content_json=data,
                 )
+                existing_rows[key] = row
+                batch.append(row)
                 inserted += 1
                 if len(batch) >= 250:
                     db.bulk_save_objects(batch)
@@ -78,8 +87,10 @@ def seed_all():
         if batch:
             db.bulk_save_objects(batch)
             db.commit()
+        elif updated > 0:
+            db.commit()
 
-        print(f"SEED_COMPLETE inserted={inserted} skipped={skipped} total_in_db={db.query(Lesson).count()}")
+        print(f"SEED_COMPLETE inserted={inserted} updated={updated} skipped={skipped} total_in_db={db.query(Lesson).count()}")
     finally:
         db.close()
 

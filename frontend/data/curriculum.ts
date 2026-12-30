@@ -29,1006 +29,106 @@ export interface LevelSection {
 // --- CURRÍCULUM CON 100 LECCIONES REALES POR NIVEL (300 LECCIONES TOTALES) ---
 
 const TEMAS_A_DATA: string[][] = [
-  [
-    "First Impressions",
-    "Presentaciones básicas y saludos ejecutivos.",
-    "hello"
-  ],
-  [
-    "The Office Desk",
-    "Objetos de oficina y vocabulario de trabajo elemental.",
-    "desk"
-  ],
-  [
-    "Daily Routines",
-    "Hábitos de productividad diarios.",
-    "work"
-  ],
-  [
-    "Telling Time",
-    "Programación de horarios simples.",
-    "clock"
-  ],
-  [
-    "Numbers & Prices",
-    "Cálculos básicos de costos y dinero.",
-    "dollars"
-  ],
-  [
-    "Simple Directions",
-    "Ubicación física en las oficinas.",
-    "left"
-  ],
-  [
-    "Meeting the Team",
-    "Estructura jerárquica básica del equipo.",
-    "manager"
-  ],
-  [
-    "Food & Drink",
-    "Ordenar alimentos en almuerzos de negocios rápidos.",
-    "coffee"
-  ],
-  [
-    "Business Travel Basics",
-    "Logística elemental de aeropuertos.",
-    "ticket"
-  ],
-  [
-    "Hotel Check-in",
-    "Registrarse en recepciones de hotel.",
-    "room"
-  ],
-  [
-    "Writing Simple Emails",
-    "Saludos y firmas de correo ejecutivo.",
-    "email"
-  ],
-  [
-    "Describing a Product",
-    "Adjetivos simples de productos.",
-    "good"
-  ],
-  [
-    "Office Supplies",
-    "Inventario y existencias básicas de papelería.",
-    "paper"
-  ],
-  [
-    "Calendars & Dates",
-    "Días de la semana y meses de negocios.",
-    "monday"
-  ],
-  [
-    "Basic Phone Skills",
-    "Atender llamadas y tomar notas elementales.",
-    "phone"
-  ],
-  [
-    "Weekly Review",
-    "Revisión rápida de tareas realizadas.",
-    "done"
-  ],
-  [
-    "Personal Strengths",
-    "Habilidades básicas de presentación personal.",
-    "organized"
-  ],
-  [
-    "The Working Week",
-    "Diferenciar entre días laborales y fin de semana.",
-    "week"
-  ],
-  [
-    "Making Appointments",
-    "Agendar reuniones de uno a uno.",
-    "meet"
-  ],
-  [
-    "Client Introductions",
-    "Presentar a un colega con un cliente.",
-    "intro"
-  ],
-  [
-    "Talking about Weather",
-    "Romper el hielo de manera elemental.",
-    "weather"
-  ],
-  [
-    "Company Profile",
-    "Describir el sector y tamaño básico de la empresa.",
-    "company"
-  ],
-  [
-    "At the Bank",
-    "Transacciones y pagos simples.",
-    "bank"
-  ],
-  [
-    "Emergency Basics",
-    "Reportar incidentes sencillos de oficina.",
-    "help"
-  ],
-  [
-    "Job Titles",
-    "Nombres de puestos en el organigrama corporativo.",
-    "director"
-  ],
-  [
-    "Socializing at Work",
-    "Conversar con compañeros en la cafetería.",
-    "family"
-  ],
-  [
-    "IT Support Basics",
-    "Describir problemas simples de computadora.",
-    "computer"
-  ],
-  [
-    "Office Layout",
-    "Zonas comunes de la oficina.",
-    "layout"
-  ],
-  [
-    "Simple Orders",
-    "Solicitudes directas a proveedores.",
-    "order"
-  ],
-  [
-    "Commuting to Work",
-    "Medios de transporte diarios.",
-    "subway"
-  ],
-  [
-    "Company History",
-    "Hablar de la fundación en pasado simple elemental.",
-    "history"
-  ],
-  [
-    "Basic Agreements",
-    "Aceptar y rechazar propuestas sencillas.",
-    "agree"
-  ],
-  [
-    "Office Rules",
-    "Políticas elementales de vestimenta y conducta.",
-    "rules"
-  ],
-  [
-    "Review Milestone A",
-    "Consolidación de todo el vocabulario del Nivel A.",
-    "summary"
-  ],
-  [
-    "Office Stationery",
-    "Vocabulario básico para herramientas de escritura y papelería.",
-    "pen"
-  ],
-  [
-    "Ergonomic Chair",
-    "Discussing office furniture and comfortable seating.",
-    "chair"
-  ],
-  [
-    "Midday Break",
-    "Vocabulario esencial para ordenar almuerzos rápidos.",
-    "lunch"
-  ],
-  [
-    "Daily Schedule",
-    "Organización y lectura de horarios básicos de trabajo.",
-    "time"
-  ],
-  [
-    "Creating an Agenda",
-    "Cómo enlistar los puntos a tratar en una reunión.",
-    "agenda"
-  ],
-  [
-    "Writing a Note",
-    "Dejar recordatorios breves en el escritorio de un colega.",
-    "note"
-  ],
-  [
-    "File Cabinet",
-    "Organización física de carpetas y documentos.",
-    "folder"
-  ],
-  [
-    "Answering Calls",
-    "Tomar mensajes de voz sencillos en el teléfono de la oficina.",
-    "telephone"
-  ],
-  [
-    "Sending Emails",
-    "Estructura básica para enviar correos rápidos.",
-    "send"
-  ],
-  [
-    "Receiving a Reply",
-    "Checking your inbox for simple confirmations.",
-    "reply"
-  ],
-  [
-    "Document Security",
-    "Almacenar archivos confidenciales de forma segura.",
-    "safe"
-  ],
-  [
-    "Office Windows",
-    "Describir el entorno físico de la oficina.",
-    "window"
-  ],
-  [
-    "Water Cooler Talk",
-    "Conversaciones casuales y breves de pasillo.",
-    "water"
-  ],
-  [
-    "Afternoon Tea",
-    "Breve descanso para recargar energías.",
-    "tea"
-  ],
-  [
-    "Lunchbox Choices",
-    "Healthy options for eating at the workplace.",
-    "lunchbox"
-  ],
-  [
-    "Short Break",
-    "Managing small pauses during high-productivity hours.",
-    "snack"
-  ],
-  [
-    "Team Sync",
-    "Short standing meetings to align daily tasks.",
-    "sync"
-  ],
-  [
-    "Arriving at Work",
-    "Describing your morning commute and arrival times.",
-    "arrive"
-  ],
-  [
-    "Departing the Office",
-    "Saying goodbye to colleagues at the end of the day.",
-    "depart"
-  ],
-  [
-    "Starting a Project",
-    "First steps and simple discussions about new tasks.",
-    "start"
-  ],
-  [
-    "Finishing Tasks",
-    "How to report that a daily assignment is completed.",
-    "finish"
-  ],
-  [
-    "Weekly Report",
-    "Simple summary of your accomplishments.",
-    "report"
-  ],
-  [
-    "Making Copies",
-    "Using the office printer and copier machines.",
-    "copy"
-  ],
-  [
-    "Desktop Screen",
-    "Describing your computer monitor and setup.",
-    "screen"
-  ],
-  [
-    "Keyboard Shortcuts",
-    "Basic typing skills to save time at work.",
-    "keyboard"
-  ],
-  [
-    "Internet Access",
-    "Simple phrases to report connection issues.",
-    "internet"
-  ],
-  [
-    "Login Credentials",
-    "Setting up passwords and usernames securely.",
-    "login"
-  ],
-  [
-    "Access Denied",
-    "Reporting IT blockages and login errors.",
-    "password"
-  ],
-  [
-    "Office Table",
-    "Arranging physical desks for collaborative work.",
-    "table"
-  ],
-  [
-    "Taxi Dispatch",
-    "Ordering transportation for local business visits.",
-    "taxi"
-  ],
-  [
-    "Train Station",
-    "Navigating public transit for your daily commute.",
-    "train"
-  ],
-  [
-    "Bus Stop",
-    "Understanding public bus routes near the office.",
-    "bus"
-  ],
-  [
-    "Hotel Reservation",
-    "Simple vocabulary to confirm a room booking.",
-    "hotel"
-  ],
-  [
-    "Passport Control",
-    "Basic travel logistics at international borders.",
-    "passport"
-  ],
-  [
-    "Flight Boarding",
-    "Understanding airport gate announcements.",
-    "gate"
-  ],
-  [
-    "Office Keys",
-    "Requesting access badges and physical keys.",
-    "key"
-  ],
-  [
-    "Meeting Rooms",
-    "Booking empty spaces for team discussions.",
-    "boardroom"
-  ],
-  [
-    "Coffee Machine",
-    "How to make or order coffee in the lounge.",
-    "coffeemaker"
-  ],
-  [
-    "Desk Organizer",
-    "Keeping your working area clean and tidy.",
-    "organizer"
-  ],
-  [
-    "Writing Tools",
-    "Basic office supplies for drafting diagrams.",
-    "pencil"
-  ],
-  [
-    "Notebook Entry",
-    "Jotting down quick ideas during a presentation.",
-    "notebook"
-  ],
-  [
-    "Sticky Notes",
-    "Color-coded reminders for short-term tasks.",
-    "sticker"
-  ],
-  [
-    "Calculator Tools",
-    "Basic math operations for daily cost estimation.",
-    "calculator"
-  ],
-  [
-    "Office Clock",
-    "Checking elapsed time during business meetings.",
-    "wallclock"
-  ],
-  [
-    "Visitor Badge",
-    "Registering external guests at the lobby.",
-    "visitor"
-  ],
-  [
-    "Parking Space",
-    "Asking for corporate parking permits and spots.",
-    "parking"
-  ],
-  [
-    "Elevator Floor",
-    "Navigating high-rise office buildings.",
-    "elevator"
-  ],
-  [
-    "First Aid Kit",
-    "Locating emergency medical supplies at work.",
-    "bandage"
-  ],
-  [
-    "Office Air",
-    "Adjusting temperature and ventilation controls.",
-    "fan"
-  ],
-  [
-    "Lunch Menu",
-    "Reading cafeteria options and selecting dishes.",
-    "menu"
-  ],
-  [
-    "Payment Receipt",
-    "Asking for simple bills and transaction vouchers.",
-    "receipt"
-  ],
-  [
-    "Store Purchase",
-    "Buying urgent equipment for a presentation.",
-    "purchase"
-  ],
-  [
-    "Desk Lamp",
-    "Ensuring proper lighting at your workspace.",
-    "lamp"
-  ],
-  [
-    "Trash Disposal",
-    "Simple recycling policies and waste bins.",
-    "bin"
-  ],
-  [
-    "Corporate Mug",
-    "Branded items and simple office kitchen supplies.",
-    "mug"
-  ],
-  [
-    "Laptop Charger",
-    "Reporting low battery and power issues.",
-    "charger"
-  ],
-  [
-    "Headphone Jack",
-    "Using audio gear for virtual conference calls.",
-    "audio"
-  ],
-  [
-    "Team Photo",
-    "Building workplace memories and simple events.",
-    "photo"
-  ],
-  [
-    "Clean Desk",
-    "Basic hygiene and maintenance of work areas.",
-    "clean"
-  ],
-  [
-    "Office Plant",
-    "Describing green spaces that improve productivity.",
-    "plant"
-  ],
-  [
-    "Wall Calendar",
-    "Tracking upcoming holidays and corporate events.",
-    "calendar"
-  ],
-  [
-    "Briefcase Item",
-    "Essential tools you bring to work every day.",
-    "bag"
-  ],
-  [
-    "Filing Reports",
-    "Organizing paper files in structured categories.",
-    "file"
-  ],
-  [
-    "Welcome Desk",
-    "Greeting visitors at the main reception area.",
-    "lobby"
-  ],
-  [
-    "Snack Bar",
-    "Selecting quick food items between meetings.",
-    "fruit"
-  ],
-  [
-    "Closing Hour",
-    "Final procedures before locked doors at night.",
-    "lock"
-  ],
-  [
-    "Personal Greetings",
-    "Saludos informales entre compañeros.",
-    "greetings"
-  ],
-  [
-    "Saying Thank You",
-    "Expresiones de gratitud en la oficina.",
-    "thanks"
-  ],
-  [
-    "Introducing Others",
-    "Presentar a un nuevo compañero de equipo.",
-    "introduce"
-  ],
-  [
-    "The Office Building",
-    "Partes principales del edificio corporativo.",
-    "building"
-  ],
-  [
-    "My Workstation",
-    "Describir tu cubículo y herramientas personales.",
-    "computer"
-  ],
-  [
-    "Simple Requests",
-    "Pedir favores sencillos a un colega.",
-    "please"
-  ],
-  [
-    "The Company Cafeteria",
-    "Vocabulario de comida y almuerzos en la cafetería.",
-    "lunch"
-  ],
-  [
-    "Talking about Family",
-    "Romper el hielo hablando de tu familia en el descanso.",
-    "family"
-  ],
-  [
-    "Weekend Plans",
-    "Preguntar y contar qué harás el fin de semana.",
-    "weekend"
-  ],
-  [
-    "Basic Colors",
-    "Describir colores de carpetas y productos.",
-    "colors"
-  ],
-  [
-    "Office Furniture",
-    "Mobiliario básico del espacio de trabajo.",
-    "chair"
-  ],
-  [
-    "A Regular Day",
-    "Describir un día ordinario en la oficina.",
-    "day"
-  ],
-  [
-    "Taking a Message",
-    "Tomar recados telefónicos sencillos.",
-    "message"
-  ],
-  [
-    "Asking for Help",
-    "Cómo pedir asistencia básica a un compañero.",
-    "help"
-  ],
-  [
-    "Making Tea",
-    "Ofrecer té o bebidas calientes a un cliente.",
-    "tea"
-  ],
-  [
-    "Going to Lunch",
-    "Acordar una hora para ir a comer con colegas.",
-    "eat"
-  ],
-  [
-    "The Copy Room",
-    "Vocabulario sobre copias, escáner e impresora.",
-    "copy"
-  ],
-  [
-    "Receiving Visitors",
-    "Dar la bienvenida a un cliente en recepción.",
-    "visitor"
-  ],
-  [
-    "Simple Weather",
-    "Romper el hielo hablando del clima del día.",
-    "weather"
-  ],
-  [
-    "Company Logo",
-    "Describir los colores y formas del logo de la empresa.",
-    "logo"
-  ],
-  [
-    "Asking for the Time",
-    "Preguntar qué hora es educadamente.",
-    "time"
-  ],
-  [
-    "Using a Map",
-    "Navegar el mapa de la oficina o el campus.",
-    "map"
-  ],
-  [
-    "A Clean Workspace",
-    "Mantener limpio y ordenado tu escritorio.",
-    "clean"
-  ],
-  [
-    "Taking the Bus",
-    "Rutas y horarios del transporte público a la oficina.",
-    "bus"
-  ],
-  [
-    "A Business Lunch",
-    "Ordenar comida sencilla en una comida de negocios.",
-    "restaurant"
-  ],
-  [
-    "Ordering Coffee",
-    "Cómo pedir tu tipo de café favorito en la cafetería.",
-    "coffee"
-  ],
-  [
-    "The Office Kitchen",
-    "Elementos comunes de la cocina de la oficina.",
-    "kitchen"
-  ],
-  [
-    "Writing a Sticky Note",
-    "Dejar una nota recordatoria a un colega.",
-    "note"
-  ],
-  [
-    "Confirming a Time",
-    "Confirmar la hora de una cita simple.",
-    "confirm"
-  ],
-  [
-    "Saying Goodbye",
-    "Despedirse al final del día laboral.",
-    "goodbye"
-  ],
-  [
-    "Describing a Coworker",
-    "Adjetivos simples para describir a tus compañeros.",
-    "person"
-  ],
-  [
-    "The Mailroom",
-    "Recibir y enviar paquetes y cartas.",
-    "mail"
-  ],
-  [
-    "Simple Calculations",
-    "Sumar y restar cifras de costos elementales.",
-    "math"
-  ],
-  [
-    "Finding a Pen",
-    "Pedir prestados bolígrafos u hojas de papel.",
-    "pen"
-  ],
-  [
-    "The Conference Room",
-    "Ubicación y reserva de salas de juntas sencillas.",
-    "room"
-  ],
-  [
-    "Checking the Calendar",
-    "Verificar días festivos y juntas en tu agenda.",
-    "calendar"
-  ],
-  [
-    "The Company Website",
-    "Navegación y secciones básicas de la web corporativa.",
-    "website"
-  ],
-  [
-    "My Daily Tasks",
-    "Una lista simple de lo que debes hacer hoy.",
-    "tasks"
-  ],
-  [
-    "Arriving Early",
-    "La importancia de la puntualidad y cómo reportar retrasos.",
-    "punctual"
-  ],
-  [
-    "Leaving the Office",
-    "Pasos sencillos antes de cerrar el cubículo.",
-    "leave"
-  ],
-  [
-    "Office Hobbies",
-    "Conversar sobre pasatiempos comunes con el equipo.",
-    "hobbies"
-  ],
-  [
-    "A Good Job",
-    "Felicitar a un compañero por su trabajo sencillo.",
-    "praise"
-  ],
-  [
-    "Answering a Call",
-    "Frases estándar al contestar el teléfono.",
-    "phone"
-  ],
-  [
-    "IT Setup",
-    "Vocabulario básico de teclado, mouse y pantalla.",
-    "setup"
-  ],
-  [
-    "The Office Lounge",
-    "Espacios de descanso y relajación corporativos.",
-    "lounge"
-  ],
-  [
-    "Buying a Ticket",
-    "Comprar boletos de metro o tren local.",
-    "ticket"
-  ],
-  [
-    "Paying in Cash",
-    "Vocabulario de billetes y monedas.",
-    "cash"
-  ],
-  [
-    "A Simple Report",
-    "Redactar una oración corta de estatus.",
-    "report"
-  ],
-  [
-    "The Company Name",
-    "Explicar el nombre y origen de la empresa.",
-    "name"
-  ],
-  [
-    "Saying Sorry",
-    "Disculparse por un error menor sin importancia.",
-    "sorry"
-  ],
-  [
-    "Meeting a Friend",
-    "Planes sencillos después del horario laboral.",
-    "friends"
-  ],
-  [
-    "The Parking Permit",
-    "Solicitar acceso al estacionamiento de la empresa.",
-    "parking"
-  ],
-  [
-    "My Job Title",
-    "Explicar tu puesto a personas fuera de la empresa.",
-    "job"
-  ],
-  [
-    "Office Outfits",
-    "Vestimenta corporativa y días casuales.",
-    "clothes"
-  ],
-  [
-    "Healthy Snacks",
-    "Elegir opciones saludables de comida en la oficina.",
-    "healthy"
-  ],
-  [
-    "A Cold Drink",
-    "Pedir agua o refrescos en una reunión.",
-    "drink"
-  ],
-  [
-    "Working in a Team",
-    "Conceptos muy simples de colaboración.",
-    "team"
-  ],
-  [
-    "Using a Calculator",
-    "Hacer cuentas de viáticos sencillas.",
-    "calculator"
-  ],
-  [
-    "The Welcome Sign",
-    "Leer letreros de bienvenida y direcciones.",
-    "sign"
-  ],
-  [
-    "An Office Birthday",
-    "Felicitar a un colega y comer pastel.",
-    "birthday"
-  ],
-  [
-    "A New Computer",
-    "Describir el desempaque de tu equipo nuevo.",
-    "computer"
-  ],
-  [
-    "The Office Elevator",
-    "Preguntar por el piso correcto de una oficina.",
-    "elevator"
-  ],
-  [
-    "Writing a Checklist",
-    "Hacer listas de control para tareas diarias.",
-    "checklist"
-  ],
-  [
-    "The Office Desk Lamp",
-    "Ajustar la iluminación de tu mesa de trabajo.",
-    "light"
-  ],
-  [
-    "Talking about Sports",
-    "Romper el hielo comentando el partido de ayer.",
-    "sports"
-  ],
-  [
-    "A Simple Question",
-    "Cómo formular preguntas cortas a tu supervisor.",
-    "question"
-  ],
-  [
-    "Finding a File",
-    "Buscar una carpeta en el gabinete físico o digital.",
-    "file"
-  ],
-  [
-    "A Quick Call",
-    "Agendar una llamada corta de 5 minutos.",
-    "call"
-  ],
-  [
-    "Using the Internet",
-    "Vocabulario de conexión y páginas web.",
-    "internet"
-  ],
-  [
-    "The Reception Area",
-    "Esperar a un anfitrión en la sala de espera.",
-    "waiting"
-  ],
-  [
-    "Office Safety Drill",
-    "Instrucciones de evacuación muy básicas.",
-    "drill"
-  ],
-  [
-    "A Quiet Room",
-    "Buscar un espacio sin ruido para concentrarte.",
-    "quiet"
-  ],
-  [
-    "Checking the Weather",
-    "Verificar si lloverá antes de salir de la oficina.",
-    "rain"
-  ],
-  [
-    "My Office Hours",
-    "Explicar tu horario de entrada y salida.",
-    "hours"
-  ],
-  [
-    "A Beautiful View",
-    "Describir el paisaje desde la ventana de la oficina.",
-    "view"
-  ],
-  [
-    "A Good Colleague",
-    "Agradecer el apoyo diario de un compañero.",
-    "friendship"
-  ],
-  [
-    "The Snack Machine",
-    "Comprar galletas o papas en la máquina expendedora.",
-    "vendor"
-  ],
-  [
-    "An Empty Desk",
-    "Organizar una estación de trabajo que no se usa.",
-    "empty"
-  ],
-  [
-    "The Office Printer",
-    "Cargar papel o cambiar cartucho de tóner.",
-    "toner"
-  ],
-  [
-    "A Perfect Presentation",
-    "Felicitaciones simples por un buen speech.",
-    "congrats"
-  ],
-  [
-    "Using the Notebook",
-    "Escribir apuntes durante una inducción.",
-    "notes"
-  ],
-  [
-    "The Company Anniversary",
-    "Celebrar los años de éxito de la empresa.",
-    "anniversary"
-  ],
-  [
-    "The Employee ID",
-    "El uso del gafete de identificación obligatorio.",
-    "badge"
-  ],
-  [
-    "A Short Message",
-    "Enviar un mensaje de texto rápido a un colega.",
-    "sms"
-  ],
-  [
-    "Office Schedule",
-    "Días festivos y puentes laborales del año.",
-    "holidays"
-  ],
-  [
-    "The Office Carpet",
-    "Vocabulario para describir el espacio físico de trabajo.",
-    "decor"
-  ],
-  [
-    "A Great Product",
-    "Adjetivos positivos para el producto de la empresa.",
-    "best"
-  ],
-  [
-    "Finding a Chair",
-    "Pedir prestada una silla para una visita corta.",
-    "seat"
-  ],
-  [
-    "A Hot Afternoon",
-    "Ajustar el aire acondicionado en la oficina.",
-    "ac"
-  ],
-  [
-    "Receiving Mail",
-    "Firmar de recibido para un paquete de mensajería.",
-    "delivery"
-  ],
-  [
-    "Office Dictionary",
-    "Aprender términos en inglés usando el diccionario.",
-    "dictionary"
-  ],
-  [
-    "An Easy Task",
-    "Explicar que una actividad no requiere mucho esfuerzo.",
-    "easy"
-  ],
-  [
-    "The Coffee Break",
-    "Tomarse 10 minutos para recargar energías.",
-    "break"
-  ],
-  [
-    "Using the Staircase",
-    "Subir o bajar escaleras por salud.",
-    "stairs"
-  ],
-  [
-    "A Clean Cup",
-    "Lavar tu taza en el fregadero de la cocina.",
-    "cup"
-  ],
-  [
-    "Meeting the Client",
-    "Saludar con un apretón de manos formal simple.",
-    "handshake"
-  ],
-  [
-    "Making Plans",
-    "Acordar una hora para revisar un pendiente.",
-    "plan"
-  ],
-  [
-    "The Office Door",
-    "Instrucciones para abrir y cerrar con llave.",
-    "door"
-  ],
-  [
-    "Review Milestone A1-Part 1",
-    "Repaso general de la primera mitad del nivel A1.",
-    "review1"
-  ],
-  [
-    "Review Milestone A1-Part 2",
-    "Consolidación final de las 200 lecciones del nivel A1.",
-    "capstone_a1"
-  ]
+  ["First Impressions", "Presentaciones básicas, saludos, pronombres I/You y verbo To Be.", "basics"],
+  ["The Office Desk", "Artículos a/an y objetos elementales de escritorio y estudio.", "articles"],
+  ["Daily Routines", "Rutinas diarias y verbos cotidianos en presente simple.", "present simple"],
+  ["Telling Time", "Preguntar y decir la hora exacta, medias horas y puntualidad.", "basics"],
+  ["Numbers & Prices", "Números clave, precios básicos y expresiones de compra.", "basics"],
+  ["Simple Directions", "Ubicación sencilla e indicaciones claras (izquierda, derecha, recto).", "basics"],
+  ["Meeting the Team", "Pronombres He/She/We/They y roles básicos de equipo.", "people"],
+  ["Food & Drink", "Pedir comida y bebidas con cortesía en cafetería o restaurante.", "restaurant"],
+  ["Business Travel Basics", "Vocabulario esencial de boletos, pasaporte, aeropuerto y transporte.", "transport"],
+  ["Hotel Check-in", "Registro en recepción de hotel, reservación y habitación.", "milestone"],
+  ["Days of the Week", "Selecciona el día o preposición correcta.", "meetings"],
+  ["Months & Dates", "Selecciona el mes o preposición correcta.", "deadlines"],
+  ["Basic Phone Calls", "Selecciona la frase correcta para teléfono.", "communication"],
+  ["Emails: Greetings & Sign-offs", "Selecciona la palabra correcta para el correo.", "writing"],
+  ["Describing the Company", "Selecciona la opción correcta.", "adjectives"],
+  ["Job Titles", "Selecciona el artículo o la profesión correcta.", "corporate"],
+  ["Basic IT Vocabulary", "Selecciona la palabra tecnológica correcta.", "technology"],
+  ["Office Actions", "Selecciona el verbo correcto.", "office"],
+  ["Present Continuous", "Selecciona el verbo correcto en Present Continuous.", "actions"],
+  ["First Milestone Review", "Examen de opción múltiple (Repaso General).", "milestone"],
+  ["Transportation to Work", "Selecciona la palabra o preposición correcta.", "commute"],
+  ["Weather & Small Talk", "Selecciona la palabra correcta.", "small talk"],
+  ["Clothing in the Office", "Selecciona la prenda o verbo correcto.", "dress code"],
+  ["Office Furniture", "Selecciona el mueble correcto.", "office"],
+  ["Can & Can't: Ability", "Selecciona 'Can' o 'Can't'.", "skills"],
+  ["Present Simple: Routines", "Elige el verbo correcto en Present Simple.", "routines"],
+  ["Frequency Adverbs", "Elige el adverbio correcto o su posición.", "routines"],
+  ["Office Supplies", "Selecciona el artículo de oficina correcto.", "supplies"],
+  ["Asking for Help", "Selecciona la palabra correcta para pedir ayuda.", "help"],
+  ["Basic Tech Support", "Selecciona la palabra técnica correcta.", "problems"],
+  ["There is & There are", "Elige 'There is' o 'There are'.", "existence"],
+  ["Prepositions of Place", "Selecciona la preposición correcta.", "locations"],
+  ["Company Departments", "Elige el departamento correcto.", "departments"],
+  ["Basic Phone Spelling", "Selecciona la palabra correcta para deletrear.", "alphabet"],
+  ["Expressing Opinions", "Selecciona la expresión correcta.", "opinions"],
+  ["Present Continuous: Actions Happening Now", "Elige la forma correcta del presente continuo.", "now"],
+  ["Present Simple vs Continuous", "Elige el tiempo verbal correcto según el contexto.", "tenses"],
+  ["Office Equipment & Tech", "Selecciona el equipo correcto.", "equipment"],
+  ["Basic Directions in the Building", "Selecciona la dirección o lugar correcto.", "office"],
+  ["A1 Milestone 2: Review (21-39)", "Demuestra lo que has aprendido en las últimas 20 lecciones.", "review"],
+  ["Telling the Time", "Elige la respuesta correcta para la hora.", "numbers"],
+  ["Days & Months", "Selecciona el día o mes correcto.", "months"],
+  ["Prepositions of Time", "Elige la preposición de tiempo correcta.", "time"],
+  ["Making an Appointment", "Selecciona la frase correcta para agendar.", "appointments"],
+  ["Office Dress Code & Colors", "Elige la prenda o el color correcto.", "colors"],
+  ["Describing People: Appearance", "Elige la palabra correcta para describir la apariencia.", "appearance"],
+  ["Describing People: Personality", "Elige el adjetivo correcto según la descripción.", "people"],
+  ["The Human Body & Health", "Elige la palabra de salud o parte del cuerpo correcta.", "vocabulary"],
+  ["Food & Drinks at Work", "Elige el alimento o bebida correcta.", "break"],
+  ["Ordering Food for a Meeting", "Selecciona la frase correcta para ordenar comida.", "ordering"],
+  ["Present Simple: Negative & Questions", "Elige el auxiliar correcto (do/does/don't/doesn't).", "negative"],
+  ["Office Furniture & Layout", "Elige la palabra correcta para el mobiliario o espacio.", "furniture"],
+  ["Using 'Can' for Ability", "Elige la forma correcta con el modal 'Can'.", "ability"],
+  ["Using 'Can' for Permission", "Elige la forma correcta de usar 'can' para permiso.", "permission"],
+  ["Prepositions of Movement", "Elige la preposición de movimiento correcta.", "office"],
+  ["Imperatives: Giving Instructions", "Elige la forma imperativa correcta.", "instructions"],
+  ["Basic Tech Support Phrases", "Elige la palabra correcta para la situación de TI.", "office"],
+  ["Workplace Safety", "Elige la palabra correcta sobre seguridad en el trabajo.", "workplace"],
+  ["Weather & Small Talk", "Elige la palabra correcta sobre el clima.", "social"],
+  ["A1 Milestone 3: Review", "Prueba de opción múltiple general.", "test"],
+  ["Have got vs Have", "Elige la forma correcta de 'have got'.", "possession"],
+  ["Office Supplies & Stationery", "Elige la palabra correcta para el suministro de oficina.", "supplies"],
+  ["Prepositions of Place: In, On, Under, Next to", "Elige la preposición de lugar correcta según el contexto.", "location"],
+  ["Giving Directions in the Office", "Elige la indicación correcta.", "office"],
+  ["Basic Emails: Greetings and Sign-offs", "Elige la palabra correcta para el correo electrónico.", "business"],
+  ["Basic Emails: Purpose of the Email", "Elige la frase correcta para el cuerpo del correo.", "business"],
+  ["Action Verbs for Office Work", "Elige el verbo de acción correcto.", "office"],
+  ["Countable and Uncountable Nouns", "Elige la forma correcta para sustantivos contables e incontables.", "countable"],
+  ["Much vs Many", "Elige entre 'much' o 'many'.", "much vs many"],
+  ["Some vs Any", "Elige entre 'some' o 'any'.", "some vs any"],
+  ["Demonstrative Adjectives: This, That, These, Those", "Elige el demostrativo correcto (This, That, These, Those).", "office"],
+  ["Colleagues and Co-workers", "Elige la palabra correcta para el cargo o rol en la oficina.", "office"],
+  ["There is / There are (Affirmative)", "Elige 'There is' o 'There are' según corresponda.", "there are"],
+  ["There is / There are (Negative & Questions)", "Elige la forma correcta en negativo o pregunta.", "negatives"],
+  ["Making Simple Arrangements", "Elige la frase correcta para organizar reuniones.", "meetings"],
+  ["Prepositions of Time: In, On, At", "Elige la preposición de tiempo correcta (in, on, at).", "time"],
+  ["Comparative Adjectives (Short Adjectives)", "Elige la forma comparativa correcta.", "adjectives"],
+  ["Comparing Office Equipment", "Elige la palabra correcta para comparar objetos en la oficina.", "office equipment"],
+  ["Months and Dates", "Elige el mes o la fecha correcta.", "months"],
+  ["A1 Milestone 4: Review", "Prueba integradora del cuarto bloque.", "test"],
+  ["Can / Can't: Ability", "Elige 'can' o 'can't' según el contexto.", "ability"],
+  ["Can / Could: Making Requests", "Elige 'Can you' o 'Could you' según el nivel de formalidad.", "polite"],
+  ["Present Continuous: Now and Arrangements", "Elige la forma correcta del Presente Continuo.", "tenses"],
+  ["Describing Your Job", "Elige la palabra correcta para describir tu trabajo.", "work"],
+  ["Daily Work Routine", "Elige la palabra o frase correcta para describir una rutina laboral.", "work"],
+  ["Simple Past: Was / Were", "Elige 'was', 'were', 'wasn't' o 'weren't' según corresponda.", "were"],
+  ["Simple Past: Regular Verbs", "Elige la forma correcta del verbo en pasado.", "regular verbs"],
+  ["Simple Past: Common Irregular Verbs", "Elige el pasado irregular correcto.", "irregular verbs"],
+  ["Talking About a Past Project", "Elige la opción correcta para hablar de un proyecto pasado.", "work"],
+  ["A1 Milestone 5: Review", "Prueba integradora del quinto bloque.", "test"],
+  ["Will: Simple Future", "Elige la forma correcta con 'will' o 'won't'.", "will"],
+  ["Superlative Adjectives", "Elige la forma superlativa correcta.", "adjectives"],
+  ["Numbers, Prices and Quantities", "Elige la forma correcta del número, precio o cantidad.", "money"],
+  ["Reading Basic Charts and Graphs", "Elige el vocabulario correcto para describir gráficas.", "presentations"],
+  ["Ordinal Numbers and Business Dates", "Elige el ordinal correcto o su forma escrita.", "business"],
+  ["Business Travel: Transportation", "Elige la palabra de transporte correcta.", "business"],
+  ["Hotel Check-in and Business Stay", "Elige la expresión correcta para el hotel.", "business"],
+  ["Eating Out: Business Lunch and Dinner", "Elige la expresión correcta para el restaurante.", "travel"],
+  ["Small Talk: Weather and Personal Topics", "Elige la respuesta o expresión más apropiada para 'small talk'.", "weather"],
+  ["A1 Milestone 6: Review", "Prueba integradora del sexto bloque.", "test"]
 ];
 
 const TEMAS_A2_DATA: string[][] = [
@@ -3074,13 +2174,22 @@ const buildLessons = (prefix: string, rawData: string[][]): LessonNode[] => {
   return lessons;
 }
 
+const ALL_EN_A1_LESSONS = buildLessons('a1', TEMAS_A_DATA);
+
 export const CURRICULUM: LevelSection[] = [
+  {
+    id: 'EN-BASICS',
+    title: 'Nivel 0: Primeros Pasos (10 Lecciones)',
+    description: 'Empieza desde cero: saludos, pronombres, verbo To Be, números, horas, direcciones y frases diarias.',
+    color: 'emerald',
+    lessons: ALL_EN_A1_LESSONS.slice(0, 10)
+  },
   {
     id: 'A1',
     title: 'Nivel A1: Beginner Foundations',
     description: 'Establece los cimientos indispensables del inglés y sobrevive en entornos de oficina.',
     color: 'emerald',
-    lessons: buildLessons('a1', TEMAS_A_DATA)
+    lessons: ALL_EN_A1_LESSONS.slice(10)
   },
   {
     id: 'A2',

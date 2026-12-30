@@ -4,21 +4,26 @@
   "version": "4.0-ARTISAN",
   "level": "A1",
   "total_xp": 500,
-  "tags": ["A1", "Office Supplies", "Workspace"],
-  "completion_message": "¡Felicidades! Has aprendido a identificar tu espacio de trabajo. Sigue así.",
+  "tags": [
+    "A1",
+    "Vocabulary",
+    "Office",
+    "Articles"
+  ],
+  "completion_message": "¡Muy bien! Ya sabes identificar los objetos básicos de trabajo usando 'a' y 'an'.",
   "stages": [
     {
       "id": "stg_theory",
       "type": "lecture",
-      "title": "Concepto Teórico: Objetos de Oficina",
+      "title": "Artículos (a / an) y Objetos de Escritorio",
       "parts": [
         {
-          "visual": "Tu escritorio ('desk') es tu centro de operaciones. Conocer los nombres de los objetos básicos es esencial.",
-          "audio": "Your desk is your command center. Knowing the basic objects is essential."
+          "visual": "1. Cómo decir 'un / una' en inglés (a / an):\n• Usa 'a' antes de sonido consonante:\n  a desk (un escritorio), a chair (una silla), a pen (un bolígrafo).\n• Usa 'an' antes de sonido vocal (a, e, i, o, u):\n  an office (una oficina), an email (un correo).\n\n2. Señalar objetos cercanos:\n• This is a desk. (dis is a desk) = Esto es un escritorio.\n• It is a notebook. (it is a nóut-buk) = Es un cuaderno.",
+          "audio": "En esta lección aprenderás a nombrar objetos de escritorio. Para decir 'un' o 'una' usamos 'a' antes de consonante, como 'a desk', un escritorio, y 'an' antes de vocal, como 'an office', una oficina. Para señalar algo di: This is a desk. Repite: desk, chair, pen, notebook."
         },
         {
-          "visual": "Aprende a pedir materiales de oficina usando 'I need a...'.",
-          "audio": "Learn how to ask for office supplies using 'I need a...'."
+          "visual": "3. Vocabulario esencial de escritorio:\n• desk (desk) = escritorio\n• chair (cher) = silla\n• computer (kom-piú-ter) = computadora\n• pen (pen) = bolígrafo / pluma\n• paper (péi-per) = papel / hoja\n• notebook (nóut-buk) = cuaderno\n• phone (fóun) = teléfono\n• bag (bag) = bolso / mochila\n\nEjemplo práctico: I have a pen and a notebook. (Tengo un bolígrafo y un cuaderno).",
+          "audio": "Escucha y memoriza cada objeto: computer, computadora; pen, bolígrafo; paper, papel; notebook, cuaderno; phone, teléfono; bag, bolso. Ejemplo completo: I have a pen and a notebook."
         }
       ]
     },
@@ -26,167 +31,111 @@
       "id": "stg_quiz_choice",
       "type": "quiz_choice",
       "title": "Interactive Quiz",
-      "description": "Selecciona el objeto o verbo correcto.",
+      "description": "Elige la respuesta correcta según lo aprendido.",
       "questions": [
         {
-          "id": "a1-2-q-1",
+          "id": "a1-2-q1",
           "type": "quiz_choice",
-          "question": "I need a ____ to print the report.",
-          "options": ["printer", "print", "printing", "printed"],
-          "correct_answer": "printer",
-          "explanation": "'Printer' es la impresora."
+          "question": "¿Cuál artículo usas antes de 'desk' (escritorio)?",
+          "options": [
+            "a",
+            "an",
+            "are",
+            "am"
+          ],
+          "correct_answer": "a",
+          "explanation": "'Desk' empieza con sonido consonante 'd', por eso usamos 'a desk'."
         },
         {
-          "id": "a1-2-q-2",
+          "id": "a1-2-q2",
           "type": "quiz_choice",
-          "question": "Can I borrow your ____ to write this down?",
-          "options": ["pen", "pan", "pin", "pun"],
-          "correct_answer": "pen",
-          "explanation": "'Pen' es bolígrafo."
+          "question": "¿Cuál artículo usas antes de 'office' (oficina)?",
+          "options": [
+            "an",
+            "a",
+            "my",
+            "is"
+          ],
+          "correct_answer": "an",
+          "explanation": "'Office' empieza con sonido vocal 'o', por eso usamos 'an office'."
         },
         {
-          "id": "a1-2-q-3",
+          "id": "a1-2-q3",
           "type": "quiz_choice",
-          "question": "The computer ____ is on the desk.",
-          "options": ["monitor", "monitors", "monitoring", "monitored"],
-          "correct_answer": "monitor",
-          "explanation": "El sustantivo correcto es 'monitor' (pantalla)."
+          "question": "¿Qué significa 'This is a chair'?",
+          "options": [
+            "Esto es una silla.",
+            "Esto es un teléfono.",
+            "Tengo un cuaderno.",
+            "Aquello es una oficina."
+          ],
+          "correct_answer": "Esto es una silla.",
+          "explanation": "'This is' = Esto es, y 'chair' = silla."
         },
         {
-          "id": "a1-2-q-4",
+          "id": "a1-2-q4",
           "type": "quiz_choice",
-          "question": "Please put the documents in the ____.",
-          "options": ["folder", "fold", "folding", "folded"],
-          "correct_answer": "folder",
-          "explanation": "'Folder' significa carpeta."
-        },
-        {
-          "id": "a1-2-q-5",
-          "type": "quiz_choice",
-          "question": "My office ____ is very comfortable.",
-          "options": ["chair", "chairs", "cheer", "choir"],
-          "correct_answer": "chair",
-          "explanation": "'Chair' es silla."
-        },
-        {
-          "id": "a1-2-q-6",
-          "type": "quiz_choice",
-          "question": "Turn on your ____ for the Zoom meeting.",
-          "options": ["laptop", "lap", "top", "laps"],
-          "correct_answer": "laptop",
-          "explanation": "'Laptop' es la computadora portátil."
-        },
-        {
-          "id": "a1-2-q-7",
-          "type": "quiz_choice",
-          "question": "We are out of printer ____.",
-          "options": ["paper", "papers", "papel", "pepper"],
-          "correct_answer": "paper",
-          "explanation": "'Paper' es papel; es un sustantivo incontable en este contexto."
-        },
-        {
-          "id": "a1-2-q-8",
-          "type": "quiz_choice",
-          "question": "Use the ____ to staple these pages.",
-          "options": ["stapler", "staple", "staples", "stapling"],
-          "correct_answer": "stapler",
-          "explanation": "'Stapler' es la engrapadora."
-        },
-        {
-          "id": "a1-2-q-9",
-          "type": "quiz_choice",
-          "question": "I left my ____ on my desk.",
-          "options": ["notebook", "note", "book", "noting"],
+          "question": "Si quieres anotar en una hoja de trabajo, ¿qué palabra significa 'cuaderno'?",
+          "options": [
+            "notebook",
+            "chair",
+            "desk",
+            "phone"
+          ],
           "correct_answer": "notebook",
-          "explanation": "'Notebook' es cuaderno o libreta de notas."
+          "explanation": "'Notebook' significa cuaderno."
         },
         {
-          "id": "a1-2-q-10",
+          "id": "a1-2-q5",
           "type": "quiz_choice",
-          "question": "Check your email on the ____.",
-          "options": ["computer", "compute", "computing", "computed"],
-          "correct_answer": "computer",
-          "explanation": "'Computer' es computadora."
+          "question": "¿Qué palabra corresponde a 'bolígrafo / pluma'?",
+          "options": [
+            "pen",
+            "bag",
+            "paper",
+            "chair"
+          ],
+          "correct_answer": "pen",
+          "explanation": "'Pen' significa bolígrafo."
         },
         {
-          "id": "a1-2-q-11",
+          "id": "a1-2-q6",
           "type": "quiz_choice",
-          "question": "My ____ has three drawers.",
-          "options": ["desk", "disk", "dusk", "dock"],
-          "correct_answer": "desk",
-          "explanation": "'Desk' es el escritorio de trabajo."
+          "question": "Completa: 'This is ____ email.' (un correo electrónico)",
+          "options": [
+            "an",
+            "a",
+            "you",
+            "am"
+          ],
+          "correct_answer": "an",
+          "explanation": "'Email' empieza con vocal, así que se dice 'an email'."
         },
         {
-          "id": "a1-2-q-12",
+          "id": "a1-2-q7",
           "type": "quiz_choice",
-          "question": "Use a ____ to highlight the text.",
-          "options": ["marker", "mark", "marking", "marked"],
-          "correct_answer": "marker",
-          "explanation": "'Marker' o resaltador."
+          "question": "¿Qué objeto usas para hacer llamadas?",
+          "options": [
+            "phone",
+            "desk",
+            "paper",
+            "chair"
+          ],
+          "correct_answer": "phone",
+          "explanation": "'Phone' significa teléfono."
         },
         {
-          "id": "a1-2-q-13",
+          "id": "a1-2-q8",
           "type": "quiz_choice",
-          "question": "The ____ rings all day.",
-          "options": ["telephone", "telephones", "phoning", "phoned"],
-          "correct_answer": "telephone",
-          "explanation": "Sustantivo singular para teléfono de oficina."
-        },
-        {
-          "id": "a1-2-q-14",
-          "type": "quiz_choice",
-          "question": "Throw the trash in the ____.",
-          "options": ["bin", "ban", "bun", "bone"],
-          "correct_answer": "bin",
-          "explanation": "'Bin' (trash bin) es el bote de basura."
-        },
-        {
-          "id": "a1-2-q-15",
-          "type": "quiz_choice",
-          "question": "I need a ____ to stick these papers.",
-          "options": ["clip", "clap", "clop", "clips"],
-          "correct_answer": "clip",
-          "explanation": "'Paper clip' o 'clip' para sujetar hojas."
-        },
-        {
-          "id": "a1-2-q-16",
-          "type": "quiz_choice",
-          "question": "Write the date on the ____.",
-          "options": ["calendar", "calendars", "calender", "date"],
-          "correct_answer": "calendar",
-          "explanation": "El calendario físico de oficina."
-        },
-        {
-          "id": "a1-2-q-17",
-          "type": "quiz_choice",
-          "question": "The ____ is broken; we can't make copies.",
-          "options": ["copier", "copy", "copies", "copying"],
-          "correct_answer": "copier",
-          "explanation": "'Copier' es la máquina fotocopiadora."
-        },
-        {
-          "id": "a1-2-q-18",
-          "type": "quiz_choice",
-          "question": "Store the files in the ____.",
-          "options": ["cabinet", "cabin", "cab", "cable"],
-          "correct_answer": "cabinet",
-          "explanation": "'Filing cabinet' o archivero."
-        },
-        {
-          "id": "a1-2-q-19",
-          "type": "quiz_choice",
-          "question": "I type fast on my ____.",
-          "options": ["keyboard", "keys", "board", "keying"],
-          "correct_answer": "keyboard",
-          "explanation": "'Keyboard' es el teclado."
-        },
-        {
-          "id": "a1-2-q-20",
-          "type": "quiz_choice",
-          "question": "Click with the ____.",
-          "options": ["mouse", "mice", "mouth", "month"],
-          "correct_answer": "mouse",
-          "explanation": "El ratón de computadora."
+          "question": "¿Qué significa 'I have a pen'?",
+          "options": [
+            "Tengo un bolígrafo.",
+            "Soy un bolígrafo.",
+            "Necesito una silla.",
+            "Es una computadora."
+          ],
+          "correct_answer": "Tengo un bolígrafo.",
+          "explanation": "'I have' = Yo tengo."
         }
       ]
     },
@@ -194,18 +143,146 @@
       "id": "stg_fill",
       "type": "fill_input",
       "title": "Written Expression",
-      "description": "Escribe la palabra correcta.",
+      "description": "Completa la oración con la palabra correcta.",
       "questions": [
-        { "id": "a1-2-f1", "type": "fill_input", "question": "I sit at my ____.", "correct_answer": "desk", "explanation": "Escritorio." },
-        { "id": "a1-2-f2", "type": "fill_input", "question": "Write with a ____.", "correct_answer": "pen", "explanation": "Bolígrafo." },
-        { "id": "a1-2-f3", "type": "fill_input", "question": "Look at the ____.", "correct_answer": "monitor", "explanation": "Pantalla." },
-        { "id": "a1-2-f4", "type": "fill_input", "question": "Type on the ____.", "correct_answer": "keyboard", "explanation": "Teclado." },
-        { "id": "a1-2-f5", "type": "fill_input", "question": "Print on ____.", "correct_answer": "paper", "explanation": "Papel." },
-        { "id": "a1-2-f6", "type": "fill_input", "question": "Sit in your ____.", "correct_answer": "chair", "explanation": "Silla." },
-        { "id": "a1-2-f7", "type": "fill_input", "question": "Save the file in a ____.", "correct_answer": "folder", "explanation": "Carpeta." },
-        { "id": "a1-2-f8", "type": "fill_input", "question": "Bring your ____ to the meeting.", "correct_answer": "laptop", "explanation": "Computadora portátil." },
-        { "id": "a1-2-f9", "type": "fill_input", "question": "The ____ is out of ink.", "correct_answer": "printer", "explanation": "Impresora." },
-        { "id": "a1-2-f10", "type": "fill_input", "question": "Answer the ____.", "correct_answer": "telephone", "explanation": "Teléfono." }
+        {
+          "id": "a1-2-f1",
+          "type": "fill_input",
+          "question": "This is ____ desk. (un escritorio)",
+          "correct_answer": "a",
+          "correct_answers": [
+            "a"
+          ],
+          "explanation": "Antes de consonante usamos 'a'."
+        },
+        {
+          "id": "a1-2-f2",
+          "type": "fill_input",
+          "question": "This is ____ office. (una oficina)",
+          "correct_answer": "an",
+          "correct_answers": [
+            "an"
+          ],
+          "explanation": "Antes de vocal usamos 'an'."
+        },
+        {
+          "id": "a1-2-f3",
+          "type": "fill_input",
+          "question": "I need a ____ to write. (bolígrafo)",
+          "correct_answer": "pen",
+          "correct_answers": [
+            "pen"
+          ],
+          "explanation": "'Pen' = bolígrafo."
+        },
+        {
+          "id": "a1-2-f4",
+          "type": "fill_input",
+          "question": "My laptop is on the ____. (escritorio)",
+          "correct_answer": "desk",
+          "correct_answers": [
+            "desk"
+          ],
+          "explanation": "'Desk' = escritorio."
+        },
+        {
+          "id": "a1-2-f5",
+          "type": "fill_input",
+          "question": "Please sit on the ____. (silla)",
+          "correct_answer": "chair",
+          "correct_answers": [
+            "chair"
+          ],
+          "explanation": "'Chair' = silla."
+        },
+        {
+          "id": "a1-2-f6",
+          "type": "fill_input",
+          "question": "Here is my ____. (cuaderno)",
+          "correct_answer": "notebook",
+          "correct_answers": [
+            "notebook"
+          ],
+          "explanation": "'Notebook' = cuaderno."
+        }
+      ]
+    },
+    {
+      "id": "stg_listen",
+      "type": "listening_match",
+      "title": "Dictado y Comprensión Auditiva",
+      "description": "Escucha atentamente el audio y selecciona la frase exacta.",
+      "questions": [
+        {
+          "id": "a1-2-l1",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "This is a desk.",
+          "options": [
+            "This is a desk.",
+            "This is a chair.",
+            "That is a pen.",
+            "It is an office."
+          ],
+          "correct_answer": "This is a desk.",
+          "explanation": "El audio dice: 'This is a desk.'"
+        },
+        {
+          "id": "a1-2-l2",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "I have a notebook.",
+          "options": [
+            "I have a notebook.",
+            "I have a computer.",
+            "This is a bag.",
+            "Here is paper."
+          ],
+          "correct_answer": "I have a notebook.",
+          "explanation": "El audio dice: 'I have a notebook.'"
+        },
+        {
+          "id": "a1-2-l3",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "It is an office.",
+          "options": [
+            "It is an office.",
+            "It is a pen.",
+            "This is a phone.",
+            "I am fine."
+          ],
+          "correct_answer": "It is an office.",
+          "explanation": "El audio dice: 'It is an office.'"
+        },
+        {
+          "id": "a1-2-l4",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "Here is my phone.",
+          "options": [
+            "Here is my phone.",
+            "Here is my pen.",
+            "Here is my bag.",
+            "Where is my chair?"
+          ],
+          "correct_answer": "Here is my phone.",
+          "explanation": "El audio dice: 'Here is my phone.'"
+        },
+        {
+          "id": "a1-2-l5",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "I need a pen and paper.",
+          "options": [
+            "I need a pen and paper.",
+            "I need a chair and desk.",
+            "I have a bag and phone.",
+            "This is a computer."
+          ],
+          "correct_answer": "I need a pen and paper.",
+          "explanation": "El audio dice: 'I need a pen and paper.'"
+        }
       ]
     },
     {
@@ -213,34 +290,46 @@
       "type": "pairing_drill",
       "title": "Vocabulary Match",
       "pairs": [
-        {"id": "a1-2-p1", "source": "Desk", "target": "Escritorio"},
-        {"id": "a1-2-p2", "source": "Chair", "target": "Silla"},
-        {"id": "a1-2-p3", "source": "Pen", "target": "Bolígrafo"},
-        {"id": "a1-2-p4", "source": "Folder", "target": "Carpeta"},
-        {"id": "a1-2-p5", "source": "Printer", "target": "Impresora"},
-        {"id": "a1-2-p6", "source": "Keyboard", "target": "Teclado"},
-        {"id": "a1-2-p7", "source": "Mouse", "target": "Ratón"},
-        {"id": "a1-2-p8", "source": "Screen", "target": "Pantalla"},
-        {"id": "a1-2-p9", "source": "Paper", "target": "Papel"},
-        {"id": "a1-2-p10", "source": "Stapler", "target": "Engrapadora"}
-      ]
-    },
-    {
-      "id": "stg_listen",
-      "type": "listening_match",
-      "title": "Listening Comprehension",
-      "description": "Selecciona el audio correcto.",
-      "questions": [
-        { "id": "a1-2-l1", "type": "listening_match", "question": "Listen carefully.", "tts_text": "I need a pen.", "options": ["I need a pen.", "I need a pan.", "I need a pin.", "I need ten."], "correct_answer": "I need a pen.", "explanation": "Audio: I need a pen." },
-        { "id": "a1-2-l2", "type": "listening_match", "question": "Listen carefully.", "tts_text": "My desk is clean.", "options": ["My desk is clean.", "My desk is clear.", "My disk is clean.", "My task is clean."], "correct_answer": "My desk is clean.", "explanation": "Audio: My desk is clean." },
-        { "id": "a1-2-l3", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Open the folder.", "options": ["Open the folder.", "Open the file.", "Open the folder up.", "Open a folder."], "correct_answer": "Open the folder.", "explanation": "Audio: Open the folder." },
-        { "id": "a1-2-l4", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Print the report.", "options": ["Print the report.", "Print the paper.", "Bring the report.", "Print a report."], "correct_answer": "Print the report.", "explanation": "Audio: Print the report." },
-        { "id": "a1-2-l5", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Use the stapler.", "options": ["Use the stapler.", "Use the staple.", "Use a stapler.", "You see the stapler."], "correct_answer": "Use the stapler.", "explanation": "Audio: Use the stapler." },
-        { "id": "a1-2-l6", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Answer the phone.", "options": ["Answer the phone.", "Answer the door.", "Answer the boss.", "Answer the phones."], "correct_answer": "Answer the phone.", "explanation": "Audio: Answer the phone." },
-        { "id": "a1-2-l7", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Bring your laptop.", "options": ["Bring your laptop.", "Bring the laptop.", "Bring your tablet.", "Bring your desktop."], "correct_answer": "Bring your laptop.", "explanation": "Audio: Bring your laptop." },
-        { "id": "a1-2-l8", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Empty the bin.", "options": ["Empty the bin.", "Empty the trash.", "Empty the box.", "Empty a bin."], "correct_answer": "Empty the bin.", "explanation": "Audio: Empty the bin." },
-        { "id": "a1-2-l9", "type": "listening_match", "question": "Listen carefully.", "tts_text": "This is my chair.", "options": ["This is my chair.", "That is my chair.", "This is my hair.", "This is a chair."], "correct_answer": "This is my chair.", "explanation": "Audio: This is my chair." },
-        { "id": "a1-2-l10", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Type on the keyboard.", "options": ["Type on the keyboard.", "Tap on the keyboard.", "Type on the board.", "Type in the keyboard."], "correct_answer": "Type on the keyboard.", "explanation": "Audio: Type on the keyboard." }
+        {
+          "id": "a1-2-p1",
+          "source": "Desk",
+          "target": "Escritorio"
+        },
+        {
+          "id": "a1-2-p2",
+          "source": "Chair",
+          "target": "Silla"
+        },
+        {
+          "id": "a1-2-p3",
+          "source": "Computer",
+          "target": "Computadora"
+        },
+        {
+          "id": "a1-2-p4",
+          "source": "Pen",
+          "target": "Bolígrafo"
+        },
+        {
+          "id": "a1-2-p5",
+          "source": "Notebook",
+          "target": "Cuaderno"
+        },
+        {
+          "id": "a1-2-p6",
+          "source": "Paper",
+          "target": "Papel"
+        },
+        {
+          "id": "a1-2-p7",
+          "source": "Phone",
+          "target": "Teléfono"
+        },
+        {
+          "id": "a1-2-p8",
+          "source": "Bag",
+          "target": "Bolso / Mochila"
+        }
       ]
     }
   ]

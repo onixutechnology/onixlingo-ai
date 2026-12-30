@@ -50,9 +50,9 @@
         { "id": "zh-a1-10-f2", "type": "fill_input", "question": "Hoy: jin____ (tian)", "correct_answer": "tian", "explanation": "tian" },
         { "id": "zh-a1-10-f3", "type": "fill_input", "question": "Mañana: ming____ (tian)", "correct_answer": "tian", "explanation": "tian" },
         { "id": "zh-a1-10-f4", "type": "fill_input", "question": "Ayer: zuo____ (tian)", "correct_answer": "tian", "explanation": "tian" },
-        { "id": "zh-a1-10-f5", "type": "fill_input", "question": "Yo HOY quiero té: wo ____ yao cha (jintian)", "correct_answer": "jintian", "explanation": "jintian" },
-        { "id": "zh-a1-10-f6", "type": "fill_input", "question": "Tú MAÑANA quieres agua: ni ____ yao shui (mingtian)", "correct_answer": "mingtian", "explanation": "mingtian" },
-        { "id": "zh-a1-10-f7", "type": "fill_input", "question": "Él AYER tenía té: ta ____ you cha (zuotian)", "correct_answer": "zuotian", "explanation": "zuotian" },
+        { "id": "zh-a1-10-f5", "type": "fill_input", "question": "Yo HOY quiero té: wo ____ yao cha (jintian)", "correct_answer": "jintian", "correct_answers": ["jintian", "jin tian"], "explanation": "jintian" },
+        { "id": "zh-a1-10-f6", "type": "fill_input", "question": "Tú MAÑANA quieres agua: ni ____ yao shui (mingtian)", "correct_answer": "mingtian", "correct_answers": ["mingtian", "ming tian"], "explanation": "mingtian" },
+        { "id": "zh-a1-10-f7", "type": "fill_input", "question": "Él AYER tenía té: ta ____ you cha (zuotian)", "correct_answer": "zuotian", "correct_answers": ["zuotian", "zuo tian"], "explanation": "zuotian" },
         { "id": "zh-a1-10-f8", "type": "fill_input", "question": "Hoy: ____tian (jin)", "correct_answer": "jin", "explanation": "jin" },
         { "id": "zh-a1-10-f9", "type": "fill_input", "question": "Mañana: ____tian (ming)", "correct_answer": "ming", "explanation": "ming" },
         { "id": "zh-a1-10-f10", "type": "fill_input", "question": "Ayer: ____tian (zuo)", "correct_answer": "zuo", "explanation": "zuo" }

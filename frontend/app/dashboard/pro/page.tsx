@@ -315,7 +315,7 @@ export default function ExecutiveDashboard() {
         </div>
       </nav>
 
-      <main className="max-w-full mx-auto flex flex-col xl:flex-row gap-4 px-3 py-2.5 relative z-10">
+      <main className="max-w-full mx-auto flex flex-col xl:flex-row gap-4 px-2.5 sm:px-3 pt-2.5 pb-20 lg:pb-4 relative z-10">
 
         {/* ESPACIO PUBLICITARIO IZQUIERDO */}
         <div className="hidden xl:block w-[160px] shrink-0">

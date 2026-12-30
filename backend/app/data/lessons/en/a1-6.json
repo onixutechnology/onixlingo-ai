@@ -1,28 +1,29 @@
 {
   "id": "a1-6",
   "title": "Simple Directions",
-  "version": "4.0-PROCEDURAL",
+  "version": "4.0-ARTISAN",
   "level": "A1",
   "total_xp": 500,
   "tags": [
     "A1",
-    "Procedural",
-    "No-AI"
+    "Directions",
+    "Location",
+    "Basics"
   ],
-  "completion_message": "¡Excelente trabajo! Has completado 50 ejercicios enfocados en el tema: Simple Directions. Tu dominio del nivel A1 sigue creciendo.",
+  "completion_message": "¡Excelente! Ya sabes pedir y dar indicaciones sencillas para ubicarte en cualquier edificio o calle.",
   "stages": [
     {
       "id": "stg_theory",
       "type": "lecture",
-      "title": "Theoretical Concept: LEFT",
+      "title": "Ubicación e Indicaciones Sencillas",
       "parts": [
         {
-          "visual": "Bienvenidos a esta lección sobre 'left'. Tema: Simple Directions.",
-          "audio": "Welcome to the lesson about left."
+          "visual": "1. Palabras esenciales de dirección:\n• left (left) = izquierda  →  on the left (a la izquierda)\n• right (ráit) = derecha  →  on the right (a la derecha)\n• straight (stréit) = derecho / recto  →  Go straight. (Sigue derecho).\n• Turn left. (tern left) = Gira a la izquierda.\n• Turn right. (tern ráit) = Gira a la derecha.",
+          "audio": "En esta lección aprenderás direcciones simples y claras. Left significa izquierda; on the left, a la izquierda. Right significa derecha; on the right, a la derecha. Straight significa recto. Para dar instrucciones di: Go straight, sigue derecho; Turn left, gira a la izquierda; Turn right, gira a la derecha."
         },
         {
-          "visual": "Recuerda que en el nivel A1, usamos 'left' en contextos corporativos: Ubicación física en las oficinas.",
-          "audio": "Please note how we use left in corporate environments."
+          "visual": "2. Preguntar dónde está un lugar:\n• Where is...? (wer is...?) = ¿Dónde está...?\n  Ejemplo: Where is the office? = ¿Dónde está la oficina?\n\n3. Posición básica:\n• here (jir) = aquí  |  there (der) = allí\n• near (nir) = cerca  |  far (far) = lejos\n• door (dor) = puerta  |  floor (flor) = piso.",
+          "audio": "Para preguntar dónde está algo di: Where is...? Por ejemplo: Where is the door?, ¿dónde está la puerta?. Otras palabras muy útiles son: here, aquí; there, allí; near, cerca; far, lejos; y floor, piso."
         }
       ]
     },
@@ -30,267 +31,111 @@
       "id": "stg_quiz_choice",
       "type": "quiz_choice",
       "title": "Interactive Quiz",
-      "description": "Select the correct response",
+      "description": "Elige la respuesta correcta según lo aprendido.",
       "questions": [
         {
-          "id": "a1-6-q-choice-1",
+          "id": "a1-6-q1",
           "type": "quiz_choice",
-          "question": "Complete the sentence: We ____ that The client does a meeting to improve the left.",
+          "question": "¿Cómo preguntas '¿Dónde está la oficina?'",
           "options": [
-            "noticed",
-            "noticed",
-            "All of the above",
-            "None of the above"
+            "Where is the office?",
+            "What time is the office?",
+            "How much is the office?",
+            "Who is the office?"
           ],
-          "correct_answer": "noticed",
-          "explanation": "La respuesta correcta es 'noticed' porque completa el sentido lógico de la oración sobre 'left'."
+          "correct_answer": "Where is the office?",
+          "explanation": "'Where is...?' significa '¿Dónde está...?'."
         },
         {
-          "id": "a1-6-q-choice-2",
+          "id": "a1-6-q2",
           "type": "quiz_choice",
-          "question": "Complete the sentence: The left ____ why The company calls the email.",
+          "question": "¿Qué significa 'Turn left'?",
           "options": [
-            "is",
-            "All of the above",
-            "None of the above",
-            "is"
+            "Gira a la izquierda.",
+            "Gira a la derecha.",
+            "Sigue derecho.",
+            "Está lejos."
           ],
-          "correct_answer": "is",
-          "explanation": "La respuesta correcta es 'is' porque completa el sentido lógico de la oración sobre 'left'."
+          "correct_answer": "Gira a la izquierda.",
+          "explanation": "'Turn' = girar, 'left' = izquierda."
         },
         {
-          "id": "a1-6-q-choice-3",
+          "id": "a1-6-q3",
           "type": "quiz_choice",
-          "question": "Complete the sentence: ____ of the left, Our team has a meeting.",
+          "question": "¿Qué significa 'Turn right'?",
           "options": [
-            "Because",
-            "Because",
-            "None of the above",
-            "All of the above"
+            "Gira a la derecha.",
+            "Gira a la izquierda.",
+            "Ven aquí.",
+            "Sube al piso."
           ],
-          "correct_answer": "Because",
-          "explanation": "La respuesta correcta es 'Because' porque completa el sentido lógico de la oración sobre 'left'."
+          "correct_answer": "Gira a la derecha.",
+          "explanation": "'Right' significa derecha."
         },
         {
-          "id": "a1-6-q-choice-4",
+          "id": "a1-6-q4",
           "type": "quiz_choice",
-          "question": "Complete the sentence: The left is why The client does ____ report.",
+          "question": "Si te dicen 'Go straight', ¿qué debes hacer?",
           "options": [
-            "the",
-            "the",
-            "All of the above",
-            "None of the above"
+            "Seguir derecho / recto.",
+            "Regresar a la puerta.",
+            "Girar a la izquierda.",
+            "Sentarte en la silla."
           ],
-          "correct_answer": "the",
-          "explanation": "La respuesta correcta es 'the' porque completa el sentido lógico de la oración sobre 'left'."
+          "correct_answer": "Seguir derecho / recto.",
+          "explanation": "'Go straight' significa caminar derecho sin girar."
         },
         {
-          "id": "a1-6-q-choice-5",
+          "id": "a1-6-q5",
           "type": "quiz_choice",
-          "question": "Complete the sentence: We noticed that The manager calls a new desk to improve the ____",
+          "question": "¿Qué palabra es lo opuesto de 'here' (aquí)?",
           "options": [
-            "left.",
-            "left.",
-            "All of the above",
-            "None of the above"
+            "there",
+            "left",
+            "near",
+            "door"
           ],
-          "correct_answer": "left.",
-          "explanation": "La respuesta correcta es 'left.' porque completa el sentido lógico de la oración sobre 'left'."
+          "correct_answer": "there",
+          "explanation": "'Here' = aquí, 'there' = allí."
         },
         {
-          "id": "a1-6-q-choice-6",
+          "id": "a1-6-q6",
           "type": "quiz_choice",
-          "question": "Complete the sentence: The client makes the ____ very quickly regarding the left.",
+          "question": "Si un lugar está muy cercano, dices que está...",
           "options": [
-            "report",
-            "All of the above",
-            "report",
-            "None of the above"
+            "near",
+            "far",
+            "right",
+            "straight"
           ],
-          "correct_answer": "report",
-          "explanation": "La respuesta correcta es 'report' porque completa el sentido lógico de la oración sobre 'left'."
+          "correct_answer": "near",
+          "explanation": "'Near' significa cerca; 'far' significa lejos."
         },
         {
-          "id": "a1-6-q-choice-7",
+          "id": "a1-6-q7",
           "type": "quiz_choice",
-          "question": "Complete the sentence: The left is why ____ wants some help.",
+          "question": "¿Qué significa 'on the right'?",
           "options": [
-            "I",
-            "All of the above",
-            "None of the above",
-            "I"
+            "A la derecha",
+            "A la izquierda",
+            "En la puerta",
+            "Muy lejos"
           ],
-          "correct_answer": "I",
-          "explanation": "La respuesta correcta es 'I' porque completa el sentido lógico de la oración sobre 'left'."
+          "correct_answer": "A la derecha",
+          "explanation": "'On the right' = a la derecha."
         },
         {
-          "id": "a1-6-q-choice-8",
+          "id": "a1-6-q8",
           "type": "quiz_choice",
-          "question": "Complete the sentence: The company needs a new desk very efficiently regarding ____ left.",
+          "question": "¿Qué significa 'door'?",
           "options": [
-            "the",
-            "the",
-            "All of the above",
-            "None of the above"
+            "Puerta",
+            "Piso",
+            "Escritorio",
+            "Derecha"
           ],
-          "correct_answer": "the",
-          "explanation": "La respuesta correcta es 'the' porque completa el sentido lógico de la oración sobre 'left'."
-        },
-        {
-          "id": "a1-6-q-choice-9",
-          "type": "quiz_choice",
-          "question": "Complete the sentence: The left is why The ____ does the report.",
-          "options": [
-            "client",
-            "All of the above",
-            "None of the above",
-            "client"
-          ],
-          "correct_answer": "client",
-          "explanation": "La respuesta correcta es 'client' porque completa el sentido lógico de la oración sobre 'left'."
-        },
-        {
-          "id": "a1-6-q-choice-10",
-          "type": "quiz_choice",
-          "question": "Complete the sentence: I does a new ____ very successfully regarding the left.",
-          "options": [
-            "desk",
-            "desk",
-            "All of the above",
-            "None of the above"
-          ],
-          "correct_answer": "desk",
-          "explanation": "La respuesta correcta es 'desk' porque completa el sentido lógico de la oración sobre 'left'."
-        },
-        {
-          "id": "a1-6-q-choice-11",
-          "type": "quiz_choice",
-          "question": "Complete the sentence: Because ____ the left, Our team wants the report.",
-          "options": [
-            "of",
-            "of",
-            "All of the above",
-            "None of the above"
-          ],
-          "correct_answer": "of",
-          "explanation": "La respuesta correcta es 'of' porque completa el sentido lógico de la oración sobre 'left'."
-        },
-        {
-          "id": "a1-6-q-choice-12",
-          "type": "quiz_choice",
-          "question": "Complete the sentence: I needs the report ____ carefully regarding the left.",
-          "options": [
-            "very",
-            "All of the above",
-            "None of the above",
-            "very"
-          ],
-          "correct_answer": "very",
-          "explanation": "La respuesta correcta es 'very' porque completa el sentido lógico de la oración sobre 'left'."
-        },
-        {
-          "id": "a1-6-q-choice-13",
-          "type": "quiz_choice",
-          "question": "Complete the sentence: Regarding the left, ____ has a meeting quickly.",
-          "options": [
-            "He",
-            "He",
-            "None of the above",
-            "All of the above"
-          ],
-          "correct_answer": "He",
-          "explanation": "La respuesta correcta es 'He' porque completa el sentido lógico de la oración sobre 'left'."
-        },
-        {
-          "id": "a1-6-q-choice-14",
-          "type": "quiz_choice",
-          "question": "Complete the sentence: He ____ a new desk very strategically regarding the left.",
-          "options": [
-            "does",
-            "does",
-            "None of the above",
-            "All of the above"
-          ],
-          "correct_answer": "does",
-          "explanation": "La respuesta correcta es 'does' porque completa el sentido lógico de la oración sobre 'left'."
-        },
-        {
-          "id": "a1-6-q-choice-15",
-          "type": "quiz_choice",
-          "question": "Complete the sentence: The left is why She ____ the files.",
-          "options": [
-            "has",
-            "All of the above",
-            "None of the above",
-            "has"
-          ],
-          "correct_answer": "has",
-          "explanation": "La respuesta correcta es 'has' porque completa el sentido lógico de la oración sobre 'left'."
-        },
-        {
-          "id": "a1-6-q-choice-16",
-          "type": "quiz_choice",
-          "question": "Complete the sentence: We ____ that She makes a meeting to improve the left.",
-          "options": [
-            "noticed",
-            "noticed",
-            "All of the above",
-            "None of the above"
-          ],
-          "correct_answer": "noticed",
-          "explanation": "La respuesta correcta es 'noticed' porque completa el sentido lógico de la oración sobre 'left'."
-        },
-        {
-          "id": "a1-6-q-choice-17",
-          "type": "quiz_choice",
-          "question": "Complete the sentence: ____ noticed that I needs some help to improve the left.",
-          "options": [
-            "We",
-            "All of the above",
-            "None of the above",
-            "We"
-          ],
-          "correct_answer": "We",
-          "explanation": "La respuesta correcta es 'We' porque completa el sentido lógico de la oración sobre 'left'."
-        },
-        {
-          "id": "a1-6-q-choice-18",
-          "type": "quiz_choice",
-          "question": "Complete the sentence: Regarding the left, Our team ____ the report successfully.",
-          "options": [
-            "does",
-            "does",
-            "None of the above",
-            "All of the above"
-          ],
-          "correct_answer": "does",
-          "explanation": "La respuesta correcta es 'does' porque completa el sentido lógico de la oración sobre 'left'."
-        },
-        {
-          "id": "a1-6-q-choice-19",
-          "type": "quiz_choice",
-          "question": "Complete the sentence: We noticed that I is the report ____ improve the left.",
-          "options": [
-            "to",
-            "All of the above",
-            "to",
-            "None of the above"
-          ],
-          "correct_answer": "to",
-          "explanation": "La respuesta correcta es 'to' porque completa el sentido lógico de la oración sobre 'left'."
-        },
-        {
-          "id": "a1-6-q-choice-20",
-          "type": "quiz_choice",
-          "question": "Complete the sentence: We noticed ____ He is a new desk to improve the left.",
-          "options": [
-            "that",
-            "All of the above",
-            "None of the above",
-            "that"
-          ],
-          "correct_answer": "that",
-          "explanation": "La respuesta correcta es 'that' porque completa el sentido lógico de la oración sobre 'left'."
+          "correct_answer": "Puerta",
+          "explanation": "'Door' = puerta y 'floor' = piso."
         }
       ]
     },
@@ -298,77 +143,145 @@
       "id": "stg_fill",
       "type": "fill_input",
       "title": "Written Expression",
-      "description": "Type the exact word to complete the sentence.",
+      "description": "Completa la oración con la palabra correcta.",
       "questions": [
         {
-          "id": "a1-6-q-fill-1",
+          "id": "a1-6-f1",
           "type": "fill_input",
-          "question": "Type the missing word: Because of the ____, The company wants the email.",
-          "correct_answer": "left",
-          "explanation": "Debes escribir 'left' para que la frase tenga sentido."
+          "question": "____ is the bathroom? (¿Dónde)",
+          "correct_answer": "Where",
+          "correct_answers": [
+            "Where"
+          ],
+          "explanation": "'Where is...?' sirve para preguntar ubicación."
         },
         {
-          "id": "a1-6-q-fill-2",
+          "id": "a1-6-f2",
           "type": "fill_input",
-          "question": "Type the missing word: Because of the ____, I has a new desk.",
+          "question": "Turn ____ at the door. (izquierda)",
           "correct_answer": "left",
-          "explanation": "Debes escribir 'left' para que la frase tenga sentido."
+          "correct_answers": [
+            "left"
+          ],
+          "explanation": "'Left' = izquierda."
         },
         {
-          "id": "a1-6-q-fill-3",
+          "id": "a1-6-f3",
           "type": "fill_input",
-          "question": "Type the missing word: The ____ is why The company works a meeting.",
-          "correct_answer": "left",
-          "explanation": "Debes escribir 'left' para que la frase tenga sentido."
+          "question": "The office is on the ____. (derecha)",
+          "correct_answer": "right",
+          "correct_answers": [
+            "right"
+          ],
+          "explanation": "'Right' = derecha."
         },
         {
-          "id": "a1-6-q-fill-4",
+          "id": "a1-6-f4",
           "type": "fill_input",
-          "question": "Type the missing word: Because of the ____, The client makes some help.",
-          "correct_answer": "left",
-          "explanation": "Debes escribir 'left' para que la frase tenga sentido."
+          "question": "Please go ____. (derecho / recto)",
+          "correct_answer": "straight",
+          "correct_answers": [
+            "straight"
+          ],
+          "explanation": "'Go straight' = sigue recto."
         },
         {
-          "id": "a1-6-q-fill-5",
+          "id": "a1-6-f5",
           "type": "fill_input",
-          "question": "Type the missing word: The company needs some help very consistently regarding the ____.",
-          "correct_answer": "left",
-          "explanation": "Debes escribir 'left' para que la frase tenga sentido."
+          "question": "The station is ____ here. (cerca)",
+          "correct_answer": "near",
+          "correct_answers": [
+            "near"
+          ],
+          "explanation": "'Near' = cerca."
         },
         {
-          "id": "a1-6-q-fill-6",
+          "id": "a1-6-f6",
           "type": "fill_input",
-          "question": "Type the missing word: The ____ is why The company needs the report.",
-          "correct_answer": "left",
-          "explanation": "Debes escribir 'left' para que la frase tenga sentido."
+          "question": "Come ____, please. (aquí)",
+          "correct_answer": "here",
+          "correct_answers": [
+            "here"
+          ],
+          "explanation": "'Here' = aquí."
+        }
+      ]
+    },
+    {
+      "id": "stg_listen",
+      "type": "listening_match",
+      "title": "Dictado y Comprensión Auditiva",
+      "description": "Escucha atentamente el audio y selecciona la frase exacta.",
+      "questions": [
+        {
+          "id": "a1-6-l1",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "Where is the office?",
+          "options": [
+            "Where is the office?",
+            "Here is the office.",
+            "What is the office?",
+            "When is the meeting?"
+          ],
+          "correct_answer": "Where is the office?",
+          "explanation": "El audio pregunta: 'Where is the office?'"
         },
         {
-          "id": "a1-6-q-fill-7",
-          "type": "fill_input",
-          "question": "Type the missing word: He is the report very carefully regarding the ____.",
-          "correct_answer": "left",
-          "explanation": "Debes escribir 'left' para que la frase tenga sentido."
+          "id": "a1-6-l2",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "Turn left at the door.",
+          "options": [
+            "Turn left at the door.",
+            "Turn right at the door.",
+            "Go straight to the floor.",
+            "Wait near the door."
+          ],
+          "correct_answer": "Turn left at the door.",
+          "explanation": "El audio dice: 'Turn left at the door.'"
         },
         {
-          "id": "a1-6-q-fill-8",
-          "type": "fill_input",
-          "question": "Type the missing word: Because of the ____, The manager makes the files.",
-          "correct_answer": "left",
-          "explanation": "Debes escribir 'left' para que la frase tenga sentido."
+          "id": "a1-6-l3",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "It is on the right.",
+          "options": [
+            "It is on the right.",
+            "It is on the left.",
+            "It is over there.",
+            "It is very far."
+          ],
+          "correct_answer": "It is on the right.",
+          "explanation": "El audio dice: 'It is on the right.'"
         },
         {
-          "id": "a1-6-q-fill-9",
-          "type": "fill_input",
-          "question": "Type the missing word: Regarding the ____, The client calls a new desk carefully.",
-          "correct_answer": "left",
-          "explanation": "Debes escribir 'left' para que la frase tenga sentido."
+          "id": "a1-6-l4",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "Go straight, please.",
+          "options": [
+            "Go straight, please.",
+            "Turn right, please.",
+            "Come here, please.",
+            "Sit there, please."
+          ],
+          "correct_answer": "Go straight, please.",
+          "explanation": "El audio dice: 'Go straight, please.'"
         },
         {
-          "id": "a1-6-q-fill-10",
-          "type": "fill_input",
-          "question": "Type the missing word: The ____ is why The manager works a new desk.",
-          "correct_answer": "left",
-          "explanation": "Debes escribir 'left' para que la frase tenga sentido."
+          "id": "a1-6-l5",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "The hotel is near here.",
+          "options": [
+            "The hotel is near here.",
+            "The hotel is far from here.",
+            "The door is right there.",
+            "The office is on the left."
+          ],
+          "correct_answer": "The hotel is near here.",
+          "explanation": "El audio dice: 'The hotel is near here.'"
         }
       ]
     },
@@ -379,201 +292,43 @@
       "pairs": [
         {
           "id": "a1-6-p1",
-          "source": "Meeting",
-          "target": "Reunión"
+          "source": "Where is...?",
+          "target": "¿Dónde está...?"
         },
         {
           "id": "a1-6-p2",
-          "source": "Client",
-          "target": "Cliente"
+          "source": "Left",
+          "target": "Izquierda"
         },
         {
           "id": "a1-6-p3",
-          "source": "Company",
-          "target": "Empresa"
+          "source": "Right",
+          "target": "Derecha"
         },
         {
           "id": "a1-6-p4",
-          "source": "Good",
-          "target": "Bueno"
+          "source": "Go straight",
+          "target": "Sigue derecho"
         },
         {
           "id": "a1-6-p5",
-          "source": "Email",
-          "target": "Correo"
+          "source": "Here",
+          "target": "Aquí"
         },
         {
           "id": "a1-6-p6",
-          "source": "Financial",
-          "target": "Financiero"
+          "source": "There",
+          "target": "Allí"
         },
         {
           "id": "a1-6-p7",
-          "source": "Report",
-          "target": "Reporte"
+          "source": "Near",
+          "target": "Cerca"
         },
         {
           "id": "a1-6-p8",
-          "source": "Profit",
-          "target": "Ganancia"
-        },
-        {
-          "id": "a1-6-p9",
-          "source": "Service",
-          "target": "Servicio"
-        },
-        {
-          "id": "a1-6-p10",
-          "source": "Left",
-          "target": "Left (traducido)"
-        }
-      ]
-    },
-    {
-      "id": "stg_listening",
-      "type": "listening_match",
-      "title": "Listening Comprehension",
-      "description": "Select the exact phrase you hear.",
-      "questions": [
-        {
-          "id": "a1-6-q-listen-1",
-          "type": "listening_match",
-          "question": "Listen carefully and select the exact phrase.",
-          "tts_text": "We noticed that My boss does some help to improve the left.",
-          "options": [
-            "We noticed that My boss does some help to improve the left.",
-            "We noticed that My boss does some help to improve the left.",
-            "We noticed that My boss does some help to improve the left.",
-            "We noticed that My boss does some help to improve the left. today"
-          ],
-          "correct_answer": "We noticed that My boss does some help to improve the left.",
-          "explanation": "El audio pronuncia exactamente esta frase enfocada en 'left'."
-        },
-        {
-          "id": "a1-6-q-listen-2",
-          "type": "listening_match",
-          "question": "Listen carefully and select the exact phrase.",
-          "tts_text": "Because of the left, I works a new desk.",
-          "options": [
-            "Because of the left, I works a new desk.",
-            "Because of the left, I works a new desk.",
-            "Because of the left, I works a new desk.",
-            "Because of the left, I works a new desk. today"
-          ],
-          "correct_answer": "Because of the left, I works a new desk.",
-          "explanation": "El audio pronuncia exactamente esta frase enfocada en 'left'."
-        },
-        {
-          "id": "a1-6-q-listen-3",
-          "type": "listening_match",
-          "question": "Listen carefully and select the exact phrase.",
-          "tts_text": "The left is why He wants a new desk.",
-          "options": [
-            "The left is why He wants a new desk.",
-            "The left is why He wants a new desk.",
-            "A left is why He wants a new desk.",
-            "The left is why He wants a new desk. today"
-          ],
-          "correct_answer": "The left is why He wants a new desk.",
-          "explanation": "El audio pronuncia exactamente esta frase enfocada en 'left'."
-        },
-        {
-          "id": "a1-6-q-listen-4",
-          "type": "listening_match",
-          "question": "Listen carefully and select the exact phrase.",
-          "tts_text": "We noticed that Our team is a meeting to improve the left.",
-          "options": [
-            "We noticed that Our team is a meeting to improve the left.",
-            "We noticed that Our team is a meeting to improve the left.",
-            "We noticed that Our team is a meeting to improve the left.",
-            "We noticed that Our team is a meeting to improve the left. today"
-          ],
-          "correct_answer": "We noticed that Our team is a meeting to improve the left.",
-          "explanation": "El audio pronuncia exactamente esta frase enfocada en 'left'."
-        },
-        {
-          "id": "a1-6-q-listen-5",
-          "type": "listening_match",
-          "question": "Listen carefully and select the exact phrase.",
-          "tts_text": "The left is why She does a new desk.",
-          "options": [
-            "The left is why She does a new desk.",
-            "The left is why She does a new desk.",
-            "A left is why She does a new desk.",
-            "The left is why She does a new desk. today"
-          ],
-          "correct_answer": "The left is why She does a new desk.",
-          "explanation": "El audio pronuncia exactamente esta frase enfocada en 'left'."
-        },
-        {
-          "id": "a1-6-q-listen-6",
-          "type": "listening_match",
-          "question": "Listen carefully and select the exact phrase.",
-          "tts_text": "My boss makes a new desk very efficiently regarding the left.",
-          "options": [
-            "My boss makes a new desk very efficiently regarding the left.",
-            "My boss makes a new desk not efficiently regarding the left.",
-            "My boss makes a new desk very efficiently regarding the left.",
-            "My boss makes a new desk very efficiently regarding the left. today"
-          ],
-          "correct_answer": "My boss makes a new desk very efficiently regarding the left.",
-          "explanation": "El audio pronuncia exactamente esta frase enfocada en 'left'."
-        },
-        {
-          "id": "a1-6-q-listen-7",
-          "type": "listening_match",
-          "question": "Listen carefully and select the exact phrase.",
-          "tts_text": "Regarding the left, The client makes the email carefully.",
-          "options": [
-            "Regarding the left, The client makes the email carefully.",
-            "Regarding the left, The client makes the email carefully.",
-            "Regarding the left, A client makes the email carefully.",
-            "Regarding the left, The client makes the email carefully. today"
-          ],
-          "correct_answer": "Regarding the left, The client makes the email carefully.",
-          "explanation": "El audio pronuncia exactamente esta frase enfocada en 'left'."
-        },
-        {
-          "id": "a1-6-q-listen-8",
-          "type": "listening_match",
-          "question": "Listen carefully and select the exact phrase.",
-          "tts_text": "The left is why My boss makes the email.",
-          "options": [
-            "The left is why My boss makes the email.",
-            "The left is why My boss makes the email.",
-            "A left is why My boss makes the email.",
-            "The left is why My boss makes the email. today"
-          ],
-          "correct_answer": "The left is why My boss makes the email.",
-          "explanation": "El audio pronuncia exactamente esta frase enfocada en 'left'."
-        },
-        {
-          "id": "a1-6-q-listen-9",
-          "type": "listening_match",
-          "question": "Listen carefully and select the exact phrase.",
-          "tts_text": "Regarding the left, The client has the report strategically.",
-          "options": [
-            "Regarding the left, The client has the report strategically.",
-            "Regarding the left, The client has the report strategically.",
-            "Regarding the left, A client has the report strategically.",
-            "Regarding the left, The client has the report strategically. today"
-          ],
-          "correct_answer": "Regarding the left, The client has the report strategically.",
-          "explanation": "El audio pronuncia exactamente esta frase enfocada en 'left'."
-        },
-        {
-          "id": "a1-6-q-listen-10",
-          "type": "listening_match",
-          "question": "Listen carefully and select the exact phrase.",
-          "tts_text": "We noticed that The manager wants the files to improve the left.",
-          "options": [
-            "We noticed that The manager wants the files to improve the left.",
-            "We noticed that The manager wants the files to improve the left.",
-            "We noticed that A manager wants the files to improve the left.",
-            "We noticed that The manager wants the files to improve the left. today"
-          ],
-          "correct_answer": "We noticed that The manager wants the files to improve the left.",
-          "explanation": "El audio pronuncia exactamente esta frase enfocada en 'left'."
+          "source": "Far",
+          "target": "Lejos"
         }
       ]
     }

@@ -4,62 +4,285 @@
   "version": "4.0-ARTISAN",
   "level": "A1",
   "total_xp": 500,
-  "tags": ["A1", "IT", "Technology"],
-  "completion_message": "¡Conectado! El vocabulario básico de tecnología ya es tuyo.",
+  "tags": [
+    "A1",
+    "Technology",
+    "IT",
+    "Computers"
+  ],
+  "completion_message": "¡Excelente! Ya conoces las partes básicas de una computadora y términos digitales cotidianos.",
   "stages": [
     {
       "id": "stg_theory",
       "type": "lecture",
-      "title": "Concepto Teórico: Herramientas de TI",
+      "title": "Tecnología e Informática Básica en el Día a Día",
       "parts": [
-        { "visual": "La palabra 'screen' (pantalla) y 'keyboard' (teclado) son tu día a día.", "audio": "The words screen and keyboard are your day to day." },
-        { "visual": "Al encender algo, decimos 'turn on'. Para apagar, 'turn off'.", "audio": "To turn something on, we say turn on. To turn it off, turn off." }
+        {
+          "visual": "1. Partes físicas de la computadora:\n• laptop (láp-top) = computadora portátil\n• screen (skrin) = pantalla\n• keyboard (kí-bord) = teclado\n• mouse (máus) = ratón\n• charger (chár-yer) = cargador.",
+          "audio": "Hoy aprenderás el vocabulario digital básico que ves todos los días. Laptop es computadora portátil, screen es pantalla, keyboard es teclado, mouse es ratón y charger es cargador."
+        },
+        {
+          "visual": "2. Acceso, archivos y acciones simples:\n• password (pás-werd) = contraseña  |  wifi = red wifi\n• file (fáil) = archivo  |  folder (fól-der) = carpeta\n• save (séiv) = guardar  |  click (klik) = hacer clic  |  open (óu-pen) = abrir.\n\nEjemplo: Open the file and click save. (Abre el archivo y haz clic en guardar).",
+          "audio": "Y para trabajar en la pantalla usa: password para contraseña, file para archivo y folder para carpeta. Tres verbos rápidos: open es abrir, click es hacer clic y save es guardar. Ejemplo: Open the file and save."
+        }
       ]
     },
     {
       "id": "stg_quiz_choice",
       "type": "quiz_choice",
       "title": "Interactive Quiz",
-      "description": "Selecciona la palabra tecnológica correcta.",
+      "description": "Elige la respuesta correcta según lo aprendido.",
       "questions": [
-        { "id": "a1-17-q1", "type": "quiz_choice", "question": "I need a new ____.", "options": ["computer", "compute", "computes", "computed"], "correct_answer": "computer", "explanation": "Computadora." },
-        { "id": "a1-17-q2", "type": "quiz_choice", "question": "My laptop ____ is broken.", "options": ["screen", "screaming", "glass", "window"], "correct_answer": "screen", "explanation": "Pantalla de la laptop." },
-        { "id": "a1-17-q3", "type": "quiz_choice", "question": "Please turn ____ the computer.", "options": ["on", "in", "at", "by"], "correct_answer": "on", "explanation": "'Turn on' es encender." },
-        { "id": "a1-17-q4", "type": "quiz_choice", "question": "Type your password on the ____.", "options": ["keyboard", "keys", "board", "mouse"], "correct_answer": "keyboard", "explanation": "Teclado." },
-        { "id": "a1-17-q5", "type": "quiz_choice", "question": "Click with the ____.", "options": ["mouse", "rat", "mice", "pad"], "correct_answer": "mouse", "explanation": "Ratón de computadora." },
-        { "id": "a1-17-q6", "type": "quiz_choice", "question": "I have no ____ connection.", "options": ["internet", "internal", "inside", "net"], "correct_answer": "internet", "explanation": "Conexión a internet." },
-        { "id": "a1-17-q7", "type": "quiz_choice", "question": "Save the ____ on your desktop.", "options": ["file", "fill", "fly", "fall"], "correct_answer": "file", "explanation": "Archivo." },
-        { "id": "a1-17-q8", "type": "quiz_choice", "question": "The ____ is printing the document.", "options": ["printer", "print", "printing", "prints"], "correct_answer": "printer", "explanation": "Impresora." },
-        { "id": "a1-17-q9", "type": "quiz_choice", "question": "I need to charge my ____.", "options": ["battery", "batter", "battles", "charge"], "correct_answer": "battery", "explanation": "Batería." },
-        { "id": "a1-17-q10", "type": "quiz_choice", "question": "Open the web ____.", "options": ["browser", "browse", "browsing", "browses"], "correct_answer": "browser", "explanation": "Navegador web." },
-        { "id": "a1-17-q11", "type": "quiz_choice", "question": "Enter your ____.", "options": ["password", "pass", "word", "passcode"], "correct_answer": "password", "explanation": "Contraseña." },
-        { "id": "a1-17-q12", "type": "quiz_choice", "question": "Download the ____.", "options": ["app", "up", "ape", "apt"], "correct_answer": "app", "explanation": "Aplicación." },
-        { "id": "a1-17-q13", "type": "quiz_choice", "question": "The system is ____.", "options": ["down", "under", "below", "off"], "correct_answer": "down", "explanation": "El sistema está caído (down)." },
-        { "id": "a1-17-q14", "type": "quiz_choice", "question": "I forgot my ____.", "options": ["username", "user", "name", "users"], "correct_answer": "username", "explanation": "Nombre de usuario." },
-        { "id": "a1-17-q15", "type": "quiz_choice", "question": "Restart the ____.", "options": ["server", "serve", "serving", "servant"], "correct_answer": "server", "explanation": "Servidor." },
-        { "id": "a1-17-q16", "type": "quiz_choice", "question": "Upload the video to the ____.", "options": ["cloud", "sky", "rain", "sun"], "correct_answer": "cloud", "explanation": "La nube (cloud)." },
-        { "id": "a1-17-q17", "type": "quiz_choice", "question": "Connect to the ____.", "options": ["Wi-Fi", "wire", "cable", "radio"], "correct_answer": "Wi-Fi", "explanation": "Conexión inalámbrica." },
-        { "id": "a1-17-q18", "type": "quiz_choice", "question": "My phone is ____.", "options": ["dead", "die", "died", "death"], "correct_answer": "dead", "explanation": "Sin batería (dead)." },
-        { "id": "a1-17-q19", "type": "quiz_choice", "question": "Turn ____ the monitor.", "options": ["off", "out", "of", "over"], "correct_answer": "off", "explanation": "Apagar ('turn off')." },
-        { "id": "a1-17-q20", "type": "quiz_choice", "question": "We use dual ____.", "options": ["monitors", "monitor", "screens", "screening"], "correct_answer": "monitors", "explanation": "Monitores duales." }
+        {
+          "id": "a1-17-q1",
+          "type": "quiz_choice",
+          "question": "¿Cómo se llama la parte donde ves las imágenes en tu computadora?",
+          "options": [
+            "screen",
+            "keyboard",
+            "mouse",
+            "charger"
+          ],
+          "correct_answer": "screen",
+          "explanation": "'Screen' = pantalla."
+        },
+        {
+          "id": "a1-17-q2",
+          "type": "quiz_choice",
+          "question": "¿Qué palabra significa 'teclado'?",
+          "options": [
+            "keyboard",
+            "laptop",
+            "folder",
+            "password"
+          ],
+          "correct_answer": "keyboard",
+          "explanation": "'Keyboard' = teclado ('key' tecla + 'board' tablero)."
+        },
+        {
+          "id": "a1-17-q3",
+          "type": "quiz_choice",
+          "question": "Cuando se acaba la batería de tu laptop, ¿qué necesitas?",
+          "options": [
+            "charger",
+            "file",
+            "mouse",
+            "screen"
+          ],
+          "correct_answer": "charger",
+          "explanation": "'Charger' = cargador."
+        },
+        {
+          "id": "a1-17-q4",
+          "type": "quiz_choice",
+          "question": "¿Qué significa 'password'?",
+          "options": [
+            "Contraseña",
+            "Carpeta",
+            "Pantalla",
+            "Archivo"
+          ],
+          "correct_answer": "Contraseña",
+          "explanation": "'Password' = contraseña."
+        },
+        {
+          "id": "a1-17-q5",
+          "type": "quiz_choice",
+          "question": "Para guardar un documento y no perder tu avance, ¿qué botón presionas?",
+          "options": [
+            "save",
+            "open",
+            "turn",
+            "leave"
+          ],
+          "correct_answer": "save",
+          "explanation": "'Save' = guardar."
+        },
+        {
+          "id": "a1-17-q6",
+          "type": "quiz_choice",
+          "question": "¿Cuál es la diferencia entre 'file' y 'folder'?",
+          "options": [
+            "'File' es archivo y 'folder' es carpeta.",
+            "'File' es pantalla y 'folder' es teclado.",
+            "Son lo mismo.",
+            "'Folder' es contraseña."
+          ],
+          "correct_answer": "'File' es archivo y 'folder' es carpeta.",
+          "explanation": "'File' = archivo; 'folder' = carpeta."
+        },
+        {
+          "id": "a1-17-q7",
+          "type": "quiz_choice",
+          "question": "¿Qué significa 'laptop'?",
+          "options": [
+            "Computadora portátil",
+            "Teléfono móvil",
+            "Archivo",
+            "Ratón"
+          ],
+          "correct_answer": "Computadora portátil",
+          "explanation": "'Laptop' es la computadora portátil."
+        },
+        {
+          "id": "a1-17-q8",
+          "type": "quiz_choice",
+          "question": "¿Cómo se dice 'abrir un archivo'?",
+          "options": [
+            "open a file",
+            "save a keyboard",
+            "click a charger",
+            "close a screen"
+          ],
+          "correct_answer": "open a file",
+          "explanation": "'Open' = abrir."
+        }
       ]
     },
     {
       "id": "stg_fill",
       "type": "fill_input",
       "title": "Written Expression",
-      "description": "Escribe la palabra exacta.",
+      "description": "Completa la oración con la palabra correcta.",
       "questions": [
-        { "id": "a1-17-f1", "type": "fill_input", "question": "I need a new ____ (Computadora).", "correct_answer": "computer", "explanation": "Computer." },
-        { "id": "a1-17-f2", "type": "fill_input", "question": "Laptop ____ (Pantalla).", "correct_answer": "screen", "explanation": "Screen." },
-        { "id": "a1-17-f3", "type": "fill_input", "question": "Turn ____ the PC.", "correct_answer": "on", "explanation": "Encender." },
-        { "id": "a1-17-f4", "type": "fill_input", "question": "Type on the ____.", "correct_answer": "keyboard", "explanation": "Teclado." },
-        { "id": "a1-17-f5", "type": "fill_input", "question": "Click the ____.", "correct_answer": "mouse", "explanation": "Ratón." },
-        { "id": "a1-17-f6", "type": "fill_input", "question": "No ____ connection.", "correct_answer": "internet", "explanation": "Internet." },
-        { "id": "a1-17-f7", "type": "fill_input", "question": "Save the ____ (Archivo).", "correct_answer": "file", "explanation": "Archivo." },
-        { "id": "a1-17-f8", "type": "fill_input", "question": "The ____ is broken (Impresora).", "correct_answer": "printer", "explanation": "Printer." },
-        { "id": "a1-17-f9", "type": "fill_input", "question": "Charge the ____ (Batería).", "correct_answer": "battery", "explanation": "Battery." },
-        { "id": "a1-17-f10", "type": "fill_input", "question": "Enter your ____ (Contraseña).", "correct_answer": "password", "explanation": "Password." }
+        {
+          "id": "a1-17-f1",
+          "type": "fill_input",
+          "question": "I work on my ____. (computadora portátil)",
+          "correct_answer": "laptop",
+          "correct_answers": [
+            "laptop"
+          ],
+          "explanation": "'Laptop' = computadora portátil."
+        },
+        {
+          "id": "a1-17-f2",
+          "type": "fill_input",
+          "question": "Type with the ____. (teclado)",
+          "correct_answer": "keyboard",
+          "correct_answers": [
+            "keyboard"
+          ],
+          "explanation": "'Keyboard' = teclado."
+        },
+        {
+          "id": "a1-17-f3",
+          "type": "fill_input",
+          "question": "What is the wifi ____? (contraseña)",
+          "correct_answer": "password",
+          "correct_answers": [
+            "password"
+          ],
+          "explanation": "'Password' = contraseña."
+        },
+        {
+          "id": "a1-17-f4",
+          "type": "fill_input",
+          "question": "Please ____ the document. (guarda)",
+          "correct_answer": "save",
+          "correct_answers": [
+            "save"
+          ],
+          "explanation": "'Save' = guardar."
+        },
+        {
+          "id": "a1-17-f5",
+          "type": "fill_input",
+          "question": "Click to ____ the folder. (abrir)",
+          "correct_answer": "open",
+          "correct_answers": [
+            "open"
+          ],
+          "explanation": "'Open' = abrir."
+        },
+        {
+          "id": "a1-17-f6",
+          "type": "fill_input",
+          "question": "The ____ is very bright. (pantalla)",
+          "correct_answer": "screen",
+          "correct_answers": [
+            "screen"
+          ],
+          "explanation": "'Screen' = pantalla."
+        }
+      ]
+    },
+    {
+      "id": "stg_listen",
+      "type": "listening_match",
+      "title": "Dictado y Comprensión Auditiva",
+      "description": "Escucha atentamente el audio y selecciona la frase exacta.",
+      "questions": [
+        {
+          "id": "a1-17-l1",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "I need my charger.",
+          "options": [
+            "I need my charger.",
+            "I need my passport.",
+            "Here is my keyboard.",
+            "Open the folder."
+          ],
+          "correct_answer": "I need my charger.",
+          "explanation": "El audio dice: 'I need my charger.'"
+        },
+        {
+          "id": "a1-17-l2",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "Save the file now.",
+          "options": [
+            "Save the file now.",
+            "Open the door now.",
+            "Write an email now.",
+            "Send the ticket."
+          ],
+          "correct_answer": "Save the file now.",
+          "explanation": "El audio dice: 'Save the file now.'"
+        },
+        {
+          "id": "a1-17-l3",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "What is the wifi password?",
+          "options": [
+            "What is the wifi password?",
+            "Where is the laptop?",
+            "What time is it?",
+            "Who is calling?"
+          ],
+          "correct_answer": "What is the wifi password?",
+          "explanation": "El audio pregunta: 'What is the wifi password?'"
+        },
+        {
+          "id": "a1-17-l4",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "Click on the folder.",
+          "options": [
+            "Click on the folder.",
+            "Look at the screen.",
+            "Turn on the mouse.",
+            "Close the laptop."
+          ],
+          "correct_answer": "Click on the folder.",
+          "explanation": "El audio dice: 'Click on the folder.'"
+        },
+        {
+          "id": "a1-17-l5",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "My laptop screen is big.",
+          "options": [
+            "My laptop screen is big.",
+            "My desk is small.",
+            "The keyboard is new.",
+            "My bag is heavy."
+          ],
+          "correct_answer": "My laptop screen is big.",
+          "explanation": "El audio dice: 'My laptop screen is big.'"
+        }
       ]
     },
     {
@@ -67,34 +290,46 @@
       "type": "pairing_drill",
       "title": "Vocabulary Match",
       "pairs": [
-        {"id": "a1-17-p1", "source": "Computer", "target": "Computadora"},
-        {"id": "a1-17-p2", "source": "Screen", "target": "Pantalla"},
-        {"id": "a1-17-p3", "source": "Keyboard", "target": "Teclado"},
-        {"id": "a1-17-p4", "source": "Mouse", "target": "Ratón"},
-        {"id": "a1-17-p5", "source": "Internet", "target": "Internet"},
-        {"id": "a1-17-p6", "source": "File", "target": "Archivo"},
-        {"id": "a1-17-p7", "source": "Printer", "target": "Impresora"},
-        {"id": "a1-17-p8", "source": "Battery", "target": "Batería"},
-        {"id": "a1-17-p9", "source": "Password", "target": "Contraseña"},
-        {"id": "a1-17-p10", "source": "Cloud", "target": "Nube"}
-      ]
-    },
-    {
-      "id": "stg_listen",
-      "type": "listening_match",
-      "title": "Listening Comprehension",
-      "description": "Escucha y selecciona la frase exacta.",
-      "questions": [
-        { "id": "a1-17-l1", "type": "listening_match", "question": "Listen carefully.", "tts_text": "I need a computer.", "options": ["I need a computer.", "I need the computer.", "I need a monitor.", "He needs a computer."], "correct_answer": "I need a computer.", "explanation": "Audio exacto." },
-        { "id": "a1-17-l2", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Turn on the screen.", "options": ["Turn on the screen.", "Turn off the screen.", "Turn on the scream.", "Turn on a screen."], "correct_answer": "Turn on the screen.", "explanation": "Audio exacto." },
-        { "id": "a1-17-l3", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Use the keyboard.", "options": ["Use the keyboard.", "Use a keyboard.", "Use the keycard.", "Using the keyboard."], "correct_answer": "Use the keyboard.", "explanation": "Audio exacto." },
-        { "id": "a1-17-l4", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Click the mouse.", "options": ["Click the mouse.", "Click the house.", "Click a mouse.", "Clean the mouse."], "correct_answer": "Click the mouse.", "explanation": "Audio exacto." },
-        { "id": "a1-17-l5", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Internet connection.", "options": ["Internet connection.", "Internal connection.", "Internet connect.", "Internet collection."], "correct_answer": "Internet connection.", "explanation": "Audio exacto." },
-        { "id": "a1-17-l6", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Save the file.", "options": ["Save the file.", "Safe the file.", "Save a file.", "Send the file."], "correct_answer": "Save the file.", "explanation": "Audio exacto." },
-        { "id": "a1-17-l7", "type": "listening_match", "question": "Listen carefully.", "tts_text": "The printer is broken.", "options": ["The printer is broken.", "The printer is working.", "A printer is broken.", "The winter is broken."], "correct_answer": "The printer is broken.", "explanation": "Audio exacto." },
-        { "id": "a1-17-l8", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Low battery.", "options": ["Low battery.", "No battery.", "Low factory.", "Now battery."], "correct_answer": "Low battery.", "explanation": "Audio exacto." },
-        { "id": "a1-17-l9", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Enter your password.", "options": ["Enter your password.", "Enter the password.", "Enter your pass.", "Enter your passport."], "correct_answer": "Enter your password.", "explanation": "Audio exacto." },
-        { "id": "a1-17-l10", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Upload to the cloud.", "options": ["Upload to the cloud.", "Download from the cloud.", "Upload to the crowd.", "Upload a cloud."], "correct_answer": "Upload to the cloud.", "explanation": "Audio exacto." }
+        {
+          "id": "a1-17-p1",
+          "source": "Laptop",
+          "target": "Computadora portátil"
+        },
+        {
+          "id": "a1-17-p2",
+          "source": "Screen",
+          "target": "Pantalla"
+        },
+        {
+          "id": "a1-17-p3",
+          "source": "Keyboard",
+          "target": "Teclado"
+        },
+        {
+          "id": "a1-17-p4",
+          "source": "Charger",
+          "target": "Cargador"
+        },
+        {
+          "id": "a1-17-p5",
+          "source": "Password",
+          "target": "Contraseña"
+        },
+        {
+          "id": "a1-17-p6",
+          "source": "File",
+          "target": "Archivo"
+        },
+        {
+          "id": "a1-17-p7",
+          "source": "Folder",
+          "target": "Carpeta"
+        },
+        {
+          "id": "a1-17-p8",
+          "source": "Save",
+          "target": "Guardar"
+        }
       ]
     }
   ]

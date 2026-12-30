@@ -4,21 +4,26 @@
   "version": "4.0-ARTISAN",
   "level": "A1",
   "total_xp": 500,
-  "tags": ["A1", "Routines", "Work"],
-  "completion_message": "¡Excelente! Ya dominas la rutina diaria. Tu vocabulario corporativo está tomando forma.",
+  "tags": [
+    "A1",
+    "Verbs",
+    "Routines",
+    "Present Simple"
+  ],
+  "completion_message": "¡Excelente! Ahora sabes describir tu rutina diaria con verbos básicos en presente simple.",
   "stages": [
     {
       "id": "stg_theory",
       "type": "lecture",
-      "title": "Concepto Teórico: Hábitos de Productividad",
+      "title": "Rutinas Diarias y Verbos Básicos (Presente Simple)",
       "parts": [
         {
-          "visual": "Aprender a describir tu rutina usando el verbo 'work' (trabajar) es vital para presentarte ante tus colegas.",
-          "audio": "Learning to describe your routine using the verb 'work' is vital to introduce yourself to your colleagues."
+          "visual": "1. Verbos clave para tu día a día:\n• work (werk) = trabajar  →  I work every day. (Trabajo todos los días).\n• start (start) = empezar  →  I start at 9. (Empiezo a las 9).\n• finish (fí-nish) = terminar  →  We finish at 5. (Terminamos a las 5).\n• read (rid) = leer  →  I read the report. (Leo el reporte).\n• write (ráit) = escribir  →  You write emails. (Escribes correos).",
+          "audio": "Para hablar de tu rutina diaria en inglés con I, you o we, el verbo se usa en su forma simple. Repite los verbos básicos: work, trabajar; start, empezar; finish, terminar; read, leer; write, escribir. Ejemplo: I work every day. I start at 9."
         },
         {
-          "visual": "En presente simple, recuerda usar 'works' para él/ella (He/She works).",
-          "audio": "In simple present, remember to use 'works' for he or she."
+          "visual": "2. Más hábitos cotidianos:\n• wake up (wéik ap) = despertarse  →  I wake up early. (Me despierto temprano).\n• eat (it) = comer  →  I eat lunch. (Como el almuerzo).\n• drink (drink) = beber / tomar  →  I drink water. (Tomo agua).\n• sleep (slip) = dormir  →  I sleep at 10. (Duermo a las 10).\n\n3. Expresiones de frecuencia básicas:\n• every day (év-ri dei) = todos los días\n• in the morning = en la mañana.",
+          "audio": "Completemos tu rutina: wake up, despertarse; eat, comer; drink, beber; sleep, dormir. Y usa 'every day' para decir todos los días. Por ejemplo: I wake up early every day. I drink water in the morning."
         }
       ]
     },
@@ -26,46 +31,258 @@
       "id": "stg_quiz_choice",
       "type": "quiz_choice",
       "title": "Interactive Quiz",
-      "description": "Selecciona la respuesta correcta",
+      "description": "Elige la respuesta correcta según lo aprendido.",
       "questions": [
-        { "id": "a1-3-q1", "type": "quiz_choice", "question": "I ____ from 9 AM to 5 PM every day.", "options": ["work", "works", "working", "worked"], "correct_answer": "work", "explanation": "Con el pronombre 'I', el verbo no lleva 's'." },
-        { "id": "a1-3-q2", "type": "quiz_choice", "question": "She ____ in the marketing department.", "options": ["works", "work", "working", "worker"], "correct_answer": "works", "explanation": "Con 'She', el verbo en presente simple requiere una 's' al final." },
-        { "id": "a1-3-q3", "type": "quiz_choice", "question": "They ____ very hard on this project.", "options": ["work", "works", "working", "are work"], "correct_answer": "work", "explanation": "Con 'They', el verbo se mantiene en su forma base." },
-        { "id": "a1-3-q4", "type": "quiz_choice", "question": "Do you ____ on weekends?", "options": ["work", "works", "working", "worked"], "correct_answer": "work", "explanation": "En una pregunta con el auxiliar 'Do', el verbo principal vuelve a su forma base." },
-        { "id": "a1-3-q5", "type": "quiz_choice", "question": "My ____ starts early in the morning.", "options": ["work", "works", "worked", "working"], "correct_answer": "work", "explanation": "Aquí 'work' actúa como sustantivo (Mi trabajo)." },
-        { "id": "a1-3-q6", "type": "quiz_choice", "question": "He does not ____ here anymore.", "options": ["work", "works", "working", "worked"], "correct_answer": "work", "explanation": "Con el auxiliar negativo 'does not', el verbo principal va en forma base." },
-        { "id": "a1-3-q7", "type": "quiz_choice", "question": "We ____ together in the same office.", "options": ["work", "works", "working", "worked"], "correct_answer": "work", "explanation": "Con 'We', usamos la forma base del verbo." },
-        { "id": "a1-3-q8", "type": "quiz_choice", "question": "This is a great place to ____.", "options": ["work", "works", "working", "worker"], "correct_answer": "work", "explanation": "Después de la preposición 'to', usamos el verbo en infinitivo sin modificar." },
-        { "id": "a1-3-q9", "type": "quiz_choice", "question": "Are you ____ from home today?", "options": ["working", "work", "works", "worked"], "correct_answer": "working", "explanation": "Presente continuo: verbo 'To Be' + verbo terminado en '-ing'." },
-        { "id": "a1-3-q10", "type": "quiz_choice", "question": "The new ____ schedule is very flexible.", "options": ["work", "works", "working", "worked"], "correct_answer": "work", "explanation": "El adjetivo/sustantivo modificador correcto es 'work schedule' (horario de trabajo)." },
-        { "id": "a1-3-q11", "type": "quiz_choice", "question": "I have a lot of ____ to do.", "options": ["work", "works", "working", "worker"], "correct_answer": "work", "explanation": "'Work' como sustantivo incontable no lleva 's'." },
-        { "id": "a1-3-q12", "type": "quiz_choice", "question": "He is an excellent ____.", "options": ["worker", "work", "works", "working"], "correct_answer": "worker", "explanation": "'Worker' es el sustantivo para referirse a la persona que trabaja (trabajador)." },
-        { "id": "a1-3-q13", "type": "quiz_choice", "question": "Let's get back to ____.", "options": ["work", "works", "working", "worker"], "correct_answer": "work", "explanation": "Expresión corporativa estándar: 'Regresemos al trabajo'." },
-        { "id": "a1-3-q14", "type": "quiz_choice", "question": "Good ____ on the presentation!", "options": ["work", "works", "working", "worker"], "correct_answer": "work", "explanation": "Para elogiar un buen desempeño usamos 'Good work'." },
-        { "id": "a1-3-q15", "type": "quiz_choice", "question": "Team____ is essential for success.", "options": ["work", "works", "working", "worker"], "correct_answer": "work", "explanation": "La palabra compuesta es 'Teamwork' (trabajo en equipo)." },
-        { "id": "a1-3-q16", "type": "quiz_choice", "question": "I am looking for a new ____.", "options": ["job", "work", "working", "worker"], "correct_answer": "job", "explanation": "'Job' es un sustantivo contable para puesto o empleo; 'work' es incontable." },
-        { "id": "a1-3-q17", "type": "quiz_choice", "question": "What time do you leave ____?", "options": ["work", "works", "working", "worker"], "correct_answer": "work", "explanation": "'Leave work' significa salir de la oficina o terminar la jornada." },
-        { "id": "a1-3-q18", "type": "quiz_choice", "question": "She has a strong ____ ethic.", "options": ["work", "works", "working", "worker"], "correct_answer": "work", "explanation": "La colocación correcta es 'work ethic' (ética laboral)." },
-        { "id": "a1-3-q19", "type": "quiz_choice", "question": "They are out of ____.", "options": ["work", "works", "working", "worker"], "correct_answer": "work", "explanation": "'Out of work' significa estar desempleado." },
-        { "id": "a1-3-q20", "type": "quiz_choice", "question": "This is a lot of hard ____.", "options": ["work", "works", "working", "worker"], "correct_answer": "work", "explanation": "'Hard work' significa esfuerzo o trabajo duro." }
+        {
+          "id": "a1-3-q1",
+          "type": "quiz_choice",
+          "question": "¿Qué verbo significa 'trabajar'?",
+          "options": [
+            "work",
+            "write",
+            "sleep",
+            "read"
+          ],
+          "correct_answer": "work",
+          "explanation": "'Work' significa trabajar."
+        },
+        {
+          "id": "a1-3-q2",
+          "type": "quiz_choice",
+          "question": "¿Cómo dices 'Empiezo a las 9'?",
+          "options": [
+            "I start at 9.",
+            "I sleep at 9.",
+            "I finish at 9.",
+            "I write at 9."
+          ],
+          "correct_answer": "I start at 9.",
+          "explanation": "'Start' significa empezar."
+        },
+        {
+          "id": "a1-3-q3",
+          "type": "quiz_choice",
+          "question": "Al terminar tu jornada a las 5, ¿qué verbo usas?",
+          "options": [
+            "finish",
+            "wake up",
+            "read",
+            "start"
+          ],
+          "correct_answer": "finish",
+          "explanation": "'Finish' significa terminar."
+        },
+        {
+          "id": "a1-3-q4",
+          "type": "quiz_choice",
+          "question": "¿Qué significa 'I read every day'?",
+          "options": [
+            "Leo todos los días.",
+            "Escribo todos los días.",
+            "Duermo todos los días.",
+            "Trabajo temprano."
+          ],
+          "correct_answer": "Leo todos los días.",
+          "explanation": "'Read' = leer y 'every day' = todos los días."
+        },
+        {
+          "id": "a1-3-q5",
+          "type": "quiz_choice",
+          "question": "¿Cuál verbo significa 'despertarse'?",
+          "options": [
+            "wake up",
+            "sleep",
+            "eat",
+            "drink"
+          ],
+          "correct_answer": "wake up",
+          "explanation": "'Wake up' significa despertarse."
+        },
+        {
+          "id": "a1-3-q6",
+          "type": "quiz_choice",
+          "question": "Completa: 'I ____ emails in the morning.' (escribo)",
+          "options": [
+            "write",
+            "sleep",
+            "eat",
+            "wake up"
+          ],
+          "correct_answer": "write",
+          "explanation": "'Write' significa escribir."
+        },
+        {
+          "id": "a1-3-q7",
+          "type": "quiz_choice",
+          "question": "¿Qué significa 'I drink water'?",
+          "options": [
+            "Bebo / Tomo agua.",
+            "Como pan.",
+            "Duermo en la noche.",
+            "Leo un libro."
+          ],
+          "correct_answer": "Bebo / Tomo agua.",
+          "explanation": "'Drink' = beber o tomar líquido."
+        },
+        {
+          "id": "a1-3-q8",
+          "type": "quiz_choice",
+          "question": "¿Qué significa 'every day'?",
+          "options": [
+            "Todos los días",
+            "Por favor",
+            "En la noche",
+            "Un bolígrafo"
+          ],
+          "correct_answer": "Todos los días",
+          "explanation": "'Every day' indica rutina diaria."
+        }
       ]
     },
     {
       "id": "stg_fill",
       "type": "fill_input",
       "title": "Written Expression",
-      "description": "Escribe la palabra correcta (usa 'work', 'works', 'worker', etc.)",
+      "description": "Completa la oración con la palabra correcta.",
       "questions": [
-        { "id": "a1-3-f1", "type": "fill_input", "question": "I ____ every morning at 8.", "correct_answer": "work", "explanation": "Forma base para 'I'." },
-        { "id": "a1-3-f2", "type": "fill_input", "question": "He ____ very late on Fridays.", "correct_answer": "works", "explanation": "Lleva 's' porque es tercera persona (He)." },
-        { "id": "a1-3-f3", "type": "fill_input", "question": "We need to finish this ____ today.", "correct_answer": "work", "explanation": "Sustantivo 'trabajo'." },
-        { "id": "a1-3-f4", "type": "fill_input", "question": "Are they ____ on the new project?", "correct_answer": "working", "explanation": "Presente continuo con '-ing'." },
-        { "id": "a1-3-f5", "type": "fill_input", "question": "She is a hard ____.", "correct_answer": "worker", "explanation": "Sustantivo para la persona." },
-        { "id": "a1-3-f6", "type": "fill_input", "question": "Good ____, team!", "correct_answer": "work", "explanation": "Elogio corporativo." },
-        { "id": "a1-3-f7", "type": "fill_input", "question": "I have to go to ____ now.", "correct_answer": "work", "explanation": "Referencia al lugar o actividad." },
-        { "id": "a1-3-f8", "type": "fill_input", "question": "Does she ____ here?", "correct_answer": "work", "explanation": "Forma base después del auxiliar 'does'." },
-        { "id": "a1-3-f9", "type": "fill_input", "question": "Team____ makes the dream work.", "correct_answer": "work", "explanation": "Palabra compuesta." },
-        { "id": "a1-3-f10", "type": "fill_input", "question": "It does not ____ properly.", "correct_answer": "work", "explanation": "Verbo 'funcionar' en inglés se dice igual." }
+        {
+          "id": "a1-3-f1",
+          "type": "fill_input",
+          "question": "I ____ from 9 to 5. (trabajo)",
+          "correct_answer": "work",
+          "correct_answers": [
+            "work"
+          ],
+          "explanation": "'Work' = trabajar."
+        },
+        {
+          "id": "a1-3-f2",
+          "type": "fill_input",
+          "question": "We ____ work at 9 AM. (empezamos)",
+          "correct_answer": "start",
+          "correct_answers": [
+            "start"
+          ],
+          "explanation": "'Start' = empezar."
+        },
+        {
+          "id": "a1-3-f3",
+          "type": "fill_input",
+          "question": "I ____ my book every day. (leo)",
+          "correct_answer": "read",
+          "correct_answers": [
+            "read"
+          ],
+          "explanation": "'Read' = leer."
+        },
+        {
+          "id": "a1-3-f4",
+          "type": "fill_input",
+          "question": "I ____ an email to Ana. (escribo)",
+          "correct_answer": "write",
+          "correct_answers": [
+            "write"
+          ],
+          "explanation": "'Write' = escribir."
+        },
+        {
+          "id": "a1-3-f5",
+          "type": "fill_input",
+          "question": "I ____ at 10 PM. (duermo)",
+          "correct_answer": "sleep",
+          "correct_answers": [
+            "sleep"
+          ],
+          "explanation": "'Sleep' = dormir."
+        },
+        {
+          "id": "a1-3-f6",
+          "type": "fill_input",
+          "question": "I work ____ day. (todos los días)",
+          "correct_answer": "every",
+          "correct_answers": [
+            "every"
+          ],
+          "explanation": "'Every day' = todos los días."
+        }
+      ]
+    },
+    {
+      "id": "stg_listen",
+      "type": "listening_match",
+      "title": "Dictado y Comprensión Auditiva",
+      "description": "Escucha atentamente el audio y selecciona la frase exacta.",
+      "questions": [
+        {
+          "id": "a1-3-l1",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "I work every day.",
+          "options": [
+            "I work every day.",
+            "I sleep every day.",
+            "I read every day.",
+            "I write every night."
+          ],
+          "correct_answer": "I work every day.",
+          "explanation": "El audio dice: 'I work every day.'"
+        },
+        {
+          "id": "a1-3-l2",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "I wake up in the morning.",
+          "options": [
+            "I wake up in the morning.",
+            "I finish in the morning.",
+            "I sleep in the morning.",
+            "I eat in the afternoon."
+          ],
+          "correct_answer": "I wake up in the morning.",
+          "explanation": "El audio dice: 'I wake up in the morning.'"
+        },
+        {
+          "id": "a1-3-l3",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "I read and write.",
+          "options": [
+            "I read and write.",
+            "I eat and drink.",
+            "I work and sleep.",
+            "I start and finish."
+          ],
+          "correct_answer": "I read and write.",
+          "explanation": "El audio dice: 'I read and write.'"
+        },
+        {
+          "id": "a1-3-l4",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "We finish at five.",
+          "options": [
+            "We finish at five.",
+            "We start at five.",
+            "We work at nine.",
+            "We eat at one."
+          ],
+          "correct_answer": "We finish at five.",
+          "explanation": "El audio dice: 'We finish at five.'"
+        },
+        {
+          "id": "a1-3-l5",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "I drink water.",
+          "options": [
+            "I drink water.",
+            "I eat food.",
+            "I write paper.",
+            "I read a desk."
+          ],
+          "correct_answer": "I drink water.",
+          "explanation": "El audio dice: 'I drink water.'"
+        }
       ]
     },
     {
@@ -73,34 +290,46 @@
       "type": "pairing_drill",
       "title": "Vocabulary Match",
       "pairs": [
-        {"id": "a1-3-p1", "source": "Work", "target": "Trabajo"},
-        {"id": "a1-3-p2", "source": "Job", "target": "Empleo"},
-        {"id": "a1-3-p3", "source": "Worker", "target": "Trabajador"},
-        {"id": "a1-3-p4", "source": "Schedule", "target": "Horario"},
-        {"id": "a1-3-p5", "source": "Routine", "target": "Rutina"},
-        {"id": "a1-3-p6", "source": "Morning", "target": "Mañana"},
-        {"id": "a1-3-p7", "source": "Teamwork", "target": "Trabajo en equipo"},
-        {"id": "a1-3-p8", "source": "Office", "target": "Oficina"},
-        {"id": "a1-3-p9", "source": "Project", "target": "Proyecto"},
-        {"id": "a1-3-p10", "source": "Meeting", "target": "Reunión"}
-      ]
-    },
-    {
-      "id": "stg_listen",
-      "type": "listening_match",
-      "title": "Listening Comprehension",
-      "description": "Escucha y selecciona la frase correcta.",
-      "questions": [
-        { "id": "a1-3-l1", "type": "listening_match", "question": "Listen carefully.", "tts_text": "I work every day.", "options": ["I work every day.", "I walk every day.", "I works every day.", "I working every day."], "correct_answer": "I work every day.", "explanation": "Audio exacto." },
-        { "id": "a1-3-l2", "type": "listening_match", "question": "Listen carefully.", "tts_text": "She works hard.", "options": ["She works hard.", "He works hard.", "She worked hard.", "She working hard."], "correct_answer": "She works hard.", "explanation": "Audio exacto." },
-        { "id": "a1-3-l3", "type": "listening_match", "question": "Listen carefully.", "tts_text": "We are working.", "options": ["We are working.", "They are working.", "We were working.", "We are walking."], "correct_answer": "We are working.", "explanation": "Audio exacto." },
-        { "id": "a1-3-l4", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Good work today.", "options": ["Good work today.", "Good worker today.", "Good works today.", "Good walk today."], "correct_answer": "Good work today.", "explanation": "Audio exacto." },
-        { "id": "a1-3-l5", "type": "listening_match", "question": "Listen carefully.", "tts_text": "I need a job.", "options": ["I need a job.", "I need a work.", "I need to work.", "I need a worker."], "correct_answer": "I need a job.", "explanation": "Audio exacto." },
-        { "id": "a1-3-l6", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Do you work here?", "options": ["Do you work here?", "Does he work here?", "Do you walk here?", "Are you working here?"], "correct_answer": "Do you work here?", "explanation": "Audio exacto." },
-        { "id": "a1-3-l7", "type": "listening_match", "question": "Listen carefully.", "tts_text": "He is a good worker.", "options": ["He is a good worker.", "She is a good worker.", "He is a good work.", "He was a good worker."], "correct_answer": "He is a good worker.", "explanation": "Audio exacto." },
-        { "id": "a1-3-l8", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Let's go to work.", "options": ["Let's go to work.", "Let's back to work.", "Let's do the work.", "Let's go working."], "correct_answer": "Let's go to work.", "explanation": "Audio exacto." },
-        { "id": "a1-3-l9", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Teamwork is important.", "options": ["Teamwork is important.", "The work is important.", "Team working is important.", "Team worker is important."], "correct_answer": "Teamwork is important.", "explanation": "Audio exacto." },
-        { "id": "a1-3-l10", "type": "listening_match", "question": "Listen carefully.", "tts_text": "My work schedule is full.", "options": ["My work schedule is full.", "My working schedule is full.", "My worker schedule is full.", "My work is full."], "correct_answer": "My work schedule is full.", "explanation": "Audio exacto." }
+        {
+          "id": "a1-3-p1",
+          "source": "Work",
+          "target": "Trabajar"
+        },
+        {
+          "id": "a1-3-p2",
+          "source": "Start",
+          "target": "Empezar"
+        },
+        {
+          "id": "a1-3-p3",
+          "source": "Finish",
+          "target": "Terminar"
+        },
+        {
+          "id": "a1-3-p4",
+          "source": "Read",
+          "target": "Leer"
+        },
+        {
+          "id": "a1-3-p5",
+          "source": "Write",
+          "target": "Escribir"
+        },
+        {
+          "id": "a1-3-p6",
+          "source": "Wake up",
+          "target": "Despertarse"
+        },
+        {
+          "id": "a1-3-p7",
+          "source": "Sleep",
+          "target": "Dormir"
+        },
+        {
+          "id": "a1-3-p8",
+          "source": "Every day",
+          "target": "Todos los días"
+        }
       ]
     }
   ]

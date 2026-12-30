@@ -4,62 +4,285 @@
   "version": "4.0-ARTISAN",
   "level": "A1",
   "total_xp": 500,
-  "tags": ["A1", "Email", "Writing"],
-  "completion_message": "¡Excelente! Ahora puedes escribir correos corporativos profesionales.",
+  "tags": [
+    "A1",
+    "Emails",
+    "Writing",
+    "Courtesy"
+  ],
+  "completion_message": "¡Excelente! Ya sabes abrir, redactar frases clave y cerrar correos electrónicos básicos con profesionalismo.",
   "stages": [
     {
       "id": "stg_theory",
       "type": "lecture",
-      "title": "Concepto Teórico: Escribir Correos",
+      "title": "Saludos y Cierres en Correos Electrónicos",
       "parts": [
-        { "visual": "Usa 'Dear' (Estimado/a) para abrir un correo formal.", "audio": "Use Dear to open a formal email." },
-        { "visual": "Para despedirte, 'Best regards' (Saludos cordiales) es la opción más segura en el mundo corporativo.", "audio": "To sign off, Best regards is the safest option in the corporate world." }
+        {
+          "visual": "1. Partes básicas de un correo:\n• Subject (sáb-yect) = Asunto\n• Attachment (a-tách-ment) = Archivo adjunto\n• Reply (ri-plái) = Responder  |  Send (send) = Enviar.\n\n2. Cómo empezar el correo:\n• Formal: Dear Mr. Smith, / Dear Ms. Lopez, (Estimado Sr. Smith / Sra. López).\n• Cercano o estándar: Hello Ana, / Hi Team,.",
+          "audio": "Escribir correos simples en inglés es muy ordenado. Primero colocas el Subject, asunto. Para saludar de manera formal escribe Dear seguido del apellido: Dear Mr. Smith. En trato diario usa Hello o Hi. Palabras clave: send es enviar, reply es responder, y attachment es archivo adjunto."
+        },
+        {
+          "visual": "3. Frases cortas muy útiles en el cuerpo:\n• Thank you for your email. = Gracias por su correo.\n• Please find attached the file. = Adjunto el archivo.\n\n4. Despedidas (Sign-offs):\n• Best regards, = Saludos cordiales (la más usada en trabajo).\n• Sincerely, = Atentamente (muy formal).\n• Thanks, = Gracias (cercano).",
+          "audio": "En el cuerpo del correo usa frases cortas y claras como: Thank you for your email. Y para despedirte, la fórmula universal de trabajo es Best regards, saludos cordiales, o Sincerely, atentamente."
+        }
       ]
     },
     {
       "id": "stg_quiz_choice",
       "type": "quiz_choice",
       "title": "Interactive Quiz",
-      "description": "Selecciona la palabra correcta para el correo.",
+      "description": "Elige la respuesta correcta según lo aprendido.",
       "questions": [
-        { "id": "a1-14-q1", "type": "quiz_choice", "question": "____ Mr. Smith,", "options": ["Dear", "Deer", "Dare", "Darling"], "correct_answer": "Dear", "explanation": "Estimado Sr. Smith." },
-        { "id": "a1-14-q2", "type": "quiz_choice", "question": "Best ____,", "options": ["regards", "regard", "wishes", "looking"], "correct_answer": "regards", "explanation": "Saludos cordiales." },
-        { "id": "a1-14-q3", "type": "quiz_choice", "question": "To ____ it may concern,", "options": ["whom", "who", "whose", "which"], "correct_answer": "whom", "explanation": "A quien corresponda." },
-        { "id": "a1-14-q4", "type": "quiz_choice", "question": "____ forward to hearing from you.", "options": ["Looking", "Look", "Looked", "Looks"], "correct_answer": "Looking", "explanation": "Quedo a la espera de sus noticias." },
-        { "id": "a1-14-q5", "type": "quiz_choice", "question": "Please find the document ____.", "options": ["attached", "attach", "attaching", "attachment"], "correct_answer": "attached", "explanation": "Documento adjunto." },
-        { "id": "a1-14-q6", "type": "quiz_choice", "question": "Kind ____,", "options": ["regards", "regard", "wishes", "words"], "correct_answer": "regards", "explanation": "Saludos amables." },
-        { "id": "a1-14-q7", "type": "quiz_choice", "question": "Thank you in ____.", "options": ["advance", "advanced", "before", "front"], "correct_answer": "advance", "explanation": "Gracias de antemano." },
-        { "id": "a1-14-q8", "type": "quiz_choice", "question": "I am writing to ____ you...", "options": ["inform", "tell", "say", "speak"], "correct_answer": "inform", "explanation": "Le escribo para informarle..." },
-        { "id": "a1-14-q9", "type": "quiz_choice", "question": "Sincerely ____,", "options": ["yours", "your", "you", "yourself"], "correct_answer": "yours", "explanation": "Atentamente." },
-        { "id": "a1-14-q10", "type": "quiz_choice", "question": "Could you please ____ the file?", "options": ["send", "sending", "sends", "sent"], "correct_answer": "send", "explanation": "Por favor enviar." },
-        { "id": "a1-14-q11", "type": "quiz_choice", "question": "Let me ____ if you have questions.", "options": ["know", "knowing", "knew", "known"], "correct_answer": "know", "explanation": "Házmelo saber." },
-        { "id": "a1-14-q12", "type": "quiz_choice", "question": "As per our ____ conversation...", "options": ["previous", "before", "past", "old"], "correct_answer": "previous", "explanation": "Según nuestra conversación previa." },
-        { "id": "a1-14-q13", "type": "quiz_choice", "question": "I apologize for the ____.", "options": ["delay", "late", "lateness", "delayed"], "correct_answer": "delay", "explanation": "Me disculpo por la demora." },
-        { "id": "a1-14-q14", "type": "quiz_choice", "question": "Feel ____ to contact me.", "options": ["free", "freedom", "open", "clear"], "correct_answer": "free", "explanation": "Siéntase libre de contactarme." },
-        { "id": "a1-14-q15", "type": "quiz_choice", "question": "I am out of the ____ until Monday.", "options": ["office", "desk", "room", "company"], "correct_answer": "office", "explanation": "Fuera de la oficina." },
-        { "id": "a1-14-q16", "type": "quiz_choice", "question": "Please ____ the meeting time.", "options": ["confirm", "confirms", "confirming", "confirmed"], "correct_answer": "confirm", "explanation": "Confirmar la hora." },
-        { "id": "a1-14-q17", "type": "quiz_choice", "question": "See ____ below.", "options": ["email", "mail", "message", "letter"], "correct_answer": "email", "explanation": "Ver correo abajo." },
-        { "id": "a1-14-q18", "type": "quiz_choice", "question": "I have copied John on this ____.", "options": ["email", "letter", "note", "word"], "correct_answer": "email", "explanation": "Copiado en este correo." },
-        { "id": "a1-14-q19", "type": "quiz_choice", "question": "We received your ____.", "options": ["request", "require", "asking", "question"], "correct_answer": "request", "explanation": "Recibimos su solicitud." },
-        { "id": "a1-14-q20", "type": "quiz_choice", "question": "Have a great ____.", "options": ["weekend", "week", "day", "all"], "correct_answer": "weekend", "explanation": "Buen fin de semana (cierre casual)." }
+        {
+          "id": "a1-14-q1",
+          "type": "quiz_choice",
+          "question": "¿Cómo empiezas un correo formal dirigido al Sr. Smith?",
+          "options": [
+            "Dear Mr. Smith,",
+            "Goodbye Mr. Smith,",
+            "Best regards Mr. Smith,",
+            "Please Mr. Smith,"
+          ],
+          "correct_answer": "Dear Mr. Smith,",
+          "explanation": "'Dear...' significa Estimado/a en correos formales."
+        },
+        {
+          "id": "a1-14-q2",
+          "type": "quiz_choice",
+          "question": "¿Cuál es la despedida estándar más usada en correos profesionales?",
+          "options": [
+            "Best regards,",
+            "Dear team,",
+            "Good morning,",
+            "Subject:"
+          ],
+          "correct_answer": "Best regards,",
+          "explanation": "'Best regards' significa saludos cordiales."
+        },
+        {
+          "id": "a1-14-q3",
+          "type": "quiz_choice",
+          "question": "¿Qué significa 'Subject' en un correo?",
+          "options": [
+            "Asunto",
+            "Archivo adjunto",
+            "Firma",
+            "Destinatario"
+          ],
+          "correct_answer": "Asunto",
+          "explanation": "'Subject' es la línea de asunto del correo."
+        },
+        {
+          "id": "a1-14-q4",
+          "type": "quiz_choice",
+          "question": "¿Qué verbo significa 'enviar'?",
+          "options": [
+            "send",
+            "reply",
+            "read",
+            "sleep"
+          ],
+          "correct_answer": "send",
+          "explanation": "'Send' = enviar; 'reply' = responder."
+        },
+        {
+          "id": "a1-14-q5",
+          "type": "quiz_choice",
+          "question": "¿Qué significa 'Thank you for your email'?",
+          "options": [
+            "Gracias por su correo.",
+            "Envíe el archivo.",
+            "Escriba el asunto.",
+            "Hasta el lunes."
+          ],
+          "correct_answer": "Gracias por su correo.",
+          "explanation": "'Thank you for...' agradece algo específico."
+        },
+        {
+          "id": "a1-14-q6",
+          "type": "quiz_choice",
+          "question": "¿Qué palabra significa 'archivo adjunto'?",
+          "options": [
+            "attachment",
+            "subject",
+            "regards",
+            "dear"
+          ],
+          "correct_answer": "attachment",
+          "explanation": "'Attachment' es un archivo adjunto."
+        },
+        {
+          "id": "a1-14-q7",
+          "type": "quiz_choice",
+          "question": "¿Cómo agradeces y respondes a un correo recibido usando el verbo correcto?",
+          "options": [
+            "reply",
+            "arrive",
+            "turn",
+            "sleep"
+          ],
+          "correct_answer": "reply",
+          "explanation": "'Reply' = responder un mensaje o correo."
+        },
+        {
+          "id": "a1-14-q8",
+          "type": "quiz_choice",
+          "question": "¿Qué significa 'Sincerely' al final de un mensaje?",
+          "options": [
+            "Atentamente",
+            "Hola",
+            "Asunto",
+            "Por favor"
+          ],
+          "correct_answer": "Atentamente",
+          "explanation": "'Sincerely' es un cierre muy formal equivalente a 'Atentamente'."
+        }
       ]
     },
     {
       "id": "stg_fill",
       "type": "fill_input",
       "title": "Written Expression",
-      "description": "Escribe la palabra exacta.",
+      "description": "Completa la oración con la palabra correcta.",
       "questions": [
-        { "id": "a1-14-f1", "type": "fill_input", "question": "____ Mr. Davis,", "correct_answer": "Dear", "explanation": "Estimado." },
-        { "id": "a1-14-f2", "type": "fill_input", "question": "Best ____,", "correct_answer": "regards", "explanation": "Saludos." },
-        { "id": "a1-14-f3", "type": "fill_input", "question": "Please find ____ the report.", "correct_answer": "attached", "explanation": "Adjunto." },
-        { "id": "a1-14-f4", "type": "fill_input", "question": "Let me ____.", "correct_answer": "know", "explanation": "Saber." },
-        { "id": "a1-14-f5", "type": "fill_input", "question": "Thank you in ____.", "correct_answer": "advance", "explanation": "Antemano." },
-        { "id": "a1-14-f6", "type": "fill_input", "question": "To ____ it may concern,", "correct_answer": "whom", "explanation": "A quien." },
-        { "id": "a1-14-f7", "type": "fill_input", "question": "____ regards,", "correct_answer": "Kind", "explanation": "Amables saludos." },
-        { "id": "a1-14-f8", "type": "fill_input", "question": "Out of ____.", "correct_answer": "office", "explanation": "Oficina." },
-        { "id": "a1-14-f9", "type": "fill_input", "question": "____ yours,", "correct_answer": "Sincerely", "explanation": "Sinceramente." },
-        { "id": "a1-14-f10", "type": "fill_input", "question": "I will ____ you later.", "correct_answer": "email", "explanation": "Enviar correo." }
+        {
+          "id": "a1-14-f1",
+          "type": "fill_input",
+          "question": "____ Mr. Lopez, (Estimado)",
+          "correct_answer": "Dear",
+          "correct_answers": [
+            "Dear"
+          ],
+          "explanation": "'Dear' inicia correos formales."
+        },
+        {
+          "id": "a1-14-f2",
+          "type": "fill_input",
+          "question": "Please check the ____. (asunto)",
+          "correct_answer": "subject",
+          "correct_answers": [
+            "subject"
+          ],
+          "explanation": "'Subject' = asunto."
+        },
+        {
+          "id": "a1-14-f3",
+          "type": "fill_input",
+          "question": "Thank you for your ____. (correo)",
+          "correct_answer": "email",
+          "correct_answers": [
+            "email"
+          ],
+          "explanation": "'Email' = correo electrónico."
+        },
+        {
+          "id": "a1-14-f4",
+          "type": "fill_input",
+          "question": "Please ____ me an email today. (envía)",
+          "correct_answer": "send",
+          "correct_answers": [
+            "send"
+          ],
+          "explanation": "'Send' = enviar."
+        },
+        {
+          "id": "a1-14-f5",
+          "type": "fill_input",
+          "question": "Best ____, Ana. (saludos cordiales)",
+          "correct_answer": "regards",
+          "correct_answers": [
+            "regards"
+          ],
+          "explanation": "'Best regards' = saludos cordiales."
+        },
+        {
+          "id": "a1-14-f6",
+          "type": "fill_input",
+          "question": "I will ____ to your message soon. (responder)",
+          "correct_answer": "reply",
+          "correct_answers": [
+            "reply"
+          ],
+          "explanation": "'Reply' = responder."
+        }
+      ]
+    },
+    {
+      "id": "stg_listen",
+      "type": "listening_match",
+      "title": "Dictado y Comprensión Auditiva",
+      "description": "Escucha atentamente el audio y selecciona la frase exacta.",
+      "questions": [
+        {
+          "id": "a1-14-l1",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "Dear Mr. Smith,",
+          "options": [
+            "Dear Mr. Smith,",
+            "Goodbye Mr. Smith,",
+            "Best regards,",
+            "Here is my card."
+          ],
+          "correct_answer": "Dear Mr. Smith,",
+          "explanation": "El audio dice: 'Dear Mr. Smith,'"
+        },
+        {
+          "id": "a1-14-l2",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "Thank you for your email.",
+          "options": [
+            "Thank you for your email.",
+            "Thank you for your time.",
+            "Here is my passport.",
+            "Send the ticket today."
+          ],
+          "correct_answer": "Thank you for your email.",
+          "explanation": "El audio dice: 'Thank you for your email.'"
+        },
+        {
+          "id": "a1-14-l3",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "Please send the file today.",
+          "options": [
+            "Please send the file today.",
+            "Please reply on Friday.",
+            "Please read the book.",
+            "Please take a seat."
+          ],
+          "correct_answer": "Please send the file today.",
+          "explanation": "El audio dice: 'Please send the file today.'"
+        },
+        {
+          "id": "a1-14-l4",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "Check the attachment, please.",
+          "options": [
+            "Check the attachment, please.",
+            "Check the subject, please.",
+            "Write the email, please.",
+            "Call me back, please."
+          ],
+          "correct_answer": "Check the attachment, please.",
+          "explanation": "El audio dice: 'Check the attachment, please.'"
+        },
+        {
+          "id": "a1-14-l5",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "Best regards, Carlos.",
+          "options": [
+            "Best regards, Carlos.",
+            "Hello, Carlos speaking.",
+            "Good morning, Carlos.",
+            "See you on Monday."
+          ],
+          "correct_answer": "Best regards, Carlos.",
+          "explanation": "El audio dice: 'Best regards, Carlos.'"
+        }
       ]
     },
     {
@@ -67,34 +290,46 @@
       "type": "pairing_drill",
       "title": "Vocabulary Match",
       "pairs": [
-        {"id": "a1-14-p1", "source": "Dear", "target": "Estimado"},
-        {"id": "a1-14-p2", "source": "Regards", "target": "Saludos"},
-        {"id": "a1-14-p3", "source": "Attached", "target": "Adjunto"},
-        {"id": "a1-14-p4", "source": "Advance", "target": "Antemano"},
-        {"id": "a1-14-p5", "source": "Sincerely", "target": "Atentamente"},
-        {"id": "a1-14-p6", "source": "Inform", "target": "Informar"},
-        {"id": "a1-14-p7", "source": "Request", "target": "Solicitud"},
-        {"id": "a1-14-p8", "source": "Delay", "target": "Demora"},
-        {"id": "a1-14-p9", "source": "Confirm", "target": "Confirmar"},
-        {"id": "a1-14-p10", "source": "Previous", "target": "Previo"}
-      ]
-    },
-    {
-      "id": "stg_listen",
-      "type": "listening_match",
-      "title": "Listening Comprehension",
-      "description": "Escucha y selecciona la frase exacta.",
-      "questions": [
-        { "id": "a1-14-l1", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Dear Mr. Smith.", "options": ["Dear Mr. Smith.", "Dear Mrs. Smith.", "Dear Miss Smith.", "Hear Mr. Smith."], "correct_answer": "Dear Mr. Smith.", "explanation": "Audio exacto." },
-        { "id": "a1-14-l2", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Best regards.", "options": ["Best regards.", "Kind regards.", "Warm regards.", "Test regards."], "correct_answer": "Best regards.", "explanation": "Audio exacto." },
-        { "id": "a1-14-l3", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Please find attached.", "options": ["Please find attached.", "Please find attach.", "Please send attached.", "Please bind attached."], "correct_answer": "Please find attached.", "explanation": "Audio exacto." },
-        { "id": "a1-14-l4", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Let me know.", "options": ["Let me know.", "Let me go.", "Let him know.", "Get me now."], "correct_answer": "Let me know.", "explanation": "Audio exacto." },
-        { "id": "a1-14-l5", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Thank you in advance.", "options": ["Thank you in advance.", "Thank you in a dance.", "Thanks in advance.", "Thank you advanced."], "correct_answer": "Thank you in advance.", "explanation": "Audio exacto." },
-        { "id": "a1-14-l6", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Sincerely yours.", "options": ["Sincerely yours.", "Sincerely your.", "Sincerely you.", "Sincerely young."], "correct_answer": "Sincerely yours.", "explanation": "Audio exacto." },
-        { "id": "a1-14-l7", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Out of office.", "options": ["Out of office.", "Out of order.", "Out of offers.", "In the office."], "correct_answer": "Out of office.", "explanation": "Audio exacto." },
-        { "id": "a1-14-l8", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Feel free.", "options": ["Feel free.", "Feel tree.", "Feel three.", "Fall free."], "correct_answer": "Feel free.", "explanation": "Audio exacto." },
-        { "id": "a1-14-l9", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Confirm the time.", "options": ["Confirm the time.", "Confirm the line.", "Confirm a time.", "Conform the time."], "correct_answer": "Confirm the time.", "explanation": "Audio exacto." },
-        { "id": "a1-14-l10", "type": "listening_match", "question": "Listen carefully.", "tts_text": "I apologize for the delay.", "options": ["I apologize for the delay.", "I apologize for a delay.", "I apologize for the day.", "I apologize for delay."], "correct_answer": "I apologize for the delay.", "explanation": "Audio exacto." }
+        {
+          "id": "a1-14-p1",
+          "source": "Dear...",
+          "target": "Estimado/a..."
+        },
+        {
+          "id": "a1-14-p2",
+          "source": "Subject",
+          "target": "Asunto"
+        },
+        {
+          "id": "a1-14-p3",
+          "source": "Attachment",
+          "target": "Archivo adjunto"
+        },
+        {
+          "id": "a1-14-p4",
+          "source": "Send",
+          "target": "Enviar"
+        },
+        {
+          "id": "a1-14-p5",
+          "source": "Reply",
+          "target": "Responder"
+        },
+        {
+          "id": "a1-14-p6",
+          "source": "Best regards",
+          "target": "Saludos cordiales"
+        },
+        {
+          "id": "a1-14-p7",
+          "source": "Sincerely",
+          "target": "Atentamente"
+        },
+        {
+          "id": "a1-14-p8",
+          "source": "Email",
+          "target": "Correo electrónico"
+        }
       ]
     }
   ]

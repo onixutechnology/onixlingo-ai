@@ -4,62 +4,285 @@
   "version": "4.0-ARTISAN",
   "level": "A1",
   "total_xp": 500,
-  "tags": ["A1", "Jobs", "Corporate"],
-  "completion_message": "¡Excelente! Conoces los títulos de trabajo más comunes en un entorno de oficina.",
+  "tags": [
+    "A1",
+    "Jobs",
+    "Professions",
+    "Articles"
+  ],
+  "completion_message": "¡Muy bien! Ya sabes decir profesiones y cargos usando siempre 'a' o 'an'.",
   "stages": [
     {
       "id": "stg_theory",
       "type": "lecture",
-      "title": "Concepto Teórico: Puestos de Trabajo",
+      "title": "Profesiones y Cargos (Siempre con a / an)",
       "parts": [
-        { "visual": "Usamos los artículos 'a' o 'an' antes de la profesión: 'I am a developer', 'She is an engineer'.", "audio": "We use the articles a or an before the profession: I am a developer." },
-        { "visual": "Al preguntar a qué se dedica alguien decimos: 'What do you do?'.", "audio": "To ask about someone's job we say: What do you do?" }
+        {
+          "visual": "1. Regla de oro para decir profesiones en inglés:\nEn español decimos 'Soy ingeniero'. En inglés SIEMPRE debes poner 'a' o 'an' antes de la profesión singular:\n• ✅ I am an engineer. (ái am an en-yi-nír) = Soy ingeniero.\n• ✅ She is a teacher. (shi is a tí-cher) = Ella es maestra.\n• ❌ I am engineer. (Incorrecto: falta 'an').",
+          "audio": "Regla indispensable del nivel básico: en inglés nunca digas tu profesión sin artículo. Siempre usa 'a' antes de consonante y 'an' antes de vocal. Por ejemplo: I am an engineer, soy ingeniero; She is a teacher, ella es maestra; He is a doctor, él es médico."
+        },
+        {
+          "visual": "2. Profesiones y puestos básicos:\n• student (stiú-dent) = estudiante  |  teacher (tí-cher) = maestro/a\n• doctor (dók-tor) = médico/a  |  engineer (en-yi-nír) = ingeniero/a\n• designer (di-zái-ner) = diseñador/a  |  accountant = contador/a\n• manager = gerente  |  assistant = asistente.",
+          "audio": "Repite estas profesiones clave: student, estudiante; teacher, profesor; doctor, médico; engineer, ingeniero; designer, diseñador; accountant, contador; y manager, gerente. Pregunta clave: What do you do?, ¿a qué te dedicas?"
+        }
       ]
     },
     {
       "id": "stg_quiz_choice",
       "type": "quiz_choice",
       "title": "Interactive Quiz",
-      "description": "Selecciona el artículo o la profesión correcta.",
+      "description": "Elige la respuesta correcta según lo aprendido.",
       "questions": [
-        { "id": "a1-16-q1", "type": "quiz_choice", "question": "I am ____ developer.", "options": ["a", "an", "the", "some"], "correct_answer": "a", "explanation": "Comienza con consonante, usamos 'a'." },
-        { "id": "a1-16-q2", "type": "quiz_choice", "question": "She is ____ engineer.", "options": ["an", "a", "the", "some"], "correct_answer": "an", "explanation": "Comienza con vocal, usamos 'an'." },
-        { "id": "a1-16-q3", "type": "quiz_choice", "question": "He works as a ____ assistant.", "options": ["virtual", "virtually", "virtuals", "virtual's"], "correct_answer": "virtual", "explanation": "Asistente virtual." },
-        { "id": "a1-16-q4", "type": "quiz_choice", "question": "What ____ you do?", "options": ["do", "does", "doing", "did"], "correct_answer": "do", "explanation": "Para preguntar la profesión: What do you do?" },
-        { "id": "a1-16-q5", "type": "quiz_choice", "question": "He is the new ____ manager.", "options": ["project", "projects", "projecting", "projected"], "correct_answer": "project", "explanation": "Gerente de proyecto." },
-        { "id": "a1-16-q6", "type": "quiz_choice", "question": "Are you an ____?", "options": ["accountant", "accounting", "account", "accounts"], "correct_answer": "accountant", "explanation": "Contador (profesión)." },
-        { "id": "a1-16-q7", "type": "quiz_choice", "question": "I am an IT ____.", "options": ["specialist", "special", "specially", "specialize"], "correct_answer": "specialist", "explanation": "Especialista de TI." },
-        { "id": "a1-16-q8", "type": "quiz_choice", "question": "The CEO is the ____ boss.", "options": ["big", "biggest", "large", "huge"], "correct_answer": "big", "explanation": "El gran jefe." },
-        { "id": "a1-16-q9", "type": "quiz_choice", "question": "We need a graphic ____.", "options": ["designer", "design", "designing", "designs"], "correct_answer": "designer", "explanation": "Diseñador gráfico." },
-        { "id": "a1-16-q10", "type": "quiz_choice", "question": "My brother is a software ____.", "options": ["engineer", "engine", "engineering", "engineers"], "correct_answer": "engineer", "explanation": "Ingeniero de software." },
-        { "id": "a1-16-q11", "type": "quiz_choice", "question": "She is the Human Resources ____.", "options": ["director", "direct", "directs", "direction"], "correct_answer": "director", "explanation": "Directora de RRHH." },
-        { "id": "a1-16-q12", "type": "quiz_choice", "question": "I work ____ a consultant.", "options": ["as", "like", "for", "in"], "correct_answer": "as", "explanation": "Trabajo COMO consultor ('work as')." },
-        { "id": "a1-16-q13", "type": "quiz_choice", "question": "He is a financial ____.", "options": ["analyst", "analysis", "analyze", "analyzing"], "correct_answer": "analyst", "explanation": "Analista financiero." },
-        { "id": "a1-16-q14", "type": "quiz_choice", "question": "Are they ____?", "options": ["lawyers", "lawyer", "law", "laws"], "correct_answer": "lawyers", "explanation": "En plural no se usa 'a/an'." },
-        { "id": "a1-16-q15", "type": "quiz_choice", "question": "The ____ answered the phone.", "options": ["receptionist", "reception", "receive", "receiver"], "correct_answer": "receptionist", "explanation": "Recepcionista." },
-        { "id": "a1-16-q16", "type": "quiz_choice", "question": "We hired a new data ____.", "options": ["scientist", "science", "sciences", "scientifically"], "correct_answer": "scientist", "explanation": "Científico de datos." },
-        { "id": "a1-16-q17", "type": "quiz_choice", "question": "She is a marketing ____.", "options": ["executive", "execute", "executing", "execution"], "correct_answer": "executive", "explanation": "Ejecutiva de marketing." },
-        { "id": "a1-16-q18", "type": "quiz_choice", "question": "He is my ____.", "options": ["supervisor", "supervise", "supervising", "supervision"], "correct_answer": "supervisor", "explanation": "Supervisor." },
-        { "id": "a1-16-q19", "type": "quiz_choice", "question": "I am ____ trainee.", "options": ["a", "an", "the", "some"], "correct_answer": "a", "explanation": "Trainee (aprendiz) comienza con consonante." },
-        { "id": "a1-16-q20", "type": "quiz_choice", "question": "What is his ____ title?", "options": ["job", "work", "task", "duty"], "correct_answer": "job", "explanation": "Título del puesto (Job title)." }
+        {
+          "id": "a1-16-q1",
+          "type": "quiz_choice",
+          "question": "¿Cuál oración está escrita correctamente en inglés?",
+          "options": [
+            "I am a teacher.",
+            "I am teacher.",
+            "I is a teacher.",
+            "You am teacher."
+          ],
+          "correct_answer": "I am a teacher.",
+          "explanation": "En inglés siempre va 'a' o 'an' antes de una profesión singular."
+        },
+        {
+          "id": "a1-16-q2",
+          "type": "quiz_choice",
+          "question": "Completa: 'He is ____ engineer.' (ingeniero)",
+          "options": [
+            "an",
+            "a",
+            "am",
+            "are"
+          ],
+          "correct_answer": "an",
+          "explanation": "'Engineer' empieza con sonido vocal, así que va 'an engineer'."
+        },
+        {
+          "id": "a1-16-q3",
+          "type": "quiz_choice",
+          "question": "Completa: 'She is ____ accountant.' (contadora)",
+          "options": [
+            "an",
+            "a",
+            "are",
+            "is"
+          ],
+          "correct_answer": "an",
+          "explanation": "'Accountant' empieza con vocal 'a', por eso lleva 'an'."
+        },
+        {
+          "id": "a1-16-q4",
+          "type": "quiz_choice",
+          "question": "¿Qué significa 'designer'?",
+          "options": [
+            "Diseñador/a",
+            "Médico/a",
+            "Contador/a",
+            "Estudiante"
+          ],
+          "correct_answer": "Diseñador/a",
+          "explanation": "'Designer' significa diseñador o diseñadora."
+        },
+        {
+          "id": "a1-16-q5",
+          "type": "quiz_choice",
+          "question": "¿Cómo preguntas '¿A qué te dedicas?'",
+          "options": [
+            "What do you do?",
+            "What time is it?",
+            "How much is it?",
+            "Where are you?"
+          ],
+          "correct_answer": "What do you do?",
+          "explanation": "'What do you do?' es la pregunta estándar sobre ocupación."
+        },
+        {
+          "id": "a1-16-q6",
+          "type": "quiz_choice",
+          "question": "¿Cuál palabra significa 'médico / doctor'?",
+          "options": [
+            "doctor",
+            "student",
+            "teacher",
+            "assistant"
+          ],
+          "correct_answer": "doctor",
+          "explanation": "'Doctor' = médico/a."
+        },
+        {
+          "id": "a1-16-q7",
+          "type": "quiz_choice",
+          "question": "¿Qué significa 'We are students'?",
+          "options": [
+            "Somos estudiantes.",
+            "Soy estudiante.",
+            "Él es maestro.",
+            "Ellos son gerentes."
+          ],
+          "correct_answer": "Somos estudiantes.",
+          "explanation": "En plural ('students') ya NO se pone 'a/an'."
+        },
+        {
+          "id": "a1-16-q8",
+          "type": "quiz_choice",
+          "question": "¿Cómo se dice 'maestro / profesor'?",
+          "options": [
+            "teacher",
+            "engineer",
+            "accountant",
+            "boss"
+          ],
+          "correct_answer": "teacher",
+          "explanation": "'Teacher' = maestro o profesor."
+        }
       ]
     },
     {
       "id": "stg_fill",
       "type": "fill_input",
       "title": "Written Expression",
-      "description": "Escribe la palabra exacta.",
+      "description": "Completa la oración con la palabra correcta.",
       "questions": [
-        { "id": "a1-16-f1", "type": "fill_input", "question": "I am ____ developer.", "correct_answer": "a", "explanation": "Artículo." },
-        { "id": "a1-16-f2", "type": "fill_input", "question": "She is ____ engineer.", "correct_answer": "an", "explanation": "Artículo antes de vocal." },
-        { "id": "a1-16-f3", "type": "fill_input", "question": "What ____ you do?", "correct_answer": "do", "explanation": "Auxiliar." },
-        { "id": "a1-16-f4", "type": "fill_input", "question": "He is an ____ (Contador).", "correct_answer": "accountant", "explanation": "Accountant." },
-        { "id": "a1-16-f5", "type": "fill_input", "question": "I work ____ a consultant.", "correct_answer": "as", "explanation": "Como." },
-        { "id": "a1-16-f6", "type": "fill_input", "question": "The graphic ____.", "correct_answer": "designer", "explanation": "Diseñador." },
-        { "id": "a1-16-f7", "type": "fill_input", "question": "A financial ____ (Analista).", "correct_answer": "analyst", "explanation": "Analyst." },
-        { "id": "a1-16-f8", "type": "fill_input", "question": "The ____ answered (Recepcionista).", "correct_answer": "receptionist", "explanation": "Recepcionista." },
-        { "id": "a1-16-f9", "type": "fill_input", "question": "A data ____ (Científico).", "correct_answer": "scientist", "explanation": "Científico." },
-        { "id": "a1-16-f10", "type": "fill_input", "question": "My job ____ (Título).", "correct_answer": "title", "explanation": "Título del puesto." }
+        {
+          "id": "a1-16-f1",
+          "type": "fill_input",
+          "question": "I am ____ student. (un estudiante)",
+          "correct_answer": "a",
+          "correct_answers": [
+            "a"
+          ],
+          "explanation": "Antes de consonante 's' usamos 'a'."
+        },
+        {
+          "id": "a1-16-f2",
+          "type": "fill_input",
+          "question": "She is ____ engineer. (ingeniera)",
+          "correct_answer": "an",
+          "correct_answers": [
+            "an"
+          ],
+          "explanation": "Antes de vocal 'e' usamos 'an'."
+        },
+        {
+          "id": "a1-16-f3",
+          "type": "fill_input",
+          "question": "He works as a ____. (médico / doctor)",
+          "correct_answer": "doctor",
+          "correct_answers": [
+            "doctor"
+          ],
+          "explanation": "'Doctor' = médico."
+        },
+        {
+          "id": "a1-16-f4",
+          "type": "fill_input",
+          "question": "My sister is a ____. (maestra)",
+          "correct_answer": "teacher",
+          "correct_answers": [
+            "teacher"
+          ],
+          "explanation": "'Teacher' = maestra."
+        },
+        {
+          "id": "a1-16-f5",
+          "type": "fill_input",
+          "question": "Carlos is a graphic ____. (diseñador)",
+          "correct_answer": "designer",
+          "correct_answers": [
+            "designer"
+          ],
+          "explanation": "'Designer' = diseñador."
+        },
+        {
+          "id": "a1-16-f6",
+          "type": "fill_input",
+          "question": "Laura is an ____. (contadora)",
+          "correct_answer": "accountant",
+          "correct_answers": [
+            "accountant"
+          ],
+          "explanation": "'Accountant' = contadora."
+        }
+      ]
+    },
+    {
+      "id": "stg_listen",
+      "type": "listening_match",
+      "title": "Dictado y Comprensión Auditiva",
+      "description": "Escucha atentamente el audio y selecciona la frase exacta.",
+      "questions": [
+        {
+          "id": "a1-16-l1",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "I am an engineer.",
+          "options": [
+            "I am an engineer.",
+            "I am a teacher.",
+            "She is an accountant.",
+            "He is a doctor."
+          ],
+          "correct_answer": "I am an engineer.",
+          "explanation": "El audio dice: 'I am an engineer.'"
+        },
+        {
+          "id": "a1-16-l2",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "She is a teacher.",
+          "options": [
+            "She is a teacher.",
+            "She is a student.",
+            "He is a manager.",
+            "I am a designer."
+          ],
+          "correct_answer": "She is a teacher.",
+          "explanation": "El audio dice: 'She is a teacher.'"
+        },
+        {
+          "id": "a1-16-l3",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "What do you do?",
+          "options": [
+            "What do you do?",
+            "How are you?",
+            "Where are you from?",
+            "What time is it?"
+          ],
+          "correct_answer": "What do you do?",
+          "explanation": "El audio pregunta: 'What do you do?'"
+        },
+        {
+          "id": "a1-16-l4",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "He is an accountant.",
+          "options": [
+            "He is an accountant.",
+            "He is an assistant.",
+            "She is a doctor.",
+            "I am a student."
+          ],
+          "correct_answer": "He is an accountant.",
+          "explanation": "El audio dice: 'He is an accountant.'"
+        },
+        {
+          "id": "a1-16-l5",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "We are students.",
+          "options": [
+            "We are students.",
+            "We are managers.",
+            "They are teachers.",
+            "You are doctors."
+          ],
+          "correct_answer": "We are students.",
+          "explanation": "El audio dice: 'We are students.'"
+        }
       ]
     },
     {
@@ -67,34 +290,46 @@
       "type": "pairing_drill",
       "title": "Vocabulary Match",
       "pairs": [
-        {"id": "a1-16-p1", "source": "Developer", "target": "Desarrollador"},
-        {"id": "a1-16-p2", "source": "Engineer", "target": "Ingeniero"},
-        {"id": "a1-16-p3", "source": "Accountant", "target": "Contador"},
-        {"id": "a1-16-p4", "source": "Designer", "target": "Diseñador"},
-        {"id": "a1-16-p5", "source": "Director", "target": "Director"},
-        {"id": "a1-16-p6", "source": "Analyst", "target": "Analista"},
-        {"id": "a1-16-p7", "source": "Lawyer", "target": "Abogado"},
-        {"id": "a1-16-p8", "source": "Receptionist", "target": "Recepcionista"},
-        {"id": "a1-16-p9", "source": "Scientist", "target": "Científico"},
-        {"id": "a1-16-p10", "source": "Supervisor", "target": "Supervisor"}
-      ]
-    },
-    {
-      "id": "stg_listen",
-      "type": "listening_match",
-      "title": "Listening Comprehension",
-      "description": "Escucha y selecciona la profesión correcta.",
-      "questions": [
-        { "id": "a1-16-l1", "type": "listening_match", "question": "Listen carefully.", "tts_text": "I am a developer.", "options": ["I am a developer.", "I am an engineer.", "He is a developer.", "I was a developer."], "correct_answer": "I am a developer.", "explanation": "Audio exacto." },
-        { "id": "a1-16-l2", "type": "listening_match", "question": "Listen carefully.", "tts_text": "She is an engineer.", "options": ["She is an engineer.", "He is an engineer.", "She is a designer.", "She was an engineer."], "correct_answer": "She is an engineer.", "explanation": "Audio exacto." },
-        { "id": "a1-16-l3", "type": "listening_match", "question": "Listen carefully.", "tts_text": "What do you do?", "options": ["What do you do?", "What did you do?", "What does he do?", "How do you do?"], "correct_answer": "What do you do?", "explanation": "Audio exacto." },
-        { "id": "a1-16-l4", "type": "listening_match", "question": "Listen carefully.", "tts_text": "I am an accountant.", "options": ["I am an accountant.", "I am an assistant.", "He is an accountant.", "I am a consultant."], "correct_answer": "I am an accountant.", "explanation": "Audio exacto." },
-        { "id": "a1-16-l5", "type": "listening_match", "question": "Listen carefully.", "tts_text": "A graphic designer.", "options": ["A graphic designer.", "The graphic designer.", "A traffic designer.", "A graphic design."], "correct_answer": "A graphic designer.", "explanation": "Audio exacto." },
-        { "id": "a1-16-l6", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Financial analyst.", "options": ["Financial analyst.", "Financial analysis.", "Finance analyst.", "Financial account."], "correct_answer": "Financial analyst.", "explanation": "Audio exacto." },
-        { "id": "a1-16-l7", "type": "listening_match", "question": "Listen carefully.", "tts_text": "He is a lawyer.", "options": ["He is a lawyer.", "She is a lawyer.", "He is a liar.", "He is lawyer."], "correct_answer": "He is a lawyer.", "explanation": "Audio exacto." },
-        { "id": "a1-16-l8", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Data scientist.", "options": ["Data scientist.", "Data science.", "Database scientist.", "Data analyst."], "correct_answer": "Data scientist.", "explanation": "Audio exacto." },
-        { "id": "a1-16-l9", "type": "listening_match", "question": "Listen carefully.", "tts_text": "I work as a consultant.", "options": ["I work as a consultant.", "I walk as a consultant.", "I work as consultant.", "He works as a consultant."], "correct_answer": "I work as a consultant.", "explanation": "Audio exacto." },
-        { "id": "a1-16-l10", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Job title.", "options": ["Job title.", "Job timer.", "Work title.", "Top title."], "correct_answer": "Job title.", "explanation": "Audio exacto." }
+        {
+          "id": "a1-16-p1",
+          "source": "Student",
+          "target": "Estudiante"
+        },
+        {
+          "id": "a1-16-p2",
+          "source": "Teacher",
+          "target": "Maestro / Profesor"
+        },
+        {
+          "id": "a1-16-p3",
+          "source": "Doctor",
+          "target": "Médico / Doctor"
+        },
+        {
+          "id": "a1-16-p4",
+          "source": "Engineer",
+          "target": "Ingeniero"
+        },
+        {
+          "id": "a1-16-p5",
+          "source": "Designer",
+          "target": "Diseñador"
+        },
+        {
+          "id": "a1-16-p6",
+          "source": "Accountant",
+          "target": "Contador"
+        },
+        {
+          "id": "a1-16-p7",
+          "source": "What do you do?",
+          "target": "¿A qué te dedicas?"
+        },
+        {
+          "id": "a1-16-p8",
+          "source": "An engineer",
+          "target": "Un/a ingeniero/a"
+        }
       ]
     }
   ]

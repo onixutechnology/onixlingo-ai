@@ -4,62 +4,285 @@
   "version": "4.0-ARTISAN",
   "level": "A1",
   "total_xp": 500,
-  "tags": ["A1", "Food", "Coffee", "Meetings"],
-  "completion_message": "¡Excelente! Ordenar café o comida durante una reunión será ahora muy fácil para ti.",
+  "tags": [
+    "A1",
+    "Food",
+    "Drink",
+    "Restaurant"
+  ],
+  "completion_message": "¡Muy bien! Ya sabes pedir comida y bebidas con educación en un café o restaurante.",
   "stages": [
     {
       "id": "stg_theory",
       "type": "lecture",
-      "title": "Concepto Teórico: Alimentos y Bebidas",
+      "title": "Pedir Alimentos y Bebidas con Educación",
       "parts": [
-        { "visual": "El 'coffee' (café) es el centro social de la mayoría de los negocios corporativos.", "audio": "Coffee is the social center of most corporate businesses." },
-        { "visual": "Usamos 'would like' (me gustaría) para pedir formalmente, por ejemplo: 'I would like a coffee'.", "audio": "We use 'would like' to ask formally, for example: I would like a coffee." }
+        {
+          "visual": "1. La frase mágica para pedir algo:\n• I would like... (ái wud láik...) = Me gustaría / Quisiera...\n  Ejemplo: I would like a coffee, please. (Quisiera un café, por favor).\n• Can I have...? (kan ái jav...?) = ¿Me puede dar...?\n  Ejemplo: Can I have water, please? (¿Me da agua, por favor?).\n\n2. Bebidas esenciales:\n• water (wó-ter) = agua\n• coffee (kó-fi) = café\n• tea (ti) = té\n• juice (yus) = jugo.",
+          "audio": "Para pedir en un café o restaurante nunca suenes brusco. Usa siempre: I would like, me gustaría, o Can I have, ¿me puede dar?, seguido de please. Ejemplo: I would like a coffee, please. Bebidas básicas: water es agua, coffee es café, tea es té y juice es jugo."
+        },
+        {
+          "visual": "3. Alimentos y comidas del día:\n• food (fud) = comida\n• bread (bred) = pan\n• salad (sá-lad) = ensalada\n• chicken (chí-ken) = pollo\n• breakfast = desayuno | lunch = almuerzo | dinner = cena.\n\nEjemplo completo: A chicken salad and water, please. Thank you!",
+          "audio": "Vocabulario básico de comida: food, comida; bread, pan; salad, ensalada; chicken, pollo. Y las tres comidas: breakfast, desayuno; lunch, almuerzo; dinner, cena. Repite: A salad and water, please."
+        }
       ]
     },
     {
       "id": "stg_quiz_choice",
       "type": "quiz_choice",
       "title": "Interactive Quiz",
-      "description": "Selecciona la respuesta correcta.",
+      "description": "Elige la respuesta correcta según lo aprendido.",
       "questions": [
-        { "id": "a1-8-q1", "type": "quiz_choice", "question": "I would like a cup of ____, please.", "options": ["coffee", "coffees", "café", "cafe"], "correct_answer": "coffee", "explanation": "'Coffee' es la palabra correcta en inglés." },
-        { "id": "a1-8-q2", "type": "quiz_choice", "question": "Do you take sugar in your ____?", "options": ["coffee", "tea", "water", "juice"], "correct_answer": "coffee", "explanation": "El azúcar es común en el café." },
-        { "id": "a1-8-q3", "type": "quiz_choice", "question": "Let's discuss this over ____.", "options": ["coffee", "coffees", "coffing", "coughs"], "correct_answer": "coffee", "explanation": "Expresión de negocios para conversar." },
-        { "id": "a1-8-q4", "type": "quiz_choice", "question": "Can I get you some ____?", "options": ["coffee", "coffees", "a coffee", "one coffee"], "correct_answer": "coffee", "explanation": "Se usa como incontable aquí." },
-        { "id": "a1-8-q5", "type": "quiz_choice", "question": "I drink my ____ black.", "options": ["coffee", "water", "milk", "soda"], "correct_answer": "coffee", "explanation": "Black coffee = sin leche ni azúcar." },
-        { "id": "a1-8-q6", "type": "quiz_choice", "question": "The ____ machine is in the kitchen.", "options": ["coffee", "tea", "drink", "water"], "correct_answer": "coffee", "explanation": "Coffee machine (Cafetera)." },
-        { "id": "a1-8-q7", "type": "quiz_choice", "question": "We need a ____ break.", "options": ["coffee", "time", "work", "rest"], "correct_answer": "coffee", "explanation": "Coffee break (descanso para tomar algo)." },
-        { "id": "a1-8-q8", "type": "quiz_choice", "question": "Would you like a ____?", "options": ["coffee", "coffees", "water", "tea"], "correct_answer": "coffee", "explanation": "Refiriéndose a una taza de café." },
-        { "id": "a1-8-q9", "type": "quiz_choice", "question": "He poured me a cup of ____.", "options": ["coffee", "café", "food", "cake"], "correct_answer": "coffee", "explanation": "Servir una taza." },
-        { "id": "a1-8-q10", "type": "quiz_choice", "question": "The ____ shop is downstairs.", "options": ["coffee", "coffees", "drink", "water"], "correct_answer": "coffee", "explanation": "Coffee shop (cafetería)." },
-        { "id": "a1-8-q11", "type": "quiz_choice", "question": "Are we meeting for ____ or lunch?", "options": ["coffee", "dinner", "breakfast", "meal"], "correct_answer": "coffee", "explanation": "Contrastar con una comida completa." },
-        { "id": "a1-8-q12", "type": "quiz_choice", "question": "I had too much ____ today.", "options": ["coffee", "coffees", "water", "apples"], "correct_answer": "coffee", "explanation": "Incontable." },
-        { "id": "a1-8-q13", "type": "quiz_choice", "question": "Bring me a strong ____.", "options": ["coffee", "water", "milk", "tea"], "correct_answer": "coffee", "explanation": "Strong coffee (cargado)." },
-        { "id": "a1-8-q14", "type": "quiz_choice", "question": "We bought fresh ____ beans.", "options": ["coffee", "water", "sugar", "tea"], "correct_answer": "coffee", "explanation": "Granos de café." },
-        { "id": "a1-8-q15", "type": "quiz_choice", "question": "It's time for morning ____.", "options": ["coffee", "lunch", "dinner", "wine"], "correct_answer": "coffee", "explanation": "De la mañana." },
-        { "id": "a1-8-q16", "type": "quiz_choice", "question": "She offered me a ____.", "options": ["coffee", "coffees", "water", "drink"], "correct_answer": "coffee", "explanation": "Una taza de café." },
-        { "id": "a1-8-q17", "type": "quiz_choice", "question": "Make sure we have enough ____.", "options": ["coffee", "cups", "mugs", "water"], "correct_answer": "coffee", "explanation": "Incontable." },
-        { "id": "a1-8-q18", "type": "quiz_choice", "question": "Hot ____ keeps me awake.", "options": ["coffee", "water", "milk", "soda"], "correct_answer": "coffee", "explanation": "Bebida estimulante." },
-        { "id": "a1-8-q19", "type": "quiz_choice", "question": "Let's grab a quick ____.", "options": ["coffee", "meal", "dinner", "food"], "correct_answer": "coffee", "explanation": "Agarrar un café rápido." },
-        { "id": "a1-8-q20", "type": "quiz_choice", "question": "Does anyone want ____?", "options": ["coffee", "coffees", "a coffees", "the coffees"], "correct_answer": "coffee", "explanation": "Pregunta general." }
+        {
+          "id": "a1-8-q1",
+          "type": "quiz_choice",
+          "question": "¿Cuál es la forma educada de decir 'Quisiera un café, por favor'?",
+          "options": [
+            "I would like a coffee, please.",
+            "I am a coffee, please.",
+            "Coffee is late.",
+            "Where is coffee?"
+          ],
+          "correct_answer": "I would like a coffee, please.",
+          "explanation": "'I would like...' es la expresión cortés universal para pedir."
+        },
+        {
+          "id": "a1-8-q2",
+          "type": "quiz_choice",
+          "question": "¿Cómo se dice 'agua' en inglés?",
+          "options": [
+            "water",
+            "tea",
+            "juice",
+            "bread"
+          ],
+          "correct_answer": "water",
+          "explanation": "'Water' significa agua."
+        },
+        {
+          "id": "a1-8-q3",
+          "type": "quiz_choice",
+          "question": "¿Qué bebida es 'tea'?",
+          "options": [
+            "Té",
+            "Café",
+            "Jugo",
+            "Agua"
+          ],
+          "correct_answer": "Té",
+          "explanation": "'Tea' = té."
+        },
+        {
+          "id": "a1-8-q4",
+          "type": "quiz_choice",
+          "question": "Si quieres pedir jugo de fruta, ¿qué palabra eliges?",
+          "options": [
+            "juice",
+            "bread",
+            "lunch",
+            "chair"
+          ],
+          "correct_answer": "juice",
+          "explanation": "'Juice' significa jugo."
+        },
+        {
+          "id": "a1-8-q5",
+          "type": "quiz_choice",
+          "question": "¿Qué significa 'bread'?",
+          "options": [
+            "Pan",
+            "Pollo",
+            "Ensalada",
+            "Cena"
+          ],
+          "correct_answer": "Pan",
+          "explanation": "'Bread' significa pan."
+        },
+        {
+          "id": "a1-8-q6",
+          "type": "quiz_choice",
+          "question": "¿Cuál comida corresponde a la hora del mediodía ('almuerzo')?",
+          "options": [
+            "lunch",
+            "breakfast",
+            "dinner",
+            "coffee"
+          ],
+          "correct_answer": "lunch",
+          "explanation": "'Breakfast' = desayuno, 'lunch' = almuerzo, 'dinner' = cena."
+        },
+        {
+          "id": "a1-8-q7",
+          "type": "quiz_choice",
+          "question": "¿Qué significa 'Can I have water, please?'",
+          "options": [
+            "¿Me puede dar agua, por favor?",
+            "¿Dónde está el agua?",
+            "El agua está cara.",
+            "No quiero agua."
+          ],
+          "correct_answer": "¿Me puede dar agua, por favor?",
+          "explanation": "'Can I have...?' sirve para pedir algo directamente con educación."
+        },
+        {
+          "id": "a1-8-q8",
+          "type": "quiz_choice",
+          "question": "¿Qué palabra significa 'ensalada'?",
+          "options": [
+            "salad",
+            "chicken",
+            "food",
+            "tea"
+          ],
+          "correct_answer": "salad",
+          "explanation": "'Salad' = ensalada."
+        }
       ]
     },
     {
       "id": "stg_fill",
       "type": "fill_input",
       "title": "Written Expression",
-      "description": "Escribe la palabra exacta.",
+      "description": "Completa la oración con la palabra correcta.",
       "questions": [
-        { "id": "a1-8-f1", "type": "fill_input", "question": "I want a cup of ____.", "correct_answer": "coffee", "explanation": "Café." },
-        { "id": "a1-8-f2", "type": "fill_input", "question": "Let's take a ____ break.", "correct_answer": "coffee", "explanation": "Pausa." },
-        { "id": "a1-8-f3", "type": "fill_input", "question": "I like black ____.", "correct_answer": "coffee", "explanation": "Sin leche." },
-        { "id": "a1-8-f4", "type": "fill_input", "question": "The ____ machine is broken.", "correct_answer": "coffee", "explanation": "Máquina." },
-        { "id": "a1-8-f5", "type": "fill_input", "question": "Let's meet for ____.", "correct_answer": "coffee", "explanation": "Reunión." },
-        { "id": "a1-8-f6", "type": "fill_input", "question": "I need more ____.", "correct_answer": "coffee", "explanation": "Más café." },
-        { "id": "a1-8-f7", "type": "fill_input", "question": "Do you drink ____?", "correct_answer": "coffee", "explanation": "Verbo beber." },
-        { "id": "a1-8-f8", "type": "fill_input", "question": "Grab a ____.", "correct_answer": "coffee", "explanation": "Taza." },
-        { "id": "a1-8-f9", "type": "fill_input", "question": "She ordered ____.", "correct_answer": "coffee", "explanation": "Ordenar." },
-        { "id": "a1-8-f10", "type": "fill_input", "question": "A strong cup of ____.", "correct_answer": "coffee", "explanation": "Cargado." }
+        {
+          "id": "a1-8-f1",
+          "type": "fill_input",
+          "question": "I would like a ____, please. (café)",
+          "correct_answer": "coffee",
+          "correct_answers": [
+            "coffee"
+          ],
+          "explanation": "'Coffee' = café."
+        },
+        {
+          "id": "a1-8-f2",
+          "type": "fill_input",
+          "question": "Can I have some ____, please? (agua)",
+          "correct_answer": "water",
+          "correct_answers": [
+            "water"
+          ],
+          "explanation": "'Water' = agua."
+        },
+        {
+          "id": "a1-8-f3",
+          "type": "fill_input",
+          "question": "I eat ____ at 1 PM. (almuerzo)",
+          "correct_answer": "lunch",
+          "correct_answers": [
+            "lunch"
+          ],
+          "explanation": "'Lunch' = almuerzo."
+        },
+        {
+          "id": "a1-8-f4",
+          "type": "fill_input",
+          "question": "She drinks orange ____. (jugo)",
+          "correct_answer": "juice",
+          "correct_answers": [
+            "juice"
+          ],
+          "explanation": "'Juice' = jugo."
+        },
+        {
+          "id": "a1-8-f5",
+          "type": "fill_input",
+          "question": "A cup of green ____, please. (té)",
+          "correct_answer": "tea",
+          "correct_answers": [
+            "tea"
+          ],
+          "explanation": "'Tea' = té."
+        },
+        {
+          "id": "a1-8-f6",
+          "type": "fill_input",
+          "question": "I want ____ and salad. (pan)",
+          "correct_answer": "bread",
+          "correct_answers": [
+            "bread"
+          ],
+          "explanation": "'Bread' = pan."
+        }
+      ]
+    },
+    {
+      "id": "stg_listen",
+      "type": "listening_match",
+      "title": "Dictado y Comprensión Auditiva",
+      "description": "Escucha atentamente el audio y selecciona la frase exacta.",
+      "questions": [
+        {
+          "id": "a1-8-l1",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "I would like a coffee, please.",
+          "options": [
+            "I would like a coffee, please.",
+            "I would like tea, please.",
+            "I have a computer, please.",
+            "Where is the coffee?"
+          ],
+          "correct_answer": "I would like a coffee, please.",
+          "explanation": "El audio dice: 'I would like a coffee, please.'"
+        },
+        {
+          "id": "a1-8-l2",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "Can I have water, please?",
+          "options": [
+            "Can I have water, please?",
+            "Can I have bread, please?",
+            "I drink juice every day.",
+            "It is five dollars."
+          ],
+          "correct_answer": "Can I have water, please?",
+          "explanation": "El audio dice: 'Can I have water, please?'"
+        },
+        {
+          "id": "a1-8-l3",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "We eat lunch at one.",
+          "options": [
+            "We eat lunch at one.",
+            "We eat breakfast at nine.",
+            "We eat dinner at eight.",
+            "We drink tea now."
+          ],
+          "correct_answer": "We eat lunch at one.",
+          "explanation": "El audio dice: 'We eat lunch at one.'"
+        },
+        {
+          "id": "a1-8-l4",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "A chicken salad and bread.",
+          "options": [
+            "A chicken salad and bread.",
+            "Coffee and tea today.",
+            "Water and juice, please.",
+            "Breakfast is free."
+          ],
+          "correct_answer": "A chicken salad and bread.",
+          "explanation": "El audio dice: 'A chicken salad and bread.'"
+        },
+        {
+          "id": "a1-8-l5",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "The food is very good.",
+          "options": [
+            "The food is very good.",
+            "The price is very high.",
+            "The coffee is cold.",
+            "The water is free."
+          ],
+          "correct_answer": "The food is very good.",
+          "explanation": "El audio dice: 'The food is very good.'"
+        }
       ]
     },
     {
@@ -67,34 +290,46 @@
       "type": "pairing_drill",
       "title": "Vocabulary Match",
       "pairs": [
-        {"id": "a1-8-p1", "source": "Coffee", "target": "Café"},
-        {"id": "a1-8-p2", "source": "Tea", "target": "Té"},
-        {"id": "a1-8-p3", "source": "Water", "target": "Agua"},
-        {"id": "a1-8-p4", "source": "Sugar", "target": "Azúcar"},
-        {"id": "a1-8-p5", "source": "Milk", "target": "Leche"},
-        {"id": "a1-8-p6", "source": "Cup", "target": "Taza"},
-        {"id": "a1-8-p7", "source": "Machine", "target": "Máquina"},
-        {"id": "a1-8-p8", "source": "Break", "target": "Descanso"},
-        {"id": "a1-8-p9", "source": "Lunch", "target": "Almuerzo"},
-        {"id": "a1-8-p10", "source": "Drink", "target": "Bebida"}
-      ]
-    },
-    {
-      "id": "stg_listen",
-      "type": "listening_match",
-      "title": "Listening Comprehension",
-      "description": "Escucha y selecciona la frase exacta.",
-      "questions": [
-        { "id": "a1-8-l1", "type": "listening_match", "question": "Listen carefully.", "tts_text": "I would like a coffee.", "options": ["I would like a coffee.", "I will like a coffee.", "I want a coffee.", "I would like a tea."], "correct_answer": "I would like a coffee.", "explanation": "Audio exacto." },
-        { "id": "a1-8-l2", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Let's get some coffee.", "options": ["Let's get some coffee.", "Let's get a coffee.", "Let us get some coffee.", "Let's have some coffee."], "correct_answer": "Let's get some coffee.", "explanation": "Audio exacto." },
-        { "id": "a1-8-l3", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Do you want coffee?", "options": ["Do you want coffee?", "Do you want a coffee?", "Did you want coffee?", "Do you need coffee?"], "correct_answer": "Do you want coffee?", "explanation": "Audio exacto." },
-        { "id": "a1-8-l4", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Black coffee please.", "options": ["Black coffee please.", "A black coffee please.", "Black coffee yes.", "White coffee please."], "correct_answer": "Black coffee please.", "explanation": "Audio exacto." },
-        { "id": "a1-8-l5", "type": "listening_match", "question": "Listen carefully.", "tts_text": "A coffee break.", "options": ["A coffee break.", "The coffee break.", "A coffee maker.", "A coffee mug."], "correct_answer": "A coffee break.", "explanation": "Audio exacto." },
-        { "id": "a1-8-l6", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Where is the coffee?", "options": ["Where is the coffee?", "Where is a coffee?", "Here is the coffee.", "Where is the tea?"], "correct_answer": "Where is the coffee?", "explanation": "Audio exacto." },
-        { "id": "a1-8-l7", "type": "listening_match", "question": "Listen carefully.", "tts_text": "I need a coffee.", "options": ["I need a coffee.", "I want a coffee.", "I need coffee.", "I had a coffee."], "correct_answer": "I need a coffee.", "explanation": "Audio exacto." },
-        { "id": "a1-8-l8", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Meet me for coffee.", "options": ["Meet me for coffee.", "Meet him for coffee.", "Meet me with coffee.", "Meet us for coffee."], "correct_answer": "Meet me for coffee.", "explanation": "Audio exacto." },
-        { "id": "a1-8-l9", "type": "listening_match", "question": "Listen carefully.", "tts_text": "This coffee is hot.", "options": ["This coffee is hot.", "The coffee is hot.", "This coffee is cold.", "His coffee is hot."], "correct_answer": "This coffee is hot.", "explanation": "Audio exacto." },
-        { "id": "a1-8-l10", "type": "listening_match", "question": "Listen carefully.", "tts_text": "We sell coffee.", "options": ["We sell coffee.", "They sell coffee.", "We smell coffee.", "We buy coffee."], "correct_answer": "We sell coffee.", "explanation": "Audio exacto." }
+        {
+          "id": "a1-8-p1",
+          "source": "Water",
+          "target": "Agua"
+        },
+        {
+          "id": "a1-8-p2",
+          "source": "Coffee",
+          "target": "Café"
+        },
+        {
+          "id": "a1-8-p3",
+          "source": "Tea",
+          "target": "Té"
+        },
+        {
+          "id": "a1-8-p4",
+          "source": "Juice",
+          "target": "Jugo"
+        },
+        {
+          "id": "a1-8-p5",
+          "source": "Bread",
+          "target": "Pan"
+        },
+        {
+          "id": "a1-8-p6",
+          "source": "Salad",
+          "target": "Ensalada"
+        },
+        {
+          "id": "a1-8-p7",
+          "source": "Lunch",
+          "target": "Almuerzo"
+        },
+        {
+          "id": "a1-8-p8",
+          "source": "I would like...",
+          "target": "Quisiera / Me gustaría..."
+        }
       ]
     }
   ]

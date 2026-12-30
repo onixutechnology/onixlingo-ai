@@ -66,8 +66,10 @@ export default function DashboardPage() {
   const [statsModalTab, setStatsModalTab] = useState<StatsSectionTab>('level');
 
   const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>({});
+  const [sectionPages, setSectionPages] = useState<Record<string, number>>({});
   const [navigatingExec, setNavigatingExec] = useState(false);
   const [currentCurriculum, setCurrentCurriculum] = useState<any[]>([]);
+  const SECTION_PAGE_SIZE = 20;
 
   const getProgressPercentage = () => globalProgress;
 
@@ -84,6 +86,7 @@ export default function DashboardPage() {
   useEffect(() => {
     let cancelled = false;
     setExpandedSections({});
+    setSectionPages({});
     const loadCurriculum = async () => {
       if (activeLanguage === 'fr') {
         const mod = await import('@/data/curriculum_fr');
@@ -328,26 +331,26 @@ export default function DashboardPage() {
         </Link>
       </div>
 
-      <div className="max-w-full mx-auto flex flex-col xl:flex-row gap-6 pt-6 px-3 md:px-5">
+      <div className="max-w-full mx-auto flex flex-col xl:flex-row gap-4 pt-3.5 px-2.5 md:px-4">
         
         {/* ESPACIO PUBLICITARIO DERECHO */}
         <div className="hidden xl:block w-[160px] shrink-0">
-          <div className="sticky top-24 flex justify-center w-full">
+          <div className="sticky top-20 flex justify-center w-full">
             <AdBanner slot="4653526972" style={{ display: 'inline-block', width: '160px', height: '600px' }} />
           </div>
         </div>
 
-        <div className="flex-1 min-w-0 max-w-[1860px] mx-auto w-full flex flex-col lg:flex-row gap-6">
+        <div className="flex-1 min-w-0 max-w-[1860px] mx-auto w-full flex flex-col lg:flex-row gap-4">
 
         <div className="flex-1 min-w-0">
 
-          <div className="mb-2.5 bg-white border border-sky-200/80 px-3 py-2 rounded-xl shadow-[0_6px_24px_rgba(14,165,233,0.06)] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 animate-fade-in-up">
+          <div className="mb-2 bg-white border border-sky-200/80 px-2.5 py-1.5 rounded-xl shadow-[0_4px_16px_rgba(14,165,233,0.06)] flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 animate-fade-in-up">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="font-black text-slate-900 tracking-tight uppercase leading-none" style={{ fontSize: '14.5px' }}>
+              <h1 className="font-black text-slate-900 tracking-tight uppercase leading-none" style={{ fontSize: '13px' }}>
                 Bienvenido, {currentUser ? currentUser.substring(0, 2).toUpperCase() : '??'}
               </h1>
               <span
-                className={`px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider ${
+                className={`px-1.5 py-0.5 rounded-md text-[8.5px] font-black uppercase tracking-wider ${
                   userTier === 'executive' || userTier === 'pro'
                     ? 'bg-[#D4AF37]/15 text-[#B45309] border border-[#D4AF37]/35'
                     : 'bg-slate-100 text-slate-700 border border-slate-200'
@@ -364,7 +367,7 @@ export default function DashboardPage() {
                   <button
                     key={lang}
                     onClick={() => setLanguage(lang as 'en' | 'fr' | 'zh')}
-                    className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-wider transition-all ${
+                    className={`px-2 py-0.5 rounded-lg text-[9.5px] font-black uppercase tracking-wider transition-all ${
                       isActive
                         ? 'bg-white text-slate-900 shadow-sm'
                         : 'text-slate-600 hover:text-slate-900'
@@ -377,25 +380,25 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="flex items-center justify-between px-1 mb-1.5">
-            <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+          <div className="flex items-center justify-between px-1 mb-1">
+            <span className="text-[10.5px] font-black uppercase tracking-widest text-slate-800">
               1. Evaluación y Progreso
             </span>
-            <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+            <span className="text-[9.5px] font-bold text-slate-600 uppercase tracking-wider">
               Métricas
             </span>
           </div>
-          <div className="grid grid-cols-1 gap-3 mb-3">
+          <div className="grid grid-cols-1 gap-2 mb-2">
 
-            <div className="bg-white border border-sky-200/80 px-3.5 py-2.5 rounded-xl shadow-[0_6px_24px_rgba(14,165,233,0.06)] flex flex-col justify-between animate-fade-in-up opacity-0 [animation-delay:100ms]">
+            <div className="bg-white border border-sky-200/80 px-3 py-2 rounded-xl shadow-[0_4px_16px_rgba(14,165,233,0.06)] flex flex-col justify-between animate-fade-in-up opacity-0 [animation-delay:100ms]">
               <div>
-                <div className="flex justify-between items-center font-black uppercase tracking-wider text-sky-950 mb-2">
-                  <span className="flex items-center gap-1.5" style={{ fontSize: '12.5px' }}>
-                    <Trophy size={13} className="text-[#D4AF37]" /> Progreso General del Curso
+                <div className="flex justify-between items-center font-black uppercase tracking-wider text-sky-950 mb-1.5">
+                  <span className="flex items-center gap-1.5" style={{ fontSize: '11px' }}>
+                    <Trophy size={12} className="text-[#D4AF37]" /> Progreso General del Curso
                   </span>
-                  <span className="text-[#B45309] font-black text-sm">{getProgressPercentage()}%</span>
+                  <span className="text-[#B45309] font-black text-xs">{getProgressPercentage()}%</span>
                 </div>
-                <div className="h-2 bg-sky-100 rounded-none overflow-hidden border border-sky-200">
+                <div className="h-1.5 bg-sky-100 rounded-none overflow-hidden border border-sky-200">
                   <div
                     className={`h-full ${theme.barBg} transition-all duration-500`}
                     style={{ width: `${getProgressPercentage()}%` }}
@@ -406,44 +409,44 @@ export default function DashboardPage() {
 
           </div>
 
-          <div className="flex items-center justify-between px-1 mb-1.5">
-            <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+          <div className="flex items-center justify-between px-1 mb-1">
+            <span className="text-[10.5px] font-black uppercase tracking-widest text-slate-800">
               2. Hábito y Recordatorio
             </span>
-            <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+            <span className="text-[9.5px] font-bold text-slate-600 uppercase tracking-wider">
               Práctica diaria
             </span>
           </div>
-          <div className="mb-3.5">
-            <PracticeReminderWidget themeColor="blue" />
+          <div className="mb-2.5">
+            <PracticeReminderWidget themeColor="blue" compact />
           </div>
 
-          <div className="flex items-center justify-between px-1 mb-1.5 mt-1">
-            <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+          <div className="flex items-center justify-between px-1 mb-1">
+            <span className="text-[10.5px] font-black uppercase tracking-widest text-slate-800">
               3. Ejercicios por Nivel
             </span>
-            <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+            <span className="text-[9.5px] font-bold text-slate-600 uppercase tracking-wider">
               Lecciones
             </span>
           </div>
-          <div className="flex items-center justify-between gap-2.5 px-3 py-2.5 mb-3 rounded-xl bg-white/95 border border-[#D4AF37]/50 shadow-sm">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#D4AF37] to-[#b5952f] flex items-center justify-center text-slate-950 shadow-sm shrink-0">
-                <BookOpen size={16} />
+          <div className="flex items-center justify-between gap-2 px-2.5 py-2 mb-2 rounded-xl bg-white/95 border border-[#D4AF37]/50 shadow-xs">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#D4AF37] to-[#b5952f] flex items-center justify-center text-slate-950 shadow-xs shrink-0">
+                <BookOpen size={14} />
               </div>
               <div className="min-w-0">
                 <h2
                   className="font-black uppercase tracking-wide leading-tight bg-gradient-to-r from-amber-700 via-yellow-600 to-[#B45309] bg-clip-text text-transparent"
-                  style={{ fontSize: '16px' }}
+                  style={{ fontSize: '12.5px' }}
                 >
                   Ruta de Aprendizaje
                 </h2>
-                <p className="text-[11px] font-semibold text-black leading-snug">
+                <p className="text-[10px] font-semibold text-black leading-snug">
                   Selecciona un nivel para iniciar tus lecciones y prácticas.
                 </p>
               </div>
             </div>
-            <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[#D4AF37]/15 text-[#B45309] border border-[#D4AF37]/40 shrink-0">
+            <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#B45309] border border-[#D4AF37]/40 shrink-0">
               {currentCurriculum.length} niveles
             </span>
           </div>
@@ -453,17 +456,17 @@ export default function DashboardPage() {
             variants={containerVariants}
             initial="hidden"
             animate="show"
-            className="space-y-2.5"
+            className="space-y-1.5"
           >
             {currentCurriculum.map((section, sIdx) => {
               const sectionCompletedCount = section.lessons.filter(l => getLessonState(l.id) === 'completed').length;
               const sectionTotalCount = section.lessons.length;
               const isExpanded = !!expandedSections[section.id];
-              const isLockedTier = userTier === 'free' && sIdx !== 0;
+              const isLockedTier = userTier === 'free' && sIdx > 1;
               const sectionAvgMinutes = getStandardSectionAverageMinutes(section.id);
 
               return (
-                <div key={section.id} className="bg-white border border-sky-200/80 rounded-xl shadow-[0_4px_16px_rgba(14,165,233,0.06)] overflow-hidden">
+                <div key={section.id} className="bg-white border border-sky-200/80 rounded-xl shadow-[0_3px_12px_rgba(14,165,233,0.05)] overflow-hidden">
 
                   <div
                     onClick={() => {
@@ -474,50 +477,50 @@ export default function DashboardPage() {
                       }
                     }}
                     className={`
-                      flex items-center justify-between gap-2.5 px-3.5 py-2.5 cursor-pointer transition-all border-b select-none
+                      flex items-center justify-between gap-2 px-2.5 py-2 cursor-pointer transition-all border-b select-none
                       ${isExpanded ? 'bg-sky-50/70 border-sky-200' : 'bg-white hover:bg-sky-50/40 border-transparent'}
                       ${isLockedTier ? 'opacity-75 bg-slate-50/70 hover:bg-slate-100/60' : ''}
                     `}
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${isLockedTier ? 'bg-slate-100 text-slate-400' : 'bg-sky-100/90 text-sky-800 border border-sky-200/70'}`}>
-                        {isLockedTier ? <Lock size={14} /> : <LayoutGrid size={14} />}
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${isLockedTier ? 'bg-slate-100 text-slate-400' : 'bg-sky-100/90 text-sky-800 border border-sky-200/70'}`}>
+                        {isLockedTier ? <Lock size={12} /> : <LayoutGrid size={13} />}
                       </div>
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <h2 className="font-black text-sky-950 leading-tight" style={{ fontSize: '14.5px' }}>
+                          <h2 className="font-black text-sky-950 leading-tight" style={{ fontSize: '12.5px' }}>
                             {section.title}
                           </h2>
                           {isLockedTier && (
-                            <span className="bg-[#D4AF37]/15 text-[#B45309] text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded border border-[#D4AF37]/30">
+                            <span className="bg-[#D4AF37]/15 text-[#B45309] text-[8.5px] font-black uppercase tracking-wider px-1.5 py-[1px] rounded border border-[#D4AF37]/30">
                               PRO
                             </span>
                           )}
                         </div>
-                        <p className="text-[12px] font-medium text-black leading-snug mt-0.5 normal-case">
+                        <p className="text-[10.5px] font-medium text-black leading-snug mt-0.5 normal-case">
                           {section.description}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                    <div className="flex items-center gap-1.5 shrink-0">
                       <span
-                        className={`inline-flex items-center gap-1 text-[9.5px] font-bold px-1.5 py-0.5 rounded-md border whitespace-nowrap ${
+                        className={`inline-flex items-center gap-1 text-[9px] font-bold px-1.5 py-[1px] rounded-md border whitespace-nowrap ${
                           isLockedTier
                             ? 'bg-red-50/80 border-red-200 text-red-700'
                             : 'bg-sky-50 border-sky-200 text-sky-900'
                         }`}
                         title="Duración promedio por lección en este nivel"
                       >
-                        <Clock size={9} />
+                        <Clock size={8.5} />
                         ~{sectionAvgMinutes}m/lec
                       </span>
                       {!isLockedTier ? (
-                        <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-sky-50 text-sky-900 border border-sky-200 font-mono">
+                        <span className="text-[9.5px] font-black px-1.5 py-[1px] rounded-full bg-sky-50 text-sky-900 border border-sky-200 font-mono">
                           {sectionCompletedCount}/{sectionTotalCount}
                         </span>
                       ) : (
-                        <span className="hidden sm:inline-block text-[10px] font-black uppercase tracking-wider text-[#B45309] bg-[#D4AF37]/10 border border-[#D4AF37]/30 px-2 py-0.5 rounded-md">
+                        <span className="hidden sm:inline-block text-[9px] font-black uppercase tracking-wider text-[#B45309] bg-[#D4AF37]/10 border border-[#D4AF37]/30 px-1.5 py-[1px] rounded-md">
                           PRO · $129
                         </span>
                       )}
@@ -528,73 +531,117 @@ export default function DashboardPage() {
                           transition={{ duration: 0.2 }}
                           className="text-blue-900"
                         >
-                          <ChevronDown size={14} />
+                          <ChevronDown size={13} />
                         </motion.div>
                       ) : (
                         <div className="text-blue-900">
-                          <Lock size={12} />
+                          <Lock size={11} />
                         </div>
                       )}
                     </div>
                   </div>
 
-                  {isExpanded && (
-                    <div className="px-3 py-2.5 sm:p-3.5 relative bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-white via-sky-50 to-sky-100/20 border-t border-sky-200">
-                      <div className="hidden md:block absolute left-1/2 top-4 bottom-4 w-[2px] bg-sky-200 -translate-x-1/2 z-0" />
+                  {isExpanded && (() => {
+                    const totalLessonsInSection = section.lessons.length;
+                    const needsBlocks = totalLessonsInSection > 25;
+                    const totalBlocks = needsBlocks ? Math.ceil(totalLessonsInSection / SECTION_PAGE_SIZE) : 1;
+                    const defaultActiveIdx = section.lessons.findIndex((l: any) => getLessonState(l.id) === 'active');
+                    const defaultBlock = defaultActiveIdx >= 0 ? Math.floor(defaultActiveIdx / SECTION_PAGE_SIZE) : 0;
+                    const currentBlock = Math.min(totalBlocks - 1, Math.max(0, sectionPages[section.id] ?? defaultBlock));
+                    const startIdx = needsBlocks ? currentBlock * SECTION_PAGE_SIZE : 0;
+                    const visibleLessons = needsBlocks
+                      ? section.lessons.slice(startIdx, startIdx + SECTION_PAGE_SIZE)
+                      : section.lessons;
 
-                      <div className="space-y-1.5 md:space-y-2 relative z-10">
-                        {section.lessons.map((lesson, lIdx) => {
-                          const status = getLessonState(lesson.id);
-                          const stars = getStars(lesson.id);
-                          const globalIndex = lessonGlobalIndexMap.get(lesson.id) ?? lIdx;
-                          const isEven = lIdx % 2 === 0;
+                    return (
+                      <div className="px-2.5 py-2 sm:p-2.5 relative bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-white via-sky-50 to-sky-100/20 border-t border-sky-200">
+                        {needsBlocks && (
+                          <div className="flex items-center justify-between flex-wrap gap-1.5 mb-2 pb-1.5 border-b border-sky-200/80 relative z-20">
+                            <span className="text-[9.5px] font-black uppercase tracking-wider text-black">
+                              Bloques de módulos:
+                            </span>
+                            <div className="flex flex-wrap items-center gap-1">
+                              {Array.from({ length: totalBlocks }).map((_, blockIdx) => {
+                                const fromNum = blockIdx * SECTION_PAGE_SIZE + 1;
+                                const toNum = Math.min((blockIdx + 1) * SECTION_PAGE_SIZE, totalLessonsInSection);
+                                const isSelected = currentBlock === blockIdx;
+                                return (
+                                  <button
+                                    key={blockIdx}
+                                    type="button"
+                                    onClick={() => setSectionPages(prev => ({ ...prev, [section.id]: blockIdx }))}
+                                    className={`px-2 py-0.5 rounded-md border text-[9.5px] font-black font-mono transition-colors ${
+                                      isSelected
+                                        ? 'bg-blue-600 border-blue-700 text-white shadow-xs'
+                                        : 'bg-white border-sky-200 text-black hover:bg-sky-50'
+                                    }`}
+                                  >
+                                    {fromNum}-{toNum}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          </div>
+                        )}
 
-                          return (
-                            <LessonZigZagCard
-                              key={lesson.id}
-                              lesson={lesson}
-                              status={status}
-                              stars={stars}
-                              progressPercent={getLessonProgressPercent(lesson.id)}
-                              globalIndex={globalIndex}
-                              isEven={isEven}
-                              theme={theme}
-                              timeMode={timeMode}
-                            />
-                          );
-                        })}
+                        <div className="relative">
+                          <div className="hidden md:block absolute left-1/2 top-4 bottom-4 w-[2px] bg-sky-200 -translate-x-1/2 z-0" />
+
+                          <div className="space-y-1.5 relative z-10">
+                            {visibleLessons.map((lesson: any, lIdx: number) => {
+                              const status = getLessonState(lesson.id);
+                              const stars = getStars(lesson.id);
+                              const globalIndex = lessonGlobalIndexMap.get(lesson.id) ?? (startIdx + lIdx);
+                              const isEven = lIdx % 2 === 0;
+
+                              return (
+                                <LessonZigZagCard
+                                  key={lesson.id}
+                                  lesson={lesson}
+                                  status={status}
+                                  stars={stars}
+                                  progressPercent={getLessonProgressPercent(lesson.id)}
+                                  globalIndex={globalIndex}
+                                  isEven={isEven}
+                                  theme={theme}
+                                  timeMode={timeMode}
+                                />
+                              );
+                            })}
+                          </div>
+                        </div>
                       </div>
-                    </div>
-                  )}
+                    );
+                  })()}
                 </div>
               );
             })}
           </motion.div>
 
-          <div className="mt-6 mb-10">
-            <div className="flex items-center justify-between gap-2.5 px-3 py-2.5 mb-3 rounded-xl bg-white/95 border border-[#D4AF37]/50 shadow-sm">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-[#D4AF37] to-[#b5952f] flex items-center justify-center text-slate-950 shadow-sm shrink-0">
-                  <Shield size={16} />
+          <div className="mt-4 mb-6">
+            <div className="flex items-center justify-between gap-2 px-2.5 py-2 mb-2 rounded-xl bg-white/95 border border-[#D4AF37]/50 shadow-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#D4AF37] to-[#b5952f] flex items-center justify-center text-slate-950 shadow-xs shrink-0">
+                  <Shield size={14} />
                 </div>
                 <div className="min-w-0">
                   <h2
                     className="font-black uppercase tracking-wide leading-tight bg-gradient-to-r from-amber-700 via-yellow-600 to-[#B45309] bg-clip-text text-transparent"
-                    style={{ fontSize: '15px' }}
+                    style={{ fontSize: '12.5px' }}
                   >
-                    Simuladores Estratégicos
+                    Simuladores Estratégicos · Inglés TOEIC®
                   </h2>
-                  <p className="text-[11px] font-semibold text-black leading-snug">
+                  <p className="text-[10px] font-semibold text-black leading-snug">
                     Práctica intensiva y evaluación tipo TOEIC®.
                   </p>
                 </div>
               </div>
-              <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[#D4AF37]/15 text-[#B45309] border border-[#D4AF37]/40 shrink-0">
+              <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#B45309] border border-[#D4AF37]/40 shrink-0">
                 3 modos
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-2.5">
               {[
                 {
                   id: 'toeic_listening',
@@ -626,26 +673,26 @@ export default function DashboardPage() {
                     key={id}
                     href={href}
                     onClick={(e) => handleSimulatorClick(e, id)}
-                    className={`px-3 py-2.5 rounded-xl border border-l-4 transition-all flex items-center gap-3 group relative overflow-hidden ${
+                    className={`px-2.5 py-2 rounded-xl border border-l-4 transition-all flex items-center gap-2 group relative overflow-hidden ${
                       isExecLocked
                         ? 'bg-gradient-to-r from-red-50/50 via-white to-white border-red-200 border-l-red-500'
-                        : 'bg-gradient-to-r from-blue-50/70 via-white to-white border-blue-300 border-l-blue-600 hover:border-blue-500 shadow-sm'
+                        : 'bg-gradient-to-r from-blue-50/70 via-white to-white border-blue-300 border-l-blue-600 hover:border-blue-500 shadow-xs'
                     }`}
                   >
                     <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                         isExecLocked
                           ? 'bg-red-100 text-red-700 border border-red-200'
-                          : 'bg-blue-600 text-white shadow-sm'
+                          : 'bg-blue-600 text-white shadow-xs'
                       }`}
                     >
-                      <Icon size={16} />
+                      <Icon size={14} />
                     </div>
 
                     <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-1.5 mb-0.5">
+                      <div className="flex items-center gap-1 mb-0.5">
                         <span
-                          className={`text-[9.5px] font-black uppercase tracking-wider ${
+                          className={`text-[8.5px] font-black uppercase tracking-wider ${
                             isExecLocked
                               ? 'text-red-700'
                               : completedCount > 0
@@ -656,32 +703,32 @@ export default function DashboardPage() {
                           {isExecLocked ? 'Executive · Bloqueado' : completedCount > 0 ? '✓ Completado' : 'Disponible · Versión Única'}
                         </span>
                       </div>
-                      <h4 className="font-black text-black uppercase tracking-tight leading-tight truncate" style={{ fontSize: '12px' }}>
+                      <h4 className="font-black text-black uppercase tracking-tight leading-tight truncate" style={{ fontSize: '11px' }}>
                         {title}
                       </h4>
-                      <p className="text-black font-medium leading-snug mt-0.5 truncate" style={{ fontSize: '10.5px' }}>
+                      <p className="text-black font-medium leading-snug mt-0.5 truncate" style={{ fontSize: '9.5px' }}>
                         {subtitle}
                       </p>
                     </div>
 
-                    <div className="shrink-0 flex items-center gap-1.5">
+                    <div className="shrink-0 flex items-center gap-1">
                       <span
-                        className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[9.5px] font-bold whitespace-nowrap ${
+                        className={`inline-flex items-center gap-1 px-1.5 py-[1px] rounded-md border text-[8.5px] font-bold whitespace-nowrap ${
                           isExecLocked
                             ? 'bg-red-50/90 border-red-200 text-red-700'
                             : 'bg-sky-50 border-sky-200 text-slate-700'
                         }`}
                       >
-                        <Clock size={9} className={isExecLocked ? 'text-red-500' : 'text-blue-600'} />
-                        ~{SIMULATOR_MINUTES[id] ?? 60} min
+                        <Clock size={8.5} className={isExecLocked ? 'text-red-500' : 'text-blue-600'} />
+                        ~{SIMULATOR_MINUTES[id] ?? 60}m
                       </span>
                       {isExecLocked ? (
-                        <span className="w-7 h-7 rounded-lg bg-red-100 text-red-700 border border-red-200 flex items-center justify-center">
-                          <Lock size={13} />
+                        <span className="w-6 h-6 rounded-md bg-red-100 text-red-700 border border-red-200 flex items-center justify-center">
+                          <Lock size={11} />
                         </span>
                       ) : (
-                        <span className="w-7 h-7 rounded-lg bg-blue-600 text-white flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
-                          <ArrowRight size={14} />
+                        <span className="w-6 h-6 rounded-md bg-blue-600 text-white flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+                          <ArrowRight size={12} />
                         </span>
                       )}
                     </div>

@@ -38,16 +38,16 @@
       "id": "stg_fill",
       "type": "fill_input",
       "title": "Written Expression",
-      "description": "Escribe las palabras faltantes para formar la negación.",
+      "description": "Escribe la palabra faltante para formar la negación.",
       "questions": [
-        { "id": "fra1-9-f1", "type": "fill_input", "question": "Je ____ suis ____. (No soy)", "correct_answer": "ne pas", "explanation": "ne pas" },
-        { "id": "fra1-9-f2", "type": "fill_input", "question": "Tu ____ parles ____. (No hablas)", "correct_answer": "ne pas", "explanation": "ne pas" },
-        { "id": "fra1-9-f3", "type": "fill_input", "question": "Je ____'ai ____. (No tengo)", "correct_answer": "n pas", "explanation": "n pas" },
-        { "id": "fra1-9-f4", "type": "fill_input", "question": "Il ____'est ____. (No es)", "correct_answer": "n pas", "explanation": "n pas" },
-        { "id": "fra1-9-f5", "type": "fill_input", "question": "Nous ____ parlons ____. (No hablamos)", "correct_answer": "ne pas", "explanation": "ne pas" },
-        { "id": "fra1-9-f6", "type": "fill_input", "question": "Vous ____'avez ____. (Usted no tiene)", "correct_answer": "n pas", "explanation": "n pas" },
-        { "id": "fra1-9-f7", "type": "fill_input", "question": "Je ____'aime ____. (No me gusta)", "correct_answer": "n pas", "explanation": "n pas" },
-        { "id": "fra1-9-f8", "type": "fill_input", "question": "Ils ____ parlent ____. (Ellos no hablan)", "correct_answer": "ne pas", "explanation": "ne pas" }
+        { "id": "fra1-9-f1", "type": "fill_input", "question": "Je ____ suis pas. (No soy)", "correct_answer": "ne", "correct_answers": ["ne", "ne pas"], "explanation": "ne" },
+        { "id": "fra1-9-f2", "type": "fill_input", "question": "Tu ne parles ____. (No hablas)", "correct_answer": "pas", "correct_answers": ["pas", "ne pas"], "explanation": "pas" },
+        { "id": "fra1-9-f3", "type": "fill_input", "question": "Je ____'ai pas. (No tengo — escribe solo la letra antes del apóstrofo)", "correct_answer": "n", "correct_answers": ["n", "n'", "n pas"], "explanation": "n" },
+        { "id": "fra1-9-f4", "type": "fill_input", "question": "Il n'____ pas. (No es)", "correct_answer": "est", "explanation": "est" },
+        { "id": "fra1-9-f5", "type": "fill_input", "question": "Nous ____ parlons pas. (No hablamos)", "correct_answer": "ne", "explanation": "ne" },
+        { "id": "fra1-9-f6", "type": "fill_input", "question": "Vous n'avez ____. (Usted no tiene)", "correct_answer": "pas", "explanation": "pas" },
+        { "id": "fra1-9-f7", "type": "fill_input", "question": "Je ____'aime pas. (No me gusta — letra antes del apóstrofo)", "correct_answer": "n", "correct_answers": ["n", "n'", "n pas"], "explanation": "n" },
+        { "id": "fra1-9-f8", "type": "fill_input", "question": "Ils ____ parlent pas. (Ellos no hablan)", "correct_answer": "ne", "explanation": "ne" }
       ]
     },
     {

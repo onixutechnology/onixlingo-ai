@@ -112,6 +112,8 @@ async def get_lesson_content(
                 lesson_id.startswith("fr-a1-") or 
                 lesson_id.startswith("fr-a2-") or 
                 lesson_id.startswith("zh-a-") or
+                lesson_id.startswith("zh-a1-") or
+                lesson_id.startswith("zh-a2-") or
                 is_free_vocab
             )
             if not is_free_lesson:
@@ -169,29 +171,7 @@ async def get_lesson_content(
         elif lesson_id.startswith("zh-"):
             lang = "zh"
 
-    # 1. Buscar primero en PostgreSQL/DB (tabla lessons)
-    category = "pro" if is_pro_lesson else "standard"
-    try:
-        db_lesson = db.query(Lesson).filter(
-            Lesson.lesson_id == lesson_id,
-            Lesson.language == lang,
-            Lesson.category == category,
-        ).first()
-        if not db_lesson and lang != "en":
-            db_lesson = db.query(Lesson).filter(
-                Lesson.lesson_id == lesson_id,
-                Lesson.language == "en",
-                Lesson.category == category,
-            ).first()
-        if db_lesson and isinstance(db_lesson.content_json, dict):
-            raw_data = dict(db_lesson.content_json)
-            if mapped_pro_id:
-                raw_data["id"] = mapped_pro_id
-            return LessonContent(**raw_data)
-    except Exception as db_lookup_err:
-        logger.warning(f"⚠️ Error consultando lección en DB ({lesson_id}): {db_lookup_err}")
-
-    # 2. Fallback a archivos JSON en disco
+    # 1. Priorizar archivos JSON versionados en disco cuando existan (garantiza contenido actualizado tras deploy)
     base_dir = PRO_DIR if lesson_id.startswith("pro-") else NORMAL_DIR
     
     target_file = (base_dir / lang / filename).resolve()
@@ -202,48 +182,71 @@ async def get_lesson_content(
 
     logger.info(f"🔍 Buscando '{lesson_id}' en idioma '{lang}'")
 
-    # Lógica de cascada: Idioma solicitado -> Inglés (en/) -> Raíz del directorio
     if target_file.exists():
         final_file = target_file
-    elif lang != "en" and fallback_en.exists():
-        logger.warning(f"⚠️ Lección {lesson_id} no está en {lang}. Cargando desde 'en/'.")
-        final_file = fallback_en
-    elif root_fallback.exists():
-        logger.info(f"📂 Lección {lesson_id} encontrada en la raíz del directorio de contenido.")
-        final_file = root_fallback
     else:
-        # DYNAMIC GENERATION FALLBACK
+        # 2. Buscar en PostgreSQL/DB (tabla lessons) para contenido dinámico o en caché
+        category = "pro" if is_pro_lesson else "standard"
         try:
-            from app.services.curriculum_factory import generate_dynamic_lesson, CATALOG
-            clean_id = lesson_id.lower()
-            is_standard = any(clean_id.startswith(lvl + "-") for lvl in ["a1", "a2", "b1", "b2", "c1", "c2", "toeic"])
-            if clean_id in CATALOG or is_standard:
-                logger.info(f"✨ Generando lección {lesson_id} en {lang} dinámicamente sobre la marcha.")
-                dynamic_data = await generate_dynamic_lesson(lesson_id, lang=lang)
-                try:
-                    db.add(Lesson(
-                        lesson_id=lesson_id,
-                        language=lang,
-                        category=category,
-                        title=str(dynamic_data.get("title") or lesson_id),
-                        level=str(dynamic_data.get("level") or "A1"),
-                        total_xp=int(dynamic_data.get("total_xp") or 0),
-                        content_json=dynamic_data,
-                    ))
-                    db.commit()
-                    logger.info(f"💾 Lección {lesson_id} guardada en DB.")
-                except Exception as cache_err:
-                    db.rollback()
-                    logger.warning(f"⚠️ No se pudo guardar en DB para {lesson_id}: {cache_err}")
-                return LessonContent(**dynamic_data)
-        except Exception as dy_err:
-            logger.error(f"🔥 Error al generar lección dinámicamente: {dy_err}")
+            db_lesson = db.query(Lesson).filter(
+                Lesson.lesson_id == lesson_id,
+                Lesson.language == lang,
+                Lesson.category == category,
+            ).first()
+            if not db_lesson and lang != "en":
+                db_lesson = db.query(Lesson).filter(
+                    Lesson.lesson_id == lesson_id,
+                    Lesson.language == "en",
+                    Lesson.category == category,
+                ).first()
+            if db_lesson and isinstance(db_lesson.content_json, dict):
+                raw_data = dict(db_lesson.content_json)
+                if mapped_pro_id:
+                    raw_data["id"] = mapped_pro_id
+                return LessonContent(**raw_data)
+        except Exception as db_lookup_err:
+            logger.warning(f"⚠️ Error consultando lección en DB ({lesson_id}): {db_lookup_err}")
 
-        logger.error(f"❌ Archivo {lesson_id} no encontrado en ninguna de las rutas intentadas.")
-        raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail="Lección no encontrada en el servidor."
-        )
+        # 3. Cascada secundaria: Inglés (en/) -> Raíz del directorio -> Generación dinámica
+        if lang != "en" and fallback_en.exists():
+            logger.warning(f"⚠️ Lección {lesson_id} no está en {lang}. Cargando desde 'en/'.")
+            final_file = fallback_en
+        elif root_fallback.exists():
+            logger.info(f"📂 Lección {lesson_id} encontrada en la raíz del directorio de contenido.")
+            final_file = root_fallback
+        else:
+            # DYNAMIC GENERATION FALLBACK
+            try:
+                from app.services.curriculum_factory import generate_dynamic_lesson, CATALOG
+                clean_id = lesson_id.lower()
+                is_standard = any(clean_id.startswith(lvl + "-") for lvl in ["a1", "a2", "b1", "b2", "c1", "c2", "toeic"])
+                if clean_id in CATALOG or is_standard:
+                    logger.info(f"✨ Generando lección {lesson_id} en {lang} dinámicamente sobre la marcha.")
+                    dynamic_data = await generate_dynamic_lesson(lesson_id, lang=lang)
+                    try:
+                        db.add(Lesson(
+                            lesson_id=lesson_id,
+                            language=lang,
+                            category=category,
+                            title=str(dynamic_data.get("title") or lesson_id),
+                            level=str(dynamic_data.get("level") or "A1"),
+                            total_xp=int(dynamic_data.get("total_xp") or 0),
+                            content_json=dynamic_data,
+                        ))
+                        db.commit()
+                        logger.info(f"💾 Lección {lesson_id} guardada en DB.")
+                    except Exception as cache_err:
+                        db.rollback()
+                        logger.warning(f"⚠️ No se pudo guardar en DB para {lesson_id}: {cache_err}")
+                    return LessonContent(**dynamic_data)
+            except Exception as dy_err:
+                logger.error(f"🔥 Error al generar lección dinámicamente: {dy_err}")
+
+            logger.error(f"❌ Archivo {lesson_id} no encontrado en ninguna de las rutas intentadas.")
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Lección no encontrada en el servidor."
+            )
 
     try:
         with open(final_file, "r", encoding="utf-8") as f:

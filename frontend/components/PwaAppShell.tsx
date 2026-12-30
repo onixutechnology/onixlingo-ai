@@ -443,25 +443,25 @@ export default function PwaAppShell() {
             type="button"
             aria-label={pausedLessons.length > 0 ? 'Ver lecciones en pausa' : 'Estado de práctica'}
             onClick={() => setResumeModalOpen(true)}
-            className="fixed right-4 rounded-full border flex items-center justify-center transition-transform active:scale-95"
+            className="fixed right-2.5 rounded-full border flex items-center justify-center transition-transform active:scale-95"
             style={{
               zIndex: 92,
-              width: '54px',
-              height: '54px',
-              bottom: 'calc(96px + env(safe-area-inset-bottom, 0px))',
+              width: '42px',
+              height: '42px',
+              bottom: 'calc(80px + env(safe-area-inset-bottom, 0px))',
               background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%)',
               borderColor: 'rgba(191, 219, 254, 0.55)',
               color: '#ffffff',
-              boxShadow: '0 10px 26px rgba(30, 58, 138, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.28)',
+              boxShadow: '0 8px 20px rgba(30, 58, 138, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.28)',
             }}
           >
-            <Play size={23} fill="currentColor" className="ml-0.5" />
+            <Play size={17} fill="currentColor" className="ml-0.5" />
             {pausedLessons.length > 0 ? (
-              <span className="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-amber-400 border-2 border-white text-slate-950 text-[10px] font-black flex items-center justify-center">
+              <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-amber-400 border-2 border-white text-slate-950 text-[9px] font-black flex items-center justify-center">
                 {pausedLessons.length}
               </span>
             ) : (
-              <span className="absolute top-0.5 right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-white" />
+              <span className="absolute top-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-white" />
             )}
           </button>
         )}

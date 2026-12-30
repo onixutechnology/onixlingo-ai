@@ -328,9 +328,17 @@ export default function LessonRunnerEngine() {
     return `${mins}:${rs < 10 ? '0' : ''}${rs}`;
   }, []);
 
-  // [FUNCIÓN 2] Normalizar texto
+  // [FUNCIÓN 2] Normalizar texto (tolera tildes, diacríticos y ligaduras en teclado básico)
   const normalizeText = useCallback((text: string): string => {
-    return text.trim().toLowerCase().replace(/\s+/g, ' ');
+    return text
+      .trim()
+      .toLowerCase()
+      .replace(/[’‘`]/g, "'")
+      .replace(/œ/g, 'oe')
+      .replace(/æ/g, 'ae')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\s+/g, ' ');
   }, []);
 
   // [FUNCIÓN 3] Calcular precisión

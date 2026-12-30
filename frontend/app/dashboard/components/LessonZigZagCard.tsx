@@ -48,7 +48,7 @@ export const LessonZigZagCard = ({
   };
 
   const innerCardClass = `
-    block w-full md:max-w-[340px] px-2.5 py-1.5 rounded-lg border border-l-[3px] transition-all duration-150 relative overflow-hidden group/card
+    block w-full md:max-w-[290px] px-2 py-1 rounded-lg border border-l-[3px] transition-all duration-150 relative overflow-hidden group/card
     ${isLocked
       ? 'bg-gradient-to-r from-red-50/60 via-white to-white border-red-200 border-l-red-500 cursor-not-allowed'
       : isActive
@@ -57,10 +57,10 @@ export const LessonZigZagCard = ({
   `;
 
   const CardBody = (
-    <div className="flex items-center gap-2 relative z-10">
+    <div className="flex items-center gap-1.5 relative z-10">
         {/* Ícono de estado integrado (en móvil reemplaza la línea lateral repetitiva) */}
         <div
-          className={`w-7 h-7 rounded-lg flex md:hidden items-center justify-center shrink-0 ${
+          className={`w-6 h-6 rounded-md flex md:hidden items-center justify-center shrink-0 ${
             isLocked
               ? 'bg-red-100 text-red-700 border border-red-200'
               : isActive
@@ -68,16 +68,16 @@ export const LessonZigZagCard = ({
                 : 'bg-blue-100 text-blue-700 border border-blue-200'
           }`}
         >
-          {isLocked && <Lock size={12} />}
-          {isActive && <Play size={12} fill="currentColor" className="ml-0.5" />}
-          {isCompleted && <Check size={13} strokeWidth={3} />}
+          {isLocked && <Lock size={11} />}
+          {isActive && <Play size={11} fill="currentColor" className="ml-0.5" />}
+          {isCompleted && <Check size={12} strokeWidth={3} />}
         </div>
 
         {/* Contenido central */}
         <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-1 mb-0.5">
+          <div className="flex items-center gap-1">
             <span
-              className={`text-[9px] font-black uppercase tracking-wider ${
+              className={`text-[8.5px] font-black uppercase tracking-wider ${
                 isLocked ? 'text-red-700' : 'text-blue-700'
               }`}
             >
@@ -85,30 +85,30 @@ export const LessonZigZagCard = ({
             </span>
           </div>
 
-          <h3 className="font-black tracking-tight leading-tight uppercase text-black truncate" style={{ fontSize: '10.5px' }}>
+          <h3 className="font-black tracking-tight leading-tight uppercase text-black truncate" style={{ fontSize: '10px' }}>
             {lesson.title}
           </h3>
-          <p className="text-black font-medium leading-snug mt-0.5 line-clamp-1" style={{ fontSize: '9.5px' }}>
+          <p className="text-black font-medium leading-snug mt-0.5 line-clamp-1" style={{ fontSize: '9px' }}>
             {lesson.description}
           </p>
         </div>
 
         {/* Acción derecha */}
-        <div className="shrink-0 flex items-center gap-1.5">
+        <div className="shrink-0 flex items-center gap-1">
           <span
-            className={`md:hidden inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[9px] font-bold whitespace-nowrap ${
+            className={`md:hidden inline-flex items-center gap-0.5 px-1 py-[1px] rounded border text-[8.5px] font-bold whitespace-nowrap ${
               isLocked
                 ? 'bg-red-50/80 border-red-200/80 text-red-700'
                 : 'bg-sky-50 border-sky-200/80 text-slate-700'
             }`}
             title="Tiempo promedio estimado"
           >
-            <Clock size={9} className={isLocked ? 'text-red-500' : 'text-blue-600'} />
-            ~{estimatedMinutes} min
+            <Clock size={8} className={isLocked ? 'text-red-500' : 'text-blue-600'} />
+            ~{estimatedMinutes}m
           </span>
           {isActive && (
-            <span className="w-6 h-6 rounded-md bg-blue-600 text-white flex items-center justify-center shadow-sm group-hover/card:translate-x-0.5 transition-transform">
-              <ArrowRight size={12} />
+            <span className="w-5 h-5 rounded-md bg-blue-600 text-white flex items-center justify-center shadow-xs group-hover/card:translate-x-0.5 transition-transform">
+              <ArrowRight size={11} />
             </span>
           )}
           {isCompleted && (
@@ -116,7 +116,7 @@ export const LessonZigZagCard = ({
               {[1, 2, 3].map((s) => (
                 <Trophy
                   key={s}
-                  size={10}
+                  size={9}
                   className={s <= stars ? 'text-amber-600 fill-amber-500' : 'text-blue-200'}
                 />
               ))}
@@ -139,7 +139,7 @@ export const LessonZigZagCard = ({
       className={`relative flex flex-row md:items-center justify-between w-full ${isEven ? 'md:flex-row' : 'md:flex-row-reverse'}`}
     >
       {/* Columna de la Tarjeta */}
-      <div className={`w-full md:w-[calc(50%-1.75rem)] flex ${isEven ? 'justify-start md:justify-end' : 'justify-start md:justify-start'}`}>
+      <div className={`w-full md:w-[calc(50%-1.5rem)] flex ${isEven ? 'justify-start md:justify-end' : 'justify-start md:justify-start'}`}>
         {CardMarkup}
       </div>
 
@@ -149,23 +149,23 @@ export const LessonZigZagCard = ({
           onClick={handleCardClick}
           disabled={isLocked}
           className={`
-            w-6 h-6 rounded-full flex items-center justify-center border transition-all duration-200 shadow-none relative
+            w-5 h-5 rounded-full flex items-center justify-center border transition-all duration-200 shadow-none relative
             ${isActive ? 'bg-blue-600 border-blue-700 text-white shadow-none scale-105 z-20 ring-2 ring-blue-500/20' : ''} 
             ${isCompleted ? 'bg-blue-50 border-blue-500 text-blue-700 hover:bg-blue-100' : ''} 
             ${isLocked ? 'bg-red-50 border-red-400 text-red-600' : ''}
           `}
         >
-          {isLocked && <Lock size={10} />}
-          {isActive && <Play size={10} fill="currentColor" className="ml-0.5" />}
-          {isCompleted && <Check size={10} strokeWidth={3} />}
+          {isLocked && <Lock size={9} />}
+          {isActive && <Play size={9} fill="currentColor" className="ml-0.5" />}
+          {isCompleted && <Check size={9} strokeWidth={3} />}
         </button>
       </div>
 
       {/* Bloque de Tiempos (Columna Espaciadora) */}
-      <div className={`hidden md:flex w-full md:w-[calc(50%-1.75rem)] flex-col justify-center ${isEven ? 'items-start pl-3' : 'items-end pr-3'}`}>
-        <div className={`flex flex-col gap-1 p-2 bg-white/80 backdrop-blur-sm rounded-lg border border-sky-100 shadow-xs w-36 ${isEven ? 'text-left' : 'text-right'}`}>
+      <div className={`hidden md:flex w-full md:w-[calc(50%-1.5rem)] flex-col justify-center ${isEven ? 'items-start pl-2.5' : 'items-end pr-2.5'}`}>
+        <div className={`flex flex-col gap-0.5 p-1.5 bg-white/80 backdrop-blur-sm rounded-lg border border-sky-100 shadow-xs w-32 ${isEven ? 'text-left' : 'text-right'}`}>
           {/* Tiempo Estimado */}
-          <div className={`flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider ${isLocked ? 'text-black' : 'text-slate-900'}`}>
+          <div className={`flex items-center gap-1 text-[9.5px] font-black uppercase tracking-wider ${isLocked ? 'text-black' : 'text-slate-900'}`}>
             {isEven ? (
               <>
                 <Clock size={10} className={isLocked ? 'opacity-60' : 'text-slate-900'} />

@@ -4,62 +4,286 @@
   "version": "4.0-ARTISAN",
   "level": "A1",
   "total_xp": 500,
-  "tags": ["A1", "Company", "Adjectives"],
-  "completion_message": "¡Misión cumplida! Ahora sabes cómo presentar tu empresa ante clientes internacionales.",
+  "tags": [
+    "A1",
+    "Company",
+    "Adjectives",
+    "Basics"
+  ],
+  "completion_message": "¡Excelente! Ya sabes describir una empresa u oficina usando adjetivos básicos en inglés.",
   "stages": [
     {
       "id": "stg_theory",
       "type": "lecture",
-      "title": "Concepto Teórico: Describiendo tu Empresa",
+      "title": "Adjetivos Básicos para Describir Empresas y Lugares",
       "parts": [
-        { "visual": "Usamos el verbo 'To Be' para describir el tamaño o naturaleza de la empresa: 'Our company is large'.", "audio": "We use the verb To Be to describe the company: Our company is large." },
-        { "visual": "Para hablar de ubicaciones, usamos 'located in': 'We are located in London'.", "audio": "For locations, we use located in: We are located in London." }
+        {
+          "visual": "1. Regla de oro de los adjetivos en inglés:\nEn inglés los adjetivos NO tienen plural ni género (no cambian si es femenino o plural), y van ANTES del sustantivo o después de To Be (is / are).\n\nEjemplos:\n• Our company is big. = Nuestra empresa es grande.\n• It is a modern office. = Es una oficina moderna (adjetivo primero).\n• We have good products. = Tenemos buenos productos (good no lleva 's').",
+          "audio": "Describir una empresa u oficina en inglés es muy sencillo porque los adjetivos nunca cambian de género ni de número. Di: Our company is big, nuestra empresa es grande. O si pones el adjetivo junto al objeto, va antes: a modern office, una oficina moderna; good products, buenos productos."
+        },
+        {
+          "visual": "2. Adjetivos básicos indispensables:\n• big / large = grande  |  small = pequeño\n• new = nuevo  |  old = viejo / antiguo\n• good = bueno  |  modern = moderno\n• international = internacional  |  local = local\n• clean = limpio  |  fast = rápido.",
+          "audio": "Vocabulario de adjetivos esenciales: big o large es grande, small es pequeño, new es nuevo, old es antiguo, good es bueno, modern es moderno, international es internacional, clean es limpio y fast es rápido."
+        }
       ]
     },
     {
       "id": "stg_quiz_choice",
       "type": "quiz_choice",
       "title": "Interactive Quiz",
-      "description": "Selecciona la opción correcta.",
+      "description": "Elige la respuesta correcta según lo aprendido.",
       "questions": [
-        { "id": "a1-15-q1", "type": "quiz_choice", "question": "Our company ____ large.", "options": ["is", "are", "am", "be"], "correct_answer": "is", "explanation": "Compañía es singular." },
-        { "id": "a1-15-q2", "type": "quiz_choice", "question": "We ____ a small business.", "options": ["are", "is", "am", "be"], "correct_answer": "are", "explanation": "Con 'we' usamos 'are'." },
-        { "id": "a1-15-q3", "type": "quiz_choice", "question": "OnixLingo is an ____ company.", "options": ["international", "nation", "local", "nations"], "correct_answer": "international", "explanation": "Comienza con vocal, usamos 'an'." },
-        { "id": "a1-15-q4", "type": "quiz_choice", "question": "We have offices ____ Europe.", "options": ["in", "on", "at", "by"], "correct_answer": "in", "explanation": "Para continentes y países." },
-        { "id": "a1-15-q5", "type": "quiz_choice", "question": "The headquarters ____ in New York.", "options": ["is", "are", "am", "be"], "correct_answer": "is", "explanation": "La sede principal es singular en este contexto." },
-        { "id": "a1-15-q6", "type": "quiz_choice", "question": "We ____ 500 employees.", "options": ["have", "has", "having", "is"], "correct_answer": "have", "explanation": "Tener." },
-        { "id": "a1-15-q7", "type": "quiz_choice", "question": "Our products ____ very popular.", "options": ["are", "is", "am", "be"], "correct_answer": "are", "explanation": "Productos en plural." },
-        { "id": "a1-15-q8", "type": "quiz_choice", "question": "It is a ____ company.", "options": ["global", "globe", "globally", "globes"], "correct_answer": "global", "explanation": "Adjetivo para mundial." },
-        { "id": "a1-15-q9", "type": "quiz_choice", "question": "We ____ software solutions.", "options": ["provide", "provides", "providing", "provider"], "correct_answer": "provide", "explanation": "Nosotros proveemos." },
-        { "id": "a1-15-q10", "type": "quiz_choice", "question": "The company was founded ____ 2010.", "options": ["in", "on", "at", "by"], "correct_answer": "in", "explanation": "Para años solos." },
-        { "id": "a1-15-q11", "type": "quiz_choice", "question": "We have a ____ team.", "options": ["great", "greatly", "greatness", "goodly"], "correct_answer": "great", "explanation": "Un gran equipo." },
-        { "id": "a1-15-q12", "type": "quiz_choice", "question": "Our main ____ is in Japan.", "options": ["office", "desk", "room", "table"], "correct_answer": "office", "explanation": "Oficina principal." },
-        { "id": "a1-15-q13", "type": "quiz_choice", "question": "We are a ____ growing startup.", "options": ["fast", "fastly", "speed", "quickness"], "correct_answer": "fast", "explanation": "Rápido crecimiento." },
-        { "id": "a1-15-q14", "type": "quiz_choice", "question": "Our customers ____ happy.", "options": ["are", "is", "am", "be"], "correct_answer": "are", "explanation": "Clientes en plural." },
-        { "id": "a1-15-q15", "type": "quiz_choice", "question": "We ____ technology.", "options": ["sell", "sells", "selling", "seller"], "correct_answer": "sell", "explanation": "Nosotros vendemos." },
-        { "id": "a1-15-q16", "type": "quiz_choice", "question": "It is a ____ brand.", "options": ["famous", "fame", "famously", "fames"], "correct_answer": "famous", "explanation": "Marca famosa." },
-        { "id": "a1-15-q17", "type": "quiz_choice", "question": "We are located ____ the city center.", "options": ["in", "on", "at", "by"], "correct_answer": "in", "explanation": "Dentro del centro de la ciudad." },
-        { "id": "a1-15-q18", "type": "quiz_choice", "question": "Our CEO ____ very smart.", "options": ["is", "are", "am", "be"], "correct_answer": "is", "explanation": "El CEO es singular." },
-        { "id": "a1-15-q19", "type": "quiz_choice", "question": "We make ____ products.", "options": ["new", "news", "newly", "knew"], "correct_answer": "new", "explanation": "Productos nuevos." },
-        { "id": "a1-15-q20", "type": "quiz_choice", "question": "The company ____ successful.", "options": ["is", "are", "am", "be"], "correct_answer": "is", "explanation": "La empresa es exitosa." }
+        {
+          "id": "a1-15-q1",
+          "type": "quiz_choice",
+          "question": "¿Cuál es la palabra correcta para decir 'grande'?",
+          "options": [
+            "big",
+            "small",
+            "old",
+            "clean"
+          ],
+          "correct_answer": "big",
+          "explanation": "'Big' o 'large' significan grande."
+        },
+        {
+          "id": "a1-15-q2",
+          "type": "quiz_choice",
+          "question": "Lo opuesto de 'new' (nuevo) es...",
+          "options": [
+            "old",
+            "modern",
+            "fast",
+            "good"
+          ],
+          "correct_answer": "old",
+          "explanation": "'Old' significa viejo/antiguo."
+        },
+        {
+          "id": "a1-15-q3",
+          "type": "quiz_choice",
+          "question": "¿Cómo ordenas 'una oficina moderna' en inglés?",
+          "options": [
+            "a modern office",
+            "an office modern",
+            "a moderns office",
+            "office a modern"
+          ],
+          "correct_answer": "a modern office",
+          "explanation": "El adjetivo ('modern') va ANTES del sustantivo ('office')."
+        },
+        {
+          "id": "a1-15-q4",
+          "type": "quiz_choice",
+          "question": "Completa: 'Our company ____ international.' (es)",
+          "options": [
+            "is",
+            "are",
+            "am",
+            "be"
+          ],
+          "correct_answer": "is",
+          "explanation": "'Our company' equivale a 'it', por eso toma 'is'."
+        },
+        {
+          "id": "a1-15-q5",
+          "type": "quiz_choice",
+          "question": "¿Cómo se dice 'pequeño'?",
+          "options": [
+            "small",
+            "large",
+            "fast",
+            "good"
+          ],
+          "correct_answer": "small",
+          "explanation": "'Small' significa pequeño."
+        },
+        {
+          "id": "a1-15-q6",
+          "type": "quiz_choice",
+          "question": "Si un servicio entrega en minutos, es...",
+          "options": [
+            "fast",
+            "old",
+            "small",
+            "late"
+          ],
+          "correct_answer": "fast",
+          "explanation": "'Fast' = rápido."
+        },
+        {
+          "id": "a1-15-q7",
+          "type": "quiz_choice",
+          "question": "¿Por qué 'good products' NO lleva 's' en 'good'?",
+          "options": [
+            "Porque los adjetivos en inglés no tienen plural.",
+            "Porque 'products' es singular.",
+            "Porque es un error.",
+            "Solo aplica a 'big'."
+          ],
+          "correct_answer": "Porque los adjetivos en inglés no tienen plural.",
+          "explanation": "Los adjetivos nunca cambian a plural en inglés."
+        },
+        {
+          "id": "a1-15-q8",
+          "type": "quiz_choice",
+          "question": "¿Qué significa 'The office is clean'?",
+          "options": [
+            "La oficina está limpia.",
+            "La oficina es pequeña.",
+            "La empresa es nueva.",
+            "La oficina está lejos."
+          ],
+          "correct_answer": "La oficina está limpia.",
+          "explanation": "'Clean' significa limpio/limpia."
+        }
       ]
     },
     {
       "id": "stg_fill",
       "type": "fill_input",
       "title": "Written Expression",
-      "description": "Escribe la palabra exacta.",
+      "description": "Completa la oración con la palabra correcta.",
       "questions": [
-        { "id": "a1-15-f1", "type": "fill_input", "question": "Our company ____ large.", "correct_answer": "is", "explanation": "Verbo to be." },
-        { "id": "a1-15-f2", "type": "fill_input", "question": "We ____ a small business.", "correct_answer": "are", "explanation": "Verbo to be para we." },
-        { "id": "a1-15-f3", "type": "fill_input", "question": "An ____ company (Internacional).", "correct_answer": "international", "explanation": "Internacional." },
-        { "id": "a1-15-f4", "type": "fill_input", "question": "We have offices ____ Europe.", "correct_answer": "in", "explanation": "Preposición." },
-        { "id": "a1-15-f5", "type": "fill_input", "question": "We ____ 500 employees (Tenemos).", "correct_answer": "have", "explanation": "Verbo tener." },
-        { "id": "a1-15-f6", "type": "fill_input", "question": "A ____ brand (Global).", "correct_answer": "global", "explanation": "Global." },
-        { "id": "a1-15-f7", "type": "fill_input", "question": "We ____ solutions (Proveemos).", "correct_answer": "provide", "explanation": "Proveer." },
-        { "id": "a1-15-f8", "type": "fill_input", "question": "Founded ____ 2010.", "correct_answer": "in", "explanation": "En el año." },
-        { "id": "a1-15-f9", "type": "fill_input", "question": "Our main ____ (Oficina).", "correct_answer": "office", "explanation": "Oficina principal." },
-        { "id": "a1-15-f10", "type": "fill_input", "question": "We ____ technology (Vendemos).", "correct_answer": "sell", "explanation": "Vender." }
+        {
+          "id": "a1-15-f1",
+          "type": "fill_input",
+          "question": "Our company is ____. (grande)",
+          "correct_answer": "big",
+          "correct_answers": [
+            "big",
+            "large"
+          ],
+          "explanation": "'Big' o 'large' = grande."
+        },
+        {
+          "id": "a1-15-f2",
+          "type": "fill_input",
+          "question": "We work in a ____ office. (moderna)",
+          "correct_answer": "modern",
+          "correct_answers": [
+            "modern"
+          ],
+          "explanation": "'Modern' = moderna."
+        },
+        {
+          "id": "a1-15-f3",
+          "type": "fill_input",
+          "question": "It is a ____ team. (pequeño)",
+          "correct_answer": "small",
+          "correct_answers": [
+            "small"
+          ],
+          "explanation": "'Small' = pequeño."
+        },
+        {
+          "id": "a1-15-f4",
+          "type": "fill_input",
+          "question": "This is a ____ product. (bueno)",
+          "correct_answer": "good",
+          "correct_answers": [
+            "good"
+          ],
+          "explanation": "'Good' = bueno."
+        },
+        {
+          "id": "a1-15-f5",
+          "type": "fill_input",
+          "question": "We have a ____ computer. (nueva)",
+          "correct_answer": "new",
+          "correct_answers": [
+            "new"
+          ],
+          "explanation": "'New' = nueva."
+        },
+        {
+          "id": "a1-15-f6",
+          "type": "fill_input",
+          "question": "Our service is very ____. (rápido)",
+          "correct_answer": "fast",
+          "correct_answers": [
+            "fast"
+          ],
+          "explanation": "'Fast' = rápido."
+        }
+      ]
+    },
+    {
+      "id": "stg_listen",
+      "type": "listening_match",
+      "title": "Dictado y Comprensión Auditiva",
+      "description": "Escucha atentamente el audio y selecciona la frase exacta.",
+      "questions": [
+        {
+          "id": "a1-15-l1",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "Our company is international.",
+          "options": [
+            "Our company is international.",
+            "Our company is small.",
+            "Our office is old.",
+            "The team is late."
+          ],
+          "correct_answer": "Our company is international.",
+          "explanation": "El audio dice: 'Our company is international.'"
+        },
+        {
+          "id": "a1-15-l2",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "It is a modern office.",
+          "options": [
+            "It is a modern office.",
+            "It is an old office.",
+            "It is a small desk.",
+            "It is a big hotel."
+          ],
+          "correct_answer": "It is a modern office.",
+          "explanation": "El audio dice: 'It is a modern office.'"
+        },
+        {
+          "id": "a1-15-l3",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "We have a good team.",
+          "options": [
+            "We have a good team.",
+            "We have a new phone.",
+            "We are in the office.",
+            "They have big desks."
+          ],
+          "correct_answer": "We have a good team.",
+          "explanation": "El audio dice: 'We have a good team.'"
+        },
+        {
+          "id": "a1-15-l4",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "The company is small.",
+          "options": [
+            "The company is small.",
+            "The company is large.",
+            "The room is clean.",
+            "The train is fast."
+          ],
+          "correct_answer": "The company is small.",
+          "explanation": "El audio dice: 'The company is small.'"
+        },
+        {
+          "id": "a1-15-l5",
+          "type": "listening_match",
+          "question": "Escucha y selecciona la frase correcta:",
+          "tts_text": "Our office is very clean.",
+          "options": [
+            "Our office is very clean.",
+            "Our office is very far.",
+            "This pen is cheap.",
+            "The service is slow."
+          ],
+          "correct_answer": "Our office is very clean.",
+          "explanation": "El audio dice: 'Our office is very clean.'"
+        }
       ]
     },
     {
@@ -67,34 +291,46 @@
       "type": "pairing_drill",
       "title": "Vocabulary Match",
       "pairs": [
-        {"id": "a1-15-p1", "source": "Company", "target": "Empresa"},
-        {"id": "a1-15-p2", "source": "Large", "target": "Grande"},
-        {"id": "a1-15-p3", "source": "Small", "target": "Pequeña"},
-        {"id": "a1-15-p4", "source": "International", "target": "Internacional"},
-        {"id": "a1-15-p5", "source": "Global", "target": "Global"},
-        {"id": "a1-15-p6", "source": "Employees", "target": "Empleados"},
-        {"id": "a1-15-p7", "source": "Headquarters", "target": "Sede principal"},
-        {"id": "a1-15-p8", "source": "Provide", "target": "Proveer"},
-        {"id": "a1-15-p9", "source": "Sell", "target": "Vender"},
-        {"id": "a1-15-p10", "source": "Located", "target": "Ubicado"}
-      ]
-    },
-    {
-      "id": "stg_listen",
-      "type": "listening_match",
-      "title": "Listening Comprehension",
-      "description": "Escucha y selecciona la frase exacta.",
-      "questions": [
-        { "id": "a1-15-l1", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Our company is large.", "options": ["Our company is large.", "Our company is small.", "Our country is large.", "Their company is large."], "correct_answer": "Our company is large.", "explanation": "Audio exacto." },
-        { "id": "a1-15-l2", "type": "listening_match", "question": "Listen carefully.", "tts_text": "We are a small business.", "options": ["We are a small business.", "We are a smart business.", "They are a small business.", "We have a small business."], "correct_answer": "We are a small business.", "explanation": "Audio exacto." },
-        { "id": "a1-15-l3", "type": "listening_match", "question": "Listen carefully.", "tts_text": "An international company.", "options": ["An international company.", "An internal company.", "A national company.", "An international country."], "correct_answer": "An international company.", "explanation": "Audio exacto." },
-        { "id": "a1-15-l4", "type": "listening_match", "question": "Listen carefully.", "tts_text": "We have offices in Europe.", "options": ["We have offices in Europe.", "They have offices in Europe.", "We have officers in Europe.", "We had offices in Europe."], "correct_answer": "We have offices in Europe.", "explanation": "Audio exacto." },
-        { "id": "a1-15-l5", "type": "listening_match", "question": "Listen carefully.", "tts_text": "The headquarters is in New York.", "options": ["The headquarters is in New York.", "The headquarter is in New York.", "The quarters are in New York.", "His headquarters is in New York."], "correct_answer": "The headquarters is in New York.", "explanation": "Audio exacto." },
-        { "id": "a1-15-l6", "type": "listening_match", "question": "Listen carefully.", "tts_text": "We have employees.", "options": ["We have employees.", "We have employers.", "They have employees.", "We had employees."], "correct_answer": "We have employees.", "explanation": "Audio exacto." },
-        { "id": "a1-15-l7", "type": "listening_match", "question": "Listen carefully.", "tts_text": "A global brand.", "options": ["A global brand.", "The global brand.", "A local brand.", "A global band."], "correct_answer": "A global brand.", "explanation": "Audio exacto." },
-        { "id": "a1-15-l8", "type": "listening_match", "question": "Listen carefully.", "tts_text": "We provide solutions.", "options": ["We provide solutions.", "We provider solutions.", "They provide solutions.", "We provide solution."], "correct_answer": "We provide solutions.", "explanation": "Audio exacto." },
-        { "id": "a1-15-l9", "type": "listening_match", "question": "Listen carefully.", "tts_text": "Our main office.", "options": ["Our main office.", "Your main office.", "Our man office.", "The main office."], "correct_answer": "Our main office.", "explanation": "Audio exacto." },
-        { "id": "a1-15-l10", "type": "listening_match", "question": "Listen carefully.", "tts_text": "We are located here.", "options": ["We are located here.", "We are located there.", "They are located here.", "We were located here."], "correct_answer": "We are located here.", "explanation": "Audio exacto." }
+        {
+          "id": "a1-15-p1",
+          "source": "Company",
+          "target": "Empresa"
+        },
+        {
+          "id": "a1-15-p2",
+          "source": "Big / Large",
+          "target": "Grande"
+        },
+        {
+          "id": "a1-15-p3",
+          "source": "Small",
+          "target": "Pequeño"
+        },
+        {
+          "id": "a1-15-p4",
+          "source": "Modern",
+          "target": "Moderno"
+        },
+        {
+          "id": "a1-15-p5",
+          "source": "New",
+          "target": "Nuevo"
+        },
+        {
+          "id": "a1-15-p6",
+          "source": "Good",
+          "target": "Bueno"
+        },
+        {
+          "id": "a1-15-p7",
+          "source": "Clean",
+          "target": "Limpio"
+        },
+        {
+          "id": "a1-15-p8",
+          "source": "Fast",
+          "target": "Rápido"
+        }
       ]
     }
   ]

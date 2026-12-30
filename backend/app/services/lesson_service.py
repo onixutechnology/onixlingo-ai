@@ -12,7 +12,7 @@ VOCAB_DIR = BASE_DIR / "voclessons" / "lessons"
 LEVEL_ORDERS = {
     "en": ["a1", "a2", "b1", "b2", "c1", "c2", "toeic"],
     "fr": ["a1", "a2", "b1", "b2", "c1", "c2", "tfi", "m1", "m2", "pro"],
-    "zh": ["a", "b", "c"]
+    "zh": ["a1", "a2", "b1", "b2", "c1", "a", "b", "c"]
 }
 
 def lesson_sort_key(lid: str):
@@ -64,13 +64,28 @@ def get_all_lessons(folder_path: Path):
     files = [f.stem for f in folder_path.rglob("*.json")]
     return sorted(list(set(files)), key=natural_sort_key)
 
-# Generate dynamic lesson IDs
+# Generate dynamic lesson IDs across English, French, and Chinese standard paths
 dynamic_standard_lessons = []
 levels = ["a1", "a2", "b1", "b2", "c1", "c2", "toeic"]
 for level in levels:
     limit = 201 if level in ["a1", "a2", "b1", "b2", "c1", "c2", "toeic"] else 101
     for idx in range(1, limit):
         dynamic_standard_lessons.append(f"{level}-{idx}")
+
+for fr_level in ["a1", "a2", "b1", "b2", "c1", "c2", "tfi", "m1", "m2", "pro"]:
+    for idx in range(1, 201):
+        dynamic_standard_lessons.append(f"fr-{fr_level}-{idx}")
+
+zh_artisan_ranges = [
+    ("a1", 1, 25),
+    ("a2", 26, 50),
+    ("b1", 51, 75),
+    ("b2", 76, 100),
+    ("c1", 101, 125),
+]
+for zh_level, start_num, end_num in zh_artisan_ranges:
+    for idx in range(start_num, end_num + 1):
+        dynamic_standard_lessons.append(f"zh-{zh_level}-{idx}")
 
 # Generate dynamic PRO lesson IDs (30 blocks × 100 lessons = 3000)
 dynamic_pro_lessons = []
