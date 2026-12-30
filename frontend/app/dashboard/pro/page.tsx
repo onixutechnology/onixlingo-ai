@@ -225,10 +225,10 @@ export default function ExecutiveDashboard() {
 
   const getProLeaderboard = () => {
     const list = [...leaderboard];
-    
+
     if (!list.some(item => item.isMe)) {
       list.push({
-        rank: '-',
+        rank: list.length + 1,
         alias: clientUsername,
         xp: kpis.totalXP,
         isMe: true
@@ -236,12 +236,12 @@ export default function ExecutiveDashboard() {
     }
 
     return list
-      .sort((a, b) => b.xp - a.xp)
+      .sort((a, b) => (b.xp || 0) - (a.xp || 0))
       .map((item, idx) => ({
-        rank: item.rank === '-' ? '-' : idx + 1,
+        rank: typeof item.rank === 'number' ? item.rank : idx + 1,
         name: item.alias,
         count: `${(item.xp || 0).toLocaleString()} XP`,
-        isMe: item.isMe
+        isMe: Boolean(item.isMe)
       }));
   };
 
@@ -268,9 +268,15 @@ export default function ExecutiveDashboard() {
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
-            onClick={() => router.push('/dashboard')}
+            onClick={() => {
+              if (typeof window !== 'undefined' && window.history.length > 1) {
+                router.back();
+              } else {
+                router.push('/dashboard');
+              }
+            }}
             className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
-            aria-label="Regresar a la página anterior"
+            aria-label="Volver a la página anterior"
           >
             <ArrowLeft size={14} />
             <span className="hidden sm:inline">Atrás</span>
@@ -285,10 +291,6 @@ export default function ExecutiveDashboard() {
           <BrandLogo className="w-7 h-7 sm:w-10 sm:h-10 shrink-0" />
           <span className="font-black text-black text-[13px] sm:text-base tracking-tight uppercase whitespace-nowrap">
             OnixLingo <span className="text-amber-700">Exec</span>
-          </span>
-          <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-amber-400 bg-amber-50 text-[11px] font-black text-amber-800 uppercase tracking-wider">
-            <Gem size={11} />
-            Titanium
           </span>
         </div>
 
@@ -313,7 +315,7 @@ export default function ExecutiveDashboard() {
         </div>
       </nav>
 
-      <main className="max-w-full mx-auto flex flex-col xl:flex-row gap-4 px-3.5 py-4 relative z-10">
+      <main className="max-w-full mx-auto flex flex-col xl:flex-row gap-4 px-3 py-2.5 relative z-10">
 
         {/* ESPACIO PUBLICITARIO IZQUIERDO */}
         <div className="hidden xl:block w-[160px] shrink-0">
@@ -323,33 +325,15 @@ export default function ExecutiveDashboard() {
         </div>
 
         {/* CONTENEDOR CENTRAL WIDER */}
-        <div className="flex-1 min-w-0 max-w-[1860px] mx-auto w-full flex flex-col gap-3.5">
-
-          {/* ─── HERO COMPACTO ─── */}
-          <header className="rounded-2xl border border-[#D4AF37]/30 bg-white/95 p-4 shadow-xs text-left">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-amber-400 bg-amber-50 text-[10px] font-black text-amber-800 uppercase tracking-widest mb-2">
-              <Gem size={10} className="text-amber-700" /> Titanium Executive Platform
-            </div>
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight leading-tight text-black mb-1">
-              Executive{' '}
-              <span className="text-amber-700">
-                Command Center
-              </span>
-            </h1>
-            <p className="text-black text-[13.5px] sm:text-[15px] font-medium leading-snug">
-              {activeLanguage === 'fr'
-                ? '3 000 leçons professionnelles de haut niveau pour maîtriser la communication en entreprise.'
-                : '3,000 lecciones profesionales de élite para dominar la comunicación corporativa real.'}
-            </p>
-          </header>
+        <div className="flex-1 min-w-0 max-w-[1860px] mx-auto w-full flex flex-col gap-2.5">
 
           {/* ─── 1. EVALUACIÓN Y MÉTRICAS ─── */}
-          <section className="flex flex-col gap-2">
+          <section className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between px-1">
-              <span className="text-[12.5px] font-black uppercase tracking-widest text-black">
+              <span className="text-[10.5px] font-black uppercase tracking-widest text-black">
                 1. Evaluación y Progreso
               </span>
-              <span className="text-[11px] font-bold text-black uppercase tracking-wider">
+              <span className="text-[9.5px] font-bold text-black uppercase tracking-wider">
                 Métricas
               </span>
             </div>
@@ -361,111 +345,111 @@ export default function ExecutiveDashboard() {
             />
           </section>
 
-          {/* ─── 2. HERRAMIENTAS Y SIMULADORES ─── */}
-          <section className="flex flex-col gap-2">
+          {/* ─── 2. HERRAMIENTAS Y SIMULADORES (~20% más compacto) ─── */}
+          <section className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between px-1">
-              <span className="text-[12.5px] font-black uppercase tracking-widest text-black">
+              <span className="text-[10.5px] font-black uppercase tracking-widest text-black">
                 2. Herramientas y Simuladores
               </span>
-              <span className="text-[11px] font-bold text-black uppercase tracking-wider">
+              <span className="text-[9.5px] font-bold text-black uppercase tracking-wider">
                 Práctica en vivo
               </span>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-1.5">
               <Link
                 href="/dashboard/pro/meeting-room"
-                className="group flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white/95 p-3 hover:border-[#D4AF37]/50 transition-all shadow-xs"
+                className="group flex items-center gap-2.5 rounded-xl border border-slate-200/90 bg-white/95 px-2.5 py-2 hover:border-[#D4AF37]/50 transition-all shadow-xs"
               >
-                <div className="w-9 h-9 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 shrink-0">
-                  <Video size={17} />
+                <div className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 shrink-0">
+                  <Video size={14} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="text-xs font-black text-black uppercase tracking-tight leading-tight truncate">Corporativo Simulator</h3>
-                    <span className="px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-[9px] font-black text-blue-700 uppercase shrink-0">Simulador</span>
+                  <div className="flex items-center gap-1">
+                    <h3 className="text-[10.5px] font-black text-black uppercase tracking-tight leading-tight truncate">Corporativo Simulator</h3>
+                    <span className="px-1 py-[1px] rounded bg-blue-50 border border-blue-200 text-[7.5px] font-black text-blue-700 uppercase shrink-0">Simulador</span>
                   </div>
-                  <p className="text-[11px] text-black font-medium leading-snug mt-0.5 truncate">Junta directiva en tiempo real</p>
+                  <p className="text-[9px] text-black font-medium leading-snug mt-0.5 truncate">Junta directiva en tiempo real</p>
                 </div>
-                <span className="text-[11px] font-black text-blue-700 uppercase tracking-wider shrink-0">Entrar &rarr;</span>
+                <span className="text-[9.5px] font-black text-blue-700 uppercase tracking-wider shrink-0">Entrar &rarr;</span>
               </Link>
 
               <div
                 onClick={() => setShowReadingStudio(true)}
-                className="group flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white/95 p-3 hover:border-[#D4AF37]/50 transition-all cursor-pointer shadow-xs"
+                className="group flex items-center gap-2.5 rounded-xl border border-slate-200/90 bg-white/95 px-2.5 py-2 hover:border-[#D4AF37]/50 transition-all cursor-pointer shadow-xs"
               >
-                <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-[#b5952f] shrink-0">
-                  <Mic size={17} />
+                <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-[#b5952f] shrink-0">
+                  <Mic size={14} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="text-xs font-black text-black uppercase tracking-tight leading-tight truncate">Speech Analytics</h3>
-                    <span className="px-1.5 py-0.5 rounded bg-amber-50 border border-amber-300 text-[9px] font-black text-amber-800 uppercase shrink-0">Evaluación</span>
+                  <div className="flex items-center gap-1">
+                    <h3 className="text-[10.5px] font-black text-black uppercase tracking-tight leading-tight truncate">Speech Analytics</h3>
+                    <span className="px-1 py-[1px] rounded bg-amber-50 border border-amber-300 text-[7.5px] font-black text-amber-800 uppercase shrink-0">Evaluación</span>
                   </div>
-                  <p className="text-[11px] text-black font-medium leading-snug mt-0.5 truncate">Análisis fonético y fluidez</p>
+                  <p className="text-[9px] text-black font-medium leading-snug mt-0.5 truncate">Análisis fonético y fluidez</p>
                 </div>
-                <span className="text-[11px] font-black text-amber-700 uppercase tracking-wider shrink-0">Abrir &rarr;</span>
+                <span className="text-[9.5px] font-black text-amber-700 uppercase tracking-wider shrink-0">Abrir &rarr;</span>
               </div>
 
               <div
                 onClick={() => setShowB2BNegotiations(true)}
-                className="group flex items-center gap-3 rounded-2xl border border-slate-200/90 bg-white/95 p-3 hover:border-[#D4AF37]/50 transition-all cursor-pointer shadow-xs"
+                className="group flex items-center gap-2.5 rounded-xl border border-slate-200/90 bg-white/95 px-2.5 py-2 hover:border-[#D4AF37]/50 transition-all cursor-pointer shadow-xs"
               >
-                <div className="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
-                  <Briefcase size={17} />
+                <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
+                  <Briefcase size={14} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="text-xs font-black text-black uppercase tracking-tight leading-tight truncate">B2B Negotiations</h3>
-                    <span className="px-1.5 py-0.5 rounded bg-emerald-50 border border-emerald-200 text-[9px] font-black text-emerald-700 uppercase shrink-0">Herramienta</span>
+                  <div className="flex items-center gap-1">
+                    <h3 className="text-[10.5px] font-black text-black uppercase tracking-tight leading-tight truncate">B2B Negotiations</h3>
+                    <span className="px-1 py-[1px] rounded bg-emerald-50 border border-emerald-200 text-[7.5px] font-black text-emerald-700 uppercase shrink-0">Herramienta</span>
                   </div>
-                  <p className="text-[11px] text-black font-medium leading-snug mt-0.5 truncate">Ventas y alianzas globales</p>
+                  <p className="text-[9px] text-black font-medium leading-snug mt-0.5 truncate">Ventas y alianzas globales</p>
                 </div>
-                <span className="text-[11px] font-black text-emerald-700 uppercase tracking-wider shrink-0">Iniciar &rarr;</span>
+                <span className="text-[9.5px] font-black text-emerald-700 uppercase tracking-wider shrink-0">Iniciar &rarr;</span>
               </div>
             </div>
           </section>
 
-          {/* ─── 3. SEGUIMIENTO Y LOGROS ─── */}
-          <section className="flex flex-col gap-2">
+          {/* ─── 3. SEGUIMIENTO Y LOGROS (~20% más compacto) ─── */}
+          <section className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between px-1">
-              <span className="text-[12.5px] font-black uppercase tracking-widest text-black">
+              <span className="text-[10.5px] font-black uppercase tracking-widest text-black">
                 3. Seguimiento y Logros
               </span>
-              <span className="text-[11px] font-bold text-black uppercase tracking-wider">
+              <span className="text-[9.5px] font-bold text-black uppercase tracking-wider">
                 Actividad
               </span>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
-              <PracticeReminderWidget themeColor="teal" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-1.5">
+              <PracticeReminderWidget themeColor="teal" compact />
               <ProStatsWidgets leaderboard={getProLeaderboard()} kpis={kpis} />
             </div>
           </section>
 
-          {/* ─── 4. EJERCICIOS Y LECCIONES ─── */}
-          <section className="flex flex-col gap-2">
+          {/* ─── 4. EJERCICIOS Y LECCIONES (~20% más compacto) ─── */}
+          <section className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between px-1">
-              <span className="text-[13px] font-black uppercase tracking-widest text-black">
+              <span className="text-[10.5px] font-black uppercase tracking-widest text-black">
                 4. Ejercicios por Nivel
               </span>
-              <span className="text-[12px] font-bold text-black uppercase tracking-wider">
+              <span className="text-[9.5px] font-bold text-black uppercase tracking-wider">
                 Lecciones
               </span>
             </div>
-            <div className="flex items-center justify-between rounded-2xl border border-[#D4AF37]/30 bg-white/95 px-4 py-3.5 shadow-xs">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-amber-50 border border-amber-300 flex items-center justify-center text-amber-700">
-                  <BookOpen size={17} />
+            <div className="flex items-center justify-between rounded-xl border border-[#D4AF37]/30 bg-white/95 px-3 py-2.5 shadow-xs">
+              <div className="flex items-center gap-2.5">
+                <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-300 flex items-center justify-center text-amber-700">
+                  <BookOpen size={14} />
                 </div>
                 <div>
-                  <h2 className="text-sm font-black text-amber-700 uppercase tracking-widest leading-none">
+                  <h2 className="text-[11.5px] font-black text-amber-700 uppercase tracking-widest leading-none">
                     Ruta Ejecutiva
                   </h2>
-                  <p className="text-[13px] font-semibold text-black mt-1 leading-snug">
+                  <p className="text-[10.5px] font-semibold text-black mt-0.5 leading-snug">
                     Selecciona un bloque para iniciar ejercicios
                   </p>
                 </div>
               </div>
-              <span className="px-2.5 py-1 rounded-full border border-amber-300 bg-amber-50 text-[11px] font-black text-amber-800 uppercase tracking-wider shrink-0">
+              <span className="px-2 py-0.5 rounded-full border border-amber-300 bg-amber-50 text-[9px] font-black text-amber-800 uppercase tracking-wider shrink-0">
                 {currentCurriculum.reduce((acc, s) => acc + s.lessons.length, 0)} Módulos
               </span>
             </div>

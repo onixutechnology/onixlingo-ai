@@ -194,42 +194,60 @@ def get_eloquence_leaderboard(
     db: Session = Depends(get_db)
 ):
     """Retorna el ranking global o filtrado por país con métricas reales"""
-    # 1. Base query
-    query = db.query(models.User)
-    
+    query = db.query(models.User).filter(
+        models.User.is_active == True,
+        models.User.role != "bot"
+    )
+
     if country and country != "all":
         query = query.filter(models.User.country_code == country.upper())
 
-    # 2. Métricas Globales (basadas en el filtro)
     total_users = query.count()
-    avg_eloquence = db.query(func.avg(models.User.eloquence_points))
+    avg_eloquence = db.query(func.avg(func.coalesce(models.User.eloquence_points, 0))).filter(
+        models.User.is_active == True,
+        models.User.role != "bot"
+    )
     if country and country != "all":
         avg_eloquence = avg_eloquence.filter(models.User.country_code == country.upper())
-    
+
     avg_val = avg_eloquence.scalar() or 0
-    
-    # 3. Ranking
-    top_users = query.order_by(models.User.eloquence_points.desc()).limit(25).all()
-    
+
+    top_users = (
+        query.order_by(
+            func.coalesce(models.User.eloquence_points, 0).desc(),
+            models.User.id.asc()
+        )
+        .limit(25)
+        .all()
+    )
+
+    top_ids = [u.id for u in top_users]
+    completed_map = {}
+    if top_ids:
+        completed_rows = (
+            db.query(models.Progress.user_id, func.count(models.Progress.id))
+            .filter(
+                models.Progress.user_id.in_(top_ids),
+                models.Progress.status == "completed"
+            )
+            .group_by(models.Progress.user_id)
+            .all()
+        )
+        completed_map = {uid: int(cnt or 0) for uid, cnt in completed_rows}
+
     leaderboard = []
     for idx, user in enumerate(top_users):
-        completed_count = db.query(models.Progress).filter(
-            models.Progress.user_id == user.id,
-            models.Progress.status == "completed"
-        ).count()
-
         display_name = f"{user.username[0].upper()}." if user.username else "U."
-
         leaderboard.append({
             "rank": idx + 1,
             "username": display_name,
             "country_code": user.country_code or "MX",
             "eloquence_points": user.eloquence_points or 0,
             "streak_days": user.streak_days or 0,
-            "completed_lessons": completed_count,
-            "is_pro": user.is_pro or user.tier == "titanium"
+            "completed_lessons": completed_map.get(user.id, 0),
+            "is_pro": bool(user.is_pro or (user.tier or "").lower() in ("titanium", "executive", "pro"))
         })
-    
+
     return {
         "leaderboard": leaderboard,
         "stats": {
@@ -293,72 +311,134 @@ def get_global_leaderboard(
     current_user: models.User = Depends(deps.get_current_active_user)
 ):
     """
-    Obtiene a los usuarios con mayor XP acumulada de manera anónima (Alias).
+    Obtiene a los usuarios activos con mayor XP acumulada con agregación real en BD.
     """
     try:
-        # Obtener todos los usuarios de la base de datos
-        users_query = db.query(models.User).all()
-        
-        # Calcular el XP total para cada usuario
-        leaderboard_list = []
-        for user in users_query:
-            xp_sum = db.query(func.sum(models.Progress.score)).filter(
-                models.Progress.user_id == user.id
-            ).scalar() or 0
-            
-            chess_xp = db.query(func.sum(models.ChessProgress.earned_xp)).filter(
-                models.ChessProgress.user_id == user.id
-            ).scalar() or 0
-            
-            total_xp = xp_sum + chess_xp
-            
-            leaderboard_list.append({
-                "user_id": user.id,
-                "username": user.username,
-                "xp": int(total_xp)
-            })
-            
-        # Ordenar por XP acumulado descendente
-        leaderboard_list.sort(key=lambda u: u["xp"], reverse=True)
-        
-        # Formatear la respuesta
+        users_query = (
+            db.query(models.User.id, models.User.username, models.User.tier)
+            .filter(models.User.is_active == True, models.User.role != "bot")
+            .all()
+        )
+
+        xp_rows = (
+            db.query(models.Progress.user_id, func.sum(models.Progress.score))
+            .group_by(models.Progress.user_id)
+            .all()
+        )
+        xp_map = {uid: int(total or 0) for uid, total in xp_rows}
+
+        chess_rows = (
+            db.query(models.ChessProgress.user_id, func.sum(models.ChessProgress.earned_xp))
+            .group_by(models.ChessProgress.user_id)
+            .all()
+        )
+        chess_map = {uid: int(total or 0) for uid, total in chess_rows}
+
+        leaderboard_list = [
+            {
+                "user_id": uid,
+                "username": uname or "Usuario",
+                "tier": (utier or "free").lower(),
+                "xp": xp_map.get(uid, 0) + chess_map.get(uid, 0),
+            }
+            for uid, uname, utier in users_query
+        ]
+        leaderboard_list.sort(key=lambda u: (-u["xp"], u["user_id"]))
+
         leaderboard_data = []
-        for idx, item in enumerate(leaderboard_list[:limit]):
-            is_me = (item["user_id"] == current_user.id)
-            alias = item["username"]
-            leaderboard_data.append({
+        me_entry = None
+        for idx, item in enumerate(leaderboard_list):
+            is_me = item["user_id"] == current_user.id
+            entry = {
                 "rank": idx + 1,
-                "alias": alias,
+                "alias": item["username"],
                 "xp": item["xp"],
-                "isMe": is_me
-            })
-            
-        # Si el usuario actual no quedó en el Top, lo agregamos al final para que vea su posición
-        if not any(u["isMe"] for u in leaderboard_data):
-            my_xp_query = db.query(func.sum(models.Progress.score)).filter(
-                models.Progress.user_id == current_user.id
-            ).scalar() or 0
-            
-            my_chess_xp = db.query(func.sum(models.ChessProgress.earned_xp)).filter(
-                models.ChessProgress.user_id == current_user.id
-            ).scalar() or 0
-            
-            my_xp = int(my_xp_query) + my_chess_xp
-            
-            leaderboard_data.append({
-                "rank": "-",
-                "alias": current_user.username,
-                "xp": my_xp,
-                "isMe": True
-            })
-            
+                "tier": item["tier"],
+                "isMe": is_me,
+            }
+            if idx < limit:
+                leaderboard_data.append(entry)
+            if is_me:
+                me_entry = entry
+
+        if me_entry and not any(u["isMe"] for u in leaderboard_data):
+            leaderboard_data.append(me_entry)
+
         return {"leaderboard": leaderboard_data}
 
     except Exception as e:
         print(f"❌ Error generando leaderboard: {e}")
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, 
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Error al generar las métricas globales."
+        )
+
+
+@router.get("/vocab-leaderboard")
+def get_vocab_leaderboard(
+    limit: int = 10,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(deps.get_current_active_user)
+):
+    """
+    Ranking real de vocabulario basado en lecciones de vocabulario completadas (50 parejas/lección).
+    """
+    try:
+        users_query = (
+            db.query(models.User.id, models.User.username, models.User.tier)
+            .filter(models.User.is_active == True, models.User.role != "bot")
+            .all()
+        )
+
+        vocab_rows = (
+            db.query(models.Progress.user_id, func.count(models.Progress.id))
+            .filter(
+                models.Progress.lesson_type == "vocab",
+                models.Progress.status == "completed",
+            )
+            .group_by(models.Progress.user_id)
+            .all()
+        )
+        vocab_map = {uid: int(cnt or 0) for uid, cnt in vocab_rows}
+
+        ranked = [
+            {
+                "user_id": uid,
+                "username": uname or "Usuario",
+                "tier": (utier or "free").lower(),
+                "completed_vocab": vocab_map.get(uid, 0),
+                "pairs": vocab_map.get(uid, 0) * 50,
+            }
+            for uid, uname, utier in users_query
+        ]
+        ranked.sort(key=lambda u: (-u["pairs"], u["user_id"]))
+
+        leaderboard_data = []
+        me_entry = None
+        for idx, item in enumerate(ranked):
+            is_me = item["user_id"] == current_user.id
+            entry = {
+                "rank": idx + 1,
+                "alias": item["username"],
+                "completed_vocab": item["completed_vocab"],
+                "pairs": item["pairs"],
+                "tier": item["tier"],
+                "isMe": is_me,
+            }
+            if idx < limit:
+                leaderboard_data.append(entry)
+            if is_me:
+                me_entry = entry
+
+        if me_entry and not any(u["isMe"] for u in leaderboard_data):
+            leaderboard_data.append(me_entry)
+
+        return {"leaderboard": leaderboard_data}
+    except Exception as e:
+        print(f"❌ Error generando vocab leaderboard: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Error al generar el ranking de vocabulario."
         )
 
 # ==============================================================================

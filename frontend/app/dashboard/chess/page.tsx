@@ -65,7 +65,7 @@ const MODULES_UI_CONFIG = LOGICAL_MODULES.map((mod, idx) => {
 export default function ChessLobbyPage() {
   const router = useRouter();
   const { user, updateUser } = useAuthStore();
-  const { userTier, energy, checkAndResetDailyLimits } = useUIStore();
+  const { userTier, setUserTier, energy, checkAndResetDailyLimits } = useUIStore();
   
   const [completedLessonIds, setCompletedLessonIds] = useState<string[]>([]);
 
@@ -100,7 +100,7 @@ export default function ChessLobbyPage() {
           setCompletedLessonIds(cached.completedLessons);
         }
         if (cached?.stats) setStats(cached.stats);
-        if (cached?.leaderboard) setLeaderboard(cached.leaderboard);
+        if (Array.isArray(cached?.arenaLeaderboard)) setLeaderboard(cached.arenaLeaderboard);
         setIsLoading(false);
       }
     } catch {}
@@ -111,14 +111,16 @@ export default function ChessLobbyPage() {
       let latestArenaElo = 1200;
 
       try {
-        const [cacheSettled, chessSettled] = await Promise.allSettled([
+        const [cacheSettled, chessSettled, arenaSettled] = await Promise.allSettled([
           fetchDashboardDataCached(),
           apiClient.get('/chess/progress'),
+          apiClient.get('/chess/arena-summary'),
         ]);
 
         const cache = cacheSettled.status === 'fulfilled' ? cacheSettled.value : null;
         const userData = cache?.userRes;
         const chessData = chessSettled.status === 'fulfilled' ? chessSettled.value?.data : null;
+        const arenaData = arenaSettled.status === 'fulfilled' ? arenaSettled.value?.data : null;
 
         if (!userData && chessSettled.status === 'rejected') {
           const err = chessSettled.reason;
@@ -128,14 +130,25 @@ export default function ChessLobbyPage() {
           return;
         }
 
-        if (cache?.leadRes?.leaderboard) {
-          setLeaderboard(cache.leadRes.leaderboard);
+        const realArenaBoard = Array.isArray(arenaData?.leaderboard) ? arenaData.leaderboard : null;
+        if (realArenaBoard) {
+          setLeaderboard(realArenaBoard);
         }
 
         latestTacticalElo = userData?.chess_tactical_elo ?? 800;
         latestArenaElo = userData?.chess_elo ?? 1200;
         if (userData) {
+          const rawTier = String(userData?.membership?.tier || userData?.tier || 'free').toLowerCase();
+          const normalizedTier =
+            rawTier === 'titanium' || rawTier === 'executive'
+              ? 'executive'
+              : rawTier === 'pro' || userData?.is_pro
+                ? 'pro'
+                : 'free';
+          setUserTier(normalizedTier);
           updateUser({
+            tier: rawTier,
+            is_pro: normalizedTier !== 'free',
             chess_elo: userData.chess_elo,
             chess_tactical_elo: userData.chess_tactical_elo,
           });
@@ -143,7 +156,7 @@ export default function ChessLobbyPage() {
         completedLessons = chessData?.completed_lessons || [];
         const streakDays = chessData?.streak_days ?? 0;
         const chessXp = chessData?.xp ?? completedLessons.length * 15;
-        const winRate = chessData?.win_rate ?? null;
+        const winRate = chessData?.win_rate ?? arenaData?.stats?.win_rate ?? null;
         const accuracy = chessData?.accuracy ?? null;
 
         setCompletedLessonIds(completedLessons);
@@ -164,7 +177,7 @@ export default function ChessLobbyPage() {
             ...prev,
             completedLessons,
             stats: nextStats,
-            ...(cache?.leadRes?.leaderboard ? { leaderboard: cache.leadRes.leaderboard } : {}),
+            ...(realArenaBoard ? { arenaLeaderboard: realArenaBoard } : {}),
           }));
         } catch {}
       } catch (e) {
@@ -182,33 +195,39 @@ export default function ChessLobbyPage() {
       router.prefetch('/dashboard/chess/practice');
     }, 450);
     return () => window.clearTimeout(prefetchTimer);
-  }, [updateUser, userTier, router]);
+  }, [updateUser, setUserTier, userTier, router]);
 
   const getChessLeaderboard = () => {
-    const list = [...leaderboard];
-    const myArenaElo = user?.chess_elo ?? stats.arenaElo;
-    
-    if (!list.some(item => item.isMe)) {
-      list.push({
-        rank: '-',
-        alias: user?.username || 'Tú',
-        xp: myArenaElo - 800,
-        isMe: true
+    const myArenaElo = Number(user?.chess_elo ?? stats.arenaElo ?? 1200) || 1200;
+
+    if (leaderboard.length > 0 && leaderboard.some((item) => typeof item.chess_elo === 'number')) {
+      return leaderboard.map((item, idx) => {
+        const elo = Number(item.chess_elo ?? 1200) || 1200;
+        return {
+          rank: item.rank ?? idx + 1,
+          name: item.username || 'Jugador',
+          count: `${elo} ELO`,
+          elo,
+          tierLabel: item.tier_label || 'Asociado',
+          matchesPlayed: Number(item.matches_played || 0),
+          winRate: item.win_rate ?? null,
+          isMe: Boolean(item.is_me),
+        };
       });
     }
 
-    return list
-      .filter(item => {
-        const name = item.alias?.toLowerCase() || '';
-        return name !== 'diana' && name !== 'dina';
-      })
-      .sort((a, b) => b.xp - a.xp)
-      .map((item, idx) => ({
-        rank: item.rank === '-' ? '-' : idx + 1,
-        name: item.alias,
-        count: `${800 + Math.round(item.xp || 0)} ELO`,
-        isMe: item.isMe
-      }));
+    return [
+      {
+        rank: 1,
+        name: user?.username || 'Tú',
+        count: `${myArenaElo} ELO`,
+        elo: myArenaElo,
+        tierLabel: myArenaElo >= 1400 ? 'Club' : 'Asociado',
+        matchesPlayed: 0,
+        winRate: null,
+        isMe: true,
+      },
+    ];
   };
 
   if (isLoading) {
@@ -224,9 +243,15 @@ export default function ChessLobbyPage() {
         <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
           <button
             type="button"
-            onClick={() => router.push('/dashboard')}
+            onClick={() => {
+              if (typeof window !== 'undefined' && window.history.length > 1) {
+                router.back();
+              } else {
+                router.push('/dashboard');
+              }
+            }}
             className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
-            aria-label="Regresar al inicio"
+            aria-label="Volver a la página anterior"
           >
             <ArrowLeft size={14} />
             <span className="hidden sm:inline">Atrás</span>
@@ -266,16 +291,16 @@ export default function ChessLobbyPage() {
         {/* CONTENEDOR CENTRAL */}
         <div className="flex-1 min-w-0 max-w-[1860px] mx-auto w-full flex flex-col gap-3.5">
 
-          {/* HEADER HERO */}
-          <div className="bg-white/95 border border-[#D4AF37]/45 rounded-xl p-4 shadow-sm">
+          {/* HEADER HERO (~17% más compacto) */}
+          <div className="bg-white/95 border border-[#D4AF37]/45 rounded-xl p-2.5 sm:p-3 shadow-sm">
             <div className="w-full">
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-[#D4AF37]/15 text-[#B45309] border border-[#D4AF37]/35 text-[10px] font-black uppercase tracking-wider">
-                  <Crown size={11} /> Titanium Chess Academy
+              <div className="flex items-center justify-between gap-2 mb-1.5">
+                <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#D4AF37]/15 text-[#78590b] border border-[#D4AF37]/35 text-[8.5px] font-black uppercase tracking-wider">
+                  <Crown size={10} /> Titanium Chess Academy
                 </div>
                 {userTier === 'free' ? (
                   <div className="flex items-center">
-                    <div className="relative w-16 h-5 bg-slate-900 rounded-[4px] border border-slate-700 p-0.5 flex items-center overflow-hidden">
+                    <div className="relative w-14 h-4 bg-slate-900 rounded-[4px] border border-slate-700 p-0.5 flex items-center overflow-hidden">
                       <div 
                         className={`h-full rounded-[2px] transition-all duration-500 ${
                           energy > 50 
@@ -286,13 +311,13 @@ export default function ChessLobbyPage() {
                         }`}
                         style={{ width: `${energy}%` }}
                       />
-                      <span className="absolute inset-0 flex items-center justify-center text-[10px] font-black text-white font-mono leading-none">
+                      <span className="absolute inset-0 flex items-center justify-center text-[8.5px] font-black text-white font-mono leading-none">
                         {energy}%
                       </span>
                     </div>
                   </div>
                 ) : (
-                  <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[#D4AF37]/15 text-[#B45309] border border-[#D4AF37]/35">
+                  <span className="text-[8.5px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-[#D4AF37]/15 text-[#78590b] border border-[#D4AF37]/35">
                     Energía Ilimitada
                   </span>
                 )}
@@ -305,95 +330,95 @@ export default function ChessLobbyPage() {
           {/* CONTENIDO PRINCIPAL */}
           <div className="w-full space-y-3.5">
             
-            {/* TARJETA: PUZZLE DIARIO */}
+            {/* TARJETA: PUZZLE DIARIO (~20% más compacta) */}
             <div className="flex items-center justify-between px-1 -mb-1.5">
-              <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+              <span className="text-[10.5px] font-black uppercase tracking-widest text-slate-800">
                 1. Evaluación y Reto Diario
               </span>
-              <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+              <span className="text-[9.5px] font-bold text-slate-600 uppercase tracking-wider">
                 Evaluación
               </span>
             </div>
             <Link href="/dashboard/chess/practice?lessonId=daily-puzzle" className="block">
-              <div className="bg-gradient-to-r from-amber-50/80 via-white to-white border border-[#D4AF37]/50 border-l-4 border-l-[#D4AF37] rounded-xl px-3 py-2 shadow-sm group cursor-pointer hover:border-[#D4AF37] transition-all flex items-center justify-between gap-2.5">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-[#D4AF37] to-[#b5952f] flex items-center justify-center text-slate-950 shadow-sm shrink-0">
-                    <Star size={14} fill="currentColor" />
+              <div className="bg-gradient-to-r from-amber-50/80 via-white to-white border border-[#D4AF37]/50 border-l-4 border-l-[#D4AF37] rounded-xl px-2.5 py-1.5 shadow-sm group cursor-pointer hover:border-[#D4AF37] transition-all flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-6 h-6 rounded-md bg-gradient-to-br from-[#D4AF37] to-[#b5952f] flex items-center justify-center text-slate-950 shadow-sm shrink-0">
+                    <Star size={12} fill="currentColor" />
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-1 mb-0.5">
-                      <span className="text-[8px] bg-red-100 text-red-800 px-1.5 py-0.2 rounded border border-red-200 font-black uppercase">Difícil</span>
-                      <span className="text-[8px] bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded border border-emerald-200 font-black uppercase">+25 XP</span>
+                      <span className="text-[7.5px] bg-red-100 text-red-800 px-1 py-0.2 rounded border border-red-200 font-black uppercase">Difícil</span>
+                      <span className="text-[7.5px] bg-emerald-100 text-emerald-800 px-1 py-0.2 rounded border border-emerald-200 font-black uppercase">+25 XP</span>
                     </div>
-                    <h3 className="text-xs font-black text-black leading-tight">Reto Diario: Cálculo Táctico</h3>
-                    <p className="text-[10px] font-medium text-black leading-snug mt-0.5">Resuelve el problema de hoy para mantener tu racha.</p>
+                    <h3 className="text-[10.5px] font-black text-black leading-tight">Reto Diario: Cálculo Táctico</h3>
+                    <p className="text-[8.5px] font-medium text-black leading-snug mt-0.5">Resuelve el problema de hoy para mantener tu racha.</p>
                   </div>
                 </div>
                 
-                <div className="bg-amber-400 hover:bg-amber-500 text-black border border-amber-500 px-2.5 py-1.5 rounded-lg font-black text-[10px] uppercase tracking-wider flex items-center gap-1 shrink-0 transition-colors">
-                  <Play size={11} fill="currentColor" /> Resolver
+                <div className="bg-amber-400 hover:bg-amber-500 text-black border border-amber-500 px-2 py-1 rounded-lg font-black text-[9px] uppercase tracking-wider flex items-center gap-1 shrink-0 transition-colors">
+                  <Play size={10} fill="currentColor" /> Resolver
                 </div>
               </div>
             </Link>
 
-            {/* SECCIÓN: MODOS DE JUEGO */}
+            {/* SECCIÓN: MODOS DE JUEGO (~20% más compacta) */}
             <div className="flex items-center justify-between px-1 -mb-1.5">
-              <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+              <span className="text-[10.5px] font-black uppercase tracking-widest text-slate-800">
                 2. Herramientas y Modos de Juego
               </span>
-              <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+              <span className="text-[9.5px] font-bold text-slate-600 uppercase tracking-wider">
                 Simulador y PvP
               </span>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
               <Link href="/dashboard/chess/vs-ai" className="block">
-                <div className="bg-gradient-to-r from-blue-50/75 via-white to-white border border-blue-300 border-l-4 border-l-blue-600 p-3.5 rounded-xl shadow-sm hover:border-blue-500 transition-all group cursor-pointer h-full flex flex-col justify-between">
+                <div className="bg-gradient-to-r from-blue-50/75 via-white to-white border border-blue-300 border-l-4 border-l-blue-600 p-2.5 rounded-xl shadow-sm hover:border-blue-500 transition-all group cursor-pointer h-full flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center gap-2.5 mb-2">
-                      <div className="w-9 h-9 bg-blue-600 text-white rounded-xl flex items-center justify-center shrink-0">
-                        <Brain size={18} />
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <div className="w-7 h-7 bg-blue-600 text-white rounded-lg flex items-center justify-center shrink-0">
+                        <Brain size={14} />
                       </div>
-                      <span className="text-[10px] font-black uppercase tracking-wider text-blue-700">Cognitive Engine</span>
+                      <span className="text-[8.5px] font-black uppercase tracking-wider text-blue-700">Cognitive Engine</span>
                     </div>
-                    <h3 className="text-sm font-black text-black mb-1">Jugar contra el Simulador</h3>
-                    <p className="text-[11px] font-medium text-black mb-3 leading-snug">Pon a prueba tu pensamiento estratégico contra el Simulador en 6 niveles: Novato hasta Gran Maestro.</p>
+                    <h3 className="text-[11.5px] font-black text-black mb-0.5 leading-tight">Jugar contra el Simulador</h3>
+                    <p className="text-[9.5px] font-medium text-black mb-2 leading-snug">Pon a prueba tu pensamiento estratégico contra el Simulador en 6 niveles: Novato hasta Gran Maestro.</p>
                   </div>
-                  <div className="flex items-center gap-1 text-blue-700 text-xs font-black uppercase tracking-wider mt-auto">
-                    Entrar al Lab <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+                  <div className="flex items-center gap-1 text-blue-700 text-[10px] font-black uppercase tracking-wider mt-auto">
+                    Entrar al Lab <ChevronRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </div>
               </Link>
 
               <Link href="/dashboard/chess/arena" className="block">
-                <div className="bg-gradient-to-r from-blue-50/75 via-white to-white border border-blue-300 border-l-4 border-l-blue-600 p-3.5 rounded-xl shadow-sm hover:border-blue-500 transition-all group cursor-pointer h-full flex flex-col justify-between">
+                <div className="bg-gradient-to-r from-blue-50/75 via-white to-white border border-blue-300 border-l-4 border-l-blue-600 p-2.5 rounded-xl shadow-sm hover:border-blue-500 transition-all group cursor-pointer h-full flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center gap-2.5 mb-2">
-                      <div className="w-9 h-9 bg-blue-600 text-white rounded-xl flex items-center justify-center shrink-0">
-                        <Swords size={18} />
+                    <div className="flex items-center gap-2 mb-1.5">
+                      <div className="w-7 h-7 bg-blue-600 text-white rounded-lg flex items-center justify-center shrink-0">
+                        <Swords size={14} />
                       </div>
-                      <span className="text-[10px] font-black uppercase tracking-wider text-blue-700">Matchmaking Realtime</span>
+                      <span className="text-[8.5px] font-black uppercase tracking-wider text-blue-700">Matchmaking Realtime</span>
                     </div>
-                    <h3 className="text-sm font-black text-black mb-1">Arena PvP (Multijugador)</h3>
-                    <p className="text-[11px] font-medium text-black mb-3 leading-snug">Enfréntate en vivo a otros estudiantes con control de tiempo Bullet, Blitz y Rapid por ELO.</p>
+                    <h3 className="text-[11.5px] font-black text-black mb-0.5 leading-tight">Arena PvP (Multijugador)</h3>
+                    <p className="text-[9.5px] font-medium text-black mb-2 leading-snug">Enfréntate en vivo a otros estudiantes con control de tiempo Bullet, Blitz y Rapid por ELO.</p>
                   </div>
-                  <div className="flex items-center gap-1 text-blue-700 text-xs font-black uppercase tracking-wider mt-auto">
-                    Entrar a la Arena <ChevronRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+                  <div className="flex items-center gap-1 text-blue-700 text-[10px] font-black uppercase tracking-wider mt-auto">
+                    Entrar a la Arena <ChevronRight size={12} className="group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </div>
               </Link>
             </div>
 
-            {/* PANEL DE COMPETENCIA Y HÁBITOS */}
+            {/* PANEL DE COMPETENCIA Y HÁBITOS (~20% más compacto) */}
             <div className="flex items-center justify-between px-1 -mb-1.5">
-              <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+              <span className="text-[12px] font-black uppercase tracking-widest text-slate-800">
                 3. Seguimiento y Logros
               </span>
               <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
                 Actividad
               </span>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-              <PracticeReminderWidget themeColor="blue" />
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-1.5">
+              <PracticeReminderWidget themeColor="blue" compact />
               <ChessLeaderboardWidget leaderboard={getChessLeaderboard()} />
               <ChessTrophiesWidget stats={stats} user={user} />
             </div>

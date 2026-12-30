@@ -613,12 +613,19 @@ def get_arena_summary(
         draw_rate = round((draws / total_matches) * 100) if total_matches > 0 else 0
         loss_rate = max(0, 100 - win_rate - draw_rate) if total_matches > 0 else 0
 
-        # Leaderboard global por ELO PvP
+        # Leaderboard global por ELO PvP (ordenamiento determinístico evitando NULLS FIRST)
         users = (
             db.query(User)
             .filter(User.is_active == True, User.role != "bot")
-            .order_by(User.chess_elo.desc())
             .all()
+        )
+        users.sort(
+            key=lambda u: (
+                int(getattr(u, "chess_elo", 1200) or 1200),
+                int(getattr(u, "chess_tactical_elo", 800) or 800),
+                -int(u.id),
+            ),
+            reverse=True,
         )
         all_finished = db.query(ChessMatch).filter(
             ChessMatch.status.in_(["completed", "draw"])

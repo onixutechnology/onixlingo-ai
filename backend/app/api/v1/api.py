@@ -16,6 +16,7 @@ from app.api.v1.endpoints import (
     chess,
     push,
     b2b,
+    certificates,
 )
 
 api_router = APIRouter()
@@ -49,3 +50,4 @@ api_router.include_router(admin.router, prefix="/admin", tags=["Admin Dashboard"
 
 # 🔔 Notificaciones Push (PWA)
 api_router.include_router(push.router, prefix="/push", tags=["Push"])
+api_router.include_router(certificates.router, prefix="/certificates", tags=["Certificates"])

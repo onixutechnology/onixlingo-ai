@@ -126,37 +126,32 @@ export const ChessHeaderStats = ({ user, stats }: ChessHeaderStatsProps) => {
   const activeItem = items.find((i) => i.label === selectedLabel) || null;
 
   return (
-    <div className="w-full mt-2 space-y-2">
-      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 w-full">
-        {items.map(({ label, value, desc, Icon, color, bg }) => {
+    <div className="w-full mt-1.5 space-y-1.5">
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 w-full">
+        {items.map(({ label, value, Icon, color, bg }) => {
           const isSelected = selectedLabel === label;
           return (
             <button
               key={label}
               type="button"
               onClick={() => setSelectedLabel(isSelected ? null : label)}
-              className={`text-left border p-2.5 rounded-xl flex flex-col justify-between transition-all cursor-pointer ${
+              className={`text-left border px-2 py-1.5 rounded-lg flex flex-col justify-between transition-all cursor-pointer ${
                 isSelected
                   ? 'bg-amber-50/60 border-[#D4AF37] shadow-sm'
                   : 'bg-slate-50/90 border-slate-200 hover:border-slate-300'
               }`}
             >
-              <div className="flex items-center justify-between gap-1.5 w-full">
-                <span className="font-black text-base sm:text-lg text-black leading-none font-mono truncate">
+              <div className="flex items-center justify-between gap-1 w-full">
+                <span className="font-black text-[13px] sm:text-[15px] text-black leading-none font-mono truncate">
                   {value}
                 </span>
-                <span className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${bg} ${color}`}>
-                  <Icon size={13} />
+                <span className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${bg} ${color}`}>
+                  <Icon size={11} />
                 </span>
               </div>
-              <div className="mt-1.5">
-                <p className="text-[10px] text-black font-black uppercase tracking-wider leading-tight">
-                  {label}
-                </p>
-                <p className="text-[9.5px] text-slate-700 font-medium leading-tight mt-0.5 truncate">
-                  {desc}
-                </p>
-              </div>
+              <p className="mt-1 text-[8.5px] text-black font-black uppercase tracking-wider leading-tight">
+                {label}
+              </p>
             </button>
           );
         })}

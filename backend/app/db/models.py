@@ -347,3 +347,31 @@ class Lesson(Base):
     __table_args__ = (
         UniqueConstraint("lesson_id", "language", "category", name="uq_lesson_lang_cat"),
     )
+
+
+class Certificate(Base):
+    __tablename__ = "certificates"
+
+    id = Column(Integer, primary_key=True, index=True)
+    folio = Column(String(48), unique=True, index=True, nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
+    lesson_id = Column(String(128), index=True, nullable=False)
+    lesson_type = Column(String(32), default="standard", nullable=False)
+    language = Column(String(16), default="en", nullable=False)
+    student_name = Column(String(255), nullable=False)
+    title = Column(String(255), nullable=False)
+    score = Column(Integer, default=0, nullable=False)
+    score_label = Column(String(100), default="Precisión General", nullable=False)
+    score_display = Column(String(64), default="0%", nullable=False)
+    cefr_level = Column(String(16), default="A1", nullable=False)
+    tier_label = Column(String(64), default="Suficiente", nullable=False)
+    xp_earned = Column(Integer, default=0, nullable=False)
+    signature_hmac = Column(String(64), nullable=False)
+    is_revoked = Column(Boolean, default=False, nullable=False)
+    issued_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    user = relationship("User")
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "lesson_id", "language", name="uq_certificate_user_lesson_lang"),
+    )

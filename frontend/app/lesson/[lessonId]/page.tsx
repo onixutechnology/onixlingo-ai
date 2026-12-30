@@ -32,6 +32,7 @@ import { useSearchParams } from 'next/navigation';
 import apiClient, { API_ORIGIN } from '@/lib/apiClient';
 import confetti from 'canvas-confetti';
 import MiniVortexTransition from '@/components/MiniVortexTransition';
+import { downloadSessionReportPdf } from '@/lib/certificatePdf';
 import {
   getRegisteredWords,
   recordPracticedWords,
@@ -139,7 +140,11 @@ export default function LessonRunnerEngine() {
     checkAndResetDailyLimits();
   }, [checkAndResetDailyLimits]);
 
-  const isPro = mode === 'professional' || (params?.lessonId as string || '').includes('mock');
+  const isPro =
+    mode === 'professional' ||
+    lessonType === 'pro' ||
+    (params?.lessonId as string || '').includes('mock') ||
+    (params?.lessonId as string || '').startsWith('pro-');
 
   // ⏱️ DETECTAR MODO DE TIEMPO
   const timeMode = searchParams.get('timeMode') || 'basic';
@@ -186,6 +191,7 @@ export default function LessonRunnerEngine() {
   const [currentStageIndex, setCurrentStageIndex] = useState(0);
   const [showResults, setShowResults] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
+  const finishSubmittedRef = useRef(false);
 
   // ========== ESTADOS DE PAIRING DRILL ==========
   const [selectedLeft, setSelectedLeft] = useState<{ id: string; word: string } | null>(null);
@@ -279,6 +285,10 @@ export default function LessonRunnerEngine() {
   const [showHints, setShowHints] = useState(false);
   const [hintsUsed, setHintsUsed] = useState(0);
   const [showAnalytics, setShowAnalytics] = useState(false);
+  const [accessibilityMode, setAccessibilityMode] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
+  const [liveSubtitle, setLiveSubtitle] = useState<string | null>(null);
+  const activeAudioRef = useRef<HTMLAudioElement | null>(null);
   const [difficulty, setDifficulty] = useState<'easy' | 'medium' | 'hard'>('medium');
 
   // ========== CARACTERÍSTICAS NORMALES EXPANDIDAS ==========
@@ -367,17 +377,31 @@ export default function LessonRunnerEngine() {
 
     utterance.lang = targetLang;
     utterance.rate = rate * playbackSpeed;
-    utterance.onstart = () => setSpeaking(true);
-    utterance.onend = () => setSpeaking(false);
+    utterance.onstart = () => {
+      setSpeaking(true);
+      setLiveSubtitle(text);
+    };
+    utterance.onend = () => {
+      setSpeaking(false);
+      setLiveSubtitle(null);
+    };
+    utterance.onerror = () => {
+      setSpeaking(false);
+      setLiveSubtitle(null);
+    };
 
     window.speechSynthesis.speak(utterance);
   }, [soundEnabled, playbackSpeed, activeLanguage, setSpeaking]);
 
   // [FUNCIÓN 6 - PREMIUM] Reproducir sonido ultra-realista con Google Cloud TTS
   const speakText = useCallback((text: string, rate: number = 0.9, langOverride?: string, translateTo?: string): void => {
-    if (!soundEnabled) return;
+    if (!soundEnabled || !text?.trim()) return;
 
     const speechLang = langOverride || activeLanguage;
+    if (activeAudioRef.current) {
+      activeAudioRef.current.pause();
+      activeAudioRef.current = null;
+    }
 
     try {
       const ttsParams: Record<string, string> = { text, lang: speechLang };
@@ -388,18 +412,27 @@ export default function LessonRunnerEngine() {
         .then((res) => {
           const objectUrl = URL.createObjectURL(res.data);
           const audio = new Audio(objectUrl);
+          activeAudioRef.current = audio;
           audio.playbackRate = playbackSpeed;
-          audio.onplay = () => setSpeaking(true);
+          audio.onplay = () => {
+            setSpeaking(true);
+            setLiveSubtitle(text);
+          };
           audio.onended = () => {
             setSpeaking(false);
+            setLiveSubtitle(null);
+            if (activeAudioRef.current === audio) activeAudioRef.current = null;
             URL.revokeObjectURL(objectUrl);
           };
           audio.onerror = () => {
             setSpeaking(false);
+            setLiveSubtitle(null);
+            if (activeAudioRef.current === audio) activeAudioRef.current = null;
             URL.revokeObjectURL(objectUrl);
             fallbackSpeakText(text, rate, speechLang === 'es' ? 'es-ES' : undefined);
           };
           audio.play().catch(() => {
+            if (activeAudioRef.current === audio) activeAudioRef.current = null;
             URL.revokeObjectURL(objectUrl);
             fallbackSpeakText(text, rate, speechLang === 'es' ? 'es-ES' : undefined);
           });
@@ -430,7 +463,6 @@ export default function LessonRunnerEngine() {
         const matchedPair = stagePairs.find((p: any, idx: number) => (p.id || String(idx)) === item.id);
         const nextWords = recordPracticedWords([{
           word: matchedPair?.source || matchedPair?.en || item.word,
-          translation: matchedPair?.target || matchedPair?.es || selectedRight.word,
           lang: activeLanguage,
           level: lesson?.level,
           lessonId: lesson?.id || String(params?.lessonId || ''),
@@ -463,7 +495,6 @@ export default function LessonRunnerEngine() {
         const matchedPair = stagePairs.find((p: any, idx: number) => (p.id || String(idx)) === item.id);
         const nextWords = recordPracticedWords([{
           word: matchedPair?.source || matchedPair?.en || selectedLeft.word,
-          translation: matchedPair?.target || matchedPair?.es || item.word,
           lang: activeLanguage,
           level: lesson?.level,
           lessonId: lesson?.id || String(params?.lessonId || ''),
@@ -481,10 +512,15 @@ export default function LessonRunnerEngine() {
 
   // [FUNCIÓN 7] Detener reproducción de audio
   const stopSpeech = useCallback((): void => {
+    if (activeAudioRef.current) {
+      activeAudioRef.current.pause();
+      activeAudioRef.current = null;
+    }
     if (typeof window !== 'undefined' && window.speechSynthesis) {
       window.speechSynthesis.cancel();
-      setSpeaking(false);
     }
+    setSpeaking(false);
+    setLiveSubtitle(null);
   }, [setSpeaking]);
 
   // [FUNCIÓN 8] Manejar salida de la lección
@@ -598,14 +634,6 @@ export default function LessonRunnerEngine() {
     }, null, 2);
   }, [lesson, userId, seconds, stats, answerHistory, analyticsEvents, calculateAccuracy]);
 
-  // [PRO 3] Exportar reporte a PDF
-  const exportReportPDF = useCallback(async (): Promise<void> => {
-    const report = generateDetailedReport();
-    // Simulación - en producción usarías jsPDF
-    // Exportación PDF procesada
-    trackEvent('export_pdf', { size: report.length });
-  }, [generateDetailedReport, trackEvent]);
-
   // [PRO 4] Compartir progreso en redes sociales
   const shareProgress = useCallback(async (platform: 'twitter' | 'linkedin'): Promise<void> => {
     const message = `¡Acabo de completar ${lesson?.title} con ${calculateAccuracy()}% de precisión en OnixLingo! 🎓`;
@@ -658,6 +686,45 @@ export default function LessonRunnerEngine() {
 
     return recommendations;
   }, [identifyWeakAreas, calculateAccuracy, stats.streakCount]);
+
+  // [PRO 3] Exportar reporte real de sesión en PDF
+  const exportReportPDF = useCallback(async (): Promise<void> => {
+    if (exportingPdf) return;
+    setExportingPdf(true);
+    try {
+      const weakAreas = identifyWeakAreas();
+      const recommendations = getPersonalizedRecommendations();
+      await downloadSessionReportPdf({
+        lessonTitle: lesson?.title || 'Sesión OnixLingo PRO',
+        studentName: userId && userId !== 'estudiante_anonimo' ? userId : 'Estudiante OnixLingo',
+        stageLabel: `Fase ${currentStageIndex + 1} de ${lesson?.stages?.length || 1}`,
+        accuracy: calculateAccuracy(),
+        correctAnswers: stats.correctAnswers,
+        totalQuestionsAnswered: stats.totalQuestionsAnswered,
+        xpAccumulated: stats.xpAccumulated,
+        elapsedTime: formatTime(seconds),
+        focusArea: weakAreas[0]?.category,
+        recommendation: recommendations[0],
+      });
+      trackEvent('export_pdf', { accuracy: calculateAccuracy() });
+    } finally {
+      setExportingPdf(false);
+    }
+  }, [
+    exportingPdf,
+    identifyWeakAreas,
+    getPersonalizedRecommendations,
+    lesson,
+    userId,
+    currentStageIndex,
+    calculateAccuracy,
+    stats.correctAnswers,
+    stats.totalQuestionsAnswered,
+    stats.xpAccumulated,
+    formatTime,
+    seconds,
+    trackEvent,
+  ]);
 
   // [PRO 7] Modo competitivo con ranking
   const getLeaderboardPosition = useCallback(async (): Promise<number> => {
@@ -1139,12 +1206,24 @@ export default function LessonRunnerEngine() {
     trackEvent('sent_to_external', { platform });
   }, [lesson, calculateAccuracy, trackEvent]);
 
-  // [PRO 47] Modo de accesibilidad mejorado
+  // [PRO 47] Alternar modo de accesibilidad real (texto amplio + subtítulos + audio pausado)
   const enableAccessibilityMode = useCallback((): void => {
-    setFontSize(20);
-    setSubtitlesEnabled(true);
-    trackEvent('accessibility_mode_enabled', {});
-  }, []);
+    setAccessibilityMode(prev => {
+      const next = !prev;
+      if (next) {
+        setFontSize(20);
+        setSubtitlesEnabled(true);
+        setPlaybackSpeed(0.75);
+        trackEvent('accessibility_mode_enabled', {});
+      } else {
+        setFontSize(16);
+        setSubtitlesEnabled(false);
+        setPlaybackSpeed(1);
+        trackEvent('accessibility_mode_disabled', {});
+      }
+      return next;
+    });
+  }, [trackEvent]);
 
   // [PRO 48] Integración de biometría
   const authenticateWithBiometric = useCallback(async (): Promise<boolean> => {
@@ -1227,6 +1306,7 @@ export default function LessonRunnerEngine() {
 
   // [NORMAL 7] Reiniciar lección
   const restartLesson = useCallback((): void => {
+    finishSubmittedRef.current = false;
     setCurrentStageIndex(0);
     setCurrentQuestionIndex(0);
     setStats({
@@ -1617,6 +1697,8 @@ export default function LessonRunnerEngine() {
   // ============================================================================
 
   const finishLesson = async () => {
+    if (finishSubmittedRef.current) return;
+    finishSubmittedRef.current = true;
     setIsActive(false);
     setIsSaving(true);
 
@@ -2001,13 +2083,15 @@ export default function LessonRunnerEngine() {
       <LessonComplete
         xpEarned={finalXP}
         accuracy={finalAccuracy}
-        lessonId={lesson?.id || ''}       // 👈 Necesario
-        lessonType={lessonType as any}    // 👈 CRÍTICO para navegación
+        lessonId={lesson?.id || ''}
+        lessonType={lessonType as any}
         totalSteps={lesson?.stages.length || 1}
-        onRetry={restartLesson} // 👈 Usa la función optimizada que ya creaste
-        onExit={handleExit}               // 👈 Conecta tu función de salida
-        answerHistory={answerHistory}     // 👈 NUEVO: historial de respuestas para el reporte y certificado
-        completionMessage={lesson?.completion_message} // 👈 NUEVO: Mensaje de AI
+        onRetry={restartLesson}
+        onExit={handleExit}
+        answerHistory={answerHistory}
+        completionMessage={lesson?.completion_message}
+        lessonTitle={lesson?.title}
+        skipSave={true}
       />
     );
   }
@@ -2032,25 +2116,18 @@ export default function LessonRunnerEngine() {
   // ============================================================================
 
   const usedWordsPanel = !isSimulator ? (
-    <div className="mt-2 p-2 sm:p-2.5 rounded-xl border border-slate-200 border-l-[3px] border-l-amber-500 bg-gradient-to-r from-amber-50/45 via-white to-white shadow-xs space-y-1.5">
+    <div className="mt-1.5 p-1.5 sm:p-2 rounded-xl border border-slate-200 border-l-[3px] border-l-amber-500 bg-gradient-to-r from-amber-50/45 via-white to-white shadow-xs space-y-1.5">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
-          <div className="w-6 h-6 rounded-md bg-amber-100 border border-amber-300/80 text-amber-800 flex items-center justify-center shrink-0">
-            <NotebookPen size={12} />
+          <div className="w-5 h-5 rounded-md bg-amber-100 border border-amber-300/80 text-amber-800 flex items-center justify-center shrink-0">
+            <NotebookPen size={11} />
           </div>
-          <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className="text-[11.5px] font-black uppercase tracking-wide text-slate-900 leading-tight whitespace-nowrap">
-                Palabras usadas
-              </span>
-              <span className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-blue-800 shrink-0 leading-none">
-                {usedWords.length}
-              </span>
-            </div>
-            <p className="text-[10.5px] font-medium text-slate-600 leading-tight mt-0.5">
-              Toca un término para verlo o anotar en tu libreta.
-            </p>
-          </div>
+          <span className="text-[10.5px] font-black uppercase tracking-wide text-slate-900 leading-none truncate">
+            Palabras usadas
+          </span>
+          <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-blue-800 shrink-0 leading-none">
+            {usedWords.length}
+          </span>
         </div>
         <button
           type="button"
@@ -2058,14 +2135,14 @@ export default function LessonRunnerEngine() {
             setFocusedWordKey(null);
             setShowNotebookModal(true);
           }}
-          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-400/90 hover:bg-amber-400 border border-amber-500/70 text-black text-[10.5px] font-black uppercase tracking-wider transition-colors shrink-0 shadow-2xs"
+          className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-400/90 hover:bg-amber-400 border border-amber-500/70 text-black text-[9.5px] font-black uppercase tracking-wider transition-colors shrink-0 shadow-2xs"
         >
-          <NotebookPen size={11} />
+          <NotebookPen size={10} />
           <span>Abrir Libreta</span>
         </button>
       </div>
       {usedWords.length > 0 ? (
-        <div className="flex flex-wrap gap-1.5 pt-1.5 border-t border-slate-100">
+        <div className="flex flex-wrap gap-1 pt-1 border-t border-slate-100">
           {usedWords.slice(0, 8).map((w) => (
             <button
               key={w.key}
@@ -2074,24 +2151,21 @@ export default function LessonRunnerEngine() {
                 setFocusedWordKey(w.key);
                 setShowNotebookModal(true);
               }}
-              title={w.note ? `${w.note} · Toca para abrir en libreta` : 'Toca para abrir en tu libreta y anotar'}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-slate-200 bg-white hover:bg-amber-50 hover:border-amber-300 text-[12.5px] font-bold text-slate-900 transition-colors shadow-2xs"
+              title={w.note ? `${w.note} · Toca para abrir en libreta` : 'Toca para abrir en tu libreta'}
+              className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border border-slate-200 bg-white hover:bg-amber-50 hover:border-amber-300 text-[11px] font-bold text-slate-900 transition-colors shadow-2xs"
             >
               <span>{w.word}</span>
-              {w.translation && (
-                <span className="text-[10.5px] font-medium text-slate-500">· {w.translation}</span>
-              )}
               {w.note && (
-                <span className="text-[9.5px] font-black text-amber-800 bg-amber-100 px-1 rounded">Nota</span>
+                <span className="text-[8.5px] font-black text-amber-800 bg-amber-100 px-1 rounded">Nota</span>
               )}
-              <span className="text-[9.5px] font-black font-mono text-blue-700 bg-blue-50 border border-blue-200/80 px-1 rounded">
+              <span className="text-[8.5px] font-black font-mono text-blue-700 bg-blue-50 border border-blue-200/80 px-1 rounded">
                 ×{w.uses}
               </span>
             </button>
           ))}
         </div>
       ) : (
-        <p className="text-[11px] font-medium text-slate-600 pt-1.5 border-t border-slate-100">
+        <p className="text-[10px] font-medium text-slate-600 pt-1 border-t border-slate-100">
           Las palabras que practiques aparecerán aquí automáticamente.
         </p>
       )}
@@ -2223,46 +2297,180 @@ export default function LessonRunnerEngine() {
         </header>
       )}
 
-      {/* SETTINGS MODAL PRO */}
+      {/* SETTINGS MODAL PRO (~20% más compacto, colores nítidos y funciones reales) */}
       {isPro && showSettings && (
-        <div className="fixed inset-0 bg-white/50 flex items-center justify-center z-50">
-          <div className="bg-slate-50 border border-slate-800 rounded-none p-8 max-w-md w-full max-h-96 overflow-y-auto">
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-bold">⚙️ Configuración PRO</h2>
-              <button onClick={() => setShowSettings(false)}><X /></button>
+        <div
+          className="fixed inset-0 bg-slate-900/45 backdrop-blur-xs flex items-center justify-center z-50 p-3"
+          onClick={() => setShowSettings(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white border border-slate-200 rounded-2xl p-4 max-w-[336px] w-full shadow-2xl space-y-3"
+          >
+            <div className="flex justify-between items-center pb-2.5 border-b border-slate-100">
+              <div className="flex items-center gap-2">
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-amber-100 border border-amber-300 text-amber-900 text-[9.5px] font-black uppercase tracking-wider">
+                  PRO
+                </span>
+                <h2 className="text-[15px] font-black text-black tracking-tight">Configuración PRO</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowSettings(false)}
+                className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-black flex items-center justify-center transition-colors"
+                aria-label="Cerrar configuración"
+              >
+                <X size={15} />
+              </button>
             </div>
 
-            <div className="space-y-4">
-              <div>
-                <label className="text-sm font-bold mb-2 block">Velocidad de reproducción: {playbackSpeed}x</label>
-                <input type="range" min="0.5" max="2" step="0.25" value={playbackSpeed} onChange={(e) => setPlaybackSpeedValue(parseFloat(e.target.value))} className="w-full" />
+            {/* Controles de audio y lectura */}
+            <div className="space-y-2">
+              <div className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-[11.5px] font-black text-black">Velocidad de audio</label>
+                  <span className="text-[11px] font-black font-mono px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-blue-800">
+                    {playbackSpeed}x
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="0.5"
+                  max="2"
+                  step="0.25"
+                  value={playbackSpeed}
+                  onChange={(e) => setPlaybackSpeedValue(parseFloat(e.target.value))}
+                  className="w-full h-1.5 accent-blue-600 cursor-pointer"
+                />
               </div>
 
-              <div>
-                <label className="text-sm font-bold mb-2 block">Tamaño de fuente: {fontSize}px</label>
-                <input type="range" min="12" max="24" value={fontSize} onChange={(e) => setFontSize(parseInt(e.target.value))} className="w-full" />
+              <div className="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2">
+                <div className="flex items-center justify-between mb-1">
+                  <label className="text-[11.5px] font-black text-black">Tamaño de texto</label>
+                  <span className="text-[11px] font-black font-mono px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-blue-800">
+                    {fontSize}px
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min="12"
+                  max="24"
+                  value={fontSize}
+                  onChange={(e) => setFontSize(parseInt(e.target.value))}
+                  className="w-full h-1.5 accent-blue-600 cursor-pointer"
+                />
               </div>
+            </div>
 
-              <button onClick={() => toggleSound()} className={`w-full py-2 px-4 rounded-none flex items-center gap-2 justify-center ${soundEnabled ? 'bg-emerald-600' : 'bg-[#D4AF37]/20'}`}>
-                {soundEnabled ? <Volume2 size={18} /> : <MicOff size={18} />} Sonido
+            {/* Interruptores funcionales en cuadrícula compacta */}
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => toggleSound()}
+                className={`py-2 px-2.5 rounded-xl border flex items-center justify-between gap-1.5 text-left transition-colors ${
+                  soundEnabled
+                    ? 'bg-emerald-50 border-emerald-300 text-black'
+                    : 'bg-slate-100 border-slate-300 text-black'
+                }`}
+              >
+                <span className="flex items-center gap-1.5 text-[11.5px] font-black">
+                  {soundEnabled ? <Volume2 size={14} className="text-emerald-700 shrink-0" /> : <MicOff size={14} className="text-rose-700 shrink-0" />}
+                  Sonido
+                </span>
+                <span className={`text-[9.5px] font-black uppercase ${soundEnabled ? 'text-emerald-700' : 'text-rose-700'}`}>
+                  {soundEnabled ? 'ON' : 'OFF'}
+                </span>
               </button>
 
-              <button onClick={() => toggleSubtitles()} className={`w-full py-2 px-4 rounded-none flex items-center gap-2 justify-center ${subtitlesEnabled ? 'bg-emerald-600' : 'bg-[#D4AF37]/20'}`}>
-                {subtitlesEnabled ? <Eye size={18} /> : <EyeOff size={18} />} Subtítulos
+              <button
+                type="button"
+                onClick={() => toggleSubtitles()}
+                className={`py-2 px-2.5 rounded-xl border flex items-center justify-between gap-1.5 text-left transition-colors ${
+                  subtitlesEnabled
+                    ? 'bg-blue-50 border-blue-300 text-black'
+                    : 'bg-slate-100 border-slate-300 text-black'
+                }`}
+              >
+                <span className="flex items-center gap-1.5 text-[11.5px] font-black">
+                  {subtitlesEnabled ? <Eye size={14} className="text-blue-700 shrink-0" /> : <EyeOff size={14} className="text-slate-700 shrink-0" />}
+                  Subtítulos
+                </span>
+                <span className={`text-[9.5px] font-black uppercase ${subtitlesEnabled ? 'text-blue-700' : 'text-slate-700'}`}>
+                  {subtitlesEnabled ? 'ON' : 'OFF'}
+                </span>
               </button>
 
-              <button onClick={() => setShowAnalytics(!showAnalytics)} className={`w-full py-2 px-4 rounded-none flex items-center gap-2 justify-center ${showAnalytics ? 'bg-emerald-600' : 'bg-slate-700'}`}>
-                <BarChart3 size={18} /> Analítica
+              <button
+                type="button"
+                onClick={() => setShowAnalytics(!showAnalytics)}
+                className={`py-2 px-2.5 rounded-xl border flex items-center justify-between gap-1.5 text-left transition-colors ${
+                  showAnalytics
+                    ? 'bg-indigo-50 border-indigo-300 text-black'
+                    : 'bg-slate-100 border-slate-300 text-black'
+                }`}
+              >
+                <span className="flex items-center gap-1.5 text-[11.5px] font-black">
+                  <BarChart3 size={14} className={showAnalytics ? 'text-indigo-700 shrink-0' : 'text-slate-700 shrink-0'} />
+                  Analítica
+                </span>
+                <span className={`text-[9.5px] font-black uppercase ${showAnalytics ? 'text-indigo-700' : 'text-slate-700'}`}>
+                  {showAnalytics ? 'ON' : 'OFF'}
+                </span>
               </button>
 
-              <button onClick={() => enableAccessibilityMode()} className="w-full py-2 px-4 rounded-none bg-[#D4AF37]/20 flex items-center gap-2 justify-center">
-                <Check size={18} /> Modo Accesibilidad
-              </button>
-
-              <button onClick={() => exportReportPDF()} className="w-full py-2 px-4 rounded-none bg-[#D4AF37]/20 flex items-center gap-2 justify-center">
-                <Download size={18} /> Exportar PDF
+              <button
+                type="button"
+                onClick={() => enableAccessibilityMode()}
+                className={`py-2 px-2.5 rounded-xl border flex items-center justify-between gap-1.5 text-left transition-colors ${
+                  accessibilityMode
+                    ? 'bg-amber-50 border-amber-400 text-black'
+                    : 'bg-slate-100 border-slate-300 text-black'
+                }`}
+              >
+                <span className="flex items-center gap-1.5 text-[11.5px] font-black">
+                  <Check size={14} className={accessibilityMode ? 'text-amber-700 shrink-0' : 'text-slate-700 shrink-0'} />
+                  Accesible
+                </span>
+                <span className={`text-[9.5px] font-black uppercase ${accessibilityMode ? 'text-amber-700' : 'text-slate-700'}`}>
+                  {accessibilityMode ? 'ON' : 'OFF'}
+                </span>
               </button>
             </div>
+
+            {/* Panel en vivo cuando Analítica está activa */}
+            {showAnalytics && (
+              <div className="bg-indigo-50/80 border border-indigo-200 rounded-xl p-2.5 space-y-1.5">
+                <div className="grid grid-cols-3 gap-1.5 text-center">
+                  <div className="bg-white rounded-lg border border-indigo-100 py-1 px-1.5">
+                    <div className="text-[9px] font-black uppercase text-black">Precisión</div>
+                    <div className="text-[12px] font-black text-emerald-700 font-mono">{calculateAccuracy()}%</div>
+                  </div>
+                  <div className="bg-white rounded-lg border border-indigo-100 py-1 px-1.5">
+                    <div className="text-[9px] font-black uppercase text-black">Aciertos</div>
+                    <div className="text-[12px] font-black text-blue-700 font-mono">
+                      {stats.correctAnswers}/{stats.totalQuestionsAnswered}
+                    </div>
+                  </div>
+                  <div className="bg-white rounded-lg border border-indigo-100 py-1 px-1.5">
+                    <div className="text-[9px] font-black uppercase text-black">Mérito XP</div>
+                    <div className="text-[12px] font-black text-amber-700 font-mono">+{stats.xpAccumulated}</div>
+                  </div>
+                </div>
+                <p className="text-[10.5px] font-bold text-black leading-snug">
+                  {getPersonalizedRecommendations()[0] || `Ritmo estable · Tiempo: ${formatTime(seconds)}`}
+                </p>
+              </div>
+            )}
+
+            <button
+              type="button"
+              disabled={exportingPdf}
+              onClick={() => exportReportPDF()}
+              className="w-full py-2 px-3 rounded-xl bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white font-black text-[12px] uppercase tracking-wide flex items-center gap-1.5 justify-center transition-colors shadow-xs"
+            >
+              {exportingPdf ? <Loader2 size={14} className="animate-spin" /> : <Download size={14} />}
+              <span>{exportingPdf ? 'Generando PDF...' : 'Exportar reporte PDF'}</span>
+            </button>
           </div>
         </div>
       )}
@@ -2337,34 +2545,63 @@ export default function LessonRunnerEngine() {
           </div>
         )}
 
-        {/* MODO 1: LECTURE / THEORY (Jerarquía visual: contenido principal arriba, guía compacta abajo) */}
+        {/* Subtítulos en vivo PRO cuando el audio está reproduciendo */}
+        {isPro && subtitlesEnabled && liveSubtitle && (
+          <div className="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 max-w-md w-[90%] pointer-events-none">
+            <div className="bg-white/95 border border-blue-300 shadow-lg rounded-xl px-3.5 py-2 text-center">
+              <span className="block text-[9px] font-black uppercase tracking-wider text-blue-700 mb-0.5">
+                Subtítulos en vivo
+              </span>
+              <p className="text-[12.5px] font-bold text-black leading-snug line-clamp-2">
+                {liveSubtitle}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Cinta compacta de analítica PRO durante la lección */}
+        {isPro && showAnalytics && !showSettings && (
+          <div className="fixed bottom-3 right-3 z-30 pointer-events-none hidden sm:flex items-center gap-2 bg-white/95 border border-indigo-200 shadow-md rounded-xl px-2.5 py-1.5 text-[10.5px] font-black text-black">
+            <BarChart3 size={12} className="text-indigo-700 shrink-0" />
+            <span className="text-emerald-700 font-mono">{calculateAccuracy()}% prec.</span>
+            <span className="text-slate-300">·</span>
+            <span className="text-blue-700 font-mono">{stats.correctAnswers}/{stats.totalQuestionsAnswered}</span>
+            <span className="text-slate-300">·</span>
+            <span className="text-amber-700 font-mono">+{stats.xpAccumulated} XP</span>
+          </div>
+        )}
+
+        {/* MODO 1: LECTURE / THEORY (Jerarquía visual: contenido principal arriba, guía compacta abajo, ~20% más compacto) */}
         {(currentStage.type === 'lecture' || currentStage.type === 'theory') && currentStage.parts && (
-          <div className="max-w-3xl lg:max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-3.5 sm:gap-5 items-start animate-in fade-in relative z-10">
+          <div className="max-w-3xl lg:max-w-5xl w-full grid grid-cols-1 lg:grid-cols-12 gap-2.5 sm:gap-4 items-start animate-in fade-in relative z-10 pb-16 sm:pb-4">
             {/* Nivel 1 (Protagonista): Tarjeta principal de explicación */}
-            <section className="order-1 lg:order-2 lg:col-span-7 bg-white border border-slate-200 rounded-2xl p-4 sm:p-6 shadow-xs flex flex-col gap-3.5">
+            <section className="order-1 lg:order-2 lg:col-span-7 bg-white border border-slate-200 rounded-xl p-3 sm:p-4.5 shadow-xs flex flex-col gap-2.5">
               {/* Encabezado de etapa */}
-              <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-100">
+              <div className="flex items-start justify-between gap-2 pb-2 border-b border-slate-100">
                 <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 mb-1">
-                    <Zap size={14} className="text-amber-600 shrink-0" />
-                    <span className="text-[11.5px] font-black uppercase tracking-wider text-amber-700">
+                  <div className="flex items-center gap-1 mb-0.5">
+                    <Zap size={12} className="text-amber-600 shrink-0" />
+                    <span className="text-[9.5px] font-black uppercase tracking-wider text-amber-700">
                       Fase {currentStageIndex + 1} de {lesson.stages.length} · Explicación
                     </span>
                   </div>
-                  <h2 className="text-[18.5px] sm:text-[21px] font-black text-slate-900 leading-snug">
+                  <h2 className="text-[15px] sm:text-[17px] font-black text-slate-900 leading-snug">
                     {currentStage.title}
                   </h2>
                 </div>
-                <span className="text-[11.5px] font-black font-mono px-2 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-blue-800 shrink-0">
+                <span className="text-[9.5px] font-black font-mono px-1.5 py-0.5 rounded-md bg-blue-50 border border-blue-200 text-blue-800 shrink-0">
                   Parte {lecturePartIndex + 1}/{currentStage.parts.length}
                 </span>
               </div>
 
               {/* Cuerpo de lectura */}
-              <div className="bg-slate-50/80 border border-slate-200/80 rounded-xl p-3.5 sm:p-4 text-[16px] sm:text-[17.5px] font-medium leading-relaxed text-slate-900 whitespace-pre-line">
+              <div
+                style={{ fontSize: `${Math.max(12, Math.round(fontSize * 0.92))}px`, lineHeight: 1.5 }}
+                className="bg-slate-50/80 border border-slate-200/80 rounded-xl p-2.5 sm:p-3 font-medium text-slate-900 whitespace-pre-line"
+              >
                 {lectureTranslation ? (
                   <>
-                    <span className="inline-block text-[9px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded mb-1.5 mr-2">
+                    <span className="inline-block text-[8.5px] font-black uppercase tracking-wider text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded mb-1 mr-2">
                       Traducción · Español
                     </span>
                     <div>{lectureTranslation}</div>
@@ -2374,7 +2611,7 @@ export default function LessonRunnerEngine() {
                 )}
               </div>
               {lectureTranslateError && (
-                <p className="text-[11px] font-bold text-rose-700">
+                <p className="text-[10px] font-bold text-rose-700">
                   {translationsUsed >= MAX_TRANSLATIONS_PER_LESSON
                     ? 'Alcanzaste el límite de 5 traducciones en esta lección.'
                     : 'No se pudo traducir ahora. Intenta nuevamente.'}
@@ -2382,15 +2619,15 @@ export default function LessonRunnerEngine() {
               )}
 
               {/* Barra de controles proporcionada */}
-              <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
+              <div className="flex items-center justify-between gap-1.5 pt-0.5 flex-wrap">
                 <div className="flex items-center gap-1.5">
                   <button
                     type="button"
                     onClick={() => speakText(currentStage.parts![lecturePartIndex]?.visual, 1, activeLanguage, activeLanguage)}
-                    className="px-3 py-2.5 rounded-xl border transition-colors bg-slate-100 border-slate-300 hover:bg-slate-200 text-slate-900 flex items-center gap-1.5 text-xs font-black uppercase tracking-wider shrink-0"
+                    className="px-2 py-2 rounded-xl border transition-colors bg-slate-100 border-slate-300 hover:bg-slate-200 text-slate-900 flex items-center justify-center gap-1 text-[9.5px] font-black uppercase tracking-wide whitespace-nowrap shrink-0"
                     aria-label="Escuchar explicación"
                   >
-                    <Volume2 size={15} />
+                    <Volume2 size={12} />
                     <span>Escuchar</span>
                   </button>
                   {!isSimulator && (
@@ -2417,14 +2654,14 @@ export default function LessonRunnerEngine() {
                           setLectureTranslateError(true);
                         }
                       }}
-                      className={`px-2.5 py-2.5 rounded-xl border text-[11px] font-black transition-colors flex items-center gap-1 shrink-0 disabled:opacity-50 ${
+                      className={`px-2 py-2 rounded-xl border text-[9.5px] font-black tracking-wide transition-colors flex items-center justify-center gap-1 whitespace-nowrap shrink-0 disabled:opacity-50 ${
                         lectureTranslation
                           ? 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-900'
                           : 'bg-indigo-50 hover:bg-indigo-100 border-indigo-200 text-indigo-800'
                       }`}
                       title={`Traducciones restantes: ${MAX_TRANSLATIONS_PER_LESSON - translationsUsed}/${MAX_TRANSLATIONS_PER_LESSON}`}
                     >
-                      {translatingLecture ? <Loader2 size={13} className="animate-spin" /> : <Languages size={13} />}
+                      {translatingLecture ? <Loader2 size={11} className="animate-spin" /> : <Languages size={11} />}
                       <span>
                         {translatingLecture
                           ? 'Traduciendo...'
@@ -2444,9 +2681,9 @@ export default function LessonRunnerEngine() {
                     if (lecturePartIndex < (currentStage.parts?.length || 0) - 1) setLecturePartIndex(prev => prev + 1);
                     else nextStage();
                   }}
-                  className="flex-1 font-black py-2.5 px-4 rounded-xl border border-amber-500 bg-amber-400 hover:bg-amber-500 text-black flex items-center justify-center gap-2 text-xs uppercase tracking-wider transition-all"
+                  className="px-2 py-2 rounded-xl border border-amber-500 bg-amber-400 hover:bg-amber-500 text-black flex items-center justify-center gap-1 text-[9.5px] font-black uppercase tracking-wide whitespace-nowrap shrink-0 transition-all"
                 >
-                  {lecturePartIndex < (currentStage.parts?.length || 0) - 1 ? 'Siguiente Parte' : 'Comenzar Práctica'} <ArrowRight size={14} />
+                  {lecturePartIndex < (currentStage.parts?.length || 0) - 1 ? 'Siguiente Parte' : 'Comenzar Práctica'} <ArrowRight size={11} />
                 </button>
               </div>
 
@@ -2454,29 +2691,29 @@ export default function LessonRunnerEngine() {
                 <button
                   type="button"
                   onClick={() => addBookmark(currentStage.id)}
-                  className={`w-full py-2 rounded-xl flex items-center justify-center gap-2 text-xs font-black uppercase border ${
+                  className={`w-full py-1.5 rounded-xl flex items-center justify-center gap-1.5 text-[10px] font-black uppercase border ${
                     bookmarks.includes(currentStage.id)
                       ? 'bg-amber-50 border-amber-300 text-amber-800'
                       : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100'
                   }`}
                 >
-                  <Heart size={13} /> {bookmarks.includes(currentStage.id) ? 'Guardado en marcadores' : 'Guardar explicación'}
+                  <Heart size={11} /> {bookmarks.includes(currentStage.id) ? 'Guardado en marcadores' : 'Guardar explicación'}
                 </button>
               )}
             </section>
 
             {/* Nivel 2 (Secundario): Guía rápida y mapa de fases compacto */}
-            <aside className="order-2 lg:order-1 lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-4 shadow-xs space-y-3">
-              <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0">
-                    <BookOpen size={14} />
+            <aside className="order-2 lg:order-1 lg:col-span-5 bg-white border border-slate-200 rounded-xl p-2.5 sm:p-3 shadow-xs space-y-2">
+              <div className="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-100">
+                <div className="flex items-center gap-1.5 min-w-0">
+                  <div className="w-6 h-6 rounded-md bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700 shrink-0">
+                    <BookOpen size={12} />
                   </div>
                   <div className="min-w-0">
                     <p className="text-[9.5px] font-black uppercase tracking-wider text-amber-700">
                       Guía Rápida · {isPro ? 'Executive' : 'Curso General'}
                     </p>
-                    <h3 className="text-xs font-black text-slate-900 truncate">
+                    <h3 className="text-[12px] font-black text-slate-900 truncate">
                       Ruta de esta lección
                     </h3>
                   </div>
@@ -2484,16 +2721,16 @@ export default function LessonRunnerEngine() {
                 <button
                   type="button"
                   onClick={nextStage}
-                  className="text-[10px] font-black uppercase tracking-wider text-blue-700 hover:text-blue-900 flex items-center gap-1 shrink-0 px-2 py-1 rounded-lg bg-blue-50 border border-blue-200"
+                  className="text-[10px] font-black uppercase tracking-wider text-blue-700 hover:text-blue-900 flex items-center gap-1 shrink-0 px-1.5 py-0.5 rounded-md bg-blue-50 border border-blue-200"
                 >
-                  Ir a práctica <ArrowRight size={11} />
+                  Ir a práctica <ArrowRight size={10} />
                 </button>
               </div>
 
               {/* Recomendación compacta */}
-              <div className="bg-amber-50/70 border border-amber-200/80 rounded-xl px-3 py-2 flex items-start gap-2">
-                <Lightbulb size={13} className="text-amber-700 shrink-0 mt-0.5" />
-                <p className="text-[11.5px] font-medium text-slate-800 leading-snug">
+              <div className="bg-amber-50/70 border border-amber-200/80 rounded-lg px-2.5 py-1.5 flex items-start gap-1.5">
+                <Lightbulb size={12} className="text-amber-700 shrink-0 mt-0.5" />
+                <p className="text-[10.5px] font-medium text-slate-800 leading-snug">
                   {isPro
                     ? 'Lee la estructura clave, escucha el audio e identifica 2 frases de alto impacto antes de pasar a la práctica.'
                     : 'Escucha la explicación completa, repite en voz alta las palabras nuevas y avanza al quiz para fijar el contenido.'}
@@ -2508,7 +2745,7 @@ export default function LessonRunnerEngine() {
                   return (
                     <div
                       key={st.id || sIdx}
-                      className={`flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border text-[11px] ${
+                      className={`flex items-center justify-between gap-2 px-2 py-1 rounded-md border text-[10.5px] ${
                         isCurr
                           ? 'bg-blue-50/80 border-blue-300 text-slate-900 font-black'
                           : isDone
@@ -2630,21 +2867,21 @@ export default function LessonRunnerEngine() {
         {/* MODO 2: QUIZ */}
         {['quiz', 'gamified_quiz', 'quiz_choice', 'fill_input', 'listening_match'].includes(currentStage.type) && currentStage.questions && (
           <div className="max-w-3xl w-full flex flex-col justify-center animate-in zoom-in-95 relative z-10">
-            <div className="p-3.5 sm:p-5 rounded-2xl border bg-white border-slate-200 shadow-xs">
-              <div className="flex justify-between items-center gap-2 mb-3 border-b border-slate-100 pb-2">
+            <div className="p-3 sm:p-4 rounded-2xl border bg-white border-slate-200 shadow-xs">
+              <div className="flex justify-between items-center gap-2 mb-2 border-b border-slate-100 pb-1.5">
                 <div className="flex items-center gap-2 min-w-0">
-                  <span className="text-[11.5px] font-black uppercase tracking-wider text-blue-700">
+                  <span className="text-[10.5px] font-black uppercase tracking-wider text-blue-700">
                     Fase {currentStageIndex + 1} · {currentStage.title || 'Práctica'}
                   </span>
                 </div>
-                <div className="flex items-center gap-3 shrink-0">
+                <div className="flex items-center gap-2.5 shrink-0">
                   {isPro && (
-                    <div className="flex items-center gap-3 text-[11.5px] font-black uppercase tracking-wider text-amber-700">
+                    <div className="flex items-center gap-2.5 text-[10.5px] font-black uppercase tracking-wider text-amber-700">
                       <span>ACC: {calculateAccuracy()}%</span>
                       <span>🔥 {stats.streakCount}</span>
                     </div>
                   )}
-                  <span className="text-[11.5px] font-black font-mono px-2 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-800">
+                  <span className="text-[10.5px] font-black font-mono px-1.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-800">
                     {currentQuestionIndex + 1} / {currentStage.questions.length}
                   </span>
                 </div>
@@ -2656,9 +2893,12 @@ export default function LessonRunnerEngine() {
 
                 return (
                   <>
-                    <div className="mb-3">
-                      <div className="flex items-start justify-between gap-2.5">
-                        <h2 className="min-w-0 flex-1 text-[18.5px] sm:text-[21px] font-black leading-snug text-slate-900">
+                    <div className="mb-2.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <h2
+                          style={{ fontSize: `${Math.max(13, Math.round(fontSize * 1.12))}px`, lineHeight: 1.35 }}
+                          className="min-w-0 flex-1 font-black text-slate-900"
+                        >
                           {activeQuestion.question}
                         </h2>
                         {!isSimulator && (
@@ -2686,14 +2926,14 @@ export default function LessonRunnerEngine() {
                                 setQuestionTranslateError(true);
                               }
                             }}
-                            className={`inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border text-[11.5px] font-black transition-colors shrink-0 whitespace-nowrap disabled:opacity-50 ${
+                            className={`inline-flex items-center gap-1 px-2 py-1 rounded-xl border text-[10.5px] font-black transition-colors shrink-0 whitespace-nowrap disabled:opacity-50 ${
                               questionTranslation && showQuestionTranslation
                                 ? 'bg-amber-50 hover:bg-amber-100 border-amber-300 text-amber-900'
                                 : 'bg-indigo-50 hover:bg-indigo-100 border-indigo-200 text-indigo-800'
                             }`}
                             title={`Traducciones disponibles: ${MAX_TRANSLATIONS_PER_LESSON - translationsUsed}/${MAX_TRANSLATIONS_PER_LESSON}`}
                           >
-                            {translatingQuestion ? <Loader2 size={12} className="animate-spin" /> : <Languages size={12} />}
+                            {translatingQuestion ? <Loader2 size={11} className="animate-spin" /> : <Languages size={11} />}
                             <span>
                               {translatingQuestion
                                 ? 'Traduciendo...'
@@ -2709,17 +2949,17 @@ export default function LessonRunnerEngine() {
 
                       {questionTranslation && showQuestionTranslation && (
                         <div className="mt-2 w-full rounded-lg border border-emerald-200 bg-emerald-50/90 px-2.5 py-1.5 flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                          <span className="text-[9.5px] font-black uppercase tracking-wider text-emerald-700 shrink-0">
+                          <span className="text-[10.5px] font-black uppercase tracking-wider text-emerald-700 shrink-0">
                             Traducción · Español:
                           </span>
-                          <p className="text-[13px] sm:text-[14px] font-bold text-emerald-950 leading-snug">
+                          <p className="text-[14px] sm:text-[15px] font-bold text-emerald-950 leading-snug">
                             {questionTranslation}
                           </p>
                         </div>
                       )}
 
                       {questionTranslateError && (
-                        <p className="text-[12px] font-bold text-rose-700 mt-1.5">
+                        <p className="text-[11px] font-bold text-rose-700 mt-1">
                           {translationsUsed >= MAX_TRANSLATIONS_PER_LESSON
                             ? 'Alcanzaste el límite de 5 traducciones en esta lección.'
                             : 'No se pudo traducir ahora. Intenta nuevamente.'}
@@ -2728,39 +2968,39 @@ export default function LessonRunnerEngine() {
                     </div>
 
                     {activeQuestion.type === 'listening_match' && (
-                      <div className="mb-5 flex justify-center">
+                      <div className="mb-3.5 flex justify-center">
                         <button
                           onClick={() => speakText(activeQuestion.tts_text || activeQuestion.correct_answer || "")}
-                          className="w-16 h-16 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center shadow-sm hover:scale-105 transition-all"
+                          className="w-14 h-14 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white flex items-center justify-center shadow-sm hover:scale-105 transition-all"
                           aria-label="Reproducir audio"
                         >
-                          <Volume2 size={28} />
+                          <Volume2 size={24} />
                         </button>
                       </div>
                     )}
 
                     {activeQuestion.type === 'order_sentence' && (
-                      <div className="space-y-4">
-                        <div className="min-h-[68px] p-3.5 border-2 border-dashed rounded-xl flex flex-wrap gap-2 items-center transition-colors bg-slate-50/70 border-slate-300">
-                          {sentenceBuilder.length === 0 && <span className="text-slate-500 text-[14px] italic">Toca las palabras abajo para construir la oración...</span>}
+                      <div className="space-y-3">
+                        <div className="min-h-[60px] p-3 border-2 border-dashed rounded-xl flex flex-wrap gap-1.5 items-center transition-colors bg-slate-50/70 border-slate-300">
+                          {sentenceBuilder.length === 0 && <span className="text-slate-500 text-[12.5px] italic">Toca las palabras abajo para construir la oración...</span>}
                           {sentenceBuilder.map((word, idx) => (
-                            <button key={`built-${idx}`} onClick={() => handleWordClick(word, idx, false)} className="px-3 py-1.5 font-bold text-[14px] sm:text-[16px] rounded-lg border border-blue-300 bg-blue-50 text-blue-900 transition-colors animate-in zoom-in">
+                            <button key={`built-${idx}`} onClick={() => handleWordClick(word, idx, false)} className="px-2.5 py-1 font-bold text-[12.5px] sm:text-[14.5px] rounded-lg border border-blue-300 bg-blue-50 text-blue-900 transition-colors animate-in zoom-in">
                               {word}
                             </button>
                           ))}
                         </div>
-                        <div className="flex flex-wrap gap-2 justify-center">
+                        <div className="flex flex-wrap gap-1.5 justify-center">
                           {wordPool.map((word, idx) => (
-                            <button key={`pool-${idx}`} onClick={() => handleWordClick(word, idx, true)} className="px-3 py-1.5 border font-semibold text-[14px] sm:text-[16px] rounded-lg hover:-translate-y-0.5 transition-all bg-white border-slate-200 text-slate-800 hover:border-blue-400">
+                            <button key={`pool-${idx}`} onClick={() => handleWordClick(word, idx, true)} className="px-2.5 py-1 border font-semibold text-[12.5px] sm:text-[14.5px] rounded-lg hover:-translate-y-0.5 transition-all bg-white border-slate-200 text-slate-800 hover:border-blue-400">
                               {word}
                             </button>
                           ))}
                         </div>
-                        <div className="flex items-center justify-between gap-2 pt-2">
-                          <button onClick={() => { setSentenceBuilder([]); setWordPool([...(activeQuestion.parts || [])]); }} className="text-slate-500 hover:text-slate-900 flex items-center gap-1 text-[14px] font-bold">
-                            <RefreshCw size={14} /> Reiniciar
+                        <div className="flex items-center justify-between gap-2 pt-1.5">
+                          <button onClick={() => { setSentenceBuilder([]); setWordPool([...(activeQuestion.parts || [])]); }} className="text-slate-500 hover:text-slate-900 flex items-center gap-1 text-[12.5px] font-bold">
+                            <RefreshCw size={13} /> Reiniciar
                           </button>
-                          <button onClick={() => validateAnswer(activeQuestion)} disabled={sentenceBuilder.length === 0 || !!feedback} className="font-black py-2.5 px-5 rounded-xl text-[14px] uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black">
+                          <button onClick={() => validateAnswer(activeQuestion)} disabled={sentenceBuilder.length === 0 || !!feedback} className="font-black py-2 px-4 rounded-xl text-[12.5px] uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black">
                             {isSimulator ? "Siguiente pregunta" : "Comprobar orden"}
                           </button>
                         </div>
@@ -2768,19 +3008,19 @@ export default function LessonRunnerEngine() {
                     )}
 
                     {activeQuestion.type === 'fill_input' && (
-                      <div className="space-y-3.5">
-                        <input type="text" value={textInput} onChange={(e) => setTextInput(e.target.value)} placeholder="Escribe tu respuesta aquí..." className="w-full px-3.5 py-3 text-[16px] sm:text-[18px] border rounded-xl outline-none transition-all bg-slate-50/60 border-slate-300 text-slate-900 focus:border-blue-500 focus:bg-white" disabled={!!feedback} autoFocus onKeyDown={(e) => { if (e.key === 'Enter' && !feedback) validateAnswer(activeQuestion); }} />
+                      <div className="space-y-3">
+                        <input type="text" value={textInput} onChange={(e) => setTextInput(e.target.value)} placeholder="Escribe tu respuesta aquí..." className="w-full px-3 py-2.5 text-[14.5px] sm:text-[16px] border rounded-xl outline-none transition-all bg-slate-50/60 border-slate-300 text-slate-900 focus:border-blue-500 focus:bg-white" disabled={!!feedback} autoFocus onKeyDown={(e) => { if (e.key === 'Enter' && !feedback) validateAnswer(activeQuestion); }} />
                         {isPro && showHints && (
-                          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[14px] font-medium">
+                          <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-[12.5px] font-medium">
                             💡 {getIntelligentHint(activeQuestion, 1)}
                           </div>
                         )}
                         <div className="flex gap-2">
-                          <button onClick={() => validateAnswer(activeQuestion)} disabled={!textInput.trim() || !!feedback} className="flex-1 font-black py-3 rounded-xl text-[14px] uppercase tracking-wider disabled:opacity-50 bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black">
+                          <button onClick={() => validateAnswer(activeQuestion)} disabled={!textInput.trim() || !!feedback} className="flex-1 font-black py-2.5 rounded-xl text-[12.5px] uppercase tracking-wider disabled:opacity-50 bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black">
                             {isSimulator ? "Siguiente pregunta" : "Comprobar"}
                           </button>
                           {isPro && (
-                            <button onClick={() => { setShowHints(!showHints); setHintsUsed(prev => prev + 1); }} className="px-4 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200">
+                            <button onClick={() => { setShowHints(!showHints); setHintsUsed(prev => prev + 1); }} className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200">
                               💡
                             </button>
                           )}
@@ -2789,13 +3029,13 @@ export default function LessonRunnerEngine() {
                     )}
 
                     {(activeQuestion.type === 'quiz_choice' || activeQuestion.type === 'listening_match' || (!activeQuestion.type && activeQuestion.options)) && activeQuestion.options && (
-                      <div className="space-y-2">
+                      <div className="space-y-1.5">
                         {activeQuestion.options.map((opt, idx) => (
                           <button
                             key={idx}
                             onClick={() => { setSelectedOption(opt); }}
                             disabled={!!feedback}
-                            className={`w-full px-3.5 py-2.5 rounded-xl border text-left font-semibold text-[14px] sm:text-[16px] transition-all
+                            className={`w-full px-3 py-2 rounded-xl border text-left font-semibold text-[12.5px] sm:text-[14.5px] transition-all
                               ${selectedOption === opt
                                 ? 'bg-blue-50 border-blue-600 text-blue-950 shadow-xs'
                                 : 'bg-white border-slate-200 text-slate-800 hover:border-blue-400 hover:bg-slate-50/60'
@@ -2808,13 +3048,13 @@ export default function LessonRunnerEngine() {
                             </div>
                           </button>
                         ))}
-                        <div className="flex gap-2 pt-2">
-                          <button onClick={() => validateAnswer(activeQuestion)} disabled={!selectedOption || !!feedback} className="flex-1 font-black py-2.5 rounded-xl text-[14px] uppercase tracking-wider disabled:opacity-50 transition-all bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black">
+                        <div className="flex gap-1.5 pt-1.5">
+                          <button onClick={() => validateAnswer(activeQuestion)} disabled={!selectedOption || !!feedback} className="flex-1 font-black py-2 rounded-xl text-[12.5px] uppercase tracking-wider disabled:opacity-50 transition-all bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black">
                             {isSimulator ? "Siguiente pregunta" : "Validar respuesta"}
                           </button>
                           {isPro && (
-                            <button onClick={() => skipQuestion()} className="px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 hover:bg-slate-200 transition-colors" title="Saltar pregunta">
-                              <SkipForward size={16} className="text-slate-700" />
+                            <button onClick={() => skipQuestion()} className="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 hover:bg-slate-200 transition-colors" title="Saltar pregunta">
+                              <SkipForward size={15} className="text-slate-700" />
                             </button>
                           )}
                         </div>
@@ -2822,30 +3062,30 @@ export default function LessonRunnerEngine() {
                     )}
 
                     {feedback && (
-                      <div className={`mt-3.5 p-2.5 sm:p-3 rounded-lg border border-l-4 animate-in slide-in-from-bottom-2 duration-300 ${feedback.isCorrect ? 'bg-emerald-50/80 border-emerald-200 border-l-emerald-600 text-emerald-950' : 'bg-rose-50/80 border-rose-200 border-l-rose-600 text-rose-950'}`}>
-                        <div className="flex items-center gap-1.5 mb-1.5">
-                          {feedback.isCorrect ? <CheckCircle2 size={14} className="text-emerald-600 shrink-0" /> : <XIcon size={14} className="text-rose-600 shrink-0" />}
-                          <h3 className={`text-[11px] font-black uppercase tracking-wider ${feedback.isCorrect ? 'text-emerald-800' : 'text-rose-800'}`}>
+                      <div className={`mt-3.5 p-3 sm:p-3.5 rounded-xl border border-l-4 animate-in slide-in-from-bottom-2 duration-300 ${feedback.isCorrect ? 'bg-emerald-50/80 border-emerald-200 border-l-emerald-600 text-emerald-950' : 'bg-rose-50/80 border-rose-200 border-l-rose-600 text-rose-950'}`}>
+                        <div className="flex items-center gap-1.5 mb-2">
+                          {feedback.isCorrect ? <CheckCircle2 size={15} className="text-emerald-600 shrink-0" /> : <XIcon size={15} className="text-rose-600 shrink-0" />}
+                          <h3 className={`text-[12px] font-black uppercase tracking-wider ${feedback.isCorrect ? 'text-emerald-800' : 'text-rose-800'}`}>
                             {feedback.isCorrect ? "Respuesta correcta" : "Respuesta incorrecta"}
                           </h3>
                         </div>
 
                         {!feedback.isCorrect && feedback.correctAnswer && (
-                          <div className="mb-1.5 px-2.5 py-1.5 bg-white/90 border border-rose-200 text-[11px] rounded-md">
-                            <span className="text-slate-500 font-bold uppercase text-[9.5px] block mb-0.5">Respuesta correcta:</span>
+                          <div className="mb-2 px-3 py-2 bg-white/95 border border-rose-200 text-[12.5px] rounded-md">
+                            <span className="text-black font-black uppercase tracking-wider text-[10.5px] block mb-0.5">Respuesta correcta:</span>
                             <span className="text-rose-800 font-black">{feedback.correctAnswer}</span>
                           </div>
                         )}
 
                         {feedback.explanation && (
-                          <div className="mb-2 px-2.5 py-1.5 bg-white/90 border border-slate-200 text-[11px] leading-snug text-slate-700 rounded-md">
-                            <span className="font-black text-[9.5px] uppercase tracking-wider text-blue-700 block mb-0.5">Explicación:</span>
+                          <div className="mb-2.5 px-3 py-2 bg-white/95 border border-slate-200 text-[12.5px] leading-snug text-black font-medium rounded-md">
+                            <span className="font-black text-[10.5px] uppercase tracking-wider text-blue-700 block mb-0.5">Explicación:</span>
                             {feedback.explanation}
                           </div>
                         )}
 
-                        <button onClick={nextQuestionOrStage} className={`w-full py-1.5 rounded-lg font-black text-[11px] uppercase tracking-wider transition-all ${feedback.isCorrect ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-rose-600 hover:bg-rose-700 text-white'}`}>
-                          Continuar <ArrowRight size={12} className="inline ml-1" />
+                        <button onClick={nextQuestionOrStage} className={`w-full py-2 rounded-lg font-black text-[12px] uppercase tracking-wider transition-all ${feedback.isCorrect ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-rose-600 hover:bg-rose-700 text-white'}`}>
+                          Continuar <ArrowRight size={13} className="inline ml-1" />
                         </button>
                       </div>
                     )}

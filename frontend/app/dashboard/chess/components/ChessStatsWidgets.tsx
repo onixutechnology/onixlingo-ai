@@ -13,12 +13,11 @@ export const ChessLeaderboardWidget = ({ leaderboard }: ChessLeaderboardWidgetPr
 
   const myRankIndex = leaderboard.findIndex((item) => item.isMe);
   const myEntry = myRankIndex >= 0 ? leaderboard[myRankIndex] : null;
-  const myPosition = myRankIndex >= 0 ? `#${myRankIndex + 1}` : '#—';
-  const myName = myEntry?.name ? myEntry.name.substring(0, 2).toUpperCase() : 'TÚ';
+  const myPosition = myEntry?.rank ? `#${myEntry.rank}` : myRankIndex >= 0 ? `#${myRankIndex + 1}` : '#—';
   const myScore = myEntry?.count ?? '1200 ELO';
 
   return (
-    <div className="bg-white border border-sky-200/80 px-3.5 py-2.5 rounded-xl shadow-[0_6px_20px_rgba(14,165,233,0.06)] flex flex-col justify-between relative overflow-hidden">
+    <div className="bg-white border border-sky-200/80 px-2.5 py-1.5 rounded-lg shadow-[0_4px_14px_rgba(14,165,233,0.06)] flex flex-col justify-between relative overflow-hidden">
       <div
         role="button"
         tabIndex={0}
@@ -32,34 +31,74 @@ export const ChessLeaderboardWidget = ({ leaderboard }: ChessLeaderboardWidgetPr
         }}
         className="flex items-center justify-between gap-2 cursor-pointer select-none"
       >
-        <div className="flex items-center gap-2 min-w-0">
-          <Trophy size={14} className="text-[#D4AF37] shrink-0" />
-          <h3 className="font-black uppercase tracking-tight text-sky-950 truncate" style={{ fontSize: '12.5px' }}>
+        <div className="flex items-center gap-1.5 min-w-0">
+          <Trophy size={13} className="text-[#D4AF37] shrink-0" />
+          <h3 className="font-black uppercase tracking-tight text-sky-950 truncate" style={{ fontSize: '11.5px' }}>
             Ranking de la Arena
           </h3>
-          <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-sky-50 text-sky-900 border border-sky-200 shrink-0 font-mono">
-            {myPosition}
+          <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-sky-50 text-sky-900 border border-sky-200 shrink-0 font-mono leading-none">
+            {myPosition} · {myScore}
           </span>
         </div>
 
-        <span className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 shrink-0" aria-hidden="true">
-          {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+        <span className="w-5 h-5 rounded-md flex items-center justify-center text-slate-500 hover:bg-slate-100 shrink-0" aria-hidden="true">
+          {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
         </span>
       </div>
 
       {isExpanded && (
-        <div className="mt-2.5 pt-2.5 border-t border-slate-200/70 space-y-2">
-          <p className="text-[11px] font-medium text-black leading-snug">
-            Tu posición actual según tu ELO en la Arena.
-          </p>
-          <div className="flex items-center justify-between p-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-black font-extrabold">
-            <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg flex items-center justify-center font-mono text-xs font-black bg-[#D4AF37]/25 text-black">
-                {myRankIndex >= 0 ? myRankIndex + 1 : '—'}
-              </span>
-              <span className="text-xs font-black">{myName} (Tú)</span>
-            </div>
-            <span className="font-mono text-xs font-black text-black">{myScore}</span>
+        <div className="mt-2 pt-2 border-t border-slate-200/70 space-y-1.5">
+          <div className="flex items-center justify-between">
+            <p className="text-[9.5px] font-bold text-slate-700 leading-snug">
+              Clasificación real por ELO PvP
+            </p>
+            <span className="text-[8.5px] font-black uppercase text-sky-800">
+              {leaderboard.length} {leaderboard.length === 1 ? 'jugador' : 'jugadores'}
+            </span>
+          </div>
+          <div className="space-y-1 max-h-[195px] overflow-y-auto pr-0.5 custom-scrollbar">
+            {leaderboard.map((entry, idx) => {
+              const displayRank = entry.rank ?? idx + 1;
+              const shortName = entry.name ? String(entry.name).substring(0, 12) : 'Jugador';
+              return (
+                <div
+                  key={`${entry.name}-${displayRank}-${idx}`}
+                  className={`flex items-center justify-between px-2 py-1.5 rounded-lg border text-black ${
+                    entry.isMe
+                      ? 'border-amber-400 bg-amber-50/75 font-black'
+                      : 'border-slate-200 bg-slate-50/60 font-bold'
+                  }`}
+                >
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span
+                      className={`w-5 h-5 rounded-md flex items-center justify-center font-mono text-[9.5px] font-black shrink-0 ${
+                        displayRank === 1
+                          ? 'bg-amber-400 text-black'
+                          : displayRank === 2
+                            ? 'bg-slate-200 text-slate-900'
+                            : displayRank === 3
+                              ? 'bg-amber-200 text-amber-950'
+                              : 'bg-white border border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {displayRank}
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-[10.5px] font-black leading-tight truncate">
+                        {shortName} {entry.isMe ? '(Tú)' : ''}
+                      </p>
+                      <p className="text-[8.5px] font-semibold text-slate-600 leading-tight">
+                        {entry.tierLabel || 'Asociado'}
+                        {entry.matchesPlayed > 0 ? ` · ${entry.matchesPlayed} PvP` : ''}
+                      </p>
+                    </div>
+                  </div>
+                  <span className="font-mono text-[10px] font-black text-sky-950 shrink-0 ml-2">
+                    {entry.count}
+                  </span>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}
@@ -77,7 +116,7 @@ export const ChessTrophiesWidget = ({ stats, user }: ChessTrophiesWidgetProps) =
   const unlockedCount = CHESS_TROPHIES.filter((badge) => badge.condition(stats, user)).length;
 
   return (
-    <div className="bg-white border border-sky-200/80 px-3.5 py-2.5 rounded-xl shadow-[0_6px_20px_rgba(14,165,233,0.06)] flex flex-col justify-between relative overflow-hidden">
+    <div className="bg-white border border-sky-200/80 px-2.5 py-1.5 rounded-lg shadow-[0_4px_14px_rgba(14,165,233,0.06)] flex flex-col justify-between relative overflow-hidden">
       <div
         role="button"
         tabIndex={0}
@@ -91,18 +130,18 @@ export const ChessTrophiesWidget = ({ stats, user }: ChessTrophiesWidgetProps) =
         }}
         className="flex items-center justify-between gap-2 cursor-pointer select-none"
       >
-        <div className="flex items-center gap-2 min-w-0">
-          <Award size={14} className="text-[#D4AF37] shrink-0" />
-          <h3 className="font-black uppercase tracking-tight text-sky-950 truncate" style={{ fontSize: '12.5px' }}>
+        <div className="flex items-center gap-1.5 min-w-0">
+          <Award size={13} className="text-[#D4AF37] shrink-0" />
+          <h3 className="font-black uppercase tracking-tight text-sky-950 truncate" style={{ fontSize: '11.5px' }}>
             Trofeos de Ajedrez
           </h3>
-          <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-sky-50 text-sky-900 border border-sky-200 shrink-0 font-mono">
+          <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-sky-50 text-sky-900 border border-sky-200 shrink-0 font-mono leading-none">
             {unlockedCount}/{CHESS_TROPHIES.length}
           </span>
         </div>
 
-        <span className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 hover:bg-slate-100 shrink-0" aria-hidden="true">
-          {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+        <span className="w-5 h-5 rounded-md flex items-center justify-center text-slate-500 hover:bg-slate-100 shrink-0" aria-hidden="true">
+          {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
         </span>
       </div>
 

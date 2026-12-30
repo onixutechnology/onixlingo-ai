@@ -120,11 +120,11 @@ export default function PwaAppShell() {
     if (process.env.NODE_ENV === 'development') {
       navigator.serviceWorker.getRegistrations().then((regs) => {
         regs.forEach((reg) => reg.unregister());
-      }).catch(() => {});
+      }).catch(() => { });
       if ('caches' in window) {
         caches.keys().then((keys) => {
           keys.forEach((key) => caches.delete(key));
-        }).catch(() => {});
+        }).catch(() => { });
       }
       return;
     }
@@ -137,7 +137,7 @@ export default function PwaAppShell() {
       hadController = true;
     };
     navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
-    navigator.serviceWorker.getRegistration().then((reg) => reg?.update()).catch(() => {});
+    navigator.serviceWorker.getRegistration().then((reg) => reg?.update()).catch(() => { });
 
     return () => {
       navigator.serviceWorker.removeEventListener('controllerchange', onControllerChange);
@@ -174,7 +174,7 @@ export default function PwaAppShell() {
           if (lastRoute && lastRoute.startsWith('/')) {
             initialFrameUrl = lastRoute;
           }
-        } catch {}
+        } catch { }
       }
       setFrameUrl(initialFrameUrl);
       setMode('frame');
@@ -209,7 +209,7 @@ export default function PwaAppShell() {
     ) {
       try {
         localStorage.setItem('onix_pwa_last_route', `${window.location.pathname}${window.location.search}`);
-      } catch {}
+      } catch { }
     }
   }, [mode, isAuthenticated, pathname, router]);
 
@@ -275,7 +275,7 @@ export default function PwaAppShell() {
             return;
           }
         }
-      } catch {}
+      } catch { }
 
       setDesktopModeNotice(true);
     };
@@ -296,7 +296,7 @@ export default function PwaAppShell() {
   const dismissDesktopModeNotice = () => {
     try {
       sessionStorage.setItem('onix_desktop_mode_notice_dismissed_at', String(Date.now()));
-    } catch {}
+    } catch { }
     setDesktopModeNotice(false);
   };
 

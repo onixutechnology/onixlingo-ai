@@ -13,8 +13,7 @@ export const VocabLeaderboardWidget = ({ leaderboard }: VocabLeaderboardWidgetPr
 
   const myRankIndex = leaderboard.findIndex((item) => item.isMe);
   const myEntry = myRankIndex >= 0 ? leaderboard[myRankIndex] : null;
-  const myPosition = myRankIndex >= 0 ? `#${myRankIndex + 1}` : '#—';
-  const myName = myEntry?.name ? myEntry.name.substring(0, 2).toUpperCase() : 'TÚ';
+  const myPosition = myEntry?.rank ? `#${myEntry.rank}` : myRankIndex >= 0 ? `#${myRankIndex + 1}` : '#—';
   const myScore = myEntry?.count ?? '0 parejas';
 
   return (
@@ -38,7 +37,7 @@ export const VocabLeaderboardWidget = ({ leaderboard }: VocabLeaderboardWidgetPr
             Ranking de Vocabulario
           </h3>
           <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-sky-50 text-sky-900 border border-sky-200 shrink-0 font-mono">
-            {myPosition}
+            {myPosition} · {myScore}
           </span>
         </div>
 
@@ -49,17 +48,49 @@ export const VocabLeaderboardWidget = ({ leaderboard }: VocabLeaderboardWidgetPr
 
       {isExpanded && (
         <div className="mt-2.5 pt-2.5 border-t border-slate-200/70 space-y-2">
-          <p className="text-[11px] font-medium text-black leading-snug">
-            Tu posición actual por parejas asociadas.
-          </p>
-          <div className="flex items-center justify-between p-2.5 rounded-xl border border-sky-200 bg-sky-50/40 text-black font-extrabold">
-            <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg flex items-center justify-center font-mono text-xs font-black bg-[#D4AF37]/25 text-black">
-                {myRankIndex >= 0 ? myRankIndex + 1 : '—'}
-              </span>
-              <span className="text-xs font-black">{myName} (Tú)</span>
-            </div>
-            <span className="font-mono text-xs font-black text-black">{myScore}</span>
+          <div className="flex items-center justify-between">
+            <p className="text-[10.5px] font-bold text-slate-700 leading-snug">
+              Clasificación real por parejas dominadas
+            </p>
+            <span className="text-[9.5px] font-black uppercase text-sky-800">
+              {leaderboard.length} {leaderboard.length === 1 ? 'jugador' : 'jugadores'}
+            </span>
+          </div>
+          <div className="space-y-1.5 max-h-[195px] overflow-y-auto pr-1 custom-scrollbar">
+            {leaderboard.map((entry, idx) => {
+              const displayRank = entry.rank ?? idx + 1;
+              const shortName = entry.name ? String(entry.name).substring(0, 12) : 'Usuario';
+              return (
+                <div
+                  key={`${entry.name}-${displayRank}-${idx}`}
+                  className={`flex items-center justify-between p-2 rounded-xl border text-black ${
+                    entry.isMe
+                      ? 'border-amber-400 bg-amber-50/75 font-black'
+                      : 'border-slate-200 bg-slate-50/60 font-bold'
+                  }`}
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span
+                      className={`w-6 h-6 rounded-lg flex items-center justify-center font-mono text-xs font-black shrink-0 ${
+                        displayRank === 1
+                          ? 'bg-amber-400 text-black'
+                          : displayRank === 2
+                            ? 'bg-slate-200 text-slate-900'
+                            : displayRank === 3
+                              ? 'bg-amber-200 text-amber-950'
+                              : 'bg-white border border-slate-200 text-slate-700'
+                      }`}
+                    >
+                      {displayRank}
+                    </span>
+                    <span className="text-xs font-black truncate">
+                      {shortName} {entry.isMe ? '(Tú)' : ''}
+                    </span>
+                  </div>
+                  <span className="font-mono text-xs font-black text-sky-950 shrink-0 ml-2">{entry.count}</span>
+                </div>
+              );
+            })}
           </div>
         </div>
       )}

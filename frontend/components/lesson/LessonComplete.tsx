@@ -1,20 +1,19 @@
 'use client';
-import { API_ORIGIN } from '@/lib/apiClient';
+import apiClient, { getAuthToken } from '@/lib/apiClient';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { 
-  Trophy, ArrowRight, RotateCcw, Gem, Zap, Loader2, XCircle, 
-  Award, Shield, FileText, Star as Sparkles, Download, User, Calendar, 
-  Hash, ArrowUpRight, CheckCircle2, ChevronRight, AlertCircle, BookOpen
+import {
+  Trophy, ArrowRight, RotateCcw, Award, FileText,
+  Star as Sparkles, Download, Calendar, CheckCircle2,
+  AlertCircle, BookOpen, ChevronDown, Lock, Loader2, Image as ImageIcon
 } from 'lucide-react';
 import Cookies from 'js-cookie';
 import confetti from 'canvas-confetti';
 import { useUIStore } from '@/store/uiStore';
 import { clearDashboardCache } from '@/lib/dashboardCache';
-
-// URL HÍBRIDA: Detecta si estás en Vercel (Prod) o en tu PC (Dev)
-const API_URL = API_ORIGIN;
+import { downloadCertificate, type CertificateExportFormat } from '@/lib/certificatePdf';
+import CertificateQrCode from './CertificateQrCode';
 
 interface Props {
   xpEarned: number;
@@ -27,60 +26,146 @@ interface Props {
   answerHistory?: any[];
   completionMessage?: string;
   skipSave?: boolean;
+  lessonTitle?: string;
 }
 
-export default function LessonComplete({ 
-  xpEarned, 
-  accuracy, 
-  lessonId, 
-  lessonType, 
-  totalSteps, 
-  onRetry, 
+export default function LessonComplete({
+  xpEarned,
+  accuracy,
+  lessonId,
+  lessonType,
+  totalSteps,
+  onRetry,
   onExit,
   answerHistory = [],
   completionMessage,
-  skipSave = false
+  skipSave = false,
+  lessonTitle
 }: Props) {
   const { mode, activeLanguage } = useUIStore();
   const isPro = mode === 'professional' || lessonType === 'pro' || lessonId.includes('mock');
-  
-  const [isSaving, setIsSaving] = useState(!skipSave); 
+
+  const [isSaving, setIsSaving] = useState(!skipSave);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [studentName, setStudentName] = useState<string>('Estudiante OnixLingo');
+  const [resolvedLessonTitle, setResolvedLessonTitle] = useState<string>(() => (lessonTitle || '').trim());
   const [activeTab, setActiveTab] = useState<'cert' | 'report' | 'review'>('cert');
-  const [certHash, setCertHash] = useState<string>('ONIX-XXXXXX');
+  const [certHash, setCertHash] = useState<string>('ONX-PENDIENTE');
+  const [issuedDateStr, setIssuedDateStr] = useState<string>(() => new Date().toLocaleDateString());
+  const [hasMoreReviewBelow, setHasMoreReviewBelow] = useState(false);
+  const [downloadingFormat, setDownloadingFormat] = useState<CertificateExportFormat | null>(null);
+  const [showDownloadMenu, setShowDownloadMenu] = useState(false);
+  const nameFetchedRef = useRef(false);
+  const issuedTitleRef = useRef<string>('');
+  const savedOnceRef = useRef(false);
+  const reviewScrollRef = useRef<HTMLDivElement | null>(null);
+  const downloadMenuRef = useRef<HTMLDivElement | null>(null);
 
-  const isSuccess = accuracy >= 50; 
+  useEffect(() => {
+    if (!showDownloadMenu) return;
+    const handleOutsideClick = (event: MouseEvent) => {
+      if (downloadMenuRef.current && !downloadMenuRef.current.contains(event.target as Node)) {
+        setShowDownloadMenu(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, [showDownloadMenu]);
+
+  const checkReviewScroll = () => {
+    const el = reviewScrollRef.current;
+    if (!el) {
+      setHasMoreReviewBelow(false);
+      return;
+    }
+    setHasMoreReviewBelow(el.scrollHeight - el.scrollTop - el.clientHeight > 8);
+  };
+
+  useEffect(() => {
+    if (activeTab !== 'review') return;
+    const t = window.setTimeout(checkReviewScroll, 60);
+    return () => window.clearTimeout(t);
+  }, [activeTab, answerHistory.length]);
+
+  const isSuccess = accuracy >= 50;
+  const isSatisfactory = accuracy >= 70;
   const isExamMock = lessonId.includes('mock') || lessonId.includes('listening') || lessonId.includes('reading');
 
   // Cargar nombre de usuario real y generar hash único
   useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const storedUser = localStorage.getItem('currentUser') || Cookies.get('user_username');
-      if (storedUser) {
-        // Formatear nombre estético
-        const formattedName = storedUser
-          .split(/[_-]/)
-          .map(word => word.charAt(0).toUpperCase() + word.slice(1))
-          .join(' ');
-        setStudentName(formattedName);
+    if (typeof window === 'undefined') return;
+
+    const formatCandidate = (raw?: string | null): string => {
+      const clean = (raw || '').trim();
+      if (!clean) return '';
+      if (clean.includes(' ')) return clean;
+      return clean
+        .split(/[_-]/)
+        .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(' ');
+    };
+
+    let resolved = '';
+    try {
+      const cachedRaw = sessionStorage.getItem('onix_profile_cache');
+      if (cachedRaw) {
+        const parsed = JSON.parse(cachedRaw);
+        resolved = formatCandidate(parsed?.profile?.full_name || parsed?.profile?.username);
       }
-      
-      // Generar hash de verificación simulado
-      const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
-      let randomHash = 'ONIX-';
-      for (let i = 0; i < 6; i++) {
-        randomHash += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      setCertHash(randomHash);
+    } catch {
+      // Ignorar cache corrupto
     }
-  }, []);
+
+    if (!resolved) {
+      try {
+        const authRaw = localStorage.getItem('titanium-auth');
+        if (authRaw) {
+          const parsed = JSON.parse(authRaw);
+          resolved = formatCandidate(parsed?.state?.user?.full_name || parsed?.state?.user?.username);
+        }
+      } catch {
+        // Ignorar storage inválido
+      }
+    }
+
+    if (!resolved) {
+      resolved = formatCandidate(localStorage.getItem('currentUser') || Cookies.get('user_username'));
+    }
+
+    if (!resolved) {
+      try {
+        const token = getAuthToken();
+        if (token && token.includes('.')) {
+          const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+          resolved = formatCandidate(payload?.full_name || payload?.name || payload?.sub);
+        }
+      } catch {
+        // Ignorar token no decodificable
+      }
+    }
+
+    if (resolved) setStudentName(resolved);
+
+    const token = getAuthToken();
+    if (token && !nameFetchedRef.current) {
+      nameFetchedRef.current = true;
+      apiClient
+        .get('/users/me')
+        .then((res) => {
+          const me = res?.data;
+          const authoritativeName = formatCandidate(me?.full_name || me?.username);
+          if (authoritativeName) setStudentName(authoritativeName);
+        })
+        .catch(() => {
+          // Mantener nombre local resuelto
+        });
+    }
+  }, [studentName]);
 
   useEffect(() => {
     const executeSave = async () => {
-      // 1. Lanzar confetti si aprobó
       if (isSuccess) {
-        const duration = 4000;
+        const duration = 3500;
         const end = Date.now() + duration;
         const frame = () => {
           confetti({
@@ -88,34 +173,34 @@ export default function LessonComplete({
             angle: 60,
             spread: 60,
             origin: { x: 0 },
-            colors: isExamMock ? ['#d97706', '#f59e0b', '#fbbf24'] : ['#6366f1', '#10b981', '#fbbf24']
+            colors: isExamMock ? ['#d97706', '#f59e0b', '#fbbf24'] : ['#2563eb', '#10b981', '#f59e0b']
           });
           confetti({
             particleCount: 4,
             angle: 120,
             spread: 60,
             origin: { x: 1 },
-            colors: isExamMock ? ['#d97706', '#f59e0b', '#fbbf24'] : ['#6366f1', '#10b981', '#fbbf24']
+            colors: isExamMock ? ['#d97706', '#f59e0b', '#fbbf24'] : ['#2563eb', '#10b981', '#f59e0b']
           });
           if (Date.now() < end) requestAnimationFrame(frame);
         };
         frame();
       }
 
-      // 2. Guardar en Servidor (omitir si la vista padre ya guardó)
-      if (skipSave) {
+      if (skipSave || savedOnceRef.current) {
         clearDashboardCache();
         setIsSaving(false);
         return;
       }
-      try {
-        const token = Cookies.get('access_token');
-        if (!token) {
-          console.warn("Modo offline o sin token.");
-          setIsSaving(false);
-          return;
-        }
 
+      const token = getAuthToken();
+      if (!token) {
+        setIsSaving(false);
+        return;
+      }
+
+      savedOnceRef.current = true;
+      try {
         let stars = 0;
         if (accuracy >= 90) stars = 3;
         else if (accuracy >= 70) stars = 2;
@@ -124,56 +209,41 @@ export default function LessonComplete({
         const payload = {
           lesson_id: lessonId,
           lesson_type: lessonType,
-          score: accuracy, 
+          score: accuracy,
           current_step: totalSteps,
           total_steps: totalSteps,
-          stars: stars,
+          stars,
           language: activeLanguage
         };
 
-        const res = await fetch(`${API_URL}/api/v1/progress/complete`, {
-          method: 'POST',
-          headers: { 
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json' 
-          },
-          body: JSON.stringify(payload)
-        });
-
-        if (!res.ok) {
-            console.error("Error guardando progreso en servidor");
-            setSaveError("No se pudo registrar tu puntaje en el servidor.");
-        } else {
-            clearDashboardCache();
-        }
-      } catch (err) {
-        console.error("Save error:", err);
-        setSaveError("No se pudo conectar con el servidor online.");
+        await apiClient.post('/progress/complete', payload);
+        clearDashboardCache();
+      } catch {
+        savedOnceRef.current = false;
+        setSaveError('No se pudo registrar tu puntaje en el servidor.');
       } finally {
-        setTimeout(() => setIsSaving(false), 450);
+        setTimeout(() => setIsSaving(false), 350);
       }
     };
 
     executeSave();
-  }, []); 
+  }, []);
 
   // ============================================================================
   // ================= CALCULO DE ESCALAS REALES DE CERTIFICACIÓN ================
   // ============================================================================
-  
+
   const getExamCalculations = () => {
     const isToeic = lessonId.includes('toeic');
     const isToefl = lessonId.includes('toefl');
     const isIelts = lessonId.includes('ielts');
 
     if (isToeic) {
-      // TOEIC: 10 a 990 puntos.
-      // Se divide equitativamente 495 en Listening y 495 en Reading
       let listeningCorrect = 0, listeningTotal = 0;
       let readingCorrect = 0, readingTotal = 0;
 
       answerHistory.forEach(ans => {
-        const isList = ans.type === 'listening_match' || ans.question.toLowerCase().includes('listen') || ans.question.toLowerCase().includes('audio') || (ans.id && ans.id.startsWith('T_L'));
+        const isList = ans.type === 'listening_match' || ans.question?.toLowerCase().includes('listen') || ans.question?.toLowerCase().includes('audio') || (ans.id && ans.id.startsWith('T_L'));
         if (isList) {
           listeningTotal++;
           if (ans.isCorrect) listeningCorrect++;
@@ -183,7 +253,6 @@ export default function LessonComplete({
         }
       });
 
-      // Si no hay historial (o carga rápida), dividimos la precisión global
       const lAcc = listeningTotal > 0 ? (listeningCorrect / listeningTotal) : (accuracy / 100);
       const rAcc = readingTotal > 0 ? (readingCorrect / readingTotal) : (accuracy / 100);
 
@@ -191,7 +260,6 @@ export default function LessonComplete({
       const readingScore = Math.min(495, Math.max(5, Math.round(5 + rAcc * 490)));
       const totalScore = listeningScore + readingScore;
 
-      // Equivalencia MCER (CEFR)
       let cefr = 'A1';
       let description = 'Principiante básico';
       if (totalScore >= 905) { cefr = 'C1'; description = 'Usuario Profesional Avanzado'; }
@@ -211,9 +279,8 @@ export default function LessonComplete({
         ]
       };
     } else if (isToefl) {
-      // TOEFL iBT: 0 a 120 puntos
       const score = Math.min(120, Math.round((accuracy / 100) * 120));
-      
+
       let cefr = 'A1';
       let description = 'Principiante';
       if (score >= 95) { cefr = 'C1'; description = 'Nivel Académico Avanzado'; }
@@ -233,9 +300,7 @@ export default function LessonComplete({
         ]
       };
     } else if (isIelts) {
-      // IELTS: Band Score 0.0 a 9.0 (pasos de 0.5)
       const rawBand = (accuracy / 100) * 9;
-      // Redondear a la mitad más cercana (ej. 7.25 -> 7.5, 7.1 -> 7.0)
       const band = Math.min(9.0, Math.round(rawBand * 2) / 2);
 
       let cefr = 'A1';
@@ -258,9 +323,8 @@ export default function LessonComplete({
       };
     }
 
-    // Default estándar
     return {
-      title: 'Evaluación Estratégica OnixLingo',
+      title: resolvedLessonTitle || (isPro ? 'Evaluación Ejecutiva OnixLingo' : 'Módulo Completado OnixLingo'),
       scoreLabel: 'Precisión General',
       score: `${accuracy}%`,
       cefr: accuracy >= 90 ? 'C1' : accuracy >= 70 ? 'B2' : accuracy >= 50 ? 'B1' : 'A2',
@@ -281,11 +345,11 @@ export default function LessonComplete({
   const getPerformanceAnalytics = () => {
     if (answerHistory.length === 0) {
       return {
-        strengths: ['Comprensión auditiva general', 'Agilidad de respuesta'],
-        weaknesses: ['Refuerzo de gramática académica', 'Vocabulario contextual avanzado'],
-        tips: isExamMock 
-          ? 'Te recomendamos repetir el simulador para familiarizarte con el formato oficial del examen.' 
-          : 'Te recomendamos seguir repasando los ejercicios para afianzar los conceptos clave de la lección.'
+        strengths: ['Comprensión general de la lección', 'Agilidad de respuesta'],
+        weaknesses: ['Refuerzo de vocabulario clave', 'Precisión en estructuras formales'],
+        tips: isExamMock
+          ? 'Te recomendamos repetir el simulador para familiarizarte con el formato oficial del examen.'
+          : 'Te recomendamos repasar tus palabras guardadas en la Libreta y avanzar a la siguiente lección.'
       };
     }
 
@@ -293,79 +357,70 @@ export default function LessonComplete({
     const weaknesses: string[] = [];
     let tips = '';
 
-    // Agrupar respuestas por ID / Sección
     const incorrects = answerHistory.filter(a => !a.isCorrect);
     const corrects = answerHistory.filter(a => a.isCorrect);
 
-    // TOEIC Analysis
     if (lessonId.includes('toeic')) {
-      const failedL1 = incorrects.some(a => a.question.includes('PHOTOGRAPHS') || a.id === 'T_L1');
-      const failedL3 = incorrects.some(a => a.question.includes('CONVERSATIONS') || a.id === 'T_L3' || a.id === 'T_L4');
-      const failedL5 = incorrects.some(a => a.question.includes('TALKS') || a.id === 'T_L5');
-      const failedR5 = incorrects.some(a => a.question.includes('INCOMPLETE SENTENCES') || a.id?.startsWith('T_R5'));
-      const failedR7 = incorrects.some(a => a.question.includes('MEMORANDUM') || a.id?.startsWith('T_R7'));
+      const failedL1 = incorrects.some(a => a.question?.includes('PHOTOGRAPHS') || a.id === 'T_L1');
+      const failedL3 = incorrects.some(a => a.question?.includes('CONVERSATIONS') || a.id === 'T_L3' || a.id === 'T_L4');
+      const failedL5 = incorrects.some(a => a.question?.includes('TALKS') || a.id === 'T_L5');
+      const failedR5 = incorrects.some(a => a.question?.includes('INCOMPLETE SENTENCES') || a.id?.startsWith('T_R5'));
+      const failedR7 = incorrects.some(a => a.question?.includes('MEMORANDUM') || a.id?.startsWith('T_R7'));
 
       if (!failedL1) strengths.push('Descripción de Fotos (TOEIC Part 1)');
       else weaknesses.push('Descripción de Fotografías (Confusión en verbos de acción)');
 
       if (!failedL3 && !failedL5) strengths.push('Comprensión de Diálogos & Monólogos (Parts 3/4)');
-      else weaknesses.push('Comprensión de Diálogos y Anuncios Rápidos (Detalles específicos)');
+      else weaknesses.push('Comprensión de Diálogos y Anuncios Rápidos');
 
       if (!failedR5) strengths.push('Gramática en Oraciones Incompletas (Part 5)');
       else weaknesses.push('Estructura Gramatical (Colocaciones, adjetivos y adverbios)');
 
-      if (!failedR7) strengths.push('Análisis de Memorandos y Mails Corporativos (Part 7)');
-      else weaknesses.push('Lectura Rápida de Memorandos (Skimming y localización de datos)');
+      if (!failedR7) strengths.push('Análisis de Memorandos Corporativos (Part 7)');
+      else weaknesses.push('Lectura Rápida de Memorandos (Localización de datos)');
 
-      if (weaknesses.length === 0) {
-        tips = '¡Felicidades! Tienes un dominio absoluto de la estructura corporativa. Te sugerimos subir de nivel y probar el simulador TOEFL® iBT.';
-      } else {
-        tips = 'Foco de estudio: Trabaja especialmente en tus áreas débiles en la sección de Reading. Memoriza preposiciones combinadas como "comply with" y repasa el descarte rápido en audios.';
-      }
-    } 
-    // TOEFL Analysis
-    else if (lessonId.includes('toefl')) {
-      const failedReading = incorrects.some(a => a.question.includes('Origin of Earth') || a.id?.startsWith('TF_R'));
-      const failedListening = incorrects.some(a => a.question.includes('LECTURE') || a.id?.startsWith('TF_L'));
+      tips = weaknesses.length === 0
+        ? '¡Felicidades! Tienes un dominio sólido de la estructura corporativa. Te sugerimos probar el siguiente nivel.'
+        : 'Foco de estudio: Trabaja en tus áreas débiles de lectura y descarte rápido en comprensión auditiva.';
+    } else if (lessonId.includes('toefl')) {
+      const failedReading = incorrects.some(a => a.question?.includes('Origin of Earth') || a.id?.startsWith('TF_R'));
+      const failedListening = incorrects.some(a => a.question?.includes('LECTURE') || a.id?.startsWith('TF_L'));
       const failedWriting = incorrects.some(a => a.id?.startsWith('TF_W'));
 
-      if (!failedReading) strengths.push('Lectura Académica de Alta Densidad (Astrofísica/Geología)');
-      else weaknesses.push('Comprensión de Textos Científicos (Vocabulario en contexto y analogías)');
+      if (!failedReading) strengths.push('Lectura Académica de Alta Densidad');
+      else weaknesses.push('Comprensión de Textos Científicos (Vocabulario en contexto)');
 
-      if (!failedListening) strengths.push('Síntesis de Clases Magistrales (Quimiosíntesis Marina)');
-      else weaknesses.push('Escucha Activa en Conferencias Académicas (Toma de notas rápidas)');
+      if (!failedListening) strengths.push('Síntesis de Clases Magistrales');
+      else weaknesses.push('Escucha Activa en Conferencias Académicas');
 
       if (!failedWriting) strengths.push('Redacción de Tesis y Cohesión de Textos');
-      else weaknesses.push('Uso de Conectores Formales de Contraste y Causa (However, Due to)');
+      else weaknesses.push('Uso de Conectores Formales de Contraste y Causa');
 
-      if (weaknesses.length === 0) {
-        tips = 'Excelente perfil académico. Tu capacidad para interpretar papers científicos y lecciones universitarias es de nivel nativo C1/C2.';
-      } else {
-        tips = 'Recomendación: Lee artículos científicos en inglés (Nature o Scientific American) y practica estructurar oraciones utilizando conectores subordinados.';
+      tips = weaknesses.length === 0
+        ? 'Excelente perfil académico. Tu interpretación de textos universitarios es sólida.'
+        : 'Recomendación: Practica estructurar oraciones utilizando conectores subordinados formales.';
+    } else {
+      if (corrects.length > 0) {
+        strengths.push(`${corrects.length} de ${answerHistory.length} preguntas respondidas correctamente`);
       }
-    }
-    // IELTS & default Analysis
-    else {
-      const failedReading = incorrects.some(a => a.question.includes('Epigenetics') || a.id?.startsWith('IE_R'));
-      const failedListening = incorrects.some(a => a.question.includes(' Liam') || a.id?.startsWith('IE_L'));
-      const failedWriting = incorrects.some(a => a.id?.startsWith('IE_W'));
-
-      if (!failedReading) strengths.push('Análisis de Textos de Divulgación Científica (Epigenética)');
-      else weaknesses.push('Lectura Científica Rigurosa (Comprensión de conceptos avanzados)');
-
-      if (!failedListening) strengths.push('Comprensión de Diálogos Académicos / Tutorías');
-      else weaknesses.push('Audición de Acentos Globales (Variación de modulación e inglés formal)');
-
-      if (!failedWriting) strengths.push('Conectores Coherentes de Causa y Efecto');
-      else weaknesses.push('Vocabulario Formal en Reportes (Consequently, Therefore)');
-
-      if (weaknesses.length === 0) {
-        tips = isExamMock 
-          ? '¡Impecable! Tienes un nivel excepcional. Estás listo para presentarte al examen real de certificación con plenas garantías.' 
-          : '¡Impecable! Tienes un dominio excepcional de los contenidos. Estás listo para continuar con la siguiente lección curricular.';
-      } else {
-        tips = 'Tip del Asesor: Familiarízate con la modulación de acentos británicos y australianos en grabaciones académicas. Práctica ortografía precisa para evitar errores en completar espacios.';
+      if (accuracy >= 70) {
+        strengths.push('Buen manejo del contexto y tono de la lección');
+      } else if (corrects.length === 0) {
+        strengths.push('Completaste toda la secuencia de práctica');
       }
+
+      if (incorrects.length > 0) {
+        weaknesses.push(`${incorrects.length} ${incorrects.length === 1 ? 'pregunta requiere' : 'preguntas requieren'} repaso en la pestaña Revisión`);
+      }
+      if (accuracy < 80) {
+        weaknesses.push('Refuerza las expresiones clave antes de avanzar al siguiente módulo');
+      }
+
+      tips = weaknesses.length === 0
+        ? (isExamMock
+          ? '¡Impecable! Estás listo para presentarte al examen de certificación.'
+          : '¡Impecable! Tienes un dominio sobresaliente de esta lección. Puedes avanzar a la siguiente.')
+        : 'Revisa las preguntas falladas en la pestaña Revisión y guarda los términos clave en tu Libreta.';
     }
 
     return {
@@ -376,413 +431,792 @@ export default function LessonComplete({
   };
 
   const analytics = getPerformanceAnalytics();
+  const canDownloadPdf = accuracy >= 80;
 
-  // Función para simular descarga del PDF del Certificado
-  const handleDownload = () => {
-    const reportText = `
-    =======================================================
-               ONIXLINGO OFFICIAL SCORE CERTIFICATE
-    =======================================================
-    NÚMERO DE REGISTRO: ${certHash}
-    FECHA DE EMISIÓN: ${new Date().toLocaleDateString()}
-    
-    ESTUDIANTE: ${studentName}
-    EVALUACIÓN: ${examData.title}
-    
-    RESULTADO OBTENIDO: ${examData.score}
-    EQUIVALENTE MCER: ${examData.cefr} - ${examData.description}
-    
-    DESGLOSE DE SUB-PUNTAJES:
-    ${examData.subscores.map(s => ` - ${s.name}: ${s.val}`).join('\n')}
-    
-    -------------------------------------------------------
-    Firmado y Certificado por el Comité Académico de OnixLingo
-    Código de verificación digital: https://verify.onixlingo.com/${certHash}
-    =======================================================
-    `;
-    
-    const blob = new Blob([reportText], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `Certificado_${examData.title.replace(/\s+/g, '_')}_${studentName.replace(/\s+/g, '_')}.txt`;
-    link.click();
-    URL.revokeObjectURL(url);
+  // Resolver el título exacto de la lección concluida
+  useEffect(() => {
+    if (lessonTitle && lessonTitle.trim()) {
+      setResolvedLessonTitle(lessonTitle.trim());
+      return;
+    }
+    if (!lessonId || resolvedLessonTitle) return;
+
+    const endpoint =
+      lessonType === 'vocab' || lessonId.includes('_mod_')
+        ? `/voclessons/${encodeURIComponent(lessonId)}`
+        : `/lessons/${encodeURIComponent(lessonId)}`;
+
+    apiClient
+      .get(endpoint, { params: { lang: activeLanguage || 'en' } })
+      .then((res) => {
+        const fetchedTitle = (res?.data?.title || '').trim();
+        if (fetchedTitle) setResolvedLessonTitle(fetchedTitle);
+      })
+      .catch(() => {
+        // Conservar título por defecto si no responde
+      });
+  }, [lessonId, lessonType, activeLanguage, lessonTitle, resolvedLessonTitle]);
+
+  // Emitir/recuperar folio permanente verificable en el backend
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const isAlreadyIssuedWithSameTitle =
+      certHash !== 'ONX-PENDIENTE' &&
+      !certHash.startsWith('ONIX-') &&
+      issuedTitleRef.current === examData.title;
+    if (isAlreadyIssuedWithSameTitle) {
+      return;
+    }
+    const token = getAuthToken();
+    if (!token) return;
+
+    issuedTitleRef.current = examData.title;
+    apiClient
+      .post('/certificates/issue', {
+        lesson_id: lessonId,
+        lesson_type: lessonType,
+        language: activeLanguage || 'en',
+        title: examData.title,
+        score: accuracy,
+        score_label: examData.scoreLabel,
+        score_display: examData.score,
+        cefr_level: examData.cefr,
+        xp_earned: xpEarned,
+      })
+      .then((res) => {
+        const d = res?.data;
+        if (d?.folio) setCertHash(d.folio);
+        if (d?.student_name) setStudentName(d.student_name);
+        if (d?.issued_at) setIssuedDateStr(new Date(d.issued_at).toLocaleDateString());
+      })
+      .catch(() => {
+        issuedTitleRef.current = '';
+      });
+  }, [lessonId, lessonType, activeLanguage, accuracy, xpEarned, examData.title, examData.scoreLabel, examData.score, examData.cefr, certHash]);
+
+  const folioVerifyUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}/verify/${encodeURIComponent(certHash)}`
+      : `https://onixlingo.onixu.company/verify/${encodeURIComponent(certHash)}`;
+
+  const achievementPhrase =
+    accuracy >= 95
+      ? 'por haber acreditado con distinción académica las competencias evaluadas en'
+      : accuracy >= 85
+        ? 'por haber acreditado con desempeño sobresaliente las competencias evaluadas en'
+        : isSatisfactory
+          ? 'por haber acreditado con dominio satisfactorio las competencias evaluadas en'
+          : isSuccess
+            ? 'por haber completado con desempeño suficiente la evaluación de'
+            : 'por haber participado en la evaluación diagnóstica de';
+
+  const handleDownload = async (format: CertificateExportFormat) => {
+    if (!canDownloadPdf || downloadingFormat) return;
+    setShowDownloadMenu(false);
+    setDownloadingFormat(format);
+    try {
+      await downloadCertificate(
+        {
+          studentName,
+          title: examData.title,
+          subtitleLabel: isExamMock ? 'Certificate of Achievement' : 'Certificado de Competencia',
+          achievementPhrase,
+          scoreLabel: examData.scoreLabel,
+          score: examData.score,
+          cefr: examData.cefr,
+          xpEarned,
+          issuedDate: issuedDateStr,
+          certHash,
+          verifyUrl: folioVerifyUrl,
+        },
+        format
+      );
+    } catch (err) {
+      console.error('Error exportando certificado:', err);
+    } finally {
+      setDownloadingFormat(null);
+    }
   };
 
+  const retryLabel = isExamMock ? 'Repetir simulador' : 'Repetir lección';
+  const hasReview = Boolean(answerHistory && answerHistory.length > 0);
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
-      {/* Fondo desenfocado */}
-      <motion.div 
-        initial={{ opacity: 0 }} 
-        animate={{ opacity: 1 }} 
-        className="absolute inset-0 bg-slate-50/90 backdrop-blur-md" 
-      />
-
-      <motion.div 
-        initial={{ opacity: 0, scale: 0.95, y: 15 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ type: "spring", duration: 0.5 }}
-        className="relative w-full max-w-4xl bg-slate-50 border border-slate-800 rounded-none shadow-2xl overflow-hidden flex flex-col lg:flex-row my-8"
-      >
-        
-        {/* PANEL IZQUIERDO: DETALLES DE ACCESOS Y NAVEGACIÓN */}
-        <div className="w-full lg:w-80 bg-slate-50/60 p-6 border-b lg:border-b-0 lg:border-r border-slate-800 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center gap-2 mb-6">
-              <div className="bg-[#D4AF37]/20/10 p-2 text-[#D4AF37]">
-                <Shield size={20} />
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/50 backdrop-blur-sm">
+      <div className="min-h-full flex items-start sm:items-center justify-center px-2.5 pt-3 pb-24 sm:p-6">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.96, y: 10 }}
+          animate={{ opacity: 1, scale: 1, y: 0 }}
+          transition={{ type: 'spring', duration: 0.4 }}
+          className="relative w-full max-w-2xl bg-white border border-slate-200 rounded-2xl shadow-2xl overflow-hidden text-black"
+        >
+          {/* CABECERA COMPACTA CON MÉTRICAS CLAVE */}
+          <div className="px-4 py-3.5 sm:px-6 sm:py-4 bg-gradient-to-r from-amber-50/80 via-white to-blue-50/60 border-b border-slate-200">
+            <div className="flex items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border ${isSuccess
+                  ? 'bg-amber-100 border-amber-300 text-amber-800'
+                  : 'bg-rose-100 border-rose-300 text-rose-700'
+                  }`}>
+                  {isSuccess ? <Trophy size={18} /> : <AlertCircle size={18} />}
+                </div>
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className={`text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md border ${
+                      accuracy >= 85
+                        ? 'bg-emerald-50 border-emerald-300 text-black'
+                        : isSatisfactory
+                          ? 'bg-blue-50 border-blue-200 text-black'
+                          : isSuccess
+                            ? 'bg-amber-50 border-amber-300 text-black'
+                            : 'bg-rose-50 border-rose-200 text-black'
+                    }`}>
+                      {accuracy >= 95
+                        ? 'Excelencia'
+                        : accuracy >= 85
+                          ? 'Sobresaliente'
+                          : isSatisfactory
+                            ? 'Satisfactorio'
+                            : isSuccess
+                              ? 'Suficiente'
+                              : 'Participación'}
+                    </span>
+                    <span className="text-[10px] font-bold font-mono text-black truncate">
+                      {certHash}
+                    </span>
+                  </div>
+                  <h2 className="text-[15px] sm:text-[17px] font-black text-black leading-tight break-words mt-0.5">
+                    {isSatisfactory
+                      ? `¡Felicidades, ${studentName}!`
+                      : isSuccess
+                        ? `¡Buen intento, ${studentName}!`
+                        : `¡Sigue adelante, ${studentName}!`}
+                  </h2>
+                </div>
               </div>
-              <div>
-                <h3 className="text-xs font-black text-slate-900 uppercase tracking-widest font-serif italic">OnixLingo Security</h3>
-                <p className="text-[8px] text-black uppercase tracking-widest font-bold font-mono">Control Tower</p>
-              </div>
-            </div>
 
-            <div className="space-y-1 mb-8">
-              <button 
-                onClick={() => setActiveTab('cert')}
-                className={`w-full py-3 px-4 flex items-center gap-3 text-left transition-all rounded-none text-xs font-black uppercase tracking-wider border-l-2 ${activeTab === 'cert' ? 'bg-[#D4AF37]/20/10 border-[#D4AF37]/30 text-amber-400' : 'border-transparent text-black hover:bg-white/5 hover:text-slate-900'}`}
-              >
-                <Award size={16} /> 📜 Certificado Oficial
-              </button>
-              <button 
-                onClick={() => setActiveTab('report')}
-                className={`w-full py-3 px-4 flex items-center gap-3 text-left transition-all rounded-none text-xs font-black uppercase tracking-wider border-l-2 ${activeTab === 'report' ? 'bg-[#D4AF37]/20/10 border-[#D4AF37]/30 text-amber-400' : 'border-transparent text-black hover:bg-white/5 hover:text-slate-900'}`}
-              >
-                <FileText size={16} /> 📊 Reporte & Asesor Analítico
-              </button>
-              {answerHistory && answerHistory.length > 0 && (
-                <button 
-                  onClick={() => setActiveTab('review')}
-                  className={`w-full py-3 px-4 flex items-center gap-3 text-left transition-all rounded-none text-xs font-black uppercase tracking-wider border-l-2 ${activeTab === 'review' ? 'bg-[#D4AF37]/20/10 border-[#D4AF37]/30 text-amber-400' : 'border-transparent text-black hover:bg-white/5 hover:text-slate-900'}`}
-                >
-                  <BookOpen size={16} /> 🔍 Revisión Detalle
-                </button>
+              {isSaving && (
+                <span className="text-[10px] font-bold text-blue-700 bg-blue-50 border border-blue-200 px-2 py-1 rounded-lg shrink-0">
+                  Guardando...
+                </span>
               )}
             </div>
 
-            {/* Tarjeta de XP y Precisión rápida */}
-            <div className="bg-slate-50 border border-slate-800 p-4 space-y-3 mb-6">
-              <div className="flex justify-between items-center text-[10px] uppercase font-bold text-black">
-                <span>Precisión del Test:</span>
-                <span className={`font-mono font-black ${isSuccess ? 'text-emerald-400' : 'text-rose-400'}`}>{accuracy}%</span>
+            {/* KPIs EN UNA SOLA FILA */}
+            <div className="grid grid-cols-3 gap-2 mt-3">
+              <div className="rounded-xl bg-white border border-slate-200 px-2.5 py-2 shadow-2xs">
+                <span className="text-[9.5px] font-black uppercase tracking-wider text-black block">
+                  Precisión
+                </span>
+                <div className="flex items-baseline justify-between gap-1 mt-0.5">
+                  <span className={`text-[15px] sm:text-[17px] font-black font-mono ${isSuccess ? 'text-emerald-700' : 'text-rose-700'
+                    }`}>
+                    {accuracy}%
+                  </span>
+                </div>
+                <div className="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mt-1">
+                  <div
+                    className={`h-full rounded-full ${isSuccess ? 'bg-emerald-600' : 'bg-rose-600'}`}
+                    style={{ width: `${Math.min(100, Math.max(4, accuracy))}%` }}
+                  />
+                </div>
               </div>
-              <div className="w-full bg-slate-50 h-1.5 rounded-none overflow-hidden">
-                <div className={`h-full ${isSuccess ? 'bg-[#D4AF37]/100' : 'bg-[#D4AF37]/100'}`} style={{ width: `${accuracy}%` }} />
+
+              <div className="rounded-xl bg-white border border-slate-200 px-2.5 py-2 shadow-2xs">
+                <span className="text-[9.5px] font-black uppercase tracking-wider text-black block">
+                  XP Ganado
+                </span>
+                <span className="text-[15px] sm:text-[17px] font-black font-mono text-amber-800 block mt-0.5">
+                  +{xpEarned} XP
+                </span>
+                <span className="text-[9px] font-semibold text-black block">
+                  Experiencia real
+                </span>
               </div>
-              <div className="flex justify-between items-center text-[10px] uppercase font-bold text-black pt-1">
-                <span>XP Total Ganado:</span>
-                <span className="font-mono font-black text-amber-400">+{xpEarned} XP</span>
+
+              <div className="rounded-xl bg-white border border-slate-200 px-2.5 py-2 shadow-2xs">
+                <span className="text-[9.5px] font-black uppercase tracking-wider text-black block">
+                  Nivel MCER
+                </span>
+                <span className="text-[15px] sm:text-[17px] font-black font-mono text-black block mt-0.5">
+                  {examData.cefr}
+                </span>
+                <span className="text-[9px] font-semibold text-black block truncate">
+                  {examData.score}
+                </span>
               </div>
+            </div>
+
+            {/* BARRA DE PESTAÑAS SEGMENTADA */}
+            <div className={`grid gap-1 bg-slate-100 p-0.5 rounded-xl border border-slate-200/80 mt-2.5 ${hasReview ? 'grid-cols-3' : 'grid-cols-2'}`}>
+              <button
+                type="button"
+                onClick={() => setActiveTab('cert')}
+                className={`py-1 px-1.5 rounded-lg text-[9.5px] sm:text-[10px] font-black transition-all flex items-center justify-center gap-1 ${activeTab === 'cert'
+                  ? 'bg-white text-black shadow-xs border border-slate-200'
+                  : 'text-black/80 hover:text-black'
+                  }`}
+              >
+                <Award size={11} className="text-amber-700 shrink-0" />
+                <span>Certificado</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveTab('report')}
+                className={`py-1 px-1.5 rounded-lg text-[9.5px] sm:text-[10px] font-black transition-all flex items-center justify-center gap-1 ${activeTab === 'report'
+                  ? 'bg-white text-black shadow-xs border border-slate-200'
+                  : 'text-black/80 hover:text-black'
+                  }`}
+              >
+                <FileText size={11} className="text-blue-700 shrink-0" />
+                <span>Reporte</span>
+              </button>
+
+              {hasReview && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('review')}
+                  className={`py-1 px-1.5 rounded-lg text-[9.5px] sm:text-[10px] font-black transition-all flex items-center justify-center gap-1 ${activeTab === 'review'
+                    ? 'bg-white text-black shadow-xs border border-slate-200'
+                    : 'text-black/80 hover:text-black'
+                    }`}
+                >
+                  <BookOpen size={11} className="text-emerald-700 shrink-0" />
+                  <span>Revisión ({answerHistory.length})</span>
+                </button>
+              )}
             </div>
           </div>
 
-          <div className="space-y-2 mt-6 lg:mt-0">
-            {isSuccess ? (
-              <button onClick={onExit} className="w-full py-3.5 bg-[#D4AF37]/20 hover:bg-[#D4AF37]/20 text-slate-900 font-black text-[10px] uppercase tracking-widest transition-all rounded-none flex items-center justify-center gap-2">
-                SALIR AL PANEL PRINCIPAL <ArrowRight size={14} />
-              </button>
-            ) : (
-              <button onClick={onRetry} className="w-full py-3.5 bg-rose-600 hover:bg-[#D4AF37]/100 text-slate-900 font-black text-[10px] uppercase tracking-widest transition-all rounded-none flex items-center justify-center gap-2">
-                <RotateCcw size={14} /> REINTENTAR MÓDULO
-              </button>
-            )}
-            
-            {isSuccess && (
-              <button onClick={onRetry} className="w-full py-2.5 border border-slate-700 bg-transparent text-black hover:text-slate-900 font-black text-[9px] uppercase tracking-widest transition-all rounded-none flex items-center justify-center gap-1.5">
-                <RotateCcw size={12} /> Repetir simulador
-              </button>
-            )}
-
-            {!isSuccess && (
-              <button onClick={onExit} className="w-full py-2 text-black hover:text-black text-center font-bold text-[9px] uppercase tracking-widest">
-                {isExamMock ? 'Abandonar examen' : 'Abandonar lección'}
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* PANEL DERECHO: VISUALIZACIÓN DINÁMICA DE PESTAÑAS */}
-        <div className="flex-1 p-6 md:p-8 flex flex-col justify-between bg-slate-50/40 relative">
-          
-          <AnimatePresence mode="wait">
-            
-            {/* PESTAÑA 1: CERTIFICADO PREMIUM */}
-            {activeTab === 'cert' && (
-              <motion.div
-                key="cert-view"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="space-y-6"
-              >
-                <div className="flex justify-between items-start">
-                  <div>
-                    <h2 className="text-xl font-serif font-black italic tracking-wide text-[#D4AF37] uppercase">
-                      Certificate of Achievement
-                    </h2>
-                    <p className="text-[10px] text-black uppercase tracking-widest font-mono mt-0.5">CREDENCIAL ACADÉMICA OFICIAL</p>
-                  </div>
-                  {isSuccess && (
-                    <button 
-                      onClick={handleDownload}
-                      className="px-3 py-1.5 bg-slate-50 hover:bg-slate-700 border border-slate-700 text-amber-400 hover:text-amber-300 transition-all text-[9px] font-black uppercase tracking-wider flex items-center gap-1.5"
-                    >
-                      <Download size={12} /> Descargar TXT
-                    </button>
-                  )}
-                </div>
-
-                {/* DISEÑO DEL CERTIFICADO FÍSICO DIGITALIZADO */}
-                <div className="relative border-4 border-double border-amber-950 bg-slate-50 p-6 md:p-8 text-center overflow-hidden shadow-2xl rounded-none">
-                  
-                  {/* Filigranas y Marcas de agua decorativas */}
-                  <div className="absolute inset-0 pointer-events-none opacity-[0.03] flex items-center justify-center">
-                    <Shield size={260} className="text-[#D4AF37]" />
-                  </div>
-                  <div className="absolute top-0 right-0 w-24 h-24 bg-gradient-to-br from-amber-500/10 to-transparent blur-2xl" />
-
-                  {/* Cabecera */}
-                  <div className="flex justify-center mb-4">
-                    <Award size={44} className="text-[#D4AF37] animate-[pulse_2s_infinite]" />
-                  </div>
-
-                  <p className="text-[9px] font-mono tracking-[0.4em] uppercase text-[#D4AF37]/80 mb-2">ONIXLINGO ACADEMIC COMMISSION</p>
-                  <h4 className="text-xs text-black font-serif italic mb-6">Hereby certifies that</h4>
-
-                  <h3 className="text-2xl font-black text-slate-100 font-serif tracking-wide border-b border-slate-800 pb-2 max-w-lg mx-auto mb-2">
-                    {studentName}
-                  </h3>
-
-                  <p className="text-[10px] text-black max-w-md mx-auto mb-6">
-                    has successfully sat the rigorous evaluation and demonstrated proficiency in the simulated certification standard for
-                  </p>
-
-                  <h2 className="text-lg font-black text-amber-400 uppercase tracking-widest font-mono mb-6">
-                    {examData.title}
-                  </h2>
-
-                  {/* BLOQUE DE PUNTUACIÓN DE ESCALA REAL */}
-                  <div className="bg-slate-50/60 border border-amber-950 p-4 max-w-sm mx-auto mb-6 flex items-center justify-around">
-                    <div>
-                      <span className="text-[8px] text-black uppercase tracking-wider font-bold block">{examData.scoreLabel}</span>
-                      <span className="text-2xl font-black text-amber-400 font-mono tracking-wider">{examData.score}</span>
-                    </div>
-                    <div className="w-px h-8 bg-slate-50" />
-                    <div>
-                      <span className="text-[8px] text-black uppercase tracking-wider font-bold block">Rango MCER (CEFR)</span>
-                      <span className="text-2xl font-black text-slate-900 font-mono tracking-widest">{examData.cefr}</span>
-                    </div>
-                  </div>
-
-                  <p className="text-[9px] text-black italic mb-8">
-                    "{examData.description}"
-                  </p>
-
-                  {/* Firmas y Sellos */}
-                  <div className="flex flex-col md:flex-row items-center justify-between gap-6 border-t border-slate-800 pt-4 text-left text-[8px] font-mono text-black uppercase">
-                    <div className="flex items-center gap-2">
-                      <Calendar size={14} className="text-[#D4AF37]/60" />
-                      <span>Emitido el: {new Date().toLocaleDateString()}</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Hash size={14} className="text-[#D4AF37]/60" />
-                      <span>ID Credencial: {certHash}</span>
-                    </div>
-                    <div className="text-right">
-                      <span className="block font-black text-[#D4AF37]/80">DIRECTORATE SIGNATURE</span>
-                      <span className="text-[7px] lowercase text-black block">secured_by_onixlingo_neural_node</span>
-                    </div>
-                  </div>
-
-                </div>
-
-                {!isSuccess && (
-                  <div className="bg-white border border-slate-200 p-4 flex gap-3 text-slate-900 text-xs rounded-none">
-                    <AlertCircle size={18} className="flex-shrink-0 text-slate-800" />
-                    <div>
-                      <p className="font-bold text-slate-900">Módulo reprobado</p>
-                      <p className="text-[11px] text-black mt-0.5">Necesitas una precisión mínima del 50% para que OnixLingo emita tu certificado oficial de puntaje real.</p>
-                    </div>
-                  </div>
-                )}
-              </motion.div>
-            )}
-
-            {/* PESTAÑA 2: ANALÍTICA BASADA EN SISTEMAS Y MEJORAS */}
-            {activeTab === 'report' && (
-              <motion.div
-                key="report-view"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="space-y-6"
-              >
-                <div>
-                  <h2 className="text-xl font-serif font-black italic tracking-wide text-[#D4AF37] uppercase">
-                    Reporte de Fortalezas y Áreas de Mejora
-                  </h2>
-                  <p className="text-[10px] text-black uppercase tracking-widest font-mono mt-0.5">ANÁLISIS DE HABILIDADES BASADO EN SISTEMA NEURAL ADVISOR</p>
-                </div>
-
-                {completionMessage && (
-                  <div className="bg-emerald-950/20 border border-emerald-900 p-4 mb-4">
-                    <p className="text-sm font-bold text-emerald-400 font-serif italic text-center">
-                      "{completionMessage}"
-                    </p>
-                  </div>
-                )}
-
-                {/* Subscores Desglosados */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {examData.subscores.map((sub, idx) => (
-                    <div key={idx} className="bg-slate-50/80 border border-slate-800 p-4 rounded-none">
-                      <span className="text-[9px] uppercase tracking-wider font-mono text-black block mb-1">{sub.name}</span>
-                      <span className="text-lg font-black text-amber-400 font-mono">{sub.val}</span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Fortalezas y Debilidades */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  
-                  {/* Fortalezas Acertadas */}
-                  <div className="space-y-3">
-                    <h4 className="text-[10px] font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                      <CheckCircle2 size={14} /> Fortalezas Demostradas
-                    </h4>
-                    <div className="space-y-2">
-                      {analytics.strengths.map((str, i) => (
-                        <div key={i} className="bg-emerald-950/15 border border-emerald-900/30 p-3 flex items-start gap-2.5 rounded-none">
-                          <ChevronRight size={12} className="text-[#D4AF37] mt-0.5 flex-shrink-0" />
-                          <span className="text-xs text-emerald-300">{str}</span>
-                        </div>
-                      ))}
-                      {analytics.strengths.length === 0 && (
-                        <p className="text-[11px] text-black italic">No se detectaron fortalezas destacadas en este intento.</p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Áreas de Mejora */}
-                  <div className="space-y-3">
-                    <h4 className="text-[10px] font-black uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
-                      <AlertCircle size={14} /> Áreas que Requieren Atención
-                    </h4>
-                    <div className="space-y-2">
-                      {analytics.weaknesses.map((weak, i) => (
-                        <div key={i} className="bg-rose-950/15 border border-rose-900/30 p-3 flex items-start gap-2.5 rounded-none">
-                          <ChevronRight size={12} className="text-rose-500 mt-0.5 flex-shrink-0" />
-                          <span className="text-xs text-rose-300">{weak}</span>
-                        </div>
-                      ))}
-                      {analytics.weaknesses.length === 0 && (
-                        <div className="bg-emerald-950/15 border border-emerald-900/30 p-3 flex items-start gap-2.5 rounded-none">
-                          <Sparkles size={12} className="text-emerald-400 mt-0.5 flex-shrink-0" />
-                          <span className="text-xs text-emerald-300">¡Ninguna! Has completado {isExamMock ? 'el examen' : 'la lección'} de forma perfecta.</span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                </div>
-
-                {/* RECOMENDACIONES DE SISTEMA NEURAL ADVISOR */}
-                <div className="bg-slate-50 border border-slate-800 p-5 rounded-none relative overflow-hidden">
-                  <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-amber-500/5 to-transparent blur-xl pointer-events-none" />
-                  
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-[#D4AF37] flex items-center gap-2 mb-3">
-                    <Sparkles size={14} className="text-amber-400 animate-spin" style={{ animationDuration: '6s' }} /> Recomendación Estratégica OnixLingo
-                  </h4>
-                  
-                  <p className="text-xs text-black leading-relaxed font-sans">
-                    {analytics.tips}
-                  </p>
-                </div>
-
-              </motion.div>
-            )}
-
-            {activeTab === 'review' && (
-              <motion.div
-                key="review-view"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -10 }}
-                className="space-y-6 max-h-[500px] overflow-y-auto pr-2"
-              >
-                <div>
-                  <h2 className="text-xl font-serif font-black italic tracking-wide text-[#D4AF37] uppercase">
-                    Revisión Detallada de Preguntas
-                  </h2>
-                  <p className="text-[10px] text-black uppercase tracking-widest font-mono mt-0.5">HISTORIAL DE RESPUESTAS Y EXPLICACIONES</p>
-                </div>
-
-                <div className="space-y-4">
-                  {answerHistory.map((ans, idx) => (
-                    <div 
-                      key={idx} 
-                      className={`p-5 border rounded-none ${
-                        ans.isCorrect 
-                          ? 'bg-emerald-950/10 border-emerald-900/20 text-emerald-100' 
-                          : 'bg-rose-950/10 border-rose-900/20 text-rose-100'
-                      }`}
-                    >
-                      <div className="flex justify-between items-start gap-4 mb-3">
-                        <span className="text-[9px] font-black uppercase tracking-wider font-mono text-black">
-                          PREGUNTA {idx + 1}
-                        </span>
-                        <span className={`text-[9px] font-black uppercase tracking-widest font-mono px-2 py-0.5 rounded-none ${
-                          ans.isCorrect 
-                            ? 'bg-[#D4AF37]/100/10 text-emerald-400 border border-emerald-500/20' 
-                            : 'bg-[#D4AF37]/100/10 text-rose-400 border border-rose-500/20'
-                        }`}>
-                          {ans.isCorrect ? 'Correcta' : 'Incorrecta'}
-                        </span>
+          {/* CUERPO PRINCIPAL */}
+          <div className="p-3.5 sm:p-5 space-y-4">
+            <AnimatePresence mode="wait">
+              {/* PESTAÑA 1: CERTIFICADO / CREDENCIAL */}
+              {activeTab === 'cert' && (
+                <motion.div
+                  key="cert-view"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  className="space-y-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-amber-100 border border-amber-300 text-amber-800 shrink-0">
+                        <Award size={12} />
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="text-[12px] sm:text-[13px] font-black uppercase tracking-wide text-black leading-tight truncate">
+                          Credencial Académica
+                        </h3>
+                        <p className="text-[9.5px] font-medium text-black leading-tight truncate">
+                          Diploma emitido y validado por OnixLingo
+                        </p>
                       </div>
-                      
-                      <p className="text-sm font-black text-slate-200 uppercase tracking-wide leading-relaxed mb-4">{ans.question}</p>
-                      
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs mb-4">
-                        <div className="bg-slate-50 border border-slate-800 p-3 rounded-none">
-                          <span className="text-black block text-[8px] uppercase tracking-wider font-mono font-bold mb-1">Tu Respuesta:</span>
-                          <span className={`${ans.isCorrect ? 'text-emerald-400' : 'text-rose-400'} font-extrabold`}>{ans.answer || '(Sin respuesta)'}</span>
-                        </div>
-                        {!ans.isCorrect && (
-                          <div className="bg-slate-50 border border-slate-800 p-3 rounded-none">
-                            <span className="text-black block text-[8px] uppercase tracking-wider font-mono font-bold mb-1">Respuesta Correcta:</span>
-                            <span className="text-emerald-400 font-extrabold">{ans.correctAnswer}</span>
+                    </div>
+                    {canDownloadPdf ? (
+                      <div ref={downloadMenuRef} className="relative shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setShowDownloadMenu(prev => !prev)}
+                          disabled={!!downloadingFormat}
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-400 text-amber-950 text-[10px] font-black uppercase tracking-wider transition-colors shadow-2xs whitespace-nowrap disabled:opacity-60"
+                          title="Elegir formato de descarga"
+                        >
+                          {downloadingFormat ? (
+                            <Loader2 size={12} className="text-amber-800 animate-spin" />
+                          ) : (
+                            <Download size={12} className="text-amber-800" />
+                          )}
+                          <span>{downloadingFormat ? 'Generando...' : 'Descargar'}</span>
+                          <ChevronDown size={11} className={`text-amber-800 transition-transform ${showDownloadMenu ? 'rotate-180' : ''}`} />
+                        </button>
+
+                        {showDownloadMenu && !downloadingFormat && (
+                          <div className="absolute right-0 mt-1.5 w-44 rounded-xl bg-white border border-amber-300 shadow-xl p-1.5 z-30 space-y-1">
+                            <button
+                              type="button"
+                              onClick={() => handleDownload('png')}
+                              className="w-full px-2.5 py-1.5 rounded-lg hover:bg-amber-50 text-left flex items-center gap-2 text-[11px] font-bold text-black transition-colors"
+                            >
+                              <ImageIcon size={13} className="text-amber-700 shrink-0" />
+                              <span>Imagen (PNG)</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDownload('pdf')}
+                              className="w-full px-2.5 py-1.5 rounded-lg hover:bg-amber-50 text-left flex items-center gap-2 text-[11px] font-bold text-black transition-colors"
+                            >
+                              <FileText size={13} className="text-rose-700 shrink-0" />
+                              <span>Documento PDF</span>
+                            </button>
                           </div>
                         )}
                       </div>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-slate-100 border border-slate-300 text-black text-[9.5px] font-black uppercase tracking-wider cursor-not-allowed shrink-0 whitespace-nowrap"
+                        title="Necesitas al menos 80 puntos de precisión para descargar"
+                      >
+                        <Lock size={11} className="text-black" />
+                        <span>Mín. 80%</span>
+                      </button>
+                    )}
+                  </div>
 
-                      {ans.explanation && (
-                        <div className="p-4 bg-slate-50/60 border border-slate-800 text-[10px] leading-relaxed uppercase tracking-wider text-black rounded-none">
-                          <span className="font-black text-[8px] tracking-widest text-[#D4AF37] block mb-1">Análisis de la Diapositiva / Evaluación:</span>
-                          {ans.explanation}
+                  {/* DIPLOMA PREMIUM RECTANGULAR (ESQUINAS CUADRADAS 90°) */}
+                  <div className="w-[96%] mx-auto relative rounded-none p-[3px] bg-gradient-to-br from-[#D4AF37] via-[#9A7400] to-[#EAB308] shadow-lg overflow-hidden">
+                    <div
+                      className="relative rounded-none bg-[#FFFDF7] overflow-hidden"
+                      style={{
+                        backgroundImage:
+                          'radial-gradient(circle at 50% 0%, rgba(212, 175, 55, 0.12), transparent 60%), repeating-linear-gradient(45deg, rgba(180, 134, 11, 0.025) 0px, rgba(180, 134, 11, 0.025) 1px, transparent 1px, transparent 10px)',
+                      }}
+                    >
+                      {/* Banda superior ejecutiva clara (sin recortes en móvil ni escritorio) */}
+                      <div className="bg-gradient-to-r from-amber-100/95 via-[#FFF6D6] to-amber-100/95 px-2.5 sm:px-3.5 py-2 flex flex-wrap sm:flex-nowrap items-center justify-between gap-1.5 border-b-2 border-[#D4AF37]/80">
+                        <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+                          <img
+                            src="/onixlingo-logo.png?v=2"
+                            alt="OnixLingo"
+                            className="w-5 h-5 sm:w-7 sm:h-7 object-contain shrink-0"
+                          />
+                          <div className="min-w-0 leading-tight">
+                            <p className="text-[7.5px] sm:text-[9px] font-black tracking-[0.06em] sm:tracking-[0.18em] uppercase text-[#7A5900] whitespace-nowrap">
+                              ONIXLINGO ACADEMIC BOARD
+                            </p>
+                            <p className="text-[6.5px] sm:text-[8px] font-mono font-bold text-black whitespace-nowrap">
+                              CONSTANCIA DE EVALUACIÓN
+                            </p>
+                          </div>
                         </div>
+                        <span className="text-[7.5px] sm:text-[8.5px] font-mono font-black px-1.5 sm:px-2 py-0.5 rounded-none bg-white border border-amber-400 text-black shrink-0 whitespace-nowrap">
+                          {certHash}
+                        </span>
+                      </div>
+
+                      {/* Marco interno con esquineros dorados */}
+                      <div className="relative m-2.5 sm:m-3 border border-[#B8860B]/45 rounded-none px-3 py-3.5 sm:px-5 sm:py-4 text-center">
+                        {/* Esquineros ornamentales */}
+                        <span className="pointer-events-none absolute top-1.5 left-1.5 w-3 h-3 border-t-2 border-l-2 border-[#B8860B]" />
+                        <span className="pointer-events-none absolute top-1.5 right-1.5 w-3 h-3 border-t-2 border-r-2 border-[#B8860B]" />
+                        <span className="pointer-events-none absolute bottom-1.5 left-1.5 w-3 h-3 border-b-2 border-l-2 border-[#B8860B]" />
+                        <span className="pointer-events-none absolute bottom-1.5 right-1.5 w-3 h-3 border-b-2 border-r-2 border-[#B8860B]" />
+
+                        {/* Marca de agua central con logo oficial OnixLingo */}
+                        <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                          <img
+                            src="/onixlingo-logo.png?v=2"
+                            alt=""
+                            aria-hidden="true"
+                            className="w-40 h-40 sm:w-48 sm:h-48 object-contain opacity-[0.07] select-none"
+                          />
+                        </div>
+
+                        <div className="relative z-10 space-y-2">
+                          <div className="flex items-center justify-center gap-2">
+                            <span className="h-px w-7 bg-gradient-to-r from-transparent to-[#B8860B]" />
+                            <span className="text-[9px] font-black tracking-[0.24em] uppercase text-[#8A6500]">
+                              {isExamMock ? 'Certificate of Achievement' : 'Certificado de Competencia'}
+                            </span>
+                            <span className="h-px w-7 bg-gradient-to-l from-transparent to-[#B8860B]" />
+                          </div>
+
+                          <p className="text-[10.5px] font-serif italic text-black">
+                            Se otorga el presente reconocimiento oficial a
+                          </p>
+
+                          <div className="py-1 px-1">
+                            <h4
+                              className={`font-black text-black font-serif tracking-wide leading-tight break-words ${
+                                studentName.length > 38
+                                  ? 'text-[13.5px] sm:text-[17px]'
+                                  : studentName.length > 24
+                                    ? 'text-[16px] sm:text-[20px]'
+                                    : 'text-[19px] sm:text-[23px]'
+                              }`}
+                            >
+                              {studentName}
+                            </h4>
+                            <div className="mt-1.5 mx-auto max-w-xs flex items-center gap-2">
+                              <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#B8860B]/70 to-[#B8860B]" />
+                              <span className="text-[8.5px] text-[#9A7400]">◆</span>
+                              <span className="h-px flex-1 bg-gradient-to-l from-transparent via-[#B8860B]/70 to-[#B8860B]" />
+                            </div>
+                          </div>
+
+                          <p className="text-[10.5px] text-black max-w-md mx-auto leading-snug">
+                            {achievementPhrase}
+                          </p>
+
+                          <div className="inline-block max-w-full px-3 py-1.5 rounded-none bg-gradient-to-r from-amber-100/80 via-[#FFF6D6] to-amber-100/80 border border-[#D4AF37]/60 shadow-2xs">
+                            <h5 className="text-[11.5px] sm:text-[13.5px] font-black text-black uppercase tracking-wider break-words">
+                              {examData.title}
+                            </h5>
+                          </div>
+
+                          {/* Bloque grabado de resultados (~15% más grande en rango/mérito y letras negras) */}
+                          <div className="grid grid-cols-3 gap-1 sm:gap-1.5 max-w-[345px] sm:max-w-[400px] mx-auto pt-0.5">
+                            <div className="rounded-none bg-white/95 border border-[#D4AF37]/50 px-1.5 py-1.5 shadow-2xs">
+                              <span className="text-[8px] text-black uppercase tracking-wider font-black block leading-tight">
+                                {examData.scoreLabel}
+                              </span>
+                              <span className="text-[14.5px] sm:text-[15.5px] font-black text-[#8A6500] font-mono leading-tight block mt-0.5">
+                                {examData.score}
+                              </span>
+                            </div>
+                            <div className="rounded-none bg-white/95 border border-[#D4AF37]/50 px-1.5 py-1.5 shadow-2xs">
+                              <span className="text-[8px] sm:text-[8.5px] text-black uppercase tracking-wider font-black block leading-tight">
+                                Rango MCER
+                              </span>
+                              <span className="text-[14.5px] sm:text-[16px] font-black text-black font-mono leading-tight block mt-0.5">
+                                {examData.cefr}
+                              </span>
+                            </div>
+                            <div className="rounded-none bg-white/95 border border-[#D4AF37]/50 px-1.5 py-1.5 shadow-2xs">
+                              <span className="text-[8px] sm:text-[8.5px] text-black uppercase tracking-wider font-black block leading-tight">
+                                Mérito XP
+                              </span>
+                              <span className="text-[14.5px] sm:text-[16px] font-black text-emerald-800 font-mono leading-tight block mt-0.5">
+                                +{xpEarned}
+                              </span>
+                            </div>
+                          </div>
+
+                          {/* Pie organizado: QR + Fecha + Folio completo a la izquierda | Sello oficial a la derecha */}
+                          <div className="mt-2.5 pt-2.5 border-t border-[#B8860B]/30 flex items-center justify-between gap-2.5 text-left">
+                            <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                              <a
+                                href={folioVerifyUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                title="Verificar autenticidad de este folio"
+                                className="shrink-0 hover:opacity-90 transition-opacity"
+                              >
+                                <CertificateQrCode value={folioVerifyUrl} size={48} />
+                              </a>
+                              <div className="space-y-0.5 min-w-0">
+                                <span className="text-[7px] font-black uppercase tracking-wider text-black block">
+                                  Fecha de Emisión
+                                </span>
+                                <span className="inline-flex items-center gap-1 text-[9.5px] font-mono font-bold text-black">
+                                  <Calendar size={9} className="text-[#9A7400]" />
+                                  {issuedDateStr}
+                                </span>
+                                <span className="block text-[7.5px] font-mono font-bold text-black break-all">
+                                  Folio: {certHash}
+                                </span>
+                                <a
+                                  href={folioVerifyUrl}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-block text-[7px] font-black uppercase tracking-wider text-[#8A6500] hover:underline"
+                                >
+                                  Verificar QR ↗
+                                </a>
+                              </div>
+                            </div>
+
+                            {/* Sello dorado oficial a la derecha */}
+                            <div className="shrink-0 flex items-center gap-2">
+                              <div className="hidden sm:block text-right">
+                                <span className="block text-[7px] font-black uppercase tracking-wider text-black">
+                                  Registro Digital
+                                </span>
+                                <span className="block text-[6.5px] font-mono text-black">
+                                  OnixLingo Oficial
+                                </span>
+                              </div>
+                              <div className="-rotate-6 w-11 h-11 sm:w-12 sm:h-12 rounded-full border-2 border-dashed border-[#B8860B] bg-gradient-to-br from-amber-100 to-amber-200/70 flex items-center justify-center shadow-xs">
+                                <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full border border-[#9A7400]/70 flex flex-col items-center justify-center text-center">
+                                  <Award size={10} className="text-[#8A6500]" />
+                                  <span className="text-[5px] font-black uppercase tracking-tighter text-[#7A5900] leading-none mt-0.5">
+                                    VERIFICADO
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  {!isSuccess && (
+                    <div className="rounded-xl bg-rose-50 border border-rose-200 p-3 flex items-start gap-2.5 text-rose-950">
+                      <AlertCircle size={16} className="text-rose-600 shrink-0 mt-0.5" />
+                      <div className="text-[11.5px]">
+                        <p className="font-black">Módulo por reforzar (&lt; 50%)</p>
+                        <p className="text-black mt-0.5">
+                          Necesitas al menos 50% de precisión para emitir la credencial oficial de esta lección.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+                </motion.div>
+              )}
+
+              {/* PESTAÑA 2: REPORTE Y ASESOR (~20% MÁS COMPACTO) */}
+              {activeTab === 'report' && (
+                <motion.div
+                  key="report-view"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  className="w-[96%] mx-auto space-y-2"
+                >
+                  <div className="flex items-center gap-2">
+                    <span className="inline-flex items-center justify-center w-5 h-5 rounded-lg bg-blue-100 border border-blue-300 text-blue-800 shrink-0">
+                      <FileText size={11} />
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-[11px] sm:text-[12px] font-black uppercase tracking-wide text-black leading-tight truncate">
+                        Reporte de Desempeño
+                      </h3>
+                      <p className="text-[8.5px] font-medium text-black leading-tight truncate">
+                        Análisis detallado de resultados y recomendaciones
+                      </p>
+                    </div>
+                  </div>
+
+                  {completionMessage && (
+                    <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-2">
+                      <p className="text-[10.5px] font-bold text-emerald-950 text-center">
+                        &ldquo;{completionMessage}&rdquo;
+                      </p>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-2">
+                    {examData.subscores.map((sub, idx) => (
+                      <div key={idx} className="rounded-xl bg-slate-50 border border-slate-200 p-2 sm:p-2.5">
+                        <span className="text-[8.5px] sm:text-[9px] uppercase tracking-wider font-bold text-black block truncate">
+                          {sub.name}
+                        </span>
+                        <span className="text-[14.5px] sm:text-[16px] font-black text-amber-800 font-mono block mt-0.5">
+                          {sub.val}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <div className="rounded-xl bg-emerald-50/75 border border-emerald-200 p-2 sm:p-2.5 space-y-1.5">
+                      <h4 className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider text-emerald-900 flex items-center gap-1">
+                        <CheckCircle2 size={12} className="text-emerald-700 shrink-0" /> Fortalezas
+                      </h4>
+                      <ul className="space-y-1">
+                        {analytics.strengths.map((str, i) => (
+                          <li key={i} className="text-[10.5px] sm:text-[11px] font-semibold text-black flex items-start gap-1 leading-snug">
+                            <span className="text-emerald-700 font-black">•</span>
+                            <span>{str}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="rounded-xl bg-rose-50/75 border border-rose-200 p-2 sm:p-2.5 space-y-1.5">
+                      <h4 className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider text-rose-900 flex items-center gap-1">
+                        <AlertCircle size={12} className="text-rose-700 shrink-0" /> Áreas a reforzar
+                      </h4>
+                      <ul className="space-y-1">
+                        {analytics.weaknesses.length > 0 ? (
+                          analytics.weaknesses.map((weak, i) => (
+                            <li key={i} className="text-[10.5px] sm:text-[11px] font-semibold text-black flex items-start gap-1 leading-snug">
+                              <span className="text-rose-700 font-black">•</span>
+                              <span>{weak}</span>
+                            </li>
+                          ))
+                        ) : (
+                          <li className="text-[10.5px] sm:text-[11px] font-semibold text-emerald-950 flex items-start gap-1 leading-snug">
+                            <Sparkles size={12} className="text-emerald-700 shrink-0 mt-0.5" />
+                            <span>¡Excelente desempeño sin áreas críticas pendientes!</span>
+                          </li>
+                        )}
+                      </ul>
+                    </div>
+                  </div>
+
+                  <div className="rounded-xl bg-amber-50/80 border border-amber-200 p-2 sm:p-2.5">
+                    <h4 className="text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider text-amber-900 flex items-center gap-1 mb-0.5">
+                      <Sparkles size={12} className="text-amber-700 shrink-0" /> Recomendación OnixLingo
+                    </h4>
+                    <p className="text-[10.5px] sm:text-[11px] font-medium text-black leading-snug">
+                      {analytics.tips}
+                    </p>
+                  </div>
+                </motion.div>
+              )}
+
+              {/* PESTAÑA 3: REVISIÓN DETALLADA (~20% MÁS COMPACTO) */}
+              {activeTab === 'review' && (
+                <motion.div
+                  key="review-view"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  className="w-[96%] mx-auto h-[310px] sm:h-[335px] flex flex-col gap-2"
+                >
+                  <div className="flex items-center justify-between gap-2 shrink-0">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="inline-flex items-center justify-center w-5 h-5 rounded-lg bg-emerald-100 border border-emerald-300 text-emerald-800 shrink-0">
+                        <BookOpen size={11} />
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="text-[11px] sm:text-[12px] font-black uppercase tracking-wide text-black leading-tight truncate">
+                          Revisión Detallada
+                        </h3>
+                        <p className="text-[8.5px] font-medium text-black leading-tight truncate">
+                          Historial completo de respuestas y explicaciones
+                        </p>
+                      </div>
+                    </div>
+                    <span className="text-[9px] font-black font-mono px-1.5 py-0.5 rounded-lg bg-slate-100 border border-slate-200 text-black shrink-0">
+                      {answerHistory.length} preguntas
+                    </span>
+                  </div>
+
+                  <div className="relative flex-1 min-h-0 flex flex-col">
+                    <div
+                      ref={reviewScrollRef}
+                      onScroll={checkReviewScroll}
+                      style={{ scrollbarWidth: 'thin', scrollbarColor: '#f59e0b #e2e8f0' }}
+                      className="flex-1 min-h-0 overflow-y-scroll pr-2 pb-6 space-y-2 [&::-webkit-scrollbar]:w-2 [&::-webkit-scrollbar-track]:bg-slate-200/85 [&::-webkit-scrollbar-track]:rounded-full [&::-webkit-scrollbar-thumb]:bg-amber-500 hover:[&::-webkit-scrollbar-thumb]:bg-amber-600 [&::-webkit-scrollbar-thumb]:rounded-full"
+                    >
+                      {answerHistory.map((ans, idx) => (
+                        <div
+                          key={idx}
+                          className={`p-2.5 rounded-xl border space-y-1.5 ${ans.isCorrect
+                            ? 'bg-emerald-50/55 border-emerald-200'
+                            : 'bg-rose-50/55 border-rose-200'
+                            }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="text-[9px] sm:text-[9.5px] font-black uppercase tracking-wider font-mono text-black">
+                              Pregunta {idx + 1}
+                            </span>
+                            <span className={`text-[8.5px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-md border ${ans.isCorrect
+                              ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                              : 'bg-rose-100 text-rose-900 border-rose-300'
+                              }`}>
+                              {ans.isCorrect ? 'Correcta' : 'Incorrecta'}
+                            </span>
+                          </div>
+
+                          <p className="text-[11px] sm:text-[12px] font-black text-black leading-snug">
+                            {ans.question}
+                          </p>
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[10px] sm:text-[10.5px]">
+                            <div className="bg-white border border-slate-200 p-2 rounded-lg">
+                              <span className="text-black block text-[8.5px] uppercase tracking-wider font-black mb-0.5">
+                                Tu respuesta:
+                              </span>
+                              <span className={`${ans.isCorrect ? 'text-emerald-800' : 'text-rose-800'} font-bold leading-snug block`}>
+                                {ans.answer || '(Sin respuesta)'}
+                              </span>
+                            </div>
+                            {!ans.isCorrect && (
+                              <div className="bg-white border border-emerald-200 p-2 rounded-lg">
+                                <span className="text-black block text-[8.5px] uppercase tracking-wider font-black mb-0.5">
+                                  Respuesta correcta:
+                                </span>
+                                <span className="text-emerald-800 font-bold leading-snug block">
+                                  {ans.correctAnswer}
+                                </span>
+                              </div>
+                            )}
+                          </div>
+
+                          {ans.explanation && (
+                            <div className="p-2 bg-white border border-slate-200 text-[10px] sm:text-[10.5px] leading-snug text-black rounded-lg">
+                              <span className="font-black text-[8.5px] uppercase tracking-wider text-blue-700 block mb-0.5">
+                                Explicación:
+                              </span>
+                              {ans.explanation}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                      {answerHistory.length === 0 && (
+                        <p className="text-[11px] text-black text-center py-6">
+                          No hay respuestas registradas para revisar.
+                        </p>
                       )}
                     </div>
-                  ))}
-                  {answerHistory.length === 0 && (
-                    <p className="text-xs text-black italic text-center py-8">No hay respuestas registradas para revisar.</p>
-                  )}
-                </div>
-              </motion.div>
+
+                    {hasMoreReviewBelow && (
+                      <div className="pointer-events-none absolute bottom-0 left-0 right-2.5 h-11 bg-gradient-to-t from-white via-white/90 to-transparent flex items-end justify-center pb-1">
+                        <button
+                          type="button"
+                          onClick={() => reviewScrollRef.current?.scrollBy({ top: 150, behavior: 'smooth' })}
+                          className="pointer-events-auto inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-amber-100 hover:bg-amber-200 border border-amber-400 text-amber-950 text-[9px] font-black uppercase tracking-wider shadow-xs transition-colors"
+                        >
+                          <span>Desliza para ver más</span>
+                          <ChevronDown size={11} className="animate-bounce" />
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {saveError && (
+              <div className="text-[10.5px] font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-1.5">
+                ⚠️ {saveError}
+              </div>
             )}
 
-          </AnimatePresence>
+            {/* BOTONES DE ACCIÓN (una vez aprobada la lección no se repite; simulador o reprobada conservan su acción) */}
+            <div className={`grid grid-cols-1 ${!isSuccess || isExamMock ? 'sm:grid-cols-2' : ''} gap-2 pt-2 border-t border-slate-200`}>
+              {isSuccess ? (
+                <button
+                  type="button"
+                  onClick={onExit}
+                  className="w-full py-2.5 px-4 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black font-black text-[11.5px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 shadow-2xs"
+                >
+                  <span>Salir al panel principal</span>
+                  <ArrowRight size={14} />
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className="w-full py-2.5 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-[11.5px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5 shadow-2xs"
+                >
+                  <RotateCcw size={14} />
+                  <span>Reintentar módulo</span>
+                </button>
+              )}
 
-          {/* MENSAJE INFORMATIVO INFERIOR */}
-          {saveError && (
-            <div className="text-[9px] uppercase tracking-widest font-mono text-rose-500 font-bold mt-4 animate-pulse">
-              ⚠️ {saveError}
+              {isSuccess && isExamMock && (
+                <button
+                  type="button"
+                  onClick={onRetry}
+                  className="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-black font-black text-[11.5px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5"
+                >
+                  <RotateCcw size={13} />
+                  <span>{retryLabel}</span>
+                </button>
+              )}
+
+              {!isSuccess && (
+                <button
+                  type="button"
+                  onClick={onExit}
+                  className="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-black font-black text-[11.5px] uppercase tracking-wider transition-all flex items-center justify-center gap-1.5"
+                >
+                  <span>{isExamMock ? 'Abandonar examen' : 'Salir al panel principal'}</span>
+                </button>
+              )}
             </div>
-          )}
-        </div>
-
-      </motion.div>
+          </div>
+        </motion.div>
+      </div>
     </div>
   );
 }

@@ -36,20 +36,44 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
   const [checkoutError, setCheckoutError] = useState('');
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const { user, updateUser } = useAuthStore();
-  const { setUserTier } = useUIStore();
+  const { userTier, setUserTier } = useUIStore();
+
+  const resolveNormalizedTier = (raw?: string | null, isProFlag?: boolean): 'free' | 'pro' | 'executive' => {
+    const val = (raw || '').toLowerCase();
+    if (val === 'titanium' || val === 'executive') return 'executive';
+    if (val === 'pro' || isProFlag) return 'pro';
+    return 'free';
+  };
+
+  const storeTier = resolveNormalizedTier(
+    (user as any)?.membership?.tier || user?.tier || userTier,
+    Boolean(user?.is_pro || userTier !== 'free')
+  );
+  const [activeTier, setActiveTier] = useState<'free' | 'pro' | 'executive'>(storeTier);
+
+  useEffect(() => {
+    setActiveTier(storeTier);
+  }, [storeTier]);
 
   useEffect(() => {
     if (user?.id) {
       setUserId(String(user.id));
-    } else {
-      apiClient.get('/users/me')
-        .then(res => setUserId(res.data.id))
-        .catch(() => {});
     }
+    apiClient.get('/users/me')
+      .then(res => {
+        const me = res.data;
+        if (me?.id) setUserId(String(me.id));
+        const rawTier = (me?.membership?.tier || me?.tier || 'free').toLowerCase();
+        const normalized = resolveNormalizedTier(rawTier, Boolean(me?.is_pro));
+        setActiveTier(normalized);
+        setUserTier(normalized);
+        updateUser({ tier: rawTier, is_pro: normalized !== 'free' });
+      })
+      .catch(() => {});
     return () => {
       if (pollRef.current) clearInterval(pollRef.current);
     };
-  }, [user?.id]);
+  }, [user?.id, setUserTier, updateUser]);
 
   const syncTierAndUnlock = async (targetTier?: 'pro' | 'executive'): Promise<boolean> => {
     try {
@@ -87,8 +111,10 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
   const handleCancel = () => {
     if (onClose) {
       onClose();
+    } else if (typeof window !== 'undefined' && window.history.length > 1) {
+      router.back();
     } else {
-      router.push('/dashboard'); 
+      router.push('/dashboard');
     }
   };
 
@@ -202,279 +228,364 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
   };
 
   return (
-    <div className={isEmbedded ? "w-full my-6" : "fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-900/50 backdrop-blur-sm overflow-y-auto"}>
-      <div className={`bg-white border border-slate-200 w-full relative text-black ${isEmbedded ? 'rounded-2xl max-w-5xl shadow-sm mx-auto p-4 sm:p-6' : 'rounded-t-2xl sm:rounded-2xl max-w-4xl max-h-[92dvh] overflow-y-auto shadow-2xl p-4 sm:p-6'}`}>
+    <div
+      onClick={!isEmbedded ? handleCancel : undefined}
+      className={isEmbedded ? "w-full my-4" : "fixed inset-0 z-[100] flex items-center justify-center p-3.5 sm:p-6 bg-slate-900/50 backdrop-blur-sm"}
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className={`bg-white border border-amber-300/70 w-[94%] relative text-black rounded-2xl ${isEmbedded ? 'max-w-5xl shadow-sm mx-auto p-4 sm:p-5' : 'max-w-3xl max-h-[78dvh] overflow-y-auto shadow-2xl p-3.5 sm:p-5'}`}
+      >
         
         {/* Botón de cerrar */}
         {!isEmbedded && (
           <button 
             onClick={handleCancel}
             aria-label="Cerrar"
-            className="absolute top-3.5 right-3.5 text-black/70 hover:text-black bg-slate-100 hover:bg-slate-200 p-2 rounded-full transition-all z-20"
+            className="absolute top-3 right-3 text-black/70 hover:text-black bg-slate-100 hover:bg-slate-200 p-1.5 rounded-full transition-all z-20"
           >
-            <X size={18} />
+            <X size={16} />
           </button>
         )}
         
-        <div className="text-center mb-5 relative z-10 pr-6 sm:pr-0">
-          <span className="bg-amber-50 text-[#78590b] text-[11px] font-black uppercase tracking-widest px-3 py-1 rounded-full border border-amber-300 inline-block">
-            Membresía Comercial
+        <div className="text-center mb-3.5 relative z-10 pr-6 sm:pr-0">
+          <span className="bg-amber-50 text-[#78590b] text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full border border-amber-300 inline-block">
+            {activeTier === 'executive' ? 'Membresía Executive Activa' : activeTier === 'pro' ? 'Plan Pro Activo' : 'Membresía Comercial'}
           </span>
-          <h2 className="text-xl sm:text-2xl font-black text-black mt-2.5 tracking-tight">
-            Elige tu plan de <span className="text-[#78590b]">OnixLingo</span>
+          <h2 className="text-base sm:text-xl font-black text-black mt-1.5 tracking-tight">
+            {activeTier === 'executive' ? (
+              <>Tu membresía de <span className="text-[#78590b]">OnixLingo</span></>
+            ) : (
+              <>Elige tu plan de <span className="text-[#78590b]">OnixLingo</span></>
+            )}
           </h2>
-          <p className="text-black text-xs sm:text-sm font-medium mt-1 max-w-lg mx-auto">
-            Desbloquea el inglés general o especialízate en el entorno corporativo global.
+          <p className="text-slate-700 text-[11px] sm:text-xs font-medium mt-0.5 max-w-lg mx-auto">
+            {activeTier === 'executive'
+              ? 'Ya cuentas con el nivel más alto y acceso ilimitado a todo el sistema.'
+              : 'Desbloquea el inglés general o especialízate en el entorno corporativo global.'}
           </p>
 
-          {/* Toggle Mensual/Anual */}
-          <div className="inline-flex items-center gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200 mt-4">
-            <button
-              type="button"
-              onClick={() => setBillingPeriod('monthly')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all ${
-                billingPeriod === 'monthly' ? 'bg-white text-black shadow-xs' : 'text-black/70 hover:text-black'
-              }`}
-            >
-              Mensual
-            </button>
-            <button
-              type="button"
-              onClick={() => setBillingPeriod('annual')}
-              className={`px-3.5 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
-                billingPeriod === 'annual' ? 'bg-amber-400 text-black shadow-xs' : 'text-black/70 hover:text-black'
-              }`}
-            >
-              Anual
-              <span className="bg-emerald-100 text-emerald-800 text-[10px] px-1.5 py-0.5 rounded-full font-black">
-                -50%
-              </span>
-            </button>
-          </div>
+          {/* Toggle Mensual/Anual (solo cuando hay upgrade disponible) */}
+          {activeTier !== 'executive' && (
+            <div className="inline-flex items-center gap-1.5 p-0.5 rounded-xl bg-slate-100 border border-slate-200 mt-2.5">
+              <button
+                type="button"
+                onClick={() => setBillingPeriod('monthly')}
+                className={`px-3 py-1 rounded-lg text-[10.5px] font-black uppercase tracking-wider transition-all ${
+                  billingPeriod === 'monthly' ? 'bg-white text-black shadow-xs' : 'text-black/70 hover:text-black'
+                }`}
+              >
+                Mensual
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillingPeriod('annual')}
+                className={`px-3 py-1 rounded-lg text-[10.5px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
+                  billingPeriod === 'annual' ? 'bg-amber-400 text-black shadow-xs' : 'text-black/70 hover:text-black'
+                }`}
+              >
+                Anual
+                <span className="bg-emerald-100 text-emerald-800 text-[9.5px] px-1.5 py-0.5 rounded-full font-black">
+                  -50%
+                </span>
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Rejilla de 3 Columnas */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 relative z-10 items-stretch mb-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 relative z-10 items-stretch mb-4">
           
           {/* Tarjeta 1: FREE */}
-          <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
+          <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 flex flex-col justify-between shadow-xs">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="text-[11px] font-black text-black/70 uppercase tracking-widest">Básico</span>
+              <div className="flex items-center justify-between gap-2 mb-0.5">
+                <span className="text-[10px] font-black text-black/70 uppercase tracking-widest">Básico</span>
+                {activeTier === 'free' && (
+                  <span className="bg-slate-100 text-slate-700 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border border-slate-200">
+                    Actual
+                  </span>
+                )}
               </div>
-              <h3 className="text-lg font-black text-black mb-1">FREE</h3>
-              <p className="text-xs text-black font-medium leading-snug mb-3">Para arrancar tus bases de forma guiada.</p>
+              <h3 className="text-base font-black text-black mb-0.5">FREE</h3>
+              <p className="text-[11px] text-slate-700 font-medium leading-snug mb-2">Para arrancar tus bases de forma guiada.</p>
               
-              <div className="flex items-baseline gap-1 text-black mb-3">
-                <span className="text-2xl font-black">$0</span>
-                <span className="text-black text-xs font-bold">MXN / mes</span>
+              <div className="flex items-baseline gap-1 text-black mb-2">
+                <span className="text-xl font-black">$0</span>
+                <span className="text-black text-[11px] font-bold">MXN / mes</span>
               </div>
               
-              <hr className="border-slate-100 mb-3" />
+              <hr className="border-slate-100 mb-2" />
               
-              <ul className="space-y-2 text-xs text-black font-medium">
-                <li className="flex gap-2 items-start">
-                  <Check className="text-blue-600 shrink-0 mt-0.5" size={14} />
+              <ul className="space-y-1.5 text-[11px] text-black font-medium">
+                <li className="flex gap-1.5 items-start">
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={13} />
                   <span>Lecciones generales del nivel A1 (Inglés)</span>
                 </li>
-                <li className="flex gap-2 items-start">
-                  <Check className="text-blue-600 shrink-0 mt-0.5" size={14} />
+                <li className="flex gap-1.5 items-start">
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={13} />
                   <span>Vocabulario limitado a <strong>1 lección al día</strong></span>
                 </li>
-                <li className="flex gap-2 items-start">
-                  <Check className="text-blue-600 shrink-0 mt-0.5" size={14} />
+                <li className="flex gap-1.5 items-start">
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={13} />
                   <span>Ajedrez limitado a <strong>2 puzzles al día</strong></span>
                 </li>
-                <li className="flex gap-2 items-start text-red-700">
-                  <X className="shrink-0 mt-0.5" size={14} />
+                <li className="flex gap-1.5 items-start text-red-700">
+                  <X className="shrink-0 mt-0.5" size={13} />
                   <span>Sin tutoría conversacional ni prácticas dinámicas.</span>
-                </li>
-                <li className="flex gap-2 items-start">
-                  <Check className="text-blue-600 shrink-0 mt-0.5" size={14} />
-                  <span>Idiomas: Español, Francés, Chino</span>
                 </li>
               </ul>
             </div>
             
-            <div className="mt-4">
+            <div className="mt-3">
               <button 
                 disabled 
-                className="w-full py-2.5 bg-slate-100 text-black/60 border border-slate-200 text-xs font-black uppercase tracking-wider rounded-xl cursor-default"
+                className="w-full py-2 bg-slate-100 text-black/60 border border-slate-200 text-[11px] font-black uppercase tracking-wider rounded-xl cursor-default"
               >
-                Plan por Defecto
+                {activeTier === 'free' ? 'Plan por Defecto' : 'Incluido'}
               </button>
             </div>
           </div>
 
           {/* Tarjeta 2: PRO */}
-          <div className="bg-blue-50/40 border-2 border-blue-300 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
+          <div className="bg-blue-50/40 border-2 border-blue-300 rounded-xl p-3 sm:p-4 flex flex-col justify-between shadow-xs">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="text-[11px] font-black text-blue-800 uppercase tracking-widest">Estándar</span>
-                <span className="bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full">
-                  7 Días Gratis
-                </span>
-              </div>
-              <h3 className="text-lg font-black text-black mb-1">PRO</h3>
-              <p className="text-xs text-black font-medium leading-snug mb-3">Acceso completo a todos los niveles estándar del idioma.</p>
-              
-              <div className="flex items-baseline gap-1.5 text-black mb-1 flex-wrap">
-                <span className="text-xs text-black/50 line-through">{billingPeriod === 'monthly' ? '$199' : '$1,499'}</span>
-                <span className="text-2xl font-black text-blue-800">{billingPeriod === 'monthly' ? '$129' : '$799'}</span>
-                <span className="text-black font-bold text-xs">MXN / {billingPeriod === 'monthly' ? 'mes' : 'año'}</span>
-                {billingPeriod === 'annual' && (
-                  <span className="text-[11px] text-[#78590b] font-black">($66/mes)</span>
+              <div className="flex items-center justify-between gap-2 mb-0.5">
+                <span className="text-[10px] font-black text-blue-800 uppercase tracking-widest">Estándar</span>
+                {activeTier === 'pro' ? (
+                  <span className="bg-emerald-600 text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full">
+                    Plan Actual
+                  </span>
+                ) : activeTier === 'executive' ? (
+                  <span className="bg-blue-100 text-blue-800 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border border-blue-200">
+                    Incluido
+                  </span>
+                ) : (
+                  <span className="bg-emerald-600 text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full">
+                    7 Días Gratis
+                  </span>
                 )}
               </div>
-              <p className="text-[10px] font-bold text-emerald-700 mb-3 leading-snug">$0 MXN hoy · Solo registro; no se cobrará nada hasta después de los 7 días.</p>
+              <h3 className="text-base font-black text-black mb-0.5">PRO</h3>
+              <p className="text-[11px] text-slate-700 font-medium leading-snug mb-2">Acceso completo a todos los niveles estándar del idioma.</p>
               
-              <hr className="border-blue-200/70 mb-3" />
+              <div className="flex items-baseline gap-1.5 text-black mb-1 flex-wrap">
+                <span className="text-[11px] text-black/50 line-through">{billingPeriod === 'monthly' ? '$199' : '$1,499'}</span>
+                <span className="text-xl font-black text-blue-800">{billingPeriod === 'monthly' ? '$129' : '$799'}</span>
+                <span className="text-black font-bold text-[11px]">MXN / {billingPeriod === 'monthly' ? 'mes' : 'año'}</span>
+                {billingPeriod === 'annual' && (
+                  <span className="text-[10px] text-[#78590b] font-black">($66/mes)</span>
+                )}
+              </div>
+              {activeTier === 'free' && (
+                <p className="text-[9.5px] font-bold text-emerald-700 mb-2 leading-snug">$0 MXN hoy · Sin cobro hasta después de 7 días.</p>
+              )}
               
-              <ul className="space-y-2 text-xs text-black font-medium">
-                <li className="flex gap-2 items-start">
-                  <Check className="text-blue-600 shrink-0 mt-0.5" size={14} />
+              <hr className="border-blue-200/70 mb-2" />
+              
+              <ul className="space-y-1.5 text-[11px] text-black font-medium">
+                <li className="flex gap-1.5 items-start">
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={13} />
                   <span><strong>Acceso ilimitado a 900 lecciones</strong> (A1 a C1).</span>
                 </li>
-                <li className="flex gap-2 items-start">
-                  <Check className="text-blue-600 shrink-0 mt-0.5" size={14} />
+                <li className="flex gap-1.5 items-start">
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={13} />
                   <span><strong>Sin anuncios</strong> en el dashboard.</span>
                 </li>
-                <li className="flex gap-2 items-start">
-                  <Check className="text-blue-600 shrink-0 mt-0.5" size={14} />
+                <li className="flex gap-1.5 items-start">
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={13} />
                   <span>Vocabulario y Ajedrez ilimitados.</span>
                 </li>
-                <li className="flex gap-2 items-start">
-                  <Check className="text-blue-600 shrink-0 mt-0.5" size={14} />
+                <li className="flex gap-1.5 items-start">
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={13} />
                   <span>Idiomas: Español, Francés, Chino</span>
-                </li>
-                <li className="flex gap-2 items-start text-red-700">
-                  <X className="shrink-0 mt-0.5" size={14} />
-                  <span>Excluye: Temario Executive y Simulador.</span>
                 </li>
               </ul>
             </div>
             
-            <div className="mt-4">
-              <button 
-                onClick={() => handleSelectPlan('pro')}
-                disabled={loading || couponLoading}
-                className="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-black text-xs uppercase tracking-wider rounded-xl transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-sm"
-              >
-                {loading ? <Loader2 size={14} className="animate-spin" /> : <Zap size={14} fill="currentColor" />}
-                Probar 7 Días Gratis
-              </button>
+            <div className="mt-3">
+              {activeTier === 'pro' ? (
+                <button
+                  disabled
+                  className="w-full py-2 bg-blue-100 text-blue-900 border border-blue-300 font-black text-[11px] uppercase tracking-wider rounded-xl cursor-default flex items-center justify-center gap-1"
+                >
+                  <Check size={13} /> Plan PRO Activo
+                </button>
+              ) : activeTier === 'executive' ? (
+                <button
+                  disabled
+                  className="w-full py-2 bg-slate-100 text-slate-700 border border-slate-200 font-black text-[11px] uppercase tracking-wider rounded-xl cursor-default flex items-center justify-center gap-1"
+                >
+                  <Check size={13} /> Incluido en Executive
+                </button>
+              ) : (
+                <button 
+                  onClick={() => handleSelectPlan('pro')}
+                  disabled={loading || couponLoading}
+                  className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-black text-[11px] uppercase tracking-wider rounded-xl transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-sm"
+                >
+                  {loading ? <Loader2 size={13} className="animate-spin" /> : <Zap size={13} fill="currentColor" />}
+                  Probar 7 Días Gratis
+                </button>
+              )}
             </div>
           </div>
 
           {/* Tarjeta 3: EXECUTIVE */}
-          <div className="bg-amber-50/40 border-2 border-[#D4AF37] rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-xs">
+          <div className="bg-amber-50/50 border-2 border-[#D4AF37] rounded-xl p-3 sm:p-4 flex flex-col justify-between shadow-xs">
             <div>
-              <div className="flex items-center justify-between gap-2 mb-1">
-                <span className="text-[11px] font-black text-[#78590b] uppercase tracking-widest">Titanium</span>
-                <span className="bg-amber-400 text-black border border-amber-500 text-[10px] font-black uppercase tracking-wider px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                  <Crown size={10} /> 7 Días Gratis
-                </span>
-              </div>
-              <h3 className="text-lg font-black text-black mb-1">EXECUTIVE</h3>
-              <p className="text-xs text-black font-medium leading-snug mb-3">Desbloqueo definitivo. Inglés de negocios y tutoría avanzada.</p>
-              
-              <div className="flex items-baseline gap-1.5 text-black mb-1 flex-wrap">
-                <span className="text-xs text-black/50 line-through">
-                  {billingPeriod === 'monthly' ? '$399' : '$2,999'}
-                </span>
-                <span className="text-2xl font-black text-black">
-                  {billingPeriod === 'monthly' ? '$249' : '$1,499'}
-                </span>
-                <span className="text-black font-bold text-xs">MXN / {billingPeriod === 'monthly' ? 'mes' : 'año'}</span>
-                {billingPeriod === 'annual' && (
-                  <span className="text-[11px] text-[#78590b] font-black">($125/mes)</span>
+              <div className="flex items-center justify-between gap-2 mb-0.5">
+                <span className="text-[10px] font-black text-[#78590b] uppercase tracking-widest">Titanium</span>
+                {activeTier === 'executive' ? (
+                  <span className="bg-emerald-600 text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <Check size={10} /> Plan Activo
+                  </span>
+                ) : (
+                  <span className="bg-amber-400 text-black border border-amber-500 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full flex items-center gap-1">
+                    <Crown size={9} /> {activeTier === 'pro' ? 'Upgrade' : '7 Días Gratis'}
+                  </span>
                 )}
               </div>
-              <p className="text-[10px] font-bold text-emerald-700 mb-3 leading-snug">$0 MXN hoy · Solo registro; no se cobrará nada hasta después de los 7 días.</p>
+              <h3 className="text-base font-black text-black mb-0.5">EXECUTIVE</h3>
+              <p className="text-[11px] text-slate-700 font-medium leading-snug mb-2">Desbloqueo definitivo. Inglés de negocios y tutoría avanzada.</p>
               
-              <hr className="border-amber-200 mb-3" />
+              <div className="flex items-baseline gap-1.5 text-black mb-1 flex-wrap">
+                <span className="text-[11px] text-black/50 line-through">
+                  {billingPeriod === 'monthly' ? '$399' : '$2,999'}
+                </span>
+                <span className="text-xl font-black text-black">
+                  {billingPeriod === 'monthly' ? '$249' : '$1,499'}
+                </span>
+                <span className="text-black font-bold text-[11px]">MXN / {billingPeriod === 'monthly' ? 'mes' : 'año'}</span>
+                {billingPeriod === 'annual' && (
+                  <span className="text-[10px] text-[#78590b] font-black">($125/mes)</span>
+                )}
+              </div>
+              {activeTier !== 'executive' && (
+                <p className="text-[9.5px] font-bold text-emerald-700 mb-2 leading-snug">$0 MXN hoy · Sin cobro hasta después de 7 días.</p>
+              )}
               
-              <ul className="space-y-2 text-xs text-black font-medium">
-                <li className="flex gap-2 items-start">
-                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={14} />
+              <hr className="border-amber-200 mb-2" />
+              
+              <ul className="space-y-1.5 text-[11px] text-black font-medium">
+                <li className="flex gap-1.5 items-start">
+                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={13} />
                   <span><strong>Desbloqueo de TODO el sistema</strong> sin límites.</span>
                 </li>
-                <li className="flex gap-2 items-start">
-                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={14} />
+                <li className="flex gap-1.5 items-start">
+                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={13} />
                   <span><strong>Temario Executive completo</strong> (negociaciones, finanzas).</span>
                 </li>
-                <li className="flex gap-2 items-start">
-                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={14} />
+                <li className="flex gap-1.5 items-start">
+                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={13} />
                   <span><strong>Práctica conversacional dinámica ilimitada</strong>.</span>
                 </li>
-                <li className="flex gap-2 items-start">
-                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={14} />
+                <li className="flex gap-1.5 items-start">
+                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={13} />
                   <span><strong>Certificación oficial</strong> de OnixLingo.</span>
                 </li>
               </ul>
             </div>
             
-            <div className="mt-4">
-              <button 
-                onClick={() => handleSelectPlan('executive')}
-                disabled={loading || couponLoading}
-                className="w-full py-2.5 bg-amber-400 hover:bg-amber-500 text-black border border-amber-500 font-black text-xs uppercase tracking-wider rounded-xl transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-sm"
-              >
-                {loading ? <Loader2 size={14} className="animate-spin" /> : <Crown size={14} fill="currentColor" />}
-                Probar 7 Días Gratis
-              </button>
+            <div className="mt-3">
+              {activeTier === 'executive' ? (
+                <button
+                  disabled
+                  className="w-full py-2 bg-emerald-50 text-emerald-900 border border-emerald-300 font-black text-[11px] uppercase tracking-wider rounded-xl cursor-default flex items-center justify-center gap-1.5"
+                >
+                  <ShieldCheck size={14} className="text-emerald-700" />
+                  Membresía Executive Activa
+                </button>
+              ) : (
+                <button 
+                  onClick={() => handleSelectPlan('executive')}
+                  disabled={loading || couponLoading}
+                  className="w-full py-2 bg-amber-400 hover:bg-amber-500 text-black border border-amber-500 font-black text-[11px] uppercase tracking-wider rounded-xl transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-sm"
+                >
+                  {loading ? <Loader2 size={13} className="animate-spin" /> : <Crown size={13} fill="currentColor" />}
+                  {activeTier === 'pro' ? 'Subir a Executive' : 'Probar 7 Días Gratis'}
+                </button>
+              )}
             </div>
           </div>
 
         </div>
 
-        {/* Formulario Cupón */}
-        <div className="border-t border-slate-200 pt-4 max-w-md mx-auto relative z-10">
-          <p className="text-[11px] text-black font-black uppercase tracking-wider text-center mb-2">
-            ¿Tienes un código promocional?
-          </p>
-          <form onSubmit={handleRedeemCoupon} className="flex flex-col sm:flex-row gap-2">
-            <input
-              type="text"
-              placeholder="Escribe tu código..."
-              value={couponCode}
-              onChange={(e) => setCouponCode(e.target.value)}
-              disabled={couponLoading || loading}
-              className="flex-1 bg-slate-50 border border-slate-300 text-black rounded-xl px-3.5 py-2 text-xs placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors uppercase font-bold tracking-wider"
-            />
-            <button
-              type="submit"
-              disabled={couponLoading || loading || !couponCode.trim()}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-black px-4 py-2 rounded-xl text-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-1 active:scale-95 uppercase"
-            >
-              {couponLoading ? (
-                <Loader2 size={14} className="animate-spin" />
-              ) : (
-                'Aplicar'
-              )}
-            </button>
-          </form>
-          {couponError && (
-            <p className="text-center text-xs text-red-700 font-bold mt-2">⚠️ {couponError}</p>
-          )}
-          {couponSuccess && (
-            <p className="text-center text-xs text-emerald-700 font-bold mt-2">🎉 {couponSuccess}</p>
-          )}
-        </div>
+        {/* Formulario Cupón (solo si aún no tiene Executive) */}
+        {activeTier !== 'executive' && (
+          <div className="border-t border-slate-200 pt-3 max-w-md mx-auto relative z-10">
+            <p className="text-[10px] text-black font-black uppercase tracking-wider text-center mb-1.5">
+              ¿Tienes un código promocional?
+            </p>
+            <form onSubmit={handleRedeemCoupon} className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                placeholder="Escribe tu código..."
+                value={couponCode}
+                onChange={(e) => setCouponCode(e.target.value)}
+                disabled={couponLoading || loading}
+                className="flex-1 bg-slate-50 border border-slate-300 text-black rounded-xl px-3 py-1.5 text-xs placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors uppercase font-bold tracking-wider"
+              />
+              <button
+                type="submit"
+                disabled={couponLoading || loading || !couponCode.trim()}
+                className="bg-blue-600 hover:bg-blue-700 text-white font-black px-4 py-1.5 rounded-xl text-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1 active:scale-95 uppercase"
+              >
+                {couponLoading ? (
+                  <Loader2 size={14} className="animate-spin" />
+                ) : (
+                  'Aplicar'
+                )}
+              </button>
+            </form>
+            {couponError && (
+              <p className="text-center text-xs text-red-700 font-bold mt-1.5">⚠️ {couponError}</p>
+            )}
+            {couponSuccess && (
+              <p className="text-center text-xs text-emerald-700 font-bold mt-1.5">🎉 {couponSuccess}</p>
+            )}
+          </div>
+        )}
 
-        <div className="mt-5 text-center border-t border-slate-200 pt-4 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <span className="text-xs text-black flex items-center gap-1.5 font-semibold">
-            <ShieldCheck size={15} className="text-emerald-600" />
-            Solo registro ($0 hoy) · No se cobrará nada hasta después de los 7 días.
+        <div className="mt-3 text-center border-t border-slate-200 pt-2.5 flex flex-col sm:flex-row items-center justify-between gap-2">
+          <span className="text-[11px] text-black flex items-center gap-1.5 font-semibold">
+            <ShieldCheck size={14} className="text-emerald-600" />
+            {activeTier === 'executive'
+              ? 'Membresía corporativa activa con acceso total.'
+              : 'Solo registro ($0 hoy) · Sin cobro hasta después de 7 días.'}
           </span>
           {!isEmbedded && (
-            <button 
-              onClick={handleCancel}
-              disabled={loading || couponLoading}
-              className="text-xs text-blue-700 font-black hover:text-blue-900 uppercase tracking-wider transition-colors"
-            >
-              ← Volver al Hub
-            </button>
+            <div className="flex items-center gap-3 shrink-0">
+              {onClose ? (
+                <button
+                  type="button"
+                  onClick={handleCancel}
+                  disabled={loading || couponLoading}
+                  className="text-[11px] text-blue-700 font-black hover:text-blue-900 uppercase tracking-wider transition-colors"
+                >
+                  Cerrar ventana
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    onClick={handleCancel}
+                    disabled={loading || couponLoading}
+                    className="text-[11px] text-blue-700 font-black hover:text-blue-900 uppercase tracking-wider transition-colors"
+                  >
+                    ← Volver atrás
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => router.push('/dashboard')}
+                    disabled={loading || couponLoading}
+                    className="text-[11px] text-slate-700 font-black hover:text-black uppercase tracking-wider transition-colors"
+                  >
+                    Ir a pantalla principal
+                  </button>
+                </>
+              )}
+            </div>
           )}
         </div>
 

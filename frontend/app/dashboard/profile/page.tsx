@@ -1625,14 +1625,14 @@ export default function ProfilePage() {
       {/* ─── MODAL PREMIUM DE HISTORIAL DE XP Y RACHA ─── */}
       <AnimatePresence>
         {showHistoryModal && (
-          <div className="fixed inset-0 z-[200] flex items-center justify-center p-4">
+          <div className="fixed inset-0 z-[200] flex items-center justify-center p-3.5 sm:p-6">
             {/* Backdrop con desenfoque de cristal */}
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setShowHistoryModal(false)}
-              className="absolute inset-0 bg-slate-50/40 backdrop-blur-md"
+              className="absolute inset-0 bg-slate-900/40 backdrop-blur-md"
             />
             
             {/* Contenedor del Modal */}
@@ -1641,7 +1641,7 @@ export default function ProfilePage() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 16 }}
               transition={{ type: 'spring', stiffness: 350, damping: 28 }}
-              className="relative w-full max-w-lg bg-white border border-slate-200 shadow-2xl p-6 overflow-hidden max-h-[90vh] flex flex-col"
+              className="relative w-[94%] max-w-lg bg-white border border-slate-200 rounded-2xl shadow-2xl p-4 sm:p-5 overflow-hidden max-h-[78dvh] flex flex-col"
             >
               {/* Encabezado */}
               <div className="flex justify-between items-center pb-4 border-b border-slate-200 mb-6 shrink-0">

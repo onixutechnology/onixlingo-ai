@@ -37,7 +37,7 @@ export const ProLevelAccordion = ({
   }, [proProgress, activeLanguage]);
 
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className="flex flex-col gap-1.5">
       {currentCurriculum.map((section, sectionIndex) => {
         const cfg = levelConfig[section.level] || levelConfig['B1'];
         const isOpen = expandedSection === section.id;
@@ -57,7 +57,7 @@ export const ProLevelAccordion = ({
         return (
           <div
             key={section.id}
-            className={`rounded-2xl border overflow-hidden transition-all duration-200 shadow-xs ${
+            className={`rounded-xl border overflow-hidden transition-all duration-200 shadow-xs ${
               isGroupLocked
                 ? 'border-red-200/90 bg-red-50/45'
                 : isOpen
@@ -65,54 +65,54 @@ export const ProLevelAccordion = ({
                   : 'border-blue-200/90 bg-white/95 hover:border-blue-300'
             }`}
           >
-            {/* ACCORDION HEADER */}
+            {/* ACCORDION HEADER (~15% más compacto) */}
             <button
               onClick={() => !isGroupLocked && toggleSection(section.id)}
               disabled={isGroupLocked}
-              className={`w-full p-4 flex items-center justify-between transition-colors text-left gap-3 ${
+              className={`w-full px-2.5 py-2 flex items-center justify-between transition-colors text-left gap-2 ${
                 isGroupLocked ? 'cursor-not-allowed' : 'hover:bg-slate-50/70 cursor-pointer'
               }`}
             >
-              <div className="flex items-start gap-3 min-w-0 flex-1">
+              <div className="flex items-start gap-2 min-w-0 flex-1">
                 <div
-                  className={`w-10 h-10 rounded-xl border flex items-center justify-center flex-shrink-0 mt-0.5 ${
+                  className={`w-7 h-7 rounded-lg border flex items-center justify-center flex-shrink-0 mt-0.5 ${
                     isGroupLocked
                       ? 'bg-red-100 border-red-200 text-red-600'
                       : `${cfg.iconBg} ${cfg.border}`
                   }`}
                 >
                   {isGroupLocked ? (
-                    <Lock size={18} className="text-red-600" />
+                    <Lock size={12} className="text-red-600" />
                   ) : (
-                    <section.icon size={19} className={cfg.iconColor} />
+                    <section.icon size={13} className={cfg.iconColor} />
                   )}
                 </div>
 
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-[18px] sm:text-[20px] font-black text-black uppercase tracking-tight leading-snug">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <h3 className="text-[12px] sm:text-[13.5px] font-black text-black uppercase tracking-tight leading-snug">
                       {section.title}
                     </h3>
-                    <span className={`px-2.5 py-0.5 rounded-full text-[14px] font-black uppercase tracking-wider border ${cfg.badge}`}>
+                    <span className={`px-1.5 py-[1px] rounded-full text-[9px] font-black uppercase tracking-wider border ${cfg.badge}`}>
                       {section.level}
                     </span>
                   </div>
-                  <p className="text-[16px] text-black font-medium mt-1 leading-snug">{section.description}</p>
+                  <p className="text-[10.5px] text-black font-medium mt-0.5 leading-snug">{section.description}</p>
                 </div>
               </div>
 
-              <div className="flex items-center gap-2 flex-shrink-0">
+              <div className="flex items-center gap-1.5 flex-shrink-0">
                 {isGroupLocked ? (
-                  <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-red-100 border border-red-200 text-[14px] font-black text-red-700 uppercase">
-                    <Lock size={13} /> Bloqueado
+                  <span className="inline-flex items-center gap-1 px-1.5 py-[1px] rounded-full bg-red-100 border border-red-200 text-[9.5px] font-black text-red-700 uppercase">
+                    <Lock size={10} /> Bloqueado
                   </span>
                 ) : (
                   <>
-                    <span className="px-2.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[14px] font-black text-blue-800">
+                    <span className="px-1.5 py-[1px] rounded-full bg-blue-50 border border-blue-200 text-[9.5px] font-black text-blue-800">
                       {completedCount}/{section.lessons.length}
                     </span>
                     <ChevronDown
-                      size={18}
+                      size={13}
                       className={`text-black transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
                     />
                   </>
@@ -123,15 +123,15 @@ export const ProLevelAccordion = ({
             {/* ACCORDION BODY */}
             {!isGroupLocked && isOpen && (
               <div className="overflow-hidden">
-                <div className="px-3.5 pb-2 pt-1 bg-slate-50/60 border-t border-slate-100">
-                  <div className="w-full h-1.5 bg-slate-200 rounded-full overflow-hidden mb-2.5">
+                <div className="px-2.5 pb-1.5 pt-1 bg-slate-50/60 border-t border-slate-100">
+                  <div className="w-full h-1 bg-slate-200 rounded-full overflow-hidden mb-1.5">
                     <div
                       className={`h-full bg-gradient-to-r ${cfg.gradient} rounded-full transition-all duration-500`}
                       style={{ width: `${progressPct}%` }}
                     />
                   </div>
                 </div>
-                <div className="px-3.5 pb-3.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-slate-50/60">
+                <div className="px-3 pb-3 grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-slate-50/60">
                   {section.lessons.map((lesson: any, idx: number) => {
                     const isCompleted = completedIds.has(lesson.id);
                     const isActive = activeIds.has(lesson.id) || lesson.id === 'pro-exec-b1-1' || lesson.id === 'pro-b1-1';
@@ -143,7 +143,7 @@ export const ProLevelAccordion = ({
                         key={lesson.id}
                         onClick={() => !isLocked && router.push(`/lesson/${lesson.id}?type=pro`)}
                         disabled={isLocked}
-                        className={`flex items-center justify-between px-3.5 py-3 rounded-xl border transition-all text-left group/lesson
+                        className={`flex items-center justify-between px-2.5 py-2 rounded-xl border transition-all text-left group/lesson
                           ${isLocked
                             ? 'border-red-200/80 bg-red-50/50 cursor-not-allowed'
                             : isCompleted
@@ -151,24 +151,24 @@ export const ProLevelAccordion = ({
                               : 'border-blue-200 bg-blue-50/70 hover:bg-blue-100/70 cursor-pointer'
                           }`}
                       >
-                        <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                          <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 text-[14px] font-black
+                        <div className="flex items-center gap-2 min-w-0 flex-1">
+                          <div className={`w-6 h-6 rounded-md flex items-center justify-center flex-shrink-0 text-[10.5px] font-black
                             ${isCompleted ? 'bg-emerald-100 text-emerald-700' : isLocked ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-700'}`}>
                             {isCompleted
-                              ? <Check size={14} />
+                              ? <Check size={11} />
                               : isLocked
-                                ? <Lock size={13} />
+                                ? <Lock size={10.5} />
                                 : <span>{idx + 1}</span>
                             }
                           </div>
-                          <span className={`text-[17.5px] font-bold tracking-tight leading-snug
+                          <span className={`text-[12.5px] font-bold tracking-tight leading-snug
                             ${isLocked ? 'text-red-700' : isCompleted ? 'text-emerald-800' : 'text-blue-900'}`}>
                             {lesson.title}
                           </span>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0 ml-2">
+                        <div className="flex items-center gap-1.5 shrink-0 ml-2">
                           <span
-                            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[10px] font-bold whitespace-nowrap ${
+                            className={`inline-flex items-center gap-0.5 px-1.5 py-[1px] rounded border text-[8.5px] font-bold whitespace-nowrap ${
                               isLocked
                                 ? 'bg-red-50/90 border-red-200 text-red-700'
                                 : isCompleted
@@ -176,11 +176,11 @@ export const ProLevelAccordion = ({
                                   : 'bg-white/90 border-blue-200 text-blue-800'
                             }`}
                           >
-                            <Clock size={10} />
+                            <Clock size={8.5} />
                             ~{estimatedMinutes} min
                           </span>
                           <Play
-                            size={11}
+                            size={10}
                             className={`flex-shrink-0 transition-transform group-hover/lesson:translate-x-0.5
                               ${isLocked ? 'text-red-400' : isCompleted ? 'text-emerald-600' : 'text-blue-600'}`}
                           />

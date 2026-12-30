@@ -468,11 +468,7 @@ export const ExecutiveCommandCenter = ({ onClose, kpis, completedLessons }: Exec
           setLeaderboard(fn101(data.leaderboard || [], kpis.totalXP));
         } else {
           const fallback: LeaderboardUser[] = [
-            { rank: 1, alias: 'Exec_Alpha', xp: kpis.totalXP + 2800, isMe: false, tier: 'titanium', trend: 'up' },
-            { rank: 2, alias: 'Director_V', xp: kpis.totalXP + 1200, isMe: false, tier: 'titanium', trend: 'up' },
-            { rank: 3, alias: 'You (Titanium)', xp: kpis.totalXP, isMe: true, tier: 'titanium', trend: 'same' },
-            { rank: 4, alias: 'CFO_Sigma', xp: Math.max(0, kpis.totalXP - 300), isMe: false, trend: 'down' },
-            { rank: 5, alias: 'StratDir_K', xp: Math.max(0, kpis.totalXP - 800), isMe: false, trend: 'down' },
+            { rank: 1, alias: Cookies.get('username') || 'Tú', xp: kpis.totalXP, isMe: true, tier: 'executive', trend: 'same' },
           ];
           setLeaderboard(fallback);
         }

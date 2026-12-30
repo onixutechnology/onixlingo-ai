@@ -99,19 +99,25 @@ export default function VocabularyPage() {
         const cached = JSON.parse(cachedRaw);
         if (cached?.vocab) setVocabProgress(cached.vocab);
         if (cached?.stats) setUserStats(cached.stats);
-        if (cached?.leaderboard) setLeaderboard(cached.leaderboard);
+        if (Array.isArray(cached?.vocabLeaderboard)) setLeaderboard(cached.vocabLeaderboard);
         setIsLoading(false);
       }
     } catch {}
 
     const fetchCoreData = async () => {
       try {
-        const cache = await fetchDashboardDataCached();
-        const nextVocab = cache.mapRes?.vocab || null;
-        const nextStats = cache.statsRes
+        const [cacheSettled, vocabLbSettled] = await Promise.allSettled([
+          fetchDashboardDataCached(),
+          apiClient.get('/progress/vocab-leaderboard?limit=10'),
+        ]);
+        const cache = cacheSettled.status === 'fulfilled' ? cacheSettled.value : null;
+        const vocabLbData = vocabLbSettled.status === 'fulfilled' ? vocabLbSettled.value?.data : null;
+
+        const nextVocab = cache?.mapRes?.vocab || null;
+        const nextStats = cache?.statsRes
           ? { streak: cache.statsRes.streak_days || cache.statsRes.streak || 0, totalXP: cache.statsRes.total_xp || 0 }
           : null;
-        const nextLb = cache.leadRes?.leaderboard || null;
+        const nextLb = Array.isArray(vocabLbData?.leaderboard) ? vocabLbData.leaderboard : null;
 
         if (nextVocab) setVocabProgress(nextVocab);
         if (nextStats) setUserStats(nextStats);
@@ -123,7 +129,7 @@ export default function VocabularyPage() {
             ...prev,
             ...(nextVocab ? { vocab: nextVocab } : {}),
             ...(nextStats ? { stats: nextStats } : {}),
-            ...(nextLb ? { leaderboard: nextLb } : {}),
+            ...(nextLb ? { vocabLeaderboard: nextLb } : {}),
           }));
         } catch {}
       } catch {
@@ -137,26 +143,33 @@ export default function VocabularyPage() {
   }, [router, activeLanguage]);
 
   const dynamicLeaderboard = useMemo(() => {
-    const list = [...leaderboard].filter(item => item.alias?.toLowerCase() !== 'diana');
-    
-    if (!list.some(item => item.isMe)) {
-      list.push({
-        rank: '-',
-        alias: Cookies.get('username') || 'Tú',
-        xp: userStats.totalXP,
-        isMe: true
+    if (leaderboard.length > 0 && leaderboard.some(item => typeof item.pairs === 'number')) {
+      return leaderboard.map((item, idx) => {
+        const pairs = Number(item.pairs || 0);
+        return {
+          rank: item.rank ?? idx + 1,
+          name: item.alias || 'Usuario',
+          pairs,
+          completedVocab: Number(item.completed_vocab || 0),
+          count: `${pairs.toLocaleString()} parejas`,
+          isMe: Boolean(item.isMe),
+        };
       });
     }
 
-    return list
-      .sort((a, b) => b.xp - a.xp)
-      .map((item, idx) => ({
-        rank: item.rank === '-' ? '-' : idx + 1,
-        name: item.alias,
-        count: `${Math.max(5, Math.round((item.xp || 0) / 8))} parejas`,
-        isMe: item.isMe
-      }));
-  }, [leaderboard, userStats.totalXP]);
+    const myCompleted = vocabProgress.filter(p => p.status === 'completed').length;
+    const myPairs = myCompleted * 50;
+    return [
+      {
+        rank: 1,
+        name: Cookies.get('username') || 'Tú',
+        pairs: myPairs,
+        completedVocab: myCompleted,
+        count: `${myPairs.toLocaleString()} parejas`,
+        isMe: true,
+      },
+    ];
+  }, [leaderboard, vocabProgress]);
 
   const vocabTrophies = useMemo(() => getVocabularyTrophies(activeLanguage, vocabProgress, userStats.streak), [activeLanguage, vocabProgress, userStats.streak]);
 
@@ -213,9 +226,15 @@ export default function VocabularyPage() {
           <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <button
               type="button"
-              onClick={() => router.push('/dashboard')}
+              onClick={() => {
+                if (typeof window !== 'undefined' && window.history.length > 1) {
+                  router.back();
+                } else {
+                  router.push('/dashboard');
+                }
+              }}
               className="flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-black text-xs font-black uppercase tracking-wider transition-all shrink-0"
-              aria-label="Regresar a la página anterior"
+              aria-label="Volver a la página anterior"
             >
               <ArrowLeft size={14} />
               <span className="hidden sm:inline">Atrás</span>

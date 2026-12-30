@@ -18,7 +18,8 @@ export const ProStatsWidgets = ({ leaderboard, kpis }: { leaderboard: any[], kpi
   const [trophiesOpen, setTrophiesOpen] = useState(false);
 
   const myIndex = leaderboard.findIndex((item) => item.isMe);
-  const myPosition = myIndex >= 0 ? myIndex + 1 : 1;
+  const myEntry = myIndex >= 0 ? leaderboard[myIndex] : null;
+  const myPosition = myEntry?.rank ?? (myIndex >= 0 ? myIndex + 1 : 1);
 
   const badges = [
     { title: 'Orador Alta Dirección', desc: 'Precisión >= 80%', unlocked: kpis.accuracy >= 80 },
@@ -29,24 +30,24 @@ export const ProStatsWidgets = ({ leaderboard, kpis }: { leaderboard: any[], kpi
 
   return (
     <>
-      {/* Columna 2: Ranking Executive (Foldable) */}
-      <div className="bg-white/95 border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden text-black">
+      {/* Columna 2: Ranking Executive (Foldable ~20% más compacto) */}
+      <div className="bg-white/95 border border-slate-200/90 rounded-xl shadow-xs overflow-hidden text-black">
         <button
           type="button"
           onClick={() => setRankingOpen((v) => !v)}
-          className="w-full px-4 py-3 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
+          className="w-full px-3 py-2 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
         >
-          <div className="flex items-center gap-2 min-w-0">
-            <Trophy size={15} className="text-[#D4AF37] shrink-0" />
-            <span className="text-xs font-black uppercase tracking-wider text-black truncate">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Trophy size={13} className="text-[#D4AF37] shrink-0" />
+            <span className="text-[10.5px] font-black uppercase tracking-wider text-black truncate">
               Ranking Executive
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[10px] font-black">
+            <span className="px-1.5 py-[1px] rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-[9px] font-black">
               #{myPosition}
             </span>
           </div>
           <ChevronDown
-            size={15}
+            size={13}
             className={`text-black shrink-0 transition-transform duration-200 ${rankingOpen ? 'rotate-180' : ''}`}
           />
         </button>
@@ -62,37 +63,40 @@ export const ProStatsWidgets = ({ leaderboard, kpis }: { leaderboard: any[], kpi
                     : 'border-slate-200/70 bg-slate-50/60 text-black'
                 }`}
               >
-                <div className="flex items-center gap-2">
-                  <span className="w-5 h-5 rounded-md flex items-center justify-center font-mono text-[11px] font-black bg-white border border-slate-200 text-black">
-                    {index + 1}
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="w-5 h-5 rounded-md flex items-center justify-center font-mono text-[11px] font-black bg-white border border-slate-200 text-black shrink-0">
+                    {item.rank ?? index + 1}
                   </span>
-                  <span>{item.name ? item.name.substring(0, 2).toUpperCase() : '??'}</span>
+                  <span className="truncate">
+                    {item.name ? String(item.name).substring(0, 14) : 'Usuario'}
+                    {item.isMe ? ' (Tú)' : ''}
+                  </span>
                 </div>
-                <span className="font-mono text-[11px] font-black text-black">{item.count}</span>
+                <span className="font-mono text-[11px] font-black text-black shrink-0 ml-2">{item.count}</span>
               </div>
             ))}
           </div>
         )}
       </div>
 
-      {/* Columna 3: Trofeos de Liderazgo (Foldable) */}
-      <div className="bg-white/95 border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden text-black">
+      {/* Columna 3: Trofeos de Liderazgo (Foldable ~20% más compacto) */}
+      <div className="bg-white/95 border border-slate-200/90 rounded-xl shadow-xs overflow-hidden text-black">
         <button
           type="button"
           onClick={() => setTrophiesOpen((v) => !v)}
-          className="w-full px-4 py-3 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
+          className="w-full px-3 py-2 flex items-center justify-between gap-2 hover:bg-slate-50/70 transition-colors text-left"
         >
-          <div className="flex items-center gap-2 min-w-0">
-            <Award size={15} className="text-[#D4AF37] shrink-0" />
-            <span className="text-xs font-black uppercase tracking-wider text-black truncate">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Award size={13} className="text-[#D4AF37] shrink-0" />
+            <span className="text-[10.5px] font-black uppercase tracking-wider text-black truncate">
               Trofeos de Liderazgo
             </span>
-            <span className="px-2 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-[#8f7119] text-[10px] font-black">
+            <span className="px-1.5 py-[1px] rounded-full bg-amber-50 border border-amber-200 text-[#8f7119] text-[9px] font-black">
               {unlockedCount}/{badges.length}
             </span>
           </div>
           <ChevronDown
-            size={15}
+            size={13}
             className={`text-black shrink-0 transition-transform duration-200 ${trophiesOpen ? 'rotate-180' : ''}`}
           />
         </button>

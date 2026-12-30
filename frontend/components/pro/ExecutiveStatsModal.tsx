@@ -45,13 +45,10 @@ export const ExecutiveStatsModal = ({ onClose, kpis, completedLessons }: Executi
         
         if (res.ok) {
           const data = await res.json();
-          setLeaderboard(data.leaderboard);
+          setLeaderboard(Array.isArray(data.leaderboard) ? data.leaderboard : []);
         } else {
-          // Fallback de seguridad por si el backend falla
           setLeaderboard([
-            { rank: 1, alias: "Exec_Alpha", xp: kpis.totalXP + 1250, isMe: false },
-            { rank: 2, alias: "Director_V", xp: kpis.totalXP + 450, isMe: false },
-            { rank: 3, alias: "Tú (Titanium)", xp: kpis.totalXP, isMe: true },
+            { rank: 1, alias: Cookies.get('username') || 'Tú', xp: kpis.totalXP, isMe: true },
           ]);
         }
       } catch (error) {

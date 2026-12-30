@@ -14,6 +14,7 @@ import {
   getRegisteredWords,
   recordPracticedWords,
   saveWordNote,
+  saveWordTranslation,
   toggleWordStar,
   getLessonNotebookNote,
   saveLessonNotebookNote,
@@ -181,7 +182,7 @@ export default function WordNotebookModal({
       [
         {
           word: newWord.trim(),
-          note: newNote.trim() || undefined,
+          translation: newNote.trim() || undefined,
           lang: normLang,
           level: lessonLevel,
           lessonId,
@@ -203,6 +204,34 @@ export default function WordNotebookModal({
     setWords(updated);
     onWordsUpdated?.(updated);
     triggerSavedIndicator();
+  };
+
+  const handleWordTranslationChange = (wordKey: string, val: string) => {
+    const updated = saveWordTranslation(wordKey, val, normLang);
+    setWords(updated);
+    onWordsUpdated?.(updated);
+    triggerSavedIndicator();
+  };
+
+  const handleTranslateAndSaveWord = async (wordItem: RegisteredWord) => {
+    setTranslationErrorKey(null);
+    if (translationsRemaining <= 0) {
+      setTranslationErrorKey(wordItem.key);
+      return;
+    }
+    setTranslatingKey(wordItem.key);
+    const translated = await translateLive(wordItem.word, normLang, 'es');
+    setTranslatingKey(null);
+    if (translated) {
+      const allowed = onConsumeTranslation ? onConsumeTranslation() : true;
+      if (allowed) {
+        handleWordTranslationChange(wordItem.key, translated);
+      } else {
+        setTranslationErrorKey(wordItem.key);
+      }
+    } else {
+      setTranslationErrorKey(wordItem.key);
+    }
   };
 
   const handleToggleStar = (wordKey: string, forceState?: boolean) => {
@@ -387,7 +416,7 @@ export default function WordNotebookModal({
                       type="text"
                       value={newNote}
                       onChange={(e) => setNewNote(e.target.value)}
-                      placeholder="Significado o apunte..."
+                      placeholder="Traducción (opcional)..."
                       className="sm:col-span-5 px-2 py-1 text-[11px] font-medium text-slate-800 bg-slate-50/80 border border-slate-200 rounded-md outline-none focus:border-amber-500 focus:bg-white"
                     />
                     <button
@@ -429,13 +458,23 @@ export default function WordNotebookModal({
                             <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                               <span className="text-[12px] font-black text-slate-900">{w.word}</span>
                               {w.translation && (
-                                <span className="text-[10.5px] font-semibold text-slate-600">· {w.translation}</span>
+                                <span className="text-[10.5px] font-semibold text-indigo-700">· {w.translation}</span>
                               )}
                               <span className="text-[9px] font-black px-1.5 py-0.5 rounded bg-blue-50 border border-blue-200 text-blue-800">
                                 {w.level} · ×{w.uses}
                               </span>
                             </div>
                             <div className="flex items-center gap-1 shrink-0">
+                              <button
+                                type="button"
+                                disabled={translatingKey === w.key || translationsRemaining <= 0}
+                                onClick={() => handleTranslateAndSaveWord(w)}
+                                className="inline-flex items-center gap-1 px-1.5 py-1 rounded-md bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-[9.5px] font-black transition-colors disabled:opacity-50"
+                                title={translationsRemaining <= 0 ? 'Límite de 5 traducciones alcanzado' : 'Traducir y guardar en libreta'}
+                              >
+                                {translatingKey === w.key ? <Loader2 size={10} className="animate-spin" /> : <Languages size={10} />}
+                                <span>{translatingKey === w.key ? '...' : 'Traducir'}</span>
+                              </button>
                               <button
                                 type="button"
                                 onClick={() => handleToggleStar(w.key)}
@@ -461,13 +500,30 @@ export default function WordNotebookModal({
                             </div>
                           </div>
 
-                          <input
-                            type="text"
-                            value={w.note || ''}
-                            onChange={(e) => handleWordNoteChange(w.key, e.target.value)}
-                            placeholder="Apunte, ejemplo o recordatorio..."
-                            className="w-full px-2 py-1 text-[10.5px] font-medium text-slate-900 bg-[#FFFDF7] border border-amber-200/80 rounded-md outline-none focus:border-amber-500 placeholder:text-slate-400"
-                          />
+                          {translationErrorKey === w.key && (
+                            <p className="text-[9.5px] font-bold text-rose-700">
+                              {translationsRemaining <= 0
+                                ? 'Límite de 5 traducciones alcanzado en esta lección.'
+                                : 'No se pudo traducir ahora. Puedes escribirla manualmente abajo.'}
+                            </p>
+                          )}
+
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                            <input
+                              type="text"
+                              value={w.translation || ''}
+                              onChange={(e) => handleWordTranslationChange(w.key, e.target.value)}
+                              placeholder="Guardar traducción aquí..."
+                              className="w-full px-2 py-1 text-[10.5px] font-semibold text-indigo-950 bg-indigo-50/40 border border-indigo-200/75 rounded-md outline-none focus:border-indigo-500 focus:bg-white placeholder:text-slate-400"
+                            />
+                            <input
+                              type="text"
+                              value={w.note || ''}
+                              onChange={(e) => handleWordNoteChange(w.key, e.target.value)}
+                              placeholder="Apunte, ejemplo o recordatorio..."
+                              className="w-full px-2 py-1 text-[10.5px] font-medium text-slate-900 bg-[#FFFDF7] border border-amber-200/80 rounded-md outline-none focus:border-amber-500 placeholder:text-slate-400"
+                            />
+                          </div>
                         </div>
                       );
                     })}

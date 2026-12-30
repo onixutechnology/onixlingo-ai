@@ -360,6 +360,7 @@ export default function VocabularyLessonPage() {
        onExit={handleExit}
        lessonId={lessonId as string}
        lessonType="vocab"
+       lessonTitle={lesson.title}
        totalSteps={1}
        skipSave={true}
     />
@@ -492,7 +493,7 @@ export default function VocabularyLessonPage() {
         className="flex-1 flex flex-col"
       >
         {/* HEADER (Punto 2: Glassmorphism) */}
-        <header className="px-2.5 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-1.5 sm:gap-2 bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-none transition-all">
+        <header className="px-2.5 sm:px-6 h-12 sm:h-14 flex items-center justify-between gap-2 bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-30 shadow-none transition-all">
           
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <button 
@@ -509,25 +510,21 @@ export default function VocabularyLessonPage() {
             >
               Inicio
             </button>
-            
+          </div>
+
+          <div className="font-bold text-black min-w-0 flex-1 px-1 text-center flex items-center justify-center">
+              <span className="text-[13.5px] sm:text-[16px] font-black leading-tight line-clamp-2">{lesson.title}</span>
+          </div>
+
+          <div className="shrink-0 flex items-center justify-end">
             {/* (Punto 13) Mute Button */}
             <button
                 onClick={() => setIsMuted(!isMuted)}
-                className="p-1.5 sm:p-2.5 rounded-full hover:bg-white text-black hover:text-[#D4AF37] transition-all active:scale-95"
+                className="p-1.5 sm:p-2 rounded-xl bg-slate-100/80 hover:bg-slate-200 border border-slate-200 text-black hover:text-[#7A5908] transition-all active:scale-95"
                 aria-label={isMuted ? "Activar sonido" : "Silenciar"}
             >
-                {isMuted ? <VolumeX size={18} /> : <Volume2 size={18} />}
+                {isMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
             </button>
-          </div>
-
-          <div className="font-bold text-black min-w-0 flex-1 px-1 text-center flex flex-col items-center">
-              <span className="text-[14.5px] sm:text-[17px] font-black truncate max-w-full leading-tight">{lesson.title}</span>
-          </div>
-
-          <div className="shrink-0 flex justify-end">
-             <div className="text-[10.5px] sm:text-xs font-black bg-amber-50 text-[#7A5908] px-2.5 py-1 rounded-full border border-amber-300/80 whitespace-nowrap">
-                {pairs.length} pares
-             </div>
           </div>
         </header>
 
@@ -550,7 +547,6 @@ export default function VocabularyLessonPage() {
                       .filter(Boolean)
                       .map((p: any) => ({
                         word: p.en,
-                        translation: p.es,
                         lang: effectiveLang,
                         lessonId,
                         lessonTitle: lesson?.title,
@@ -626,32 +622,35 @@ export default function VocabularyLessonPage() {
         <div className="fixed inset-0 bg-white/85 backdrop-blur-md flex items-center justify-center z-50 p-4">
           <div className="bg-slate-50 border-2 border-orange-950 p-6 md:p-8 max-w-md w-full shadow-2xl text-center rounded-none relative">
             <div className="absolute top-0 left-0 w-full h-1 bg-orange-500" />
-            <div className="flex justify-center mb-4 text-orange-500">
+            <div className="flex justify-center mb-4 text-orange-600">
               <Sparkles size={40} className="animate-pulse" />
             </div>
-            <h3 className="text-sm font-serif font-black italic uppercase tracking-wider text-orange-400 mb-2">¿Deseas retomar tu vocabulario?</h3>
-            <p className="text-[10px] text-black leading-relaxed mb-6">
-              Hemos detectado un progreso guardado con <span className="text-slate-900 font-mono font-black">{pendingResumeState.completedIds.length} palabras</span> memorizadas. ¿Prefieres reanudar desde donde te quedaste o comenzar de cero?
+            <h3 className="text-[16px] font-serif font-black italic uppercase tracking-wider text-orange-700 mb-2">¿Deseas retomar tu vocabulario?</h3>
+            <p className="text-[12px] text-black leading-relaxed mb-6 font-medium">
+              Hemos detectado un progreso guardado con <span className="text-slate-900 font-mono font-black">{pendingResumeState.completedIds.length} {pendingResumeState.completedIds.length === 1 ? 'palabra' : 'palabras'}</span> memorizadas. ¿Prefieres reanudar desde donde te quedaste o comenzar de cero?
             </p>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2.5">
               <button 
                 onClick={() => {
                   setSavedProgressIds(pendingResumeState.completedIds);
                   setDrillKey(prev => prev + 1);
                   setShowResumePrompt(false);
                 }} 
-                className="w-full py-3 bg-orange-600 hover:bg-orange-500 text-slate-900 font-black text-[10px] uppercase tracking-widest transition-all rounded-none flex items-center justify-center gap-1.5"
+                className="w-full py-3 bg-orange-600 hover:bg-orange-500 text-white font-black text-[12px] uppercase tracking-widest transition-all rounded-none flex items-center justify-center gap-1.5"
               >
-                SÍ, REANUDAR DICCIONARIO <ChevronRight size={14} />
+                SÍ, REANUDAR DICCIONARIO <ChevronRight size={15} />
               </button>
               <button 
                 onClick={() => {
                   localStorage.removeItem(`session_vocab_${lessonId}`);
+                  if (typeof window !== 'undefined') {
+                    removePausedLesson(`${window.location.pathname}${window.location.search}`);
+                  }
                   setSavedProgressIds([]);
                   setDrillKey(prev => prev + 1);
                   setShowResumePrompt(false);
                 }} 
-                className="w-full py-2.5 border border-slate-700 bg-transparent text-black hover:text-slate-900 font-black text-xs uppercase tracking-widest transition-all rounded-none"
+                className="w-full py-2.5 border border-slate-700 bg-transparent text-black hover:text-slate-900 font-black text-[14px] uppercase tracking-widest transition-all rounded-none"
               >
                 NO, COMENZAR DE CERO
               </button>
@@ -666,17 +665,17 @@ export default function VocabularyLessonPage() {
             <motion.div 
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="bg-slate-50 border-2 border-red-950 p-6 md:p-8 max-w-md w-full shadow-2xl text-center rounded-none relative"
+              className="bg-white border-2 border-rose-700 p-6 md:p-8 max-w-md w-full shadow-2xl text-center rounded-2xl relative overflow-hidden"
             >
-              <div className="absolute top-0 left-0 w-full h-1 bg-[#D4AF37]/20" />
-              <div className="w-16 h-16 bg-red-950/40 text-[#D4AF37] border border-red-800 flex items-center justify-center mx-auto mb-6">
-                <Clock size={32} className="animate-pulse" />
+              <div className="absolute top-0 left-0 w-full h-1.5 bg-gradient-to-r from-rose-600 via-red-500 to-rose-600" />
+              <div className="relative w-16 h-16 mx-auto mb-5 rounded-2xl bg-gradient-to-b from-rose-500 via-red-600 to-rose-700 text-white border border-red-400/75 flex items-center justify-center shadow-[0_5px_0_0_#9f1239,0_14px_28px_-4px_rgba(225,29,72,0.5),inset_0_1.5px_0_rgba(255,255,255,0.45)]">
+                <Clock size={30} strokeWidth={2.5} className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]" />
               </div>
-              <h3 className="text-sm font-serif font-black italic uppercase tracking-wider text-red-400 mb-2">¡Tiempo Agotado!</h3>
-              <p className="text-[10px] text-black leading-relaxed mb-8 uppercase tracking-wider">
-                El tiempo límite para el nivel de dificultad <strong className="text-slate-900">{difficulty.toUpperCase()}</strong> ha expirado. El Neuro Link se ha desconectado.
+              <h3 className="text-base font-serif font-black italic uppercase tracking-wider text-rose-700 mb-2">¡Tiempo Agotado!</h3>
+              <p className="text-[11px] text-slate-800 leading-relaxed mb-6 uppercase tracking-wider font-semibold">
+                El tiempo límite para el nivel de dificultad <strong className="text-slate-950">{difficulty.toUpperCase()}</strong> ha expirado. El Neuro Link se ha desconectado.
               </p>
-              <div className="flex flex-col gap-2">
+              <div className="flex flex-col gap-2.5">
                 <button 
                   onClick={() => {
                     setShowTimeUpModal(false);
@@ -690,13 +689,13 @@ export default function VocabularyLessonPage() {
                       setTimerActive(true);
                     }
                   }}
-                  className="w-full py-3 bg-[#D4AF37]/20 hover:bg-[#D4AF37]/100 text-slate-900 font-black text-[10px] uppercase tracking-widest transition-all rounded-none shadow-none shadow-red-600/30"
+                  className="w-full py-3 bg-amber-400 hover:bg-amber-500 border border-amber-500 text-slate-950 font-black text-[11px] uppercase tracking-widest transition-all rounded-xl shadow-xs"
                 >
                   REINTENTAR DIFICULTAD
                 </button>
                 <button 
                   onClick={handleExit}
-                  className="w-full py-2.5 border border-slate-700 bg-transparent text-black hover:text-slate-900 font-black text-xs uppercase tracking-widest transition-all rounded-none"
+                  className="w-full py-2.5 border border-slate-300 bg-slate-50 hover:bg-slate-100 text-slate-900 font-black text-xs uppercase tracking-widest transition-all rounded-xl"
                 >
                   SALIR AL DASHBOARD
                 </button>

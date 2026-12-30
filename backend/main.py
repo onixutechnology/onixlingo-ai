@@ -36,6 +36,7 @@ from app.api.v1.endpoints import (
     broadcast_ws,
     push,
     b2b,
+    certificates,
 )
 from app.api.v1.endpoints import chess as chess_endpoints
 
@@ -147,6 +148,7 @@ app.include_router(exercises.router, prefix="/api/v1/exercises", tags=["Exercise
 app.include_router(admin.router, prefix="/api/v1/admin", tags=["Admin Panel"])
 app.include_router(push.router, prefix="/api/v1/push", tags=["Web Push"])
 app.include_router(b2b.router, prefix="/api/v1/b2b", tags=["B2B Corporate"])
+app.include_router(certificates.router, prefix="/api/v1/certificates", tags=["Certificates"])
 
 # ⚡ WEBSOCKETS
 app.include_router(chess_ws.router, prefix="/ws/chess/matches", tags=["WebSockets"])

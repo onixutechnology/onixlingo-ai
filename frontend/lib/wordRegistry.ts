@@ -181,6 +181,20 @@ export function saveWordNote(wordKey: string, note: string, langFilter?: string)
   return getRegisteredWords(langFilter);
 }
 
+export function saveWordTranslation(wordKey: string, translation: string, langFilter?: string): RegisteredWord[] {
+  if (typeof window === 'undefined' || !wordKey) return [];
+  const map = readRegistryMap();
+  const existing = map[wordKey];
+  if (!existing) return getRegisteredWords(langFilter);
+  const cleaned = translation.trim();
+  map[wordKey] = {
+    ...existing,
+    translation: cleaned || undefined,
+  };
+  writeRegistryMap(map);
+  return getRegisteredWords(langFilter);
+}
+
 export function toggleWordStar(wordKey: string, langFilter?: string, forceState?: boolean): RegisteredWord[] {
   if (typeof window === 'undefined' || !wordKey) return [];
   const map = readRegistryMap();

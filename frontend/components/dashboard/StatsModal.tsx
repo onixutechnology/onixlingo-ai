@@ -83,11 +83,11 @@ export function StatsModal({ onClose, userStats, initialTab = 'level' }: StatsMo
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-end sm:items-center justify-center z-[100] p-0 sm:p-4 font-sans"
+      className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center z-[100] p-3.5 sm:p-6 font-sans"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="bg-white border border-slate-200 rounded-t-2xl sm:rounded-2xl p-4 sm:p-6 max-w-2xl w-full max-h-[92dvh] overflow-y-auto shadow-2xl relative"
+        className="bg-white border border-slate-200 rounded-2xl p-3.5 sm:p-5 max-w-xl w-[94%] max-h-[78dvh] overflow-y-auto shadow-2xl relative"
       >
         <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-amber-400 via-amber-500 to-slate-900 rounded-t-2xl" />
 
@@ -430,10 +430,14 @@ export function StatsModal({ onClose, userStats, initialTab = 'level' }: StatsMo
                 <button
                   type="button"
                   onClick={() => navigateToPlans('pro')}
-                  disabled={normalizedTier === 'pro'}
-                  className="w-full py-2 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1 disabled:opacity-50"
+                  disabled={normalizedTier === 'pro' || normalizedTier === 'executive'}
+                  className="w-full py-2 rounded-xl bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black text-xs font-black uppercase tracking-wider transition-all flex items-center justify-center gap-1 disabled:opacity-60 disabled:cursor-default"
                 >
-                  {normalizedTier === 'pro' ? 'Plan Actual' : <>Actualizar a PRO <ArrowUpRight size={13} /></>}
+                  {normalizedTier === 'pro'
+                    ? 'Plan Actual'
+                    : normalizedTier === 'executive'
+                      ? 'Incluido en Executive'
+                      : <>Actualizar a PRO <ArrowUpRight size={13} /></>}
                 </button>
               </div>
 

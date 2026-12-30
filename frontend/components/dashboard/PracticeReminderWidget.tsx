@@ -8,12 +8,14 @@ interface PracticeReminderWidgetProps {
   themeColor?: string; // 'teal', 'orange', 'blue', etc.
   isExpanded?: boolean;
   onToggle?: () => void;
+  compact?: boolean;
 }
 
 export default function PracticeReminderWidget({
   themeColor = 'orange',
   isExpanded: controlledExpanded,
   onToggle,
+  compact = false,
 }: PracticeReminderWidgetProps) {
   const [enabled, setEnabled] = useState(false);
   const [internalExpanded, setInternalExpanded] = useState(false);
@@ -176,14 +178,14 @@ export default function PracticeReminderWidget({
     <div
       className={
         isWood
-          ? `border border-l-4 ${st.accentBar} p-2 rounded-xl shadow-sm flex flex-col relative overflow-hidden text-[#ecd3b5]`
-          : `bg-gradient-to-r from-sky-50/95 via-blue-50/45 to-slate-50 border border-sky-200 border-l-4 ${st.accentBar} px-2 py-1.5 rounded-xl shadow-[0_2px_10px_rgba(14,165,233,0.06)] flex flex-col relative overflow-hidden`
+          ? `border border-l-4 ${st.accentBar} ${compact ? 'p-1.5 rounded-lg' : 'p-2 rounded-xl'} shadow-sm flex flex-col relative overflow-hidden text-[#ecd3b5]`
+          : `bg-gradient-to-r from-sky-50/95 via-blue-50/45 to-slate-50 border border-sky-200 border-l-4 ${st.accentBar} ${compact ? 'px-2 py-1 rounded-lg' : 'px-2 py-1.5 rounded-xl'} shadow-[0_2px_10px_rgba(14,165,233,0.06)] flex flex-col relative overflow-hidden`
       }
       style={isWood ? woodPanelStyle : undefined}
     >
-      <div className="relative z-10 space-y-1.5">
-        {/* Cabecera compacta (~15% más pequeña) */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
+      <div className={`relative z-10 ${compact ? 'space-y-1' : 'space-y-1.5'}`}>
+        {/* Cabecera compacta */}
+        <div className={`flex flex-col sm:flex-row sm:items-center justify-between ${compact ? 'gap-1' : 'gap-1.5'}`}>
           <div
             role="button"
             tabIndex={0}
@@ -197,8 +199,8 @@ export default function PracticeReminderWidget({
             }}
             className="flex items-center gap-1.5 min-w-0 flex-1 cursor-pointer select-none"
           >
-            <div className={`w-7 h-7 rounded-lg border flex items-center justify-center shrink-0 ${st.iconBg} ${st.iconColor}`}>
-              <Sparkles size={13} />
+            <div className={`${compact ? 'w-5 h-5 rounded-md' : 'w-7 h-7 rounded-lg'} border flex items-center justify-center shrink-0 ${st.iconBg} ${st.iconColor}`}>
+              <Sparkles size={compact ? 10 : 13} />
             </div>
 
             <div className="min-w-0 flex-1">
@@ -207,12 +209,12 @@ export default function PracticeReminderWidget({
                   className={`font-black uppercase tracking-tight leading-tight truncate ${
                     isWood ? 'text-white' : 'text-black'
                   }`}
-                  style={{ fontSize: '11.5px' }}
+                  style={{ fontSize: compact ? '11px' : '11.5px' }}
                 >
                   Recordatorio de Práctica
                 </h3>
                 <span
-                  className={`text-[8.5px] font-black uppercase tracking-wider px-1.5 py-[1px] rounded border shrink-0 ${
+                  className={`${compact ? 'text-[9px] px-1.5' : 'text-[8.5px] px-1.5'} font-black uppercase tracking-wider py-[1px] rounded border shrink-0 ${
                     enabled
                       ? 'bg-emerald-100/90 text-emerald-900 border-emerald-300'
                       : isWood
@@ -228,7 +230,7 @@ export default function PracticeReminderWidget({
                 {reminderTimes.map((t, i) => (
                   <span
                     key={i}
-                    className={`text-[9px] font-mono font-bold px-1 py-[1px] rounded border leading-none ${
+                    className={`${compact ? 'text-[9px]' : 'text-[9px]'} font-mono font-bold px-1 py-[1px] rounded border leading-none ${
                       isWood
                         ? 'bg-[#361d0f] border-[#5d3017] text-amber-200'
                         : 'bg-white/90 border-sky-200/90 text-sky-950'
@@ -246,12 +248,12 @@ export default function PracticeReminderWidget({
             <button
               type="button"
               onClick={handleToggle}
-              className={`inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg border text-[9.5px] font-black uppercase tracking-wider transition-all cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1 ${compact ? 'px-1.5 py-0.5 rounded-md text-[9.5px]' : 'px-2 py-1 rounded-lg text-[9.5px]'} border font-black uppercase tracking-wider transition-all cursor-pointer ${
                 enabled ? st.pillActive : st.pillIdle
               }`}
               title={enabled ? 'Desactivar recordatorios' : 'Activar recordatorios'}
             >
-              {enabled ? <Bell size={11} /> : <BellOff size={11} />}
+              {enabled ? <Bell size={compact ? 10 : 11} /> : <BellOff size={compact ? 10 : 11} />}
               <span>{enabled ? 'Activado' : 'Activar'}</span>
             </button>
 
@@ -259,14 +261,14 @@ export default function PracticeReminderWidget({
               type="button"
               onClick={toggleExpanded}
               aria-expanded={isExpanded}
-              className={`inline-flex items-center justify-center gap-1 px-2 py-1 rounded-lg border text-[9.5px] font-black uppercase tracking-wider transition-colors cursor-pointer ${
+              className={`inline-flex items-center justify-center gap-1 ${compact ? 'px-1.5 py-0.5 rounded-md text-[9.5px]' : 'px-2 py-1 rounded-lg text-[9.5px]'} border font-black uppercase tracking-wider transition-colors cursor-pointer ${
                 isWood
                   ? 'border-[#5d3017] bg-[#361d0f] text-amber-200 hover:bg-[#462614]'
                   : 'border-sky-200 bg-white/90 text-black hover:bg-white'
               }`}
             >
               <span>Editar ({reminderTimes.length})</span>
-              {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+              {isExpanded ? <ChevronUp size={compact ? 10 : 12} /> : <ChevronDown size={compact ? 10 : 12} />}
             </button>
           </div>
         </div>
