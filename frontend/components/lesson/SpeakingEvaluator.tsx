@@ -94,7 +94,7 @@ export default function SpeakingEvaluator({ stage, onComplete, isPro }: Speaking
             <Mic size={24} />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-800">Prueba de Speaking</h2>
+            <h2 className="text-xl font-bold text-black">Prueba de Speaking</h2>
             <p className="text-sm text-black">Google Cloud STT + Evaluador Analítico</p>
           </div>
         </div>
@@ -104,7 +104,7 @@ export default function SpeakingEvaluator({ stage, onComplete, isPro }: Speaking
         </div>
         
         {stage.target_text && (
-          <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 italic">
+          <div className="p-4 bg-slate-50 border border-slate-200 rounded-xl text-black italic">
             "{stage.target_text}"
           </div>
         )}
@@ -139,7 +139,7 @@ export default function SpeakingEvaluator({ stage, onComplete, isPro }: Speaking
               </button>
               
               <div className="text-center">
-                <p className="font-bold text-slate-800 text-lg">
+                <p className="font-bold text-black text-lg">
                   {isRecording ? 'Grabando... (Click para detener)' : 'Click para Empezar a Hablar'}
                 </p>
                 {error && <p className="text-red-500 mt-2 font-medium flex items-center justify-center gap-1"><AlertCircle size={16}/> {error}</p>}
@@ -150,7 +150,7 @@ export default function SpeakingEvaluator({ stage, onComplete, isPro }: Speaking
       ) : (
         /* Resultados */
         <div className="bg-white rounded-2xl shadow-sm border border-indigo-100 p-6 animate-in fade-in slide-in-from-bottom-4">
-          <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+          <h3 className="text-xl font-bold text-black mb-6 flex items-center gap-2">
             <CheckCircle2 className="text-indigo-500" /> Resultados de Speaking
           </h3>
           

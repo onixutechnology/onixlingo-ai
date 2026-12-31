@@ -18,7 +18,7 @@ export default function CookiesPolicy() {
             Política de Cookies
           </h1>
 
-          <div className="space-y-6 text-gray-700 leading-relaxed font-light">
+          <div className="space-y-6 text-black leading-relaxed font-light">
             <p><strong>Última actualización:</strong> 23 de Junio de 2026</p>
 
             <h2 className="text-xl font-bold text-black mt-8 mb-4 uppercase tracking-widest">1. ¿Qué son las cookies?</h2>

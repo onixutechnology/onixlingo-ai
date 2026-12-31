@@ -166,6 +166,39 @@ def _grant_if_not_exists(db: Session, user_id: int, code: str):
         db.add(new_ach)
         print(f"🏆 Logro otorgado: {code} al usuario {user_id}")
 
+
+def record_user_event(db: Session, user_id: int, code: str, commit: bool = False) -> bool:
+    """Registra un evento único persistente en UserAchievement sin duplicados."""
+    if not user_id or not code:
+        return False
+    exists = db.query(models.UserAchievement.id).filter_by(
+        user_id=user_id, achievement_code=code
+    ).first()
+    if exists:
+        return False
+    db.add(models.UserAchievement(user_id=user_id, achievement_code=code))
+    if commit:
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+            return False
+    return True
+
+
+def record_login_day(db: Session, user_id: int, commit: bool = True) -> None:
+    """Registra el primer login y la fecha UTC de sesión activa para métricas reales."""
+    if not user_id:
+        return
+    today_code = f"LOGIN_DAY:{datetime.utcnow().strftime('%Y-%m-%d')}"
+    changed = record_user_event(db, user_id, "FIRST_LOGIN", commit=False)
+    changed_day = record_user_event(db, user_id, today_code, commit=False)
+    if commit and (changed or changed_day):
+        try:
+            db.commit()
+        except Exception:
+            db.rollback()
+
 import zoneinfo
 from datetime import timezone
 

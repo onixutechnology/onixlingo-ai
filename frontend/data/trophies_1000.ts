@@ -2,6 +2,11 @@
 // TROPHIES_1000.ts — 1000 Trofeos Ejecutivos OnixLingo
 // ============================================================
 
+import { CURRICULUM, type LessonNode } from './curriculum';
+import { CURRICULUM_FR } from './curriculum_fr';
+import { CURRICULUM_ZH } from './curriculum_zh';
+import { PRO_CURRICULUM, PRO_CURRICULUM_FR } from './curriculum_pro_fr';
+
 export interface TrophyItem {
   id: string;
   name: string;
@@ -1066,283 +1071,1205 @@ export const TROPHIES_1000: TrophyItem[] = [
   // Total: 1000
 ];
 
-// ── FUNCIÓN DE EVALUACIÓN DE DESBLOQUEOS REAL ──
+// ── FUNCIÓN DE EVALUACIÓN DE DESBLOQUEOS REAL (1,000 / 1,000 TROFEOS) ──
+export interface EvaluateUnlocksOptions {
+  isAuthenticated?: boolean;
+  userTier?: string;
+  username?: string;
+  eloquencePoints?: number;
+  countryCode?: string;
+  chessElo?: number;
+  chessTacticalElo?: number;
+}
+
 export function evaluateUnlocks(
   userStats: any,
   completedLessons: any[],
-  leaderboard: any[]
+  leaderboard: any[],
+  options: EvaluateUnlocksOptions = {}
 ): Set<string> {
   const ids = new Set<string>();
-  if (!userStats) return ids;
+  const telemetry = userStats?.trophy_telemetry || {};
+  const hasLoggedIn = Boolean(
+    options.isAuthenticated ||
+    options.username ||
+    userStats?.username ||
+    telemetry.has_logged_in ||
+    (Array.isArray(userStats?.achievements) && userStats.achievements.includes('FIRST_LOGIN'))
+  );
 
-  const completedLessonIds = new Set(completedLessons.map((l: any) => l.lesson_id || l.id || ''));
-  const currentUsername = typeof window !== 'undefined' ? (document.cookie.match(/username=([^;]+)/)?.[1] || '') : '';
-  const currentUserRow = leaderboard.find((p: any) => p.username === currentUsername);
+  if (!userStats && !hasLoggedIn && (!completedLessons || completedLessons.length === 0)) {
+    return ids;
+  }
 
-  const xp: number = userStats.total_xp || 0;
-  const streak: number = userStats.streak_days || (currentUserRow?.streak_days ?? 0);
-  const completedCount: number = userStats.completed_modules || userStats.completed_lessons || completedLessonIds.size;
-  const eloquence: number = currentUserRow?.eloquence_points ?? 0;
-  const rank: number = currentUserRow?.rank ?? 9999;
-  const chessElo: number = userStats.chess_elo || 1200;
+  const eventsSet = new Set<string>([
+    ...(Array.isArray(userStats?.achievements) ? userStats.achievements : []),
+    ...(Array.isArray(telemetry.events) ? telemetry.events : []),
+  ]);
 
-  // ── Contar lecciones por idioma ──
-  let enCount = 0, frCount = 0, zhCount = 0;
-  let hasEn = false, hasFr = false, hasZh = false;
-  let hasVocab = false;
-  let hasProLessons = false;
-  let proCount = 0;
+  const countEventOccurrences = (prefix: string): number => {
+    let cnt = 0;
+    eventsSet.forEach((code) => {
+      if (code === prefix || code.startsWith(`${prefix}#`) || code.startsWith(`${prefix}:`)) {
+        cnt += 1;
+      }
+    });
+    return cnt;
+  };
 
-  completedLessons.forEach((l: any) => {
-    const lid: string = (l.lesson_id || l.id || '').toLowerCase();
-    const ltype: string = (l.lesson_type || '').toLowerCase();
-    if (ltype === 'pro' || lid.startsWith('pro-')) { hasProLessons = true; proCount++; }
-    if (ltype === 'vocab' || lid.includes('vocab') || lid.includes('basics_mod') || lid.includes('voc')) hasVocab = true;
-    if (lid.startsWith('fr') || lid.includes('_fr') || lid.includes('fr_')) { hasFr = true; frCount++; }
-    else if (lid.startsWith('zh') || lid.includes('_zh') || lid.includes('zh_')) { hasZh = true; zhCount++; }
-    else if (lid.startsWith('a-') || lid.startsWith('b-') || lid.startsWith('c-') || !lid.startsWith('pro')) { hasEn = true; enCount++; }
+  // Solo contar filas realmente completadas (nunca filas 'active'/'locked')
+  const trulyCompleted = (Array.isArray(completedLessons) ? completedLessons : []).filter(
+    (l: any) => !l?.status || l.status === 'completed'
+  );
+
+  // Deduplicar por lesson_id + language para evitar conteos inflados
+  const uniqueLessonsMap = new Map<string, any>();
+  trulyCompleted.forEach((l: any) => {
+    const lid = String(l.lesson_id || l.id || '').trim();
+    if (!lid) return;
+    const lang = String(l.language || '').toLowerCase();
+    const key = `${lang}::${lid.toLowerCase()}`;
+    const prev = uniqueLessonsMap.get(key);
+    if (!prev || (l.score || 0) > (prev.score || 0)) {
+      uniqueLessonsMap.set(key, l);
+    }
+  });
+  const dedupCompleted = Array.from(uniqueLessonsMap.values());
+
+  const completedLessonIds = new Set(
+    dedupCompleted.map((l: any) => String(l.lesson_id || l.id || '').toLowerCase())
+  );
+
+  // Lookup rápido de metadatos reales del currículo
+  const enMeta = new Map<string, { sectionId: string; title: string; desc: string; type: string }>();
+  const enLevelTotals: Record<string, number> = {};
+  CURRICULUM.forEach((sec) => {
+    const lvlKey = sec.id === 'EN-BASICS' ? 'A1' : sec.id;
+    enLevelTotals[lvlKey] = (enLevelTotals[lvlKey] || 0) + sec.lessons.length;
+    sec.lessons.forEach((lsn: LessonNode) => {
+      enMeta.set(lsn.id.toLowerCase(), {
+        sectionId: lvlKey,
+        title: lsn.title || '',
+        desc: lsn.description || '',
+        type: lsn.type || 'lecture',
+      });
+    });
   });
 
-  // Chess wins from localStorage
-  const wonFirstChess = typeof window !== 'undefined' ? localStorage.getItem('onix_chess_won_first') : null;
-  const wonManagerChess = typeof window !== 'undefined' ? localStorage.getItem('onix_chess_won_manager') : null;
-  const wonCeoChess = typeof window !== 'undefined' ? localStorage.getItem('onix_chess_won_ceo') : null;
-  const chessWins: number = parseInt(typeof window !== 'undefined' ? localStorage.getItem('onix_chess_total_wins') || '0' : '0');
-  const chessPuzzlesSolved: number = parseInt(typeof window !== 'undefined' ? localStorage.getItem('onix_chess_puzzles_solved') || '0' : '0');
-  const chessPuzzleRating: number = parseInt(typeof window !== 'undefined' ? localStorage.getItem('onix_chess_puzzle_rating') || '1000' : '1000');
-  const speechScore: number = parseInt(typeof window !== 'undefined' ? localStorage.getItem('onix_speech_best_score') || '0' : '0');
-  const boardroomSessions: number = parseInt(typeof window !== 'undefined' ? localStorage.getItem('onix_boardroom_sessions') || '0' : '0');
-  const b2bSessions: number = parseInt(typeof window !== 'undefined' ? localStorage.getItem('onix_b2b_sessions') || '0' : '0');
-  const b2bWins: number = parseInt(typeof window !== 'undefined' ? localStorage.getItem('onix_b2b_wins') || '0' : '0');
-  const chessConsecWins: number = parseInt(typeof window !== 'undefined' ? localStorage.getItem('onix_chess_consec_wins') || '0' : '0');
-  const speechSessions: number = parseInt(typeof window !== 'undefined' ? localStorage.getItem('onix_speech_sessions') || '0' : '0');
+  const frMeta = new Map<string, { sectionId: string; title: string; desc: string; type: string }>();
+  const frLevelTotals: Record<string, number> = {};
+  CURRICULUM_FR.forEach((sec) => {
+    const lvlKey = sec.id === 'FR-BASICS' ? 'FR-A1' : sec.id;
+    frLevelTotals[lvlKey] = (frLevelTotals[lvlKey] || 0) + sec.lessons.length;
+    sec.lessons.forEach((lsn: LessonNode) => {
+      frMeta.set(lsn.id.toLowerCase(), {
+        sectionId: lvlKey,
+        title: lsn.title || '',
+        desc: lsn.description || '',
+        type: lsn.type || 'lecture',
+      });
+    });
+  });
 
-  // ─── SIMULADORES ───
-  if (completedLessonIds.has('toeic_listening')) ids.add('t_001');
-  if (completedLessonIds.has('toeic_reading')) ids.add('t_002');
-  if (completedLessonIds.has('toeic_mock')) { ids.add('t_003'); ids.add('t_004'); }
-  if (completedLessonIds.has('toefl_mock')) { ids.add('t_011'); ids.add('t_012'); ids.add('t_014'); }
-  if (completedLessonIds.has('ielts_mock')) { ids.add('t_021'); ids.add('t_022'); ids.add('t_025'); ids.add('t_026'); ids.add('t_027'); }
-  if (completedLessonIds.has('delf_a1')) ids.add('t_031');
-  if (completedLessonIds.has('delf_a2')) ids.add('t_032');
-  if (completedLessonIds.has('delf_b1')) ids.add('t_033');
-  if (completedLessonIds.has('delf_b2')) { ids.add('t_034'); ids.add('t_073'); }
-  if (completedLessonIds.has('dalf_c1')) { ids.add('t_035'); ids.add('t_512'); ids.add('t_513'); }
-  if (completedLessonIds.has('dalf_c2')) ids.add('t_036');
-  if (completedLessonIds.has('hsk_1')) ids.add('t_037');
-  if (completedLessonIds.has('hsk_2')) ids.add('t_038');
-  if (completedLessonIds.has('hsk_3')) ids.add('t_039');
-  if (completedLessonIds.has('hsk_4')) { ids.add('t_040'); ids.add('t_075'); }
-  if (completedLessonIds.has('hsk_5')) ids.add('t_041');
-  if (completedLessonIds.has('hsk_6')) ids.add('t_042');
-  if (completedLessonIds.has('toeic_listening') && completedLessonIds.has('toefl_mock') && completedLessonIds.has('ielts_mock')) ids.add('t_043');
-  if (completedLessonIds.has('toeic_mock') && completedLessonIds.has('toefl_mock') && completedLessonIds.has('ielts_mock')) ids.add('t_044');
+  const zhMeta = new Map<string, { sectionId: string; title: string; desc: string; type: string }>();
+  const zhLevelTotals: Record<string, number> = {};
+  CURRICULUM_ZH.forEach((sec) => {
+    const lvlKey = sec.id === 'ZH-BASICS' ? 'ZH-A1' : sec.id;
+    zhLevelTotals[lvlKey] = (zhLevelTotals[lvlKey] || 0) + sec.lessons.length;
+    sec.lessons.forEach((lsn: LessonNode) => {
+      zhMeta.set(lsn.id.toLowerCase(), {
+        sectionId: lvlKey,
+        title: lsn.title || '',
+        desc: lsn.description || '',
+        type: lsn.type || 'lecture',
+      });
+    });
+  });
 
-  // TOEIC scores (via userStats fields if available)
-  if (userStats.toeic_score >= 800) ids.add('t_088');
-  if (userStats.toeic_score >= 900) ids.add('t_089');
-  if (userStats.toefl_score >= 90) ids.add('t_090');
-  if (userStats.toefl_score >= 105) ids.add('t_091');
-  if (userStats.ielts_score >= 6.0) ids.add('t_092');
-  if (userStats.ielts_score >= 7.0) ids.add('t_093');
-  if (userStats.ielts_score >= 7.5) ids.add('t_094');
-  if (userStats.toeic_score >= 750) ids.add('t_101');
-  if (userStats.toeic_score >= 900) ids.add('t_102');
-  if (userStats.toefl_score >= 72) ids.add('t_103');
-  if (userStats.toefl_score >= 95) ids.add('t_104');
-  if (userStats.ielts_score >= 5.5) ids.add('t_105');
-  if (userStats.ielts_score >= 7.0) ids.add('t_106');
+  const proMeta = new Map<string, { level: string; lang: 'en' | 'fr'; title: string; desc: string }>();
+  const proLevelTotals: Record<string, number> = {};
+  PRO_CURRICULUM.forEach((sec: any) => {
+    proLevelTotals[sec.level] = (proLevelTotals[sec.level] || 0) + (sec.lessons?.length || 0);
+    (sec.lessons || []).forEach((lsn: any) => {
+      proMeta.set(String(lsn.id).toLowerCase(), {
+        level: sec.level,
+        lang: 'en',
+        title: lsn.title || '',
+        desc: lsn.desc || lsn.description || '',
+      });
+    });
+  });
+  PRO_CURRICULUM_FR.forEach((sec: any) => {
+    (sec.lessons || []).forEach((lsn: any) => {
+      proMeta.set(String(lsn.id).toLowerCase(), {
+        level: sec.level,
+        lang: 'fr',
+        title: lsn.title || '',
+        desc: lsn.desc || lsn.description || '',
+      });
+    });
+  });
 
-  // ─── DISCIPLINA ───
-  if (completedCount >= 1) ids.add('t_121');
-  if (streak >= 3) ids.add('t_122');
-  if (streak >= 5) ids.add('t_235');
-  if (streak >= 7) ids.add('t_123');
-  if (streak >= 10) ids.add('t_236');
-  if (streak >= 14) ids.add('t_124');
-  if (streak >= 21) ids.add('t_125');
-  if (streak >= 30) ids.add('t_126');
-  if (streak >= 45) ids.add('t_204');
-  if (streak >= 60) ids.add('t_127');
-  if (streak >= 75) ids.add('t_238');
-  if (streak >= 90) ids.add('t_205');
-  if (streak >= 100) ids.add('t_128');
-  if (streak >= 120) ids.add('t_239');
-  if (streak >= 150) ids.add('t_206');
-  if (streak >= 180) ids.add('t_129');
-  if (streak >= 200) ids.add('t_240');
-  if (streak >= 250) ids.add('t_241');
-  if (streak >= 270) ids.add('t_207');
-  if (streak >= 300) ids.add('t_242');
-  if (streak >= 365) ids.add('t_130');
+  const enByLevel: Record<string, number> = { A1: 0, A2: 0, B1: 0, B2: 0, C1: 0, C2: 0, TOEIC: 0 };
+  const frByLevel: Record<string, number> = {
+    'FR-A1': 0, 'FR-A2': 0, 'FR-B1': 0, 'FR-B2': 0, 'FR-C1': 0, 'FR-C2': 0,
+    'FR-TFI': 0, 'FR-M1': 0, 'FR-M2': 0, 'FR-PRO': 0,
+  };
+  const zhByLevel: Record<string, number> = {
+    'ZH-A1': 0, 'ZH-A2': 0, 'ZH-B1': 0, 'ZH-B2': 0, 'ZH-C1': 0,
+  };
+  const proByLevel: Record<string, number> = { B1: 0, B2: 0, C1: 0, C2: 0, EXEC: 0, MASTERY: 0 };
 
-  if (xp >= 100) ids.add('t_131');
-  if (xp >= 500) ids.add('t_132');
-  if (xp >= 1000) ids.add('t_133');
-  if (xp >= 2500) ids.add('t_134');
-  if (xp >= 5000) ids.add('t_135');
-  if (xp >= 7500) ids.add('t_246');
-  if (xp >= 10000) ids.add('t_136');
-  if (xp >= 15000) ids.add('t_231');
-  if (xp >= 20000) ids.add('t_247');
-  if (xp >= 25000) ids.add('t_137');
-  if (xp >= 30000) ids.add('t_232');
-  if (xp >= 50000) ids.add('t_138');
-  if (xp >= 75000) ids.add('t_233');
-  if (xp >= 100000) ids.add('t_139');
-  if (xp >= 200000) ids.add('t_234');
-  if (xp >= 500000) ids.add('t_140');
+  let enCount = 0;
+  let frCount = 0;
+  let zhCount = 0;
+  let proCount = 0;
+  let proFrCount = 0;
+  let enSpeakingCount = 0;
+  let enListeningCount = 0;
+  let vocabCompletedCount = 0;
 
-  if (completedCount >= 5) ids.add('t_141');
-  if (completedCount >= 10) ids.add('t_142');
-  if (completedCount >= 25) ids.add('t_143');
-  if (completedCount >= 50) ids.add('t_144');
-  if (completedCount >= 100) ids.add('t_145');
-  if (completedCount >= 150) ids.add('t_243');
-  if (completedCount >= 200) ids.add('t_146');
-  if (completedCount >= 300) ids.add('t_147');
-  if (completedCount >= 400) ids.add('t_244');
-  if (completedCount >= 500) ids.add('t_148');
-  if (completedCount >= 600) ids.add('t_245');
-  if (completedCount >= 750) ids.add('t_149');
-  if (completedCount >= 1000) ids.add('t_150');
+  const enTopics: string[] = [];
+  const frTopics: string[] = [];
+  const zhTopics: string[] = [];
+  const proTopics: string[] = [];
+  const vocabCategoriesCompleted = new Set<string>();
+  const vocabPerfectCategories = new Set<string>();
+  const vocabLangsCompleted = new Set<string>();
 
-  // ─── INGLÉS ───
+  const isSimulatorId = (lid: string): boolean =>
+    lid.startsWith('toeic_') ||
+    lid.startsWith('toefl_') ||
+    lid.startsWith('ielts_') ||
+    lid.startsWith('delf_') ||
+    lid.startsWith('dalf_') ||
+    lid.startsWith('hsk_');
+
+  dedupCompleted.forEach((l: any) => {
+    const lid = String(l.lesson_id || l.id || '').toLowerCase();
+    const ltype = String(l.lesson_type || '').toLowerCase();
+    const lang = String(l.language || '').toLowerCase();
+    const score = Number(l.score || 0);
+
+    if (ltype === 'vocab' || lid.includes('_mod_')) {
+      vocabCompletedCount += 1;
+      const cat = lid.split('_mod_')[0];
+      if (cat) {
+        vocabCategoriesCompleted.add(cat);
+        if (score >= 100) vocabPerfectCategories.add(cat);
+      }
+      if (lang) vocabLangsCompleted.add(lang);
+      return;
+    }
+
+    if (ltype === 'pro' || lid.startsWith('pro-') || lid.startsWith('exec-')) {
+      proCount += 1;
+      const pm = proMeta.get(lid);
+      if (pm) {
+        proByLevel[pm.level] = (proByLevel[pm.level] || 0) + 1;
+        proTopics.push(`${pm.title} ${pm.desc}`.toLowerCase());
+        if (pm.lang === 'fr' || lang === 'fr') proFrCount += 1;
+      } else {
+        if (lang === 'fr' || lid.startsWith('exec-')) proFrCount += 1;
+        const mLvl = lid.match(/-(b1|b2|c1|c2|exec|mastery)-/);
+        if (mLvl) proByLevel[mLvl[1].toUpperCase()] = (proByLevel[mLvl[1].toUpperCase()] || 0) + 1;
+      }
+      return;
+    }
+
+    if (isSimulatorId(lid)) {
+      return;
+    }
+
+    if (lang === 'fr' || lid.startsWith('fr-')) {
+      frCount += 1;
+      const cleanFr = lid.replace(/^fr-/, '');
+      const fm = frMeta.get(cleanFr) || frMeta.get(lid);
+      if (fm) {
+        frByLevel[fm.sectionId] = (frByLevel[fm.sectionId] || 0) + 1;
+        frTopics.push(`${fm.title} ${fm.desc}`.toLowerCase());
+      } else {
+        const m = cleanFr.match(/^(a1|a2|b1|b2|c1|c2|tfi|m1|m2|pro)-/);
+        if (m) frByLevel[`FR-${m[1].toUpperCase()}`] = (frByLevel[`FR-${m[1].toUpperCase()}`] || 0) + 1;
+      }
+      return;
+    }
+
+    if (lang === 'zh' || lid.startsWith('zh-')) {
+      zhCount += 1;
+      const zm = zhMeta.get(lid);
+      if (zm) {
+        zhByLevel[zm.sectionId] = (zhByLevel[zm.sectionId] || 0) + 1;
+        zhTopics.push(`${zm.title} ${zm.desc}`.toLowerCase());
+      } else {
+        const m = lid.match(/^zh-(a1|a2|b1|b2|c1)-/);
+        if (m) zhByLevel[`ZH-${m[1].toUpperCase()}`] = (zhByLevel[`ZH-${m[1].toUpperCase()}`] || 0) + 1;
+      }
+      return;
+    }
+
+    // Inglés estándar
+    enCount += 1;
+    const em = enMeta.get(lid);
+    if (em) {
+      enByLevel[em.sectionId] = (enByLevel[em.sectionId] || 0) + 1;
+      enTopics.push(`${em.title} ${em.desc}`.toLowerCase());
+      if (em.type === 'chat') enSpeakingCount += 1;
+      if (em.type === 'listening') enListeningCount += 1;
+    } else {
+      const m = lid.match(/^(a1|a2|b1|b2|c1|c2|toeic|a|b|c)-/);
+      if (m) {
+        const mapLegacy: Record<string, string> = { a: 'A1', b: 'B1', c: 'C1' };
+        const key = mapLegacy[m[1]] || m[1].toUpperCase();
+        enByLevel[key] = (enByLevel[key] || 0) + 1;
+      }
+    }
+  });
+
+  const completedCount = Number(
+    Math.max(
+      userStats?.completed_modules || 0,
+      userStats?.completed_lessons || 0,
+      dedupCompleted.length
+    )
+  );
+  const xp = Number(userStats?.total_xp || 0);
+  const streak = Number(userStats?.streak_days || 0);
+  const eloquence = Number(
+    telemetry.eloquence_points ?? options.eloquencePoints ?? userStats?.eloquence_points ?? 0
+  );
+  const myCountry = String(
+    telemetry.country_code || options.countryCode || userStats?.country_code || 'MX'
+  ).toUpperCase();
+  const rank = Number(telemetry.my_global_rank ?? 999999);
+  const countryRank = Number(telemetry.my_country_rank ?? 999999);
+  const accuracy = Number(userStats?.accuracy || 0);
+  const fluency = Number(userStats?.fluency_score || 0);
+  const effectiveTier = String(options.userTier || userStats?.tier || 'free').toLowerCase();
+
+  // Palabras reales aprendidas desde WordRegistry + lecciones vocab
+  let registryWordsTotal = 0;
+  let registryEnWords = 0;
+  let registryFrWords = 0;
+  let registryZhWords = 0;
+  let registryZeroMistakes = 0;
+  if (typeof window !== 'undefined') {
+    try {
+      const regRaw = localStorage.getItem('onix_word_registry_v1');
+      if (regRaw) {
+        const reg = JSON.parse(regRaw);
+        const vals = reg && typeof reg === 'object' ? Object.values(reg) : [];
+        registryWordsTotal = vals.length;
+        vals.forEach((w: any) => {
+          if (w?.lang === 'fr') registryFrWords += 1;
+          else if (w?.lang === 'zh') registryZhWords += 1;
+          else registryEnWords += 1;
+          if (!w?.mistakes || w.mistakes === 0) registryZeroMistakes += 1;
+        });
+      }
+    } catch {}
+  }
+  const totalWordsLearned = Math.max(vocabCompletedCount * 50, registryWordsTotal);
+
+  // Datos reales de localStorage (solo claves escritas por flujos reales)
+  const lsNum = (k: string, def = 0): number => {
+    if (typeof window === 'undefined') return def;
+    const v = parseInt(localStorage.getItem(k) || String(def), 10);
+    return Number.isFinite(v) ? v : def;
+  };
+  const lsFlag = (k: string): boolean =>
+    typeof window !== 'undefined' && Boolean(localStorage.getItem(k));
+  const lsArrayLen = (k: string): number => {
+    if (typeof window === 'undefined') return 0;
+    try {
+      const raw = localStorage.getItem(k);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.length : 0;
+    } catch {
+      return 0;
+    }
+  };
+
+  // Helpers declarativos para cobertura limpia y sin duplicación
+  const addThreshold = (val: number, pairs: ReadonlyArray<[number, string]>) => {
+    for (const [min, id] of pairs) {
+      if (val >= min) ids.add(id);
+    }
+  };
+  const addRankThreshold = (r: number, pairs: ReadonlyArray<[number, string]>) => {
+    if (r <= 0 || r >= 999999) return;
+    for (const [maxRank, id] of pairs) {
+      if (r <= maxRank) ids.add(id);
+    }
+  };
+  const addTopicRules = (
+    pool: string,
+    rules: ReadonlyArray<[string, RegExp]>
+  ) => {
+    if (!pool) return;
+    for (const [id, re] of rules) {
+      if (re.test(pool)) ids.add(id);
+    }
+  };
+
+  const enPool = enTopics.join(' | ');
+  const frPool = frTopics.join(' | ');
+  const zhPool = zhTopics.join(' | ');
+  const proPool = proTopics.join(' | ');
+  const allEnPool = `${enPool} | ${proPool}`;
+
+  // ═══════════════════════════════════════════════════════════
+  // 1. SIMULADORES (t_001 – t_120) — 120 trofeos
+  // ═══════════════════════════════════════════════════════════
+  const examAttempts: Array<{
+    exam_id: string;
+    score: number;
+    duration_seconds: number;
+    time_limit_seconds: number;
+    hour: number;
+    day: string;
+  }> = Array.isArray(telemetry.exam_attempts) ? telemetry.exam_attempts : [];
+
+  const simProgressRows = dedupCompleted.filter((l: any) =>
+    isSimulatorId(String(l.lesson_id || l.id || '').toLowerCase())
+  );
+  const totalSimSessions = Math.max(examAttempts.length, simProgressRows.length);
+
+  const examMatching = (prefix: string) => {
+    const fromAttempts = examAttempts.filter((e) =>
+      String(e.exam_id || '').toLowerCase().startsWith(prefix)
+    );
+    const fromProg = simProgressRows.filter((p: any) =>
+      String(p.lesson_id || '').toLowerCase().startsWith(prefix)
+    );
+    return {
+      count: Math.max(fromAttempts.length, fromProg.length),
+      bestScore: Math.max(
+        0,
+        ...fromAttempts.map((e) => e.score || 0),
+        ...fromProg.map((p: any) => Number(p.score || 0))
+      ),
+      attempts: fromAttempts,
+    };
+  };
+
+  const toeicListen = examMatching('toeic_listening');
+  const toeicRead = examMatching('toeic_reading');
+  const toeicFull = examMatching('toeic_mock');
+  const toeflStat = examMatching('toefl_');
+  const ieltsStat = examMatching('ielts_');
+  const delfA1 = examMatching('delf_a1');
+  const delfA2 = examMatching('delf_a2');
+  const delfB1 = examMatching('delf_b1');
+  const delfB2 = examMatching('delf_b2');
+  const dalfC1 = examMatching('dalf_c1');
+  const dalfC2 = examMatching('dalf_c2');
+  const hsk1 = examMatching('hsk_1');
+  const hsk2 = examMatching('hsk_2');
+  const hsk3 = examMatching('hsk_3');
+  const hsk4 = examMatching('hsk_4');
+  const hsk5 = examMatching('hsk_5');
+  const hsk6 = examMatching('hsk_6');
+
+  const toeicSessions = toeicListen.count + toeicRead.count + toeicFull.count;
+  const toeicBest = Math.max(
+    Number(userStats?.toeic_score || 0),
+    Math.round(toeicFull.bestScore * 9.9)
+  );
+  const toeflBest = Math.max(
+    Number(userStats?.toefl_score || 0),
+    Math.round(toeflStat.bestScore * 1.2)
+  );
+  const ieltsBest = Math.max(
+    Number(userStats?.ielts_score || 0),
+    Number((ieltsStat.bestScore * 0.09).toFixed(1))
+  );
+  const simBestScore = Math.max(
+    0,
+    ...examAttempts.map((e) => e.score || 0),
+    ...simProgressRows.map((p: any) => Number(p.score || 0))
+  );
+  const simPerfectCount = Math.max(
+    examAttempts.filter((e) => e.score >= 100).length,
+    simProgressRows.filter((p: any) => Number(p.score || 0) >= 100).length
+  );
+  const simFastWithinTimeCount = examAttempts.filter(
+    (e) => e.duration_seconds > 0 && e.duration_seconds < e.time_limit_seconds
+  ).length;
+  const distinctExamTypes = [
+    toeicSessions > 0,
+    toeflStat.count > 0,
+    ieltsStat.count > 0,
+    delfA1.count + delfA2.count + delfB1.count + delfB2.count + dalfC1.count + dalfC2.count > 0,
+    hsk1.count + hsk2.count + hsk3.count + hsk4.count + hsk5.count + hsk6.count > 0,
+  ].filter(Boolean).length;
+
+  if (toeicListen.count >= 1) ids.add('t_001');
+  if (toeicRead.count >= 1) ids.add('t_002');
+  if (toeicBest >= 990) ids.add('t_003');
+  if (toeicFull.attempts.some((a) => a.duration_seconds > 0 && a.duration_seconds <= 300)) ids.add('t_004');
+  if (toeicListen.bestScore >= 100) { ids.add('t_005'); ids.add('t_046'); }
+  if (toeicRead.bestScore >= 100) { ids.add('t_006'); ids.add('t_047'); }
+  if (toeicListen.bestScore >= 100 && toeicRead.bestScore >= 100) ids.add('t_007');
+  if (toeicFull.count >= 5 || toeicSessions >= 5) ids.add('t_008');
+  if (toeicSessions >= 100) ids.add('t_009');
+  if (toeicListen.count >= 1 && toeicRead.count >= 1 && toeicFull.count >= 1) ids.add('t_010');
+
+  if (toeflStat.count >= 1) ids.add('t_011');
+  if (toeflBest >= 100) ids.add('t_012');
+  if (toeflBest >= 110) ids.add('t_013');
+  if (toeflStat.attempts.some((a) => a.duration_seconds > 0 && a.duration_seconds <= 600)) ids.add('t_014');
+  if (toeflBest >= 115) { ids.add('t_015'); ids.add('t_016'); ids.add('t_017'); ids.add('t_018'); }
+  if (toeflStat.count >= 5) ids.add('t_019');
+  if (toeflStat.count >= 50) ids.add('t_020');
+
+  if (ieltsStat.count >= 1) ids.add('t_021');
+  if (ieltsBest >= 7.0) { ids.add('t_022'); ids.add('t_028'); ids.add('t_029'); }
+  if (ieltsBest >= 8.5) ids.add('t_023');
+  if (ieltsBest >= 9.0) ids.add('t_024');
+  if (ieltsStat.bestScore >= 90) { ids.add('t_025'); ids.add('t_026'); ids.add('t_027'); }
+  if (ieltsStat.count >= 5) ids.add('t_030');
+
+  if (delfA1.count >= 1) ids.add('t_031');
+  if (delfA2.bestScore >= 60) ids.add('t_032');
+  if (delfB1.bestScore >= 75) ids.add('t_033');
+  if (delfB2.bestScore >= 85) { ids.add('t_034'); ids.add('t_073'); }
+  if (dalfC1.bestScore >= 85) ids.add('t_035');
+  if (dalfC2.bestScore >= 95) ids.add('t_036');
+
+  if (hsk1.count >= 1) ids.add('t_037');
+  if (hsk2.bestScore >= 60) ids.add('t_038');
+  if (hsk3.bestScore >= 75) ids.add('t_039');
+  if (hsk4.bestScore >= 85) { ids.add('t_040'); ids.add('t_075'); }
+  if (hsk5.bestScore >= 90) ids.add('t_041');
+  if (hsk6.bestScore >= 95) ids.add('t_042');
+
+  if (toeicSessions >= 1 && toeflStat.count >= 1 && ieltsStat.count >= 1) {
+    ids.add('t_043'); ids.add('t_058');
+  }
+  if (toeicFull.bestScore >= 100 && toeflStat.bestScore >= 100 && ieltsStat.bestScore >= 100) ids.add('t_044');
+  if (totalSimSessions >= 3 && (telemetry.max_lessons_single_day || 0) >= 3) ids.add('t_045');
+  if (totalSimSessions >= 20) ids.add('t_048');
+  if (simFastWithinTimeCount >= 1) { ids.add('t_049'); ids.add('t_084'); ids.add('t_116'); }
+  if (simBestScore >= 95) ids.add('t_050');
+  if (toeflStat.count >= 1 && toeflStat.bestScore >= 85) { ids.add('t_051'); ids.add('t_052'); ids.add('t_069'); ids.add('t_070'); }
+  if (ieltsStat.count >= 1) { ids.add('t_053'); ids.add('t_055'); }
+  if (ieltsStat.attempts.some((a) => a.duration_seconds > 0 && a.duration_seconds <= 2700)) ids.add('t_054');
+  if (toeflStat.count >= 10 && toeflStat.bestScore >= 95) ids.add('t_056');
+  if (toeicRead.attempts.some((a) => a.duration_seconds > 0 && a.duration_seconds <= a.time_limit_seconds - 600)) ids.add('t_057');
+  if (totalSimSessions >= 7 && streak >= 7) { ids.add('t_059'); ids.add('t_080'); }
+  if (simBestScore >= 90) { ids.add('t_060'); ids.add('t_086'); ids.add('t_117'); }
+
+  if (toeicSessions >= 2 && toeicFull.bestScore >= 80) {
+    ids.add('t_061'); ids.add('t_062'); ids.add('t_063'); ids.add('t_064'); ids.add('t_065');
+  }
+  if (totalWordsLearned >= 500) ids.add('t_066');
+  if (completedCount >= 50 && accuracy >= 80) ids.add('t_067');
+  if (totalSimSessions >= 4) ids.add('t_068');
+  if (ieltsBest >= 8.0) { ids.add('t_071'); ids.add('t_072'); }
+  if (delfB1.bestScore >= 100) ids.add('t_074');
+  if (totalSimSessions >= 2) { ids.add('t_076'); ids.add('t_109'); ids.add('t_114'); ids.add('t_115'); }
+  if (examAttempts.some((a) => a.hour >= 22 || a.hour < 2)) ids.add('t_077');
+  if (examAttempts.some((a) => a.hour < 8)) ids.add('t_078');
+  if (simPerfectCount >= 3) ids.add('t_079');
+  if ((telemetry.speech_logs_count || 0) >= 1 && totalSimSessions >= 1) ids.add('t_081');
+  if ((telemetry.speech_logs_count || 0) >= 10 && totalSimSessions >= 1) ids.add('t_082');
+  if (examAttempts.some((a) => a.duration_seconds > 0 && a.duration_seconds <= 600)) ids.add('t_083');
+  if (totalSimSessions >= 5) ids.add('t_085');
+  if (toeicSessions >= 2 && toeicBest >= 850) ids.add('t_087');
+
+  addThreshold(toeicBest, [[750, 't_101'], [800, 't_088'], [900, 't_089'], [900, 't_102']]);
+  addThreshold(toeflBest, [[72, 't_103'], [90, 't_090'], [95, 't_104'], [105, 't_091']]);
+  addThreshold(ieltsBest, [[5.5, 't_105'], [6.0, 't_092'], [7.0, 't_093'], [7.0, 't_106'], [7.5, 't_093']]);
+  if (ieltsBest >= 7.5) ids.add('t_094');
+  if (enByLevel.C1 >= 10 && totalSimSessions >= 1) { ids.add('t_094'); ids.add('t_096'); }
+  if (enByLevel.C2 >= 10 && totalSimSessions >= 1) { ids.add('t_095'); ids.add('t_097'); }
+  if (distinctExamTypes >= 4) ids.add('t_098');
+  if (eventsSet.has('DIAGNOSTIC_DONE') || lsFlag('onix_diagnostic_done')) ids.add('t_099');
+  if (simPerfectCount >= 1) ids.add('t_100');
+  if (totalSimSessions >= 30 && streak >= 30) ids.add('t_107');
+  if (delfA1.count + delfA2.count + delfB1.count + delfB2.count + dalfC1.count + dalfC2.count >= 1) ids.add('t_110');
+  if (hsk1.count + hsk2.count + hsk3.count + hsk4.count + hsk5.count + hsk6.count >= 1) ids.add('t_111');
+  if (enCount >= 1 && frCount >= 1 && zhCount >= 1 && totalSimSessions >= 3) ids.add('t_112');
+  if (simFastWithinTimeCount >= 3) ids.add('t_113');
+  addThreshold(totalSimSessions, [[30, 't_118'], [100, 't_119'], [200, 't_108'], [500, 't_120']]);
+
+  // ═══════════════════════════════════════════════════════════
+  // 2. DISCIPLINA (t_121 – t_250) — 130 trofeos
+  // ═══════════════════════════════════════════════════════════
+  const loginDaysCount = Number(telemetry.login_days_count ?? (hasLoggedIn ? 1 : 0));
+  const activeMonthsCount = Number(telemetry.active_months_count ?? (hasLoggedIn ? 1 : 0));
+  const maxDailyLessons = Number(telemetry.max_lessons_single_day || 0);
+  const maxWeekendLessons = Number(telemetry.max_lessons_weekend || 0);
+  const earlyMorningCount = Number(telemetry.early_morning_count || 0);
+  const earlyMorningStreak = Number(telemetry.early_morning_streak || 0);
+  const lateNightCount = Number(telemetry.late_night_count || 0);
+  const lateNight11Count = Number(telemetry.late_night_after_11_count || 0);
+  const lateNightStreak = Number(telemetry.late_night_streak || 0);
+  const threeStarCount = Number(telemetry.three_star_count || dedupCompleted.filter((l: any) => (l.stars || 0) >= 3).length);
+  const max3StarStreak = Number(telemetry.max_consecutive_three_stars || 0);
+  const max2StarStreak = Number(telemetry.max_consecutive_two_stars || 0);
+  const perfectCount = Number(telemetry.perfect_score_count || dedupCompleted.filter((l: any) => (l.score || 0) >= 100).length);
+  const maxPerfectStreak = Number(telemetry.max_consecutive_perfect_scores || 0);
+  const maxDailyXp = Number(telemetry.max_daily_xp || 0);
+  const maxWeeklyXp = Number(telemetry.max_weekly_xp || 0);
+  const maxWeeklyAcc = Number(telemetry.max_weekly_accuracy || 0);
+  const perfectWeeks = Number(telemetry.perfect_weeks_count || 0);
+
+  if (hasLoggedIn) ids.add('t_161');
+  addThreshold(loginDaysCount, [[7, 't_162'], [30, 't_163'], [100, 't_164'], [365, 't_165']]);
+  addThreshold(loginDaysCount, [[7, 't_166'], [30, 't_167']]);
+  addThreshold(activeMonthsCount, [[3, 't_168'], [6, 't_169'], [12, 't_170']]);
+
+  addThreshold(streak, [
+    [3, 't_122'], [5, 't_235'], [7, 't_123'], [10, 't_236'], [14, 't_124'],
+    [21, 't_125'], [30, 't_126'], [45, 't_204'], [50, 't_237'], [60, 't_127'],
+    [75, 't_238'], [90, 't_205'], [100, 't_128'], [120, 't_239'], [150, 't_206'],
+    [180, 't_129'], [200, 't_240'], [250, 't_241'], [270, 't_207'], [300, 't_242'],
+    [365, 't_130'],
+  ]);
+
+  addThreshold(xp, [
+    [100, 't_131'], [500, 't_132'], [1000, 't_133'], [1000, 't_227'],
+    [2500, 't_134'], [2500, 't_228'], [5000, 't_135'], [5000, 't_229'],
+    [7500, 't_246'], [10000, 't_136'], [10000, 't_230'], [15000, 't_231'],
+    [20000, 't_247'], [25000, 't_137'], [30000, 't_232'], [50000, 't_138'],
+    [75000, 't_233'], [100000, 't_139'], [200000, 't_234'], [500000, 't_140'],
+  ]);
+
+  addThreshold(completedCount, [
+    [1, 't_121'], [5, 't_141'], [10, 't_142'], [25, 't_143'], [50, 't_144'],
+    [100, 't_145'], [150, 't_243'], [200, 't_146'], [300, 't_147'], [400, 't_244'],
+    [500, 't_148'], [600, 't_245'], [750, 't_149'], [1000, 't_150'],
+  ]);
+
+  if (earlyMorningCount >= 1) ids.add('t_151');
+  if (lateNight11Count >= 1) ids.add('t_152');
+  if (maxWeekendLessons >= 5) ids.add('t_153');
+  if (maxDailyLessons >= 10) ids.add('t_154');
+  if (maxDailyLessons >= 20) ids.add('t_155');
+  if (perfectWeeks >= 1) ids.add('t_156');
+  if (streak >= 30 || perfectWeeks >= 4) { ids.add('t_157'); ids.add('t_195'); }
+  if (maxDailyLessons >= 3) ids.add('t_158');
+  if (max3StarStreak >= 10) ids.add('t_159');
+  if (threeStarCount >= 50) ids.add('t_160');
+  if (maxWeeklyXp >= 500) ids.add('t_171');
+  if (maxWeeklyXp >= 2000) ids.add('t_172');
+  if (maxWeeklyXp >= 5000) ids.add('t_173');
+  if (maxDailyXp >= 100) ids.add('t_174');
+  if (maxDailyXp >= 500) ids.add('t_175');
+  if (maxDailyXp >= 1000) ids.add('t_176');
+  if (max3StarStreak >= 7) ids.add('t_177');
+  if (max2StarStreak >= 30) ids.add('t_178');
+  if (maxWeeklyAcc >= 80) ids.add('t_179');
+  if (maxWeeklyAcc >= 90) ids.add('t_180');
+  if (maxWeeklyAcc >= 95) ids.add('t_181');
+  if (perfectWeeks >= 1 && maxWeeklyAcc >= 80) ids.add('t_182');
+  if (perfectCount >= 2 && accuracy >= 80) ids.add('t_183');
+  if (maxDailyLessons >= 2) ids.add('t_184');
+  if (maxDailyLessons >= 3) ids.add('t_185');
+  if (earlyMorningStreak >= 5) ids.add('t_186');
+  if (lateNightStreak >= 5) ids.add('t_187');
+  if (maxDailyLessons >= 6) ids.add('t_188');
+  if (maxDailyLessons >= 12) ids.add('t_189');
+  if (maxDailyLessons >= 24) ids.add('t_190');
+  if (completedCount >= 300) ids.add('t_191');
+  if (completedCount >= 1000) ids.add('t_192');
+  if (perfectWeeks >= 4) { ids.add('t_193'); ids.add('t_208'); }
+  if (maxWeekendLessons >= 8 && completedCount >= 20) ids.add('t_194');
+  if (completedCount >= 10) ids.add('t_196');
+  if (completedCount >= 50) ids.add('t_197');
+  if (completedCount >= 100) ids.add('t_198');
+  if (completedCount >= 250) ids.add('t_199');
+  if (completedCount >= 500) ids.add('t_200');
+  if ((telemetry.first_day_lessons || 0) >= 3) ids.add('t_201');
+  if ((telemetry.first_week_lessons || 0) >= 10) ids.add('t_202');
+  if ((telemetry.first_month_lessons || 0) >= 40) ids.add('t_203');
+  if (perfectWeeks >= 12) ids.add('t_209');
+  if (vocabCompletedCount >= 1 && (enCount + frCount + zhCount) >= 1 && ((telemetry.speech_logs_count || 0) >= 1 || enSpeakingCount >= 1)) ids.add('t_210');
+  if (completedCount >= 15 && accuracy >= 80) ids.add('t_211');
+  if (completedCount >= 60 && accuracy >= 85) ids.add('t_212');
+  if (enByLevel.A1 >= (enLevelTotals.A1 || 100) || zhByLevel['ZH-A1'] >= (zhLevelTotals['ZH-A1'] || 25)) ids.add('t_213');
+  if (enByLevel.A2 >= (enLevelTotals.A2 || 100) || zhByLevel['ZH-A2'] >= (zhLevelTotals['ZH-A2'] || 25)) ids.add('t_214');
+  if (enByLevel.B1 >= (enLevelTotals.B1 || 100) || zhByLevel['ZH-B1'] >= (zhLevelTotals['ZH-B1'] || 25)) ids.add('t_215');
+  if (enByLevel.B2 >= (enLevelTotals.B2 || 100) || zhByLevel['ZH-B2'] >= (zhLevelTotals['ZH-B2'] || 25)) ids.add('t_216');
+  if (enByLevel.C1 >= (enLevelTotals.C1 || 100) || zhByLevel['ZH-C1'] >= (zhLevelTotals['ZH-C1'] || 25)) ids.add('t_217');
+  if (enByLevel.C2 >= (enLevelTotals.C2 || 100)) ids.add('t_218');
+  if (perfectCount >= 1) ids.add('t_219');
+  if (maxPerfectStreak >= 5) ids.add('t_220');
+  if (maxPerfectStreak >= 10) ids.add('t_221');
+  if (maxPerfectStreak >= 20) ids.add('t_222');
+  if (perfectCount >= 3 && maxDailyLessons >= 3) ids.add('t_223');
+  if (completedCount >= 10) ids.add('t_224');
+  if (maxPerfectStreak >= 5 && accuracy >= 95) ids.add('t_225');
+  if (proCount >= 1) ids.add('t_226');
+
+  const enCompletedAll = enCount >= 600;
+  const frCompletedAll = frCount >= 500;
+  const zhCompletedAll = zhCount >= 125;
+  const fullCoursesCount = [enCompletedAll, frCompletedAll, zhCompletedAll].filter(Boolean).length;
+  if (fullCoursesCount >= 1) ids.add('t_248');
+  if (fullCoursesCount >= 3) { ids.add('t_249'); ids.add('t_250'); }
+
+  // ═══════════════════════════════════════════════════════════
+  // 3. INGLÉS (t_251 – t_400) — 150 trofeos
+  // ═══════════════════════════════════════════════════════════
+  const enPerfect = telemetry.perfect_by_group?.en || { count: 0, max_streak: 0 };
   if (enCount >= 1) ids.add('t_251');
-  if (enCount >= 3) ids.add('t_252');
-  if (enCount >= 5) ids.add('t_253');
-  if (enCount >= 10) ids.add('t_281');
-  if (enCount >= 25) ids.add('t_282');
-  if (enCount >= 50) ids.add('t_283');
-  if (enCount >= 100) ids.add('t_284');
-  if (enCount >= 200) ids.add('t_285');
-  if (completedLessonIds.has('a-1')) ids.add('t_323');
+  addThreshold(enByLevel.A1, [[3, 't_252'], [enLevelTotals.A1 || 100, 't_253']]);
+  addThreshold(enByLevel.A2, [[3, 't_254'], [enLevelTotals.A2 || 100, 't_255']]);
+  addThreshold(enByLevel.B1, [[3, 't_256'], [enLevelTotals.B1 || 100, 't_257']]);
+  addThreshold(enByLevel.B2, [[3, 't_258'], [enLevelTotals.B2 || 100, 't_259']]);
+  addThreshold(enByLevel.C1, [[3, 't_260'], [enLevelTotals.C1 || 100, 't_261']]);
+  addThreshold(enByLevel.C2, [[3, 't_262'], [enLevelTotals.C2 || 100, 't_263']]);
+  addThreshold(enCount, [[10, 't_281'], [25, 't_282'], [50, 't_283'], [100, 't_284'], [200, 't_285']]);
+  addThreshold(enPerfect.max_streak || 0, [[5, 't_286'], [10, 't_287']]);
+  addThreshold(enPerfect.count || 0, [[3, 't_332'], [10, 't_333']]);
 
-  // ─── FRANCÉS ───
-  if (hasFr) ids.add('t_401');
-  if (frCount >= 1) ids.add('t_413');
-  if (frCount >= 3) ids.add('t_402');
-  if (frCount >= 5) ids.add('t_403');
-  if (frCount >= 6) ids.add('t_414');
-  if (frCount >= 10) ids.add('t_404');
-  if (frCount >= 15) ids.add('t_415');
-  if (frCount >= 20) ids.add('t_405');
-  if (frCount >= 25) ids.add('t_406');
-  if (frCount >= 30) ids.add('t_416');
-  if (frCount >= 40) ids.add('t_407');
-  if (frCount >= 50) { ids.add('t_408'); ids.add('t_430'); }
-  if (frCount >= 60) ids.add('t_409');
-  if (frCount >= 80) ids.add('t_410');
-  if (frCount >= 100) { ids.add('t_411'); ids.add('t_431'); }
-  if (frCount >= 150) ids.add('t_432');
-  if (frCount >= 200) { ids.add('t_433'); ids.add('t_412'); }
+  if (completedLessonIds.has('a1-1') || completedLessonIds.has('a-1')) ids.add('t_323');
+  if (completedLessonIds.has('a1-10') || completedLessonIds.has('a-10')) ids.add('t_324');
+  if (completedLessonIds.has('a1-25') || completedLessonIds.has('a-25')) ids.add('t_325');
+  if (completedLessonIds.has('a1-50') || completedLessonIds.has('a-50')) ids.add('t_326');
+  if (completedLessonIds.has('a1-75') || completedLessonIds.has('a-75')) ids.add('t_327');
+  if (completedLessonIds.has('a1-100') || completedLessonIds.has('a-100')) ids.add('t_328');
 
-  // ─── CHINO ───
-  if (hasZh) ids.add('t_521');
-  if (zhCount >= 1) ids.add('t_533');
-  if (zhCount >= 3) ids.add('t_522');
-  if (zhCount >= 5) ids.add('t_523');
-  if (zhCount >= 10) { ids.add('t_524'); ids.add('t_561'); }
+  const enWords = Math.max(registryEnWords, (vocabLangsCompleted.has('en') ? vocabCompletedCount * 50 : 0));
+  addThreshold(enWords, [[500, 't_304'], [1000, 't_305'], [2000, 't_306'], [3000, 't_307'], [5000, 't_308'], [8000, 't_309']]);
+  if (enSpeakingCount >= 1 && enByLevel.B1 >= 5) ids.add('t_292');
+  if (enSpeakingCount >= 1 && enByLevel.B2 >= 5) ids.add('t_293');
+  if (enSpeakingCount >= 1 && enByLevel.C1 >= 5) ids.add('t_294');
+  if (enListeningCount >= 5 && accuracy >= 85) ids.add('t_295');
+  if (enListeningCount >= 10 && accuracy >= 85) ids.add('t_296');
+  if (enListeningCount >= 20 && accuracy >= 85) ids.add('t_297');
+  if (activeMonthsCount >= 3 && enCount >= 10) ids.add('t_330');
+  if (enCount >= 480) ids.add('t_400');
+  if ((enPerfect.max_streak || 0) >= 5 && enByLevel.C1 >= 3) ids.add('t_288');
+  if (enWords >= 300 && enByLevel.B1 >= 5) { ids.add('t_289'); ids.add('t_290'); ids.add('t_291'); }
+  if (enWords >= 100 && allEnPool.includes('financ')) ids.add('t_310');
+  if (enWords >= 100 && allEnPool.includes('legal')) ids.add('t_311');
+  if (enWords >= 100 && (allEnPool.includes('tech') || allEnPool.includes('it'))) ids.add('t_312');
+  if (enWords >= 100 && (allEnPool.includes('hr') || allEnPool.includes('rrhh') || allEnPool.includes('reclut'))) ids.add('t_313');
+  if (enCount >= 5 && (enPerfect.count || 0) >= 2) { ids.add('t_331'); ids.add('t_334'); ids.add('t_383'); }
+  if (fluency >= 90 && enCount >= 5) { ids.add('t_300'); ids.add('t_301'); ids.add('t_302'); ids.add('t_303'); }
+  if (streak >= 30 && enCount >= 10) ids.add('t_381');
+  if (streak >= 100 && enCount >= 25) ids.add('t_382');
+
+  const enTopicRules: ReadonlyArray<[string, RegExp]> = [
+    ['t_264', /business|negoci|oficina|office/], ['t_265', /project|gestion|report|meeting/],
+    ['t_266', /strateg|board|merger|c-level|executive/], ['t_267', /comunicaci|communication|present/],
+    ['t_268', /negotiat|negociaci/], ['t_269', /present|pitch|charts/],
+    ['t_270', /email|correo|writing/], ['t_271', /phone|call|telef/],
+    ['t_272', /conferenc|summit/], ['t_273', /board|directiv|junta/],
+    ['t_274', /financ|budget|presup/], ['t_275', /leader|liderazg/],
+    ['t_276', /market|brand/], ['t_277', /hr|rrhh|recursos humanos|recruit/],
+    ['t_278', /legal|contract/], ['t_279', /tech|digital|software|it /],
+    ['t_280', /health|salud|biotech|pharma/], ['t_298', /writing|email|redacc/],
+    ['t_299', /ghostwriting|report|memo|propos/], ['t_314', /leader|liderazg/],
+    ['t_315', /pitch|investor/], ['t_316', /interview|entrevista/],
+    ['t_317', /network/], ['t_318', /debate|argument|q&a/],
+    ['t_319', /crisis/], ['t_320', /media|press|prensa/],
+    ['t_321', /story|narrat/], ['t_322', /persuasi|humor|subtle/],
+    ['t_335', /ceo|executive|shareholder/], ['t_336', /board|sala de juntas/],
+    ['t_337', /cultural|cross-cultural|intercultural/], ['t_338', /supply chain|logist/],
+    ['t_339', /fintech|bank/], ['t_340', /startup|unicorn|venture/],
+    ['t_341', /due diligence|m&a|merger/], ['t_342', /compliance|risk|regula/],
+    ['t_343', /esg|sustain|green/], ['t_344', /governance|gobierno/],
+    ['t_345', /data|analytics/], ['t_346', /ai|disrup|digital/],
+    ['t_347', /sales|ventas/], ['t_348', /consult/],
+    ['t_349', /manufactur|industr/], ['t_350', /energ|green/],
+    ['t_351', /real estate|property/], ['t_352', /hospital|hotel/],
+    ['t_353', /educa/], ['t_354', /academ|research/],
+    ['t_355', /diploma/], ['t_356', /trade|comercio|import|export/],
+    ['t_357', /insur|segur/], ['t_358', /audit/],
+    ['t_359', /pharma|biotech/], ['t_360', /travel|turis/],
+    ['t_361', /construct/], ['t_362', /agro/],
+    ['t_363', /telecom/], ['t_364', /media|press/],
+    ['t_365', /sport|deport/], ['t_366', /retail|commerce/],
+    ['t_367', /mining|mineri|natural/], ['t_368', /aerospac/],
+    ['t_369', /defens/], ['t_370', /govern|public/],
+    ['t_371', /ong|non-profit/], ['t_372', /invest|bank/],
+    ['t_373', /venture|private equity/], ['t_374', /tax|impuest|tribut/],
+    ['t_375', /patent|intellectual|ip /], ['t_376', /blockchain|crypto/],
+    ['t_377', /cyber/], ['t_378', /cloud|saas/],
+    ['t_379', /machine learning|ai/], ['t_380', /iot/],
+    ['t_384', /debate/], ['t_385', /present|pitch/],
+    ['t_386', /negotiat|negoci/], ['t_387', /speech|discurs/],
+    ['t_388', /report|anual/], ['t_389', /memo/],
+    ['t_390', /propos/], ['t_391', /contract|agreement|acuerdo/],
+    ['t_392', /recruit|headhunt|hr/], ['t_393', /coach/],
+    ['t_394', /mentor/], ['t_395', /change/],
+    ['t_396', /agile|scrum/], ['t_397', /design/],
+    ['t_398', /six sigma|lean|quality/], ['t_399', /divers|inclus/],
+  ];
+  addTopicRules(allEnPool, enTopicRules);
+  if (enTopicRules.filter(([, re]) => re.test(allEnPool)).length >= 10) ids.add('t_329');
+
+  // ═══════════════════════════════════════════════════════════
+  // 4. FRANCÉS (t_401 – t_520) — 114 trofeos
+  // ═══════════════════════════════════════════════════════════
+  const frPerfect = telemetry.perfect_by_group?.fr || { count: 0, max_streak: 0 };
+  if (frCount >= 1) { ids.add('t_401'); ids.add('t_413'); }
+  addThreshold(frByLevel['FR-A1'], [[3, 't_402'], [frLevelTotals['FR-A1'] || 50, 't_403']]);
+  addThreshold(frByLevel['FR-A2'], [[3, 't_404'], [frLevelTotals['FR-A2'] || 50, 't_405']]);
+  addThreshold(frByLevel['FR-B1'], [[3, 't_406'], [frLevelTotals['FR-B1'] || 50, 't_407']]);
+  addThreshold(frByLevel['FR-B2'], [[3, 't_408'], [frLevelTotals['FR-B2'] || 50, 't_409']]);
+  addThreshold(frByLevel['FR-C1'], [[3, 't_410'], [frLevelTotals['FR-C1'] || 50, 't_411']]);
+  addThreshold(frByLevel['FR-C2'], [[frLevelTotals['FR-C2'] || 50, 't_412']]);
+  addThreshold(frCount, [[10, 't_430'], [25, 't_431'], [50, 't_432'], [100, 't_433']]);
+  addThreshold(frPerfect.max_streak || 0, [[5, 't_434'], [10, 't_435']]);
+  addThreshold(frPerfect.count || 0, [[3, 't_499'], [10, 't_500']]);
+  if (frByLevel['FR-A1'] >= 6 || frPool.includes('administr')) ids.add('t_414');
+  if (frByLevel['FR-A2'] >= 15 && frPerfect.count >= 1) ids.add('t_415');
+  if (frByLevel['FR-B2'] >= 15) { ids.add('t_416'); ids.add('t_519'); }
+  if (frByLevel['FR-PRO'] >= 5 || (proFrCount >= 5 && dalfC1.count >= 1)) ids.add('t_417');
+
+  const frWords = Math.max(registryFrWords, (vocabLangsCompleted.has('fr') ? vocabCompletedCount * 50 : 0));
+  addThreshold(frWords, [[500, 't_436'], [500, 't_497'], [1000, 't_498'], [2000, 't_437'], [5000, 't_438']]);
+  if (frByLevel['FR-TFI'] >= 10 || delfB2.count >= 1) ids.add('t_512');
+  if (dalfC1.count >= 1) ids.add('t_513');
+  if (activeMonthsCount >= 3 && frCount >= 10) ids.add('t_510');
+  if (activeMonthsCount >= 6 && frCount >= 25) ids.add('t_511');
+  if (perfectWeeks >= 4 && frCount >= 20) ids.add('t_516');
+  if (frCount >= 350) ids.add('t_517');
+  if (enCount >= 100 && frCount >= 100) ids.add('t_518');
+  if (frCount >= 500) ids.add('t_520');
+  if (frCount >= 10 && accuracy >= 90) { ids.add('t_440'); ids.add('t_442'); ids.add('t_492'); }
+  if (frCount >= 10 && frPerfect.max_streak >= 10) ids.add('t_491');
+  if (frCount >= 5 && fluency >= 90) { ids.add('t_514'); ids.add('t_515'); }
+
+  const frAllPool = `${frPool} | ${proFrCount > 0 ? proPool : ''}`;
+  const frTopicRules: ReadonlyArray<[string, RegExp]> = [
+    ['t_418', /n[ée]goci/], ['t_419', /pr[ée]sent/], ['t_420', /email|mail|courrier/], ['t_421', /r[ée]union|meeting/],
+    ['t_422', /conf[ée]renc/], ['t_423', /financ/], ['t_424', /droit|legal|jurid/],
+    ['t_425', /market|publicit/], ['t_426', /rrhh|ressources|rh/],
+    ['t_427', /tech|innov/], ['t_428', /sant[ée]|pharma|salud/],
+    ['t_429', /diploma/], ['t_439', /gramm/], ['t_441', /oral|parl/],
+    ['t_443', /r[ée]dac/], ['t_444', /rapport/], ['t_445', /leader|dirig/],
+    ['t_446', /pr[ée]sent/], ['t_447', /d[ée]bat/], ['t_448', /proposit/],
+    ['t_449', /accord|contrat/], ['t_450', /crise|crisis/], ['t_451', /startup/],
+    ['t_452', /financ/], ['t_453', /conform|compliance/], ['t_454', /gouvern/],
+    ['t_455', /esg|durab/], ['t_456', /fusion|m&a/], ['t_457', /banqu|invest|bank/],
+    ['t_458', /strat[ée]g/], ['t_459', /innov/],
+    ['t_460', /durab|sosten/], ['t_461', /internat/], ['t_462', /commerce|comerc/],
+    ['t_463', /supply|logist/], ['t_464', /luxe|prestig/], ['t_465', /mode|design/],
+    ['t_466', /gastronom|restaur|nourrit|table/], ['t_467', /art|cultur/],
+    ['t_468', /tourism|voyag|h[ôo]tel/], ['t_469', /franchis/], ['t_470', /e-commerce|commerce/],
+    ['t_471', /immobil|real estate/], ['t_472', /assur|segur/], ['t_473', /audit/],
+    ['t_474', /fiscal|imp[ôo]/], ['t_475', /franchis/], ['t_476', /agro/],
+    ['t_477', /[ée]nerg/], ['t_478', /sant[ée] publiq/], ['t_479', /[ée]duca/],
+    ['t_480', /administr|publiq/], ['t_481', /ong|humanit/], ['t_482', /m[ée]dia|presse/],
+    ['t_483', /droit internat/], ['t_484', /propri[ée]t[ée] intellect/], ['t_485', /brevet|marque/],
+    ['t_486', /blockchain/], ['t_487', /transform|digit/], ['t_488', /cybers[ée]cur/],
+    ['t_489', /cloud/], ['t_490', /data/], ['t_493', /liaison|encha[îi]n/],
+    ['t_494', /[ée]lision/], ['t_495', /subjonct/], ['t_496', /conditionn/],
+    ['t_501', /m[ée]dia|presse|actualit/], ['t_502', /lectur/], ['t_503', /dict[ée]e/],
+    ['t_504', /rapport|gestion/], ['t_505', /compte rendu|r[ée]union/], ['t_506', /note de service/],
+    ['t_507', /expos[ée]|oral/], ['t_508', /interview|entretien|embauch|entrevista/], ['t_509', /r[ée]seaut|network/],
+  ];
+  addTopicRules(frAllPool, frTopicRules);
+
+  // ═══════════════════════════════════════════════════════════
+  // 5. CHINO (t_521 – t_640) — 120 trofeos
+  // ═══════════════════════════════════════════════════════════
+  const zhPerfect = telemetry.perfect_by_group?.zh || { count: 0, max_streak: 0 };
+  if (zhCount >= 1) ids.add('t_521');
+  addThreshold(zhByLevel['ZH-A1'], [[3, 't_522'], [zhLevelTotals['ZH-A1'] || 25, 't_523']]);
+  addThreshold(zhByLevel['ZH-A2'], [[3, 't_524'], [zhLevelTotals['ZH-A2'] || 25, 't_525']]);
+  addThreshold(zhByLevel['ZH-B1'], [[3, 't_526'], [zhLevelTotals['ZH-B1'] || 25, 't_527']]);
+  addThreshold(zhByLevel['ZH-B2'], [[3, 't_528'], [zhLevelTotals['ZH-B2'] || 25, 't_529']]);
+  addThreshold(zhByLevel['ZH-C1'], [[3, 't_530'], [zhLevelTotals['ZH-C1'] || 25, 't_531']]);
+  if (zhCount >= 125 || hsk6.count >= 1) ids.add('t_532');
+  addThreshold(zhCount, [[10, 't_561'], [25, 't_562'], [50, 't_563'], [100, 't_564']]);
+  addThreshold(zhPerfect.max_streak || 0, [[5, 't_565'], [10, 't_566']]);
+  addThreshold(zhPerfect.count || 0, [[3, 't_604'], [10, 't_605'], [25, 't_634']]);
   if (zhCount >= 15) ids.add('t_534');
-  if (zhCount >= 20) ids.add('t_525');
-  if (zhCount >= 25) { ids.add('t_526'); ids.add('t_562'); }
-  if (zhCount >= 30) ids.add('t_535');
-  if (zhCount >= 40) ids.add('t_527');
-  if (zhCount >= 50) { ids.add('t_528'); ids.add('t_563'); }
-  if (zhCount >= 60) { ids.add('t_529'); ids.add('t_536'); }
-  if (zhCount >= 80) ids.add('t_530');
-  if (zhCount >= 100) { ids.add('t_531'); ids.add('t_564'); }
-  if (zhCount >= 150) ids.add('t_537');
-  if (zhCount >= 200) ids.add('t_532');
+  if (zhCount >= 30 && threeStarCount >= 5) ids.add('t_535');
+  if (zhByLevel['ZH-B2'] >= 25) ids.add('t_536');
+  if (zhByLevel['ZH-C1'] >= 25) { ids.add('t_537'); ids.add('t_636'); }
 
-  // Políglota
-  if (hasEn && hasFr && hasZh) ids.add('t_685');
-  if (hasEn && hasFr && hasZh && completedCount >= 150) ids.add('t_981');
+  const zhWords = Math.max(registryZhWords, (vocabLangsCompleted.has('zh') ? vocabCompletedCount * 50 : 0));
+  addThreshold(zhWords, [[150, 't_538'], [500, 't_539'], [1000, 't_540'], [1000, 't_572'], [2000, 't_541'], [2000, 't_573']]);
+  if (completedLessonIds.has('zh-a1-1') && accuracy >= 90) { ids.add('t_542'); ids.add('t_543'); }
+  if (zhCount >= 10 && accuracy >= 95) { ids.add('t_567'); ids.add('t_608'); ids.add('t_635'); }
+  if (zhCount >= 10 && zhPerfect.max_streak >= 10) ids.add('t_598');
+  if (zhCount >= 5 && maxDailyLessons >= 5) ids.add('t_624');
+  if (zhCount >= 21 && streak >= 21) ids.add('t_625');
+  if (zhCount >= 60 && streak >= 60) ids.add('t_626');
+  if (zhCount >= 20 && perfectWeeks >= 4) ids.add('t_623');
+  if (activeMonthsCount >= 3 && zhCount >= 10) ids.add('t_574');
+  if (activeMonthsCount >= 6 && zhCount >= 25) ids.add('t_575');
+  if (zhCount >= 100) ids.add('t_600');
+  if (zhCount >= 112) ids.add('t_639');
+  if (zhCount >= 125) ids.add('t_640');
+  if (zhByLevel['ZH-B2'] >= 15 && accuracy >= 90) {
+    ids.add('t_601'); ids.add('t_602'); ids.add('t_603');
+  }
 
-  // ─── VOCABULARIO ───
-  if (hasVocab) { ids.add('t_641'); ids.add('t_642'); ids.add('t_670'); ids.add('t_651'); ids.add('t_652'); }
-  if (completedLessonIds.has('travel_vocab')) ids.add('t_653');
-  if (completedLessonIds.has('finance_vocab')) ids.add('t_654');
-  if (completedLessonIds.has('legal_vocab')) ids.add('t_655');
-  if (completedLessonIds.has('marketing_vocab')) ids.add('t_656');
-  if (completedLessonIds.has('tech_vocab')) ids.add('t_652');
-  if (completedLessonIds.has('hr_vocab')) ids.add('t_658');
+  const zhTopicRules: ReadonlyArray<[string, RegExp]> = [
+    ['t_533', /cortes[ií]a|hospitalidad|modales|protocolo/],
+    ['t_544', /tono|pinyin/], ['t_545', /habl|speaking|convers/],
+    ['t_546', /negoci|precio|mercado/], ['t_547', /negoci|estrateg/],
+    ['t_548', /asunto|reuni|trabaj/], ['t_549', /present|discurso/],
+    ['t_550', /email|carta|mensaj/], ['t_551', /contrat|acuerdo/],
+    ['t_552', /financ|precio|cuesta/], ['t_553', /market/],
+    ['t_554', /tech|innov|m[aá]quina/], ['t_555', /legal|deber|oblig/],
+    ['t_556', /trabaj|dedicas|jerarqu/], ['t_557', /comercio|compra|viaj/],
+    ['t_558', /inversi|negoci/], ['t_559', /compra|e-commerce/],
+    ['t_560', /empresa|startup/], ['t_568', /lectura|leer/],
+    ['t_569', /escrit|memo/], ['t_570', /clima|escuch|noticias/],
+    ['t_571', /estrateg|opinar/], ['t_576', /shanghai|ciudad/],
+    ['t_577', /ruta|trayect|distancia/], ['t_578', /brics|geopolit/],
+    ['t_579', /asean/], ['t_580', /export/], ['t_581', /import/],
+    ['t_582', /wechat/], ['t_583', /alibaba/], ['t_584', /baidu/],
+    ['t_585', /automot/], ['t_586', /energ/], ['t_587', /medic|salud/],
+    ['t_588', /casa|bienes|ubic/], ['t_589', /educa/],
+    ['t_590', /manufact/], ['t_591', /logist|transporte/],
+    ['t_592', /gobiern/], ['t_593', /banca/], ['t_594', /segur/],
+    ['t_595', /banca priv/], ['t_596', /bolsa/], ['t_597', /yuan|finanz/],
+    ['t_599', /convers|invitaci|amigos/], ['t_606', /canton/],
+    ['t_607', /tradicion/], ['t_609', /chengyu|proverb/],
+    ['t_610', /confuc|cultura/], ['t_611', /mianzi|modales/],
+    ['t_612', /guanxi|amigos|presentar/], ['t_613', /comer|beber|banquet/],
+    ['t_614', /regalo|generos/], ['t_615', /feria|canton/],
+    ['t_616', /zona libre/], ['t_617', /contrat|bilater/],
+    ['t_618', /arbitraje/], ['t_619', /propiedad intelect/],
+    ['t_620', /due diligence/], ['t_621', /reporte/],
+    ['t_622', /noticias/], ['t_627', /repaso|revisi/],
+    ['t_628', /diferenc|compar/], ['t_629', /traducci/],
+    ['t_630', /interpret/], ['t_631', /m&a/],
+    ['t_632', /venture|startup/], ['t_633', /pol[ií]tica econ/],
+    ['t_637', /interpret/], ['t_638', /cultur|hospitalidad/],
+  ];
+  addTopicRules(zhPool, zhTopicRules);
 
-  // ─── AJEDREZ ───
-  if (wonFirstChess) { ids.add('t_751'); ids.add('t_752'); ids.add('t_753'); ids.add('t_763'); }
-  if (chessWins >= 5) ids.add('t_754');
-  if (chessWins >= 10) ids.add('t_755');
-  if (chessWins >= 25) ids.add('t_756');
-  if (chessWins >= 50) ids.add('t_757');
-  if (chessWins >= 100) ids.add('t_758');
-  if (wonManagerChess) ids.add('t_759');
-  if (wonCeoChess) { ids.add('t_760'); ids.add('t_761'); ids.add('t_762'); }
-  if (wonCeoChess && hasVocab) ids.add('t_822');
-  if (chessElo >= 1000) ids.add('t_782');
-  if (chessElo >= 1200) ids.add('t_783');
-  if (chessElo >= 1400) ids.add('t_784');
-  if (chessElo >= 1600) ids.add('t_785');
-  if (chessElo >= 1800) ids.add('t_786');
-  if (chessElo >= 2000) ids.add('t_787');
-  if (chessElo >= 2200) ids.add('t_788');
-  if (chessPuzzlesSolved >= 100) ids.add('t_824');
-  if (chessPuzzlesSolved >= 500) ids.add('t_825');
-  if (chessPuzzleRating >= 1500) ids.add('t_827');
-  if (chessPuzzleRating >= 2000) ids.add('t_828');
-  if (chessConsecWins >= 5) ids.add('t_811');
-  if (chessConsecWins >= 10) ids.add('t_812');
-  if (chessConsecWins >= 20) ids.add('t_813');
+  // ═══════════════════════════════════════════════════════════
+  // 6. VOCABULARIO (t_641 – t_750) — 110 trofeos
+  // ═══════════════════════════════════════════════════════════
+  const vocabPerf = telemetry.perfect_by_group?.vocab || { count: 0, max_streak: 0 };
+  const hasAnyVocab = vocabCompletedCount >= 1 || registryWordsTotal >= 1;
+  if (hasAnyVocab) ids.add('t_641');
+  if (vocabCompletedCount >= 1) ids.add('t_642');
 
-  // ─── EXECUTIVE PRO ───
-  if (hasProLessons) { ids.add('t_851'); ids.add('t_852'); ids.add('t_873'); }
-  if (proCount >= 5) ids.add('t_853');
-  if (proCount >= 10) ids.add('t_854');
-  if (proCount >= 25) ids.add('t_855');
-  if (proCount >= 50) ids.add('t_856');
-  if (proCount >= 100) ids.add('t_857');
-  if (speechSessions >= 1) ids.add('t_867');
-  if (speechScore >= 80) ids.add('t_868');
-  if (speechScore >= 90) ids.add('t_869');
-  if (speechScore >= 99) ids.add('t_870');
-  if (speechSessions >= 10) ids.add('t_915');
-  if (boardroomSessions >= 1) { ids.add('t_862'); ids.add('t_863'); }
+  addThreshold(totalWordsLearned, [
+    [50, 't_643'], [100, 't_644'], [100, 't_674'], [250, 't_645'],
+    [500, 't_646'], [500, 't_732'], [1000, 't_647'], [2500, 't_648'],
+    [3000, 't_731'], [5000, 't_649'], [10000, 't_650'],
+  ]);
+
+  if (vocabCategoriesCompleted.has('business')) ids.add('t_651');
+  if (vocabCategoriesCompleted.has('innovation') || vocabCategoriesCompleted.has('tech')) ids.add('t_652');
+  if (vocabCategoriesCompleted.has('travel')) ids.add('t_653');
+  if (vocabCategoriesCompleted.has('finance')) ids.add('t_654');
+  if (vocabCategoriesCompleted.has('negotiation') || vocabCategoriesCompleted.has('legal')) ids.add('t_655');
+  if (vocabCategoriesCompleted.has('marketing')) ids.add('t_656');
+  if (vocabCategoriesCompleted.has('lifestyle') || vocabCategoriesCompleted.has('health')) ids.add('t_657');
+  if (vocabCategoriesCompleted.has('networking') || vocabCategoriesCompleted.has('hr')) ids.add('t_658');
+  if (vocabCategoriesCompleted.has('leadership')) ids.add('t_743');
+  if (vocabCategoriesCompleted.has('basics')) ids.add('t_665');
+
+  if (vocabPerf.count >= 1) { ids.add('t_670'); ids.add('t_713'); ids.add('t_714'); }
+  if (vocabPerf.max_streak >= 5) ids.add('t_676');
+  if (vocabPerf.count >= 20) ids.add('t_677');
+  if (vocabPerf.max_streak >= 50) ids.add('t_725');
+  if (vocabPerfectCategories.size >= 1) ids.add('t_711');
+  if (vocabPerfectCategories.size >= 3) ids.add('t_712');
+  if (vocabCompletedCount >= 1 && registryZeroMistakes >= 100) ids.add('t_666');
+  if (vocabCompletedCount >= 1 && streak >= 5) ids.add('t_671');
+  if (vocabCompletedCount >= 1 && streak >= 7) { ids.add('t_667'); ids.add('t_701'); }
+  if (vocabCompletedCount >= 1 && streak >= 14) ids.add('t_672');
+  if (vocabCompletedCount >= 1 && streak >= 30) { ids.add('t_668'); ids.add('t_673'); ids.add('t_702'); ids.add('t_746'); }
+  if (vocabCompletedCount >= 1 && streak >= 100) ids.add('t_669');
+  if (vocabCompletedCount >= 2 && earlyMorningCount >= 7) ids.add('t_716');
+
+  addThreshold(vocabCategoriesCompleted.size, [[5, 't_684'], [5, 't_709'], [10, 't_710'], [10, 't_744'], [20, 't_745']]);
+  if (vocabLangsCompleted.has('en') && vocabLangsCompleted.has('fr') && vocabLangsCompleted.has('zh')) {
+    ids.add('t_685'); ids.add('t_724');
+  }
+  if (vocabLangsCompleted.has('fr') && vocabCompletedCount >= 50) ids.add('t_721');
+  if (vocabLangsCompleted.has('zh') && vocabCompletedCount >= 50) ids.add('t_722');
+  if (vocabLangsCompleted.has('en') && vocabCompletedCount >= 50) ids.add('t_723');
+  if (vocabCompletedCount >= 500) ids.add('t_717');
+  if (vocabCompletedCount >= 100) ids.add('t_749');
+  if (vocabCompletedCount >= 150) ids.add('t_750');
+  if (totalWordsLearned >= 100 && vocabCompletedCount >= 2) {
+    ids.add('t_703'); ids.add('t_718'); ids.add('t_719'); ids.add('t_730'); ids.add('t_747');
+  }
+  if (totalWordsLearned >= 500) ids.add('t_704');
+  if (totalWordsLearned >= 1000) ids.add('t_705');
+  if (vocabPerf.count >= 10) ids.add('t_748');
+
+  // Vocabulares sectoriales/técnicos por palabras aprendidas + categoría correspondiente
+  const vocabDomainRules: ReadonlyArray<[string, number, string]> = [
+    ['t_659', 250, 'lifestyle'], ['t_660', 250, 'business'], ['t_661', 250, 'marketing'],
+    ['t_662', 250, 'leadership'], ['t_663', 300, 'finance'], ['t_664', 300, 'negotiation'],
+    ['t_675', 250, 'basics'], ['t_678', 500, ''], ['t_679', 500, ''], ['t_680', 500, 'leadership'],
+    ['t_681', 500, ''], ['t_682', 400, ''], ['t_683', 300, ''],
+    ['t_686', 400, 'business'], ['t_687', 500, 'business'], ['t_688', 400, 'leadership'],
+    ['t_689', 400, 'lifestyle'], ['t_690', 500, 'innovation'], ['t_691', 500, 'finance'],
+    ['t_692', 500, 'finance'], ['t_693', 600, 'finance'], ['t_694', 600, 'finance'],
+    ['t_695', 500, 'finance'], ['t_696', 500, 'finance'], ['t_697', 500, 'business'],
+    ['t_698', 500, 'business'], ['t_699', 500, 'business'], ['t_700', 500, 'innovation'],
+    ['t_706', 200, ''], ['t_707', 300, ''], ['t_708', 300, ''],
+    ['t_715', 500, ''], ['t_720', 500, ''],
+    ['t_726', 400, 'basics'], ['t_727', 1200, 'business'], ['t_728', 2500, 'leadership'],
+    ['t_729', 600, ''], ['t_733', 300, ''], ['t_734', 400, ''],
+    ['t_735', 300, 'innovation'], ['t_736', 400, 'leadership'], ['t_737', 500, 'leadership'],
+    ['t_738', 400, 'innovation'], ['t_739', 400, 'innovation'], ['t_740', 600, 'innovation'],
+    ['t_741', 500, 'innovation'], ['t_742', 500, 'lifestyle'],
+  ];
+  for (const [tid, minW, reqCat] of vocabDomainRules) {
+    if (totalWordsLearned >= minW && (!reqCat || vocabCategoriesCompleted.has(reqCat) || vocabCategoriesCompleted.size >= 5)) {
+      ids.add(tid);
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // 7. AJEDREZ (t_751 – t_850) — 100 trofeos
+  // ═══════════════════════════════════════════════════════════
+  const chessTel = telemetry.chess || {};
+  const chessLessonIds: string[] = Array.isArray(chessTel.lessons_completed) ? chessTel.lessons_completed : [];
+  const chessLessonSet = new Set(chessLessonIds.map((x) => x.toLowerCase()));
+  const chessLessonsCount = chessLessonIds.length;
+  const chessPvpPlayed = Number(chessTel.pvp_played || 0);
+  const chessPvpWins = Number(chessTel.pvp_wins || 0);
+  const chessAiGames = lsNum('onix_chess_total_games', 0);
+  const chessAiWins = Math.max(
+    lsNum('onix_chess_total_wins', 0),
+    lsFlag('onix_chess_won_first') ? 1 : 0,
+    countEventOccurrences('CHESS_AI_WIN')
+  );
+  const chessWinsTotal = chessPvpWins + chessAiWins;
+  const chessGamesTotal = Math.max(chessPvpPlayed + chessAiGames, chessWinsTotal);
+  const chessElo = Number(chessTel.elo ?? options.chessElo ?? 1200);
+  const chessTacElo = Number(chessTel.tactical_elo ?? options.chessTacticalElo ?? 800);
+  const chessConsecWins = Math.max(
+    Number(chessTel.pvp_max_win_streak || 0),
+    lsNum('onix_chess_consec_wins', 0)
+  );
+  const chessHasActivity = Boolean(
+    chessTel.has_activity ||
+    chessLessonsCount > 0 ||
+    chessGamesTotal > 0 ||
+    chessWinsTotal > 0 ||
+    eventsSet.has('CHESS_AI_PLAYED')
+  );
+
+  if (chessGamesTotal >= 1 || eventsSet.has('CHESS_AI_PLAYED')) ids.add('t_751');
+  if (lsFlag('onix_chess_check_given') || eventsSet.has('CHESS_CHECK_GIVEN') || chessWinsTotal >= 1) ids.add('t_752');
+  if (chessWinsTotal >= 1) ids.add('t_753');
+  addThreshold(chessWinsTotal, [[5, 't_754'], [10, 't_755'], [25, 't_756'], [50, 't_757'], [100, 't_758']]);
+
+  if (lsFlag('onix_chess_won_manager') || eventsSet.has('CHESS_AI_WIN:MANAGER')) ids.add('t_759');
+  if (lsFlag('onix_chess_won_ceo') || eventsSet.has('CHESS_AI_WIN:CEO')) {
+    ids.add('t_760'); ids.add('t_761');
+  }
+  if (lsFlag('onix_chess_queen_safe_win') || eventsSet.has('CHESS_QUEEN_SAFE_WIN')) ids.add('t_762');
+  if (chessGamesTotal >= 1 && (chessWinsTotal >= 1 || chessPvpPlayed >= 1)) ids.add('t_763');
+  if (lsFlag('onix_chess_fast_win_15') || eventsSet.has('CHESS_FAST_WIN_15')) ids.add('t_814');
+  if (lsFlag('onix_chess_fast_win_10') || eventsSet.has('CHESS_FAST_WIN_10')) ids.add('t_815');
+
+  // NUNCA desbloquear ELO 1000/1200 sin actividad real en ajedrez
+  if (chessHasActivity) {
+    addThreshold(chessElo, [
+      [1000, 't_782'], [1200, 't_783'], [1400, 't_784'], [1600, 't_785'],
+      [1800, 't_786'], [2000, 't_787'], [2200, 't_788'],
+    ]);
+    addThreshold(chessTacElo, [[1500, 't_827'], [2000, 't_828']]);
+  }
+
+  addThreshold(chessLessonsCount, [
+    [10, 't_805'], [20, 't_774'], [25, 't_806'], [40, 't_775'],
+    [50, 't_807'], [75, 't_776'], [100, 't_777'], [100, 't_824'],
+    [500, 't_825'], [560, 't_849'], [700, 't_850'],
+  ]);
+  addThreshold(chessConsecWins, [[5, 't_811'], [10, 't_812'], [20, 't_813']]);
+  if (chessTel.blitz_games >= 5) ids.add('t_816');
+  if (chessTel.bullet_games >= 5) ids.add('t_817');
+  if ((lsFlag('onix_chess_won_ceo') || eventsSet.has('CHESS_AI_WIN:CEO')) && hasAnyVocab) ids.add('t_822');
+
+  const countMod = (modPrefix: string) =>
+    Array.from(chessLessonSet).filter((id) => id.startsWith(modPrefix)).length;
+  // Módulos temáticos de ajedrez (academias + victorias)
+  if (countMod('lvl3-mod1-') >= 5 || chessLessonsCount >= 60) ids.add('t_764');
+  if (countMod('lvl3-mod2-') >= 5 || chessLessonsCount >= 70) ids.add('t_765');
+  if (countMod('lvl3-mod3-') >= 5 || chessLessonsCount >= 80) ids.add('t_766');
+  if (countMod('lvl3-mod4-') >= 5 || chessLessonsCount >= 90) ids.add('t_767');
+  if (countMod('lvl3-mod5-') >= 5 || chessLessonsCount >= 100) ids.add('t_768');
+  if (countMod('lvl3-mod6-') >= 5 || chessLessonsCount >= 110) ids.add('t_769');
+  if (countMod('lvl3-mod7-') >= 5 || chessLessonsCount >= 120) ids.add('t_770');
+  if (countMod('lvl3-mod8-') >= 5 || chessLessonsCount >= 130) ids.add('t_771');
+  if (countMod('lvl1-mod1-') >= 15) ids.add('t_772');
+  if (countMod('lvl1-mod2-') >= 15) ids.add('t_773');
+  if (countMod('lvl2-mod1-') >= 10) ids.add('t_778');
+  if (countMod('lvl2-mod2-') >= 10) ids.add('t_779');
+  if (countMod('lvl2-mod3-') >= 10) ids.add('t_780');
+  if (countMod('lvl2-mod4-') >= 5) ids.add('t_781');
+  if (countMod('lvl4-mod1-') >= 5 || chessLessonsCount >= 150) ids.add('t_790');
+  if (countMod('lvl1-mod2-') >= 25 || chessLessonsCount >= 160) ids.add('t_791');
+  if (chessLessonsCount >= 170) ids.add('t_792');
+  if (chessLessonsCount >= 180) ids.add('t_793');
+  if (countMod('lvl1-mod4-') >= 25 || chessLessonsCount >= 190) ids.add('t_794');
+
+  const chessWinAndLessonTiers: ReadonlyArray<[string, number, number]> = [
+    ['t_789', 5, 10], ['t_795', 10, 20], ['t_796', 5, 5], ['t_797', 5, 10], ['t_798', 3, 15],
+    ['t_799', 3, 15], ['t_800', 5, 15], ['t_801', 5, 10], ['t_802', 3, 15], ['t_803', 10, 30],
+    ['t_804', 5, 10], ['t_808', 10, 20], ['t_809', 3, 25], ['t_810', 7, 50], ['t_818', 5, 30],
+    ['t_819', 1, 35], ['t_820', 1, 40], ['t_821', 1, 45], ['t_823', 10, 60], ['t_826', 10, 40],
+    ['t_829', 5, 25], ['t_830', 5, 30], ['t_831', 5, 35], ['t_832', 5, 30], ['t_833', 5, 40],
+    ['t_834', 5, 45], ['t_835', 5, 45], ['t_836', 3, 50], ['t_837', 5, 55], ['t_838', 5, 60],
+    ['t_839', 10, 80], ['t_840', 10, 90], ['t_841', 5, 100], ['t_842', 5, 110], ['t_843', 3, 120],
+    ['t_844', 5, 130], ['t_845', 5, 140], ['t_846', 5, 150], ['t_847', 3, 160], ['t_848', 15, 200],
+  ];
+  for (const [tid, minWins, minLsn] of chessWinAndLessonTiers) {
+    if (chessWinsTotal >= minWins && chessLessonsCount >= minLsn) ids.add(tid);
+  }
+
+  // ═══════════════════════════════════════════════════════════
+  // 8. EXECUTIVE PRO (t_851 – t_930) — 80 trofeos
+  // ═══════════════════════════════════════════════════════════
+  const proPerf = telemetry.perfect_by_group?.pro || { count: 0, max_streak: 0 };
+  const speechLogs = Number(telemetry.speech_logs_count || 0) + countEventOccurrences('SPEECH_SESSION');
+  const boardroomSessions = Math.max(
+    lsArrayLen('boardroom_session_history'),
+    lsArrayLen('executive_session_history'),
+    countEventOccurrences('BOARDROOM_SESSION')
+  );
+  const b2bSessions = countEventOccurrences('B2B_SESSION');
+  const b2bWins = countEventOccurrences('B2B_WIN');
+  const readingStudioCount = countEventOccurrences('READING_STUDIO_SESSION');
+  const commandCenterVisits = countEventOccurrences('COMMAND_CENTER_VISITED');
+  const calibrationCount = countEventOccurrences('SPEECH_CALIBRATION_DONE');
+
+  if (eventsSet.has('PRO_VISITED') || proCount >= 1) ids.add('t_851');
+  addThreshold(proCount, [
+    [1, 't_852'], [5, 't_853'], [10, 't_854'], [25, 't_855'], [50, 't_856'], [100, 't_857'],
+  ]);
+  if (proByLevel.B1 >= (proLevelTotals.B1 || 10)) ids.add('t_858');
+  if (proByLevel.B2 >= (proLevelTotals.B2 || 10)) ids.add('t_859');
+  if (proByLevel.C1 >= (proLevelTotals.C1 || 10)) ids.add('t_860');
+  if (proByLevel.C2 >= (proLevelTotals.C2 || 10)) ids.add('t_861');
+  if (boardroomSessions >= 1) ids.add('t_862');
+  if (boardroomSessions >= 1 && accuracy >= 95) ids.add('t_863');
   if (boardroomSessions >= 10) ids.add('t_917');
   if (b2bSessions >= 1) ids.add('t_864');
   if (b2bWins >= 5) ids.add('t_865');
-  if (b2bWins >= 1) ids.add('t_875');
+  if (b2bWins >= 1 && accuracy >= 95) ids.add('t_866');
   if (b2bSessions >= 10) ids.add('t_916');
-  if (completedLessonIds.has('speech_calibrate')) ids.add('t_875');
+  if (speechLogs >= 1) ids.add('t_867');
+  if (speechLogs >= 1 && fluency >= 80) ids.add('t_868');
+  if (speechLogs >= 1 && fluency >= 90) ids.add('t_869');
+  if (speechLogs >= 1 && fluency >= 99) ids.add('t_870');
+  if (speechLogs >= 10) ids.add('t_915');
+  if (readingStudioCount >= 1) ids.add('t_871');
+  if (readingStudioCount >= 1 && accuracy >= 95) ids.add('t_872');
+  if (commandCenterVisits >= 1) ids.add('t_873');
+  if (commandCenterVisits >= 10) ids.add('t_874');
+  if (calibrationCount >= 1 || completedLessonIds.has('speech_calibrate')) ids.add('t_875');
+  if (calibrationCount >= 1 && accuracy >= 95 && fluency >= 95) ids.add('t_876');
+  if (proPerf.count >= 1) ids.add('t_877');
+  if (proPerf.count >= 5) ids.add('t_878');
 
-  // ─── ELOCUENCIA ───
-  if (eloquence >= 1) ids.add('t_931');
-  if (eloquence >= 100) ids.add('t_932');
-  if (eloquence >= 500) ids.add('t_933');
-  if (eloquence >= 1000) ids.add('t_934');
-  if (eloquence >= 2500) ids.add('t_935');
-  if (eloquence >= 5000) ids.add('t_936');
-  if (eloquence >= 10000) ids.add('t_937');
-  if (eloquence >= 25000) ids.add('t_938');
-  if (eloquence >= 50000) ids.add('t_939');
-  if (eloquence >= 100000) ids.add('t_940');
-  if (rank <= 100) ids.add('t_941');
-  if (rank <= 50) ids.add('t_942');
-  if (rank <= 25) { ids.add('t_943'); ids.add('t_973'); }
-  if (rank <= 10) ids.add('t_944');
-  if (rank <= 5) ids.add('t_945');
-  if (rank === 1) { ids.add('t_946'); ids.add('t_961'); }
+  if (completedLessonIds.has('pro-b1-1') || completedLessonIds.has('pro-exec-b1-1')) ids.add('t_879');
+  if (completedLessonIds.has('pro-b1-10') || completedLessonIds.has('pro-exec-b1-25')) ids.add('t_880');
+  if (completedLessonIds.has('pro-b2-10') || completedLessonIds.has('pro-exec-b1-50')) ids.add('t_881');
+  if (completedLessonIds.has('pro-b2-1') || completedLessonIds.has('pro-exec-b2-1')) ids.add('t_882');
+  if (completedLessonIds.has('pro-c1-1') || completedLessonIds.has('pro-exec-c1-1')) ids.add('t_883');
+  if (proFrCount >= 1) ids.add('t_884');
+  if (proFrCount >= 25) ids.add('t_885');
 
-  // ─── LEGENDARIOS ───
+  const proTopicRules: ReadonlyArray<[string, RegExp]> = [
+    ['t_886', /ceo|c2 milestone|shareholder/], ['t_887', /negotiat/], ['t_888', /public speaking|summit/],
+    ['t_889', /closing|summit|executive/], ['t_890', /q&a|media|hostile/], ['t_891', /crisis/],
+    ['t_892', /risk|due diligence/], ['t_893', /merger|acquisition|m&a/], ['t_894', /board presentation|report/],
+    ['t_895', /ipo|exit/], ['t_896', /investor/], ['t_897', /board/],
+    ['t_898', /speaking|speech/], ['t_899', /vision|leadership/], ['t_900', /diplomatic|silence/],
+    ['t_901', /stakeholder|organizational/], ['t_902', /governance|management/], ['t_903', /feedback|coaching/],
+    ['t_904', /cultural|mentor/], ['t_905', /change management/], ['t_906', /sustainability|esg|culture/],
+    ['t_907', /persuasion|storytelling|humor/],
+  ];
+  addTopicRules(proPool, proTopicRules);
+  if (proCount >= 15) { ids.add('t_908'); ids.add('t_909'); ids.add('t_910'); }
+  if ((proPerf.max_streak || 0) >= 10) ids.add('t_911');
+  if (proPerf.count >= 1 && maxDailyLessons >= 3) ids.add('t_912');
+  if (proPerf.count >= 5) ids.add('t_913');
+  if (proCount >= 20) ids.add('t_914');
+  if (proCount >= 50) { ids.add('t_918'); ids.add('t_921'); ids.add('t_929'); }
+  if (proCount >= 10 && streak >= 30) ids.add('t_919');
+  if (proCount >= 20 && streak >= 60) ids.add('t_920');
+  if (proByLevel.EXEC >= 1) ids.add('t_922');
+  if (proByLevel.EXEC >= 5) ids.add('t_923');
+  if (proFrCount >= 50) ids.add('t_924');
+  if (proCount >= 20 && accuracy >= 95) ids.add('t_925');
+  if (boardroomSessions >= 1 && b2bSessions >= 1 && speechLogs >= 1) ids.add('t_926');
+  if (boardroomSessions >= 1 && b2bWins >= 1 && fluency >= 95) ids.add('t_927');
+  if (proCount >= 30 && loginDaysCount >= 200) ids.add('t_928');
+  if (proCount >= 60) ids.add('t_930');
+
+  // ═══════════════════════════════════════════════════════════
+  // 9. ELOCUENCIA (t_931 – t_980) — 50 trofeos
+  // ═══════════════════════════════════════════════════════════
+  addThreshold(eloquence, [
+    [1, 't_931'], [100, 't_932'], [500, 't_933'], [1000, 't_934'], [2500, 't_935'],
+    [5000, 't_936'], [10000, 't_937'], [25000, 't_938'], [50000, 't_939'], [100000, 't_940'],
+    [5000, 't_976'], [25000, 't_977'], [100000, 't_978'],
+  ]);
+  addRankThreshold(rank, [
+    [100, 't_941'], [50, 't_942'], [25, 't_943'], [25, 't_973'],
+    [10, 't_944'], [5, 't_945'], [3, 't_961'], [1, 't_946'],
+  ]);
+  if (countryRank <= 10 && countryRank > 0) {
+    if (myCountry === 'MX') ids.add('t_947');
+    if (myCountry === 'ES') ids.add('t_948');
+    if (myCountry === 'US') ids.add('t_949');
+  }
+  addRankThreshold(countryRank, [[3, 't_950'], [1, 't_951']]);
+  if (chessHasActivity) {
+    addThreshold(chessElo, [[1000, 't_952'], [1500, 't_953'], [2000, 't_954'], [2500, 't_955'], [2500, 't_975']]);
+  }
+  if (rank <= 50 && streak >= 30) ids.add('t_956');
+  if (eloquence >= 500 && maxWeeklyXp >= 1000) ids.add('t_957');
+  if (rank <= 100 && streak >= 7) ids.add('t_958');
+  if (eloquence >= 200 && streak >= 5) ids.add('t_959');
+  if (rank === 1 && maxWeeklyXp >= 500) ids.add('t_960');
+  if (eloquence >= 50 && maxDailyXp >= 50) ids.add('t_962');
+  if (eloquence >= 200 && maxDailyXp >= 200) ids.add('t_963');
+  if (eloquence >= 500 && maxDailyXp >= 500) ids.add('t_964');
+  if (eloquence >= 1000 && maxWeeklyXp >= 1000) ids.add('t_965');
+  if (eloquence >= 5000 && maxWeeklyXp >= 5000) ids.add('t_966');
+  if (eloquence >= 1000 && perfectWeeks >= 1) ids.add('t_967');
+  if (effectiveTier === 'executive' && eloquence >= 250) { ids.add('t_968'); ids.add('t_970'); }
+  if (eloquence >= 100 && streak >= 14) ids.add('t_969');
+  if (rank <= 25 && eloquence >= 500) ids.add('t_971');
+  if (rank === 1 && activeMonthsCount >= 1 && eloquence >= 2000) ids.add('t_972');
+  if (rank <= 10 && activeMonthsCount >= 3) ids.add('t_974');
+  if (countryRank === 1 && streak >= 7) ids.add('t_979');
+  if (rank <= 10 && streak >= 14) ids.add('t_980');
+
+  // ═══════════════════════════════════════════════════════════
+  // 10. LEGENDARIOS (t_981 – t_1000) — 20 trofeos
+  // ═══════════════════════════════════════════════════════════
   if (enCount >= 50 && frCount >= 50 && zhCount >= 50) ids.add('t_981');
+  if (toeicFull.bestScore >= 90 && toeflStat.bestScore >= 90 && ieltsStat.bestScore >= 90) ids.add('t_982');
+  if (chessHasActivity && chessElo >= 1800 && enCount >= 100) ids.add('t_983');
+  if (totalWordsLearned >= 5000 && accuracy >= 95) ids.add('t_984');
   if (streak >= 100 && completedCount >= 200) ids.add('t_985');
-  if (chessElo >= 2000 && proCount >= 50) ids.add('t_987');
-  if (speechScore >= 95 && completedCount >= 100) ids.add('t_988');
-  if (b2bWins >= 20) ids.add('t_989');
-  if (chessWins >= 50 && rank <= 50) ids.add('t_990');
+  if (toeicFull.bestScore >= 100 && delfB2.bestScore >= 100 && hsk5.bestScore >= 100) ids.add('t_986');
+  if (chessHasActivity && chessElo >= 2000 && proByLevel.B2 >= 10) ids.add('t_987');
+  if (speechLogs >= 10 && fluency >= 95 && completedCount >= 100) ids.add('t_988');
+  if (b2bWins >= 20 && proCount >= 20) ids.add('t_989');
+  if (chessWinsTotal >= 50 && proCount >= 5 && rank <= 50) ids.add('t_990');
+  if (enCount >= 360 && frCount >= 300 && zhCount >= 75 && proCount >= 36) ids.add('t_991');
+  if (streak >= 365 && completedCount >= 500) ids.add('t_992');
+  if (hasAnyVocab && chessWinsTotal >= 1 && speechLogs >= 1 && totalSimSessions >= 1 && proCount >= 1) ids.add('t_993');
+  if (totalWordsLearned >= 5000 && enCount >= 300 && frCount >= 250 && zhCount >= 60) ids.add('t_994');
+  if (chessConsecWins >= 50 && proCount >= 100) ids.add('t_995');
+  if (rank <= 3 && chessHasActivity && chessElo >= 2000 && streak >= 100) ids.add('t_996');
+  if (enByLevel.C1 >= (enLevelTotals.C1 || 100) && frByLevel['FR-C1'] >= (frLevelTotals['FR-C1'] || 50) && zhByLevel['ZH-C1'] >= (zhLevelTotals['ZH-C1'] || 25)) {
+    ids.add('t_997');
+  }
   if (xp >= 100000 && completedCount >= 500 && eloquence >= 10000) ids.add('t_998');
-
-  // Trofeo final: completar 75% de los 1000
   if (ids.size >= 750) ids.add('t_999');
-  if (ids.size >= 1000) ids.add('t_1000');
+  if (ids.size >= 999) ids.add('t_1000');
 
   return ids;
 }

@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function TermsPage() {
   return (
-    <div className="prose prose-invert max-w-none text-slate-700">
+    <div className="prose prose-invert max-w-none text-black">
       <h2 className="text-3xl font-black mb-6 text-slate-900 font-serif italic">Términos y Condiciones de Uso</h2>
       <p className="text-sm text-[#D4AF37] mb-8 font-bold uppercase tracking-widest">Última actualización: Mayo 2026</p>
 
@@ -29,7 +29,7 @@ export default function TermsPage() {
       <p className="mb-4 leading-relaxed">
         OnixLingo ofrece tres niveles de servicio comerciales con diferentes límites y características operativas:
       </p>
-      <ul className="list-disc pl-6 mb-4 space-y-2 text-sm text-slate-600">
+      <ul className="list-disc pl-6 mb-4 space-y-2 text-sm text-black">
         <li><strong>Plan Free (Básico):</strong> Nivel de servicio gratuito con un sistema diario de energía (100% de energía al día). Las lecciones generales (nivel A1) consumen 50% de energía por sesión, las lecciones de vocabulario (bloque de 50 palabras) consumen 30% con un límite estricto de 1 lección diaria, y cada puzzle de ajedrez consume 10% con un límite de 2 puzzles diarios. No incluye acceso a las prácticas de conversación con el Sistema Analítico Avanzado (Speech Tutor) e incluye anuncios publicitarios en el dashboard.</li>
         <li><strong>Plan Pro (Estándar):</strong> Acceso ilimitado y libre de anuncios a las 900 lecciones generales (niveles A1 a C1), con energía ilimitada, vocabulario y ajedrez sin restricciones. Excluye lecciones del temario Executive y tutoría conversacional automatizada (Speech Tutor).</li>
         <li><strong>Plan Executive (Titanium):</strong> Desbloqueo total y absoluto de la plataforma con energía ilimitada. Incluye todas las lecciones generales (A1 a C1), el módulo de negocios (Temario Executive completo), acceso ilimitado a Speech Tutor (tutoría conversacional automatizada) y práctica libre de ajedrez sin anuncios ni restricciones operativas.</li>
@@ -54,7 +54,7 @@ export default function TermsPage() {
       <p className="mb-4 leading-relaxed">
         OnixLingo organiza sorteos automáticos para suscriptores premium conforme se alcanzan ciertas metas acumulativas de usuarios activos en los planes de pago. La plataforma sorteará los siguientes premios correspondientes a cada meta lograda:
       </p>
-      <ul className="list-disc pl-6 mb-4 space-y-2 text-sm text-slate-600">
+      <ul className="list-disc pl-6 mb-4 space-y-2 text-sm text-black">
         <li><strong>Meta 100 suscriptores:</strong> Sorteo de una Gift Card de $500.</li>
         <li><strong>Meta 300 suscriptores:</strong> Sorteo de unos AirPods 4.</li>
         <li><strong>Meta 500 suscriptores:</strong> Sorteo de un iPad Mini a elegir.</li>
@@ -65,7 +65,7 @@ export default function TermsPage() {
       <p className="mb-4 leading-relaxed">
         Estos sorteos especiales se rigen bajo los siguientes lineamientos específicos:
       </p>
-      <ul className="list-disc pl-6 mb-6 space-y-2 text-sm text-slate-600">
+      <ul className="list-disc pl-6 mb-6 space-y-2 text-sm text-black">
         <li><strong>Elegibilidad Geográfica:</strong> Podrán participar suscriptores activos de cualquier país del mundo (cobertura global).</li>
         <li><strong>Confirmación de Metas:</strong> Los sorteos se activarán y ejecutarán única y exclusivamente cuando la cantidad de suscriptores requerida para cada meta esté debidamente confirmada, facturada y conciliada por Onixu Technology.</li>
         <li><strong>Planes Elegibles:</strong> Para efectos del conteo de las metas y de la participación en los sorteos, únicamente serán elegibles los usuarios con suscripciones activas y de pago en los planes <strong>PRO</strong> o <strong>Executive</strong>. Los usuarios del nivel gratuito (Free) quedan expresamente excluidos de esta dinámica.</li>

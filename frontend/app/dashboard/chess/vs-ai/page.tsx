@@ -174,18 +174,45 @@ export default function ChessVsAIPage() {
     }
   }, []);
 
-  const finishGame = useCallback((resultLabel: string) => {
+  const finishGame = useCallback((resultLabel: string, finalBoard?: Chess) => {
     setIsGameOver(true);
     setWinner(resultLabel);
     setStatus('Partida Terminada');
     localStorage.removeItem('onix_chess_fen');
 
+    const prevGames = parseInt(localStorage.getItem('onix_chess_total_games') || '0', 10) + 1;
+    localStorage.setItem('onix_chess_total_games', String(prevGames));
+    apiClient.post('/progress/track-event', { event: 'CHESS_AI_PLAYED' }).catch(() => {});
+
     if (resultLabel === 'Blancas') {
+      const prevWins = parseInt(localStorage.getItem('onix_chess_total_wins') || '0', 10) + 1;
+      const prevConsec = parseInt(localStorage.getItem('onix_chess_consec_wins') || '0', 10) + 1;
+      localStorage.setItem('onix_chess_total_wins', String(prevWins));
+      localStorage.setItem('onix_chess_consec_wins', String(prevConsec));
       localStorage.setItem('onix_chess_won_first', 'true');
+      apiClient.post('/progress/track-event', { event: `CHESS_AI_WIN:${difficulty.toUpperCase()}`, increment: true }).catch(() => {});
+
+      const boardObj = finalBoard || game;
+      const plies = boardObj.history().length;
+      if (plies <= 30) {
+        localStorage.setItem('onix_chess_fast_win_15', 'true');
+        apiClient.post('/progress/track-event', { event: 'CHESS_FAST_WIN_15' }).catch(() => {});
+      }
+      if (plies <= 20) {
+        localStorage.setItem('onix_chess_fast_win_10', 'true');
+        apiClient.post('/progress/track-event', { event: 'CHESS_FAST_WIN_10' }).catch(() => {});
+      }
+      const hasWhiteQueen = boardObj.board().some((row) => row.some((sq) => sq && sq.color === 'w' && sq.type === 'q'));
+      if (hasWhiteQueen) {
+        localStorage.setItem('onix_chess_queen_safe_win', 'true');
+        apiClient.post('/progress/track-event', { event: 'CHESS_QUEEN_SAFE_WIN' }).catch(() => {});
+      }
       if (difficulty === 'manager') localStorage.setItem('onix_chess_won_manager', 'true');
       if (difficulty === 'ceo' || difficulty === 'titanium') localStorage.setItem('onix_chess_won_ceo', 'true');
+    } else {
+      localStorage.setItem('onix_chess_consec_wins', '0');
     }
-  }, [difficulty]);
+  }, [difficulty, game]);
 
   const startNewGame = useCallback((customFen?: string, customName?: string) => {
     const next = customFen ? new Chess(customFen) : new Chess();
@@ -239,9 +266,16 @@ export default function ChessVsAIPage() {
     localStorage.setItem('onix_chess_fen', gameCopy.fen());
     localStorage.setItem('onix_chess_difficulty', difficulty);
 
+    if (moveResult.san.includes('+') || moveResult.san.includes('#')) {
+      if (!localStorage.getItem('onix_chess_check_given')) {
+        localStorage.setItem('onix_chess_check_given', 'true');
+        apiClient.post('/progress/track-event', { event: 'CHESS_CHECK_GIVEN' }).catch(() => {});
+      }
+    }
+
     if (gameCopy.isGameOver()) {
       const res = gameCopy.isCheckmate() ? 'Blancas' : 'Tablas';
-      finishGame(res);
+      finishGame(res, gameCopy);
       return true;
     }
 

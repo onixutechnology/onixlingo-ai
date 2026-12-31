@@ -103,7 +103,7 @@ export default function VerifyCertificatePage() {
             <h1 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-950 truncate">
               OnixLingo · Verificación Oficial
             </h1>
-            <p className="text-[10px] font-mono text-slate-600 truncate">
+            <p className="text-[10px] font-mono text-black truncate">
               Registro Público de Credenciales Académicas
             </p>
           </div>
@@ -120,7 +120,7 @@ export default function VerifyCertificatePage() {
       <main className="flex-1 max-w-2xl w-full mx-auto px-4 py-6 sm:py-10 space-y-5">
         <form onSubmit={handleLookup} className="bg-white border border-slate-200 p-3 flex gap-2 shadow-xs">
           <div className="relative flex-1">
-            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500" />
+            <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-black" />
             <input
               type="text"
               value={queryFolio}
@@ -140,7 +140,7 @@ export default function VerifyCertificatePage() {
         {loading && (
           <div className="bg-white border border-slate-200 p-10 flex flex-col items-center justify-center gap-3 text-center shadow-xs">
             <Loader2 size={28} className="text-amber-700 animate-spin" />
-            <p className="text-sm font-bold text-slate-800">
+            <p className="text-sm font-bold text-black">
               Consultando folio <span className="font-mono">{folioParam}</span> en el registro...
             </p>
           </div>
@@ -152,10 +152,10 @@ export default function VerifyCertificatePage() {
               <XCircle size={28} className="shrink-0" />
               <div>
                 <h2 className="text-base font-black uppercase tracking-wide">Folio No Válido o No Registrado</h2>
-                <p className="text-xs font-mono text-slate-700 mt-0.5">{folioParam || 'Sin folio'}</p>
+                <p className="text-xs font-mono text-black mt-0.5">{folioParam || 'Sin folio'}</p>
               </div>
             </div>
-            <p className="text-sm font-medium text-slate-800">{error}</p>
+            <p className="text-sm font-medium text-black">{error}</p>
           </div>
         )}
 
@@ -176,7 +176,7 @@ export default function VerifyCertificatePage() {
                   }`}>
                     {data.valid ? 'Credencial Auténtica y Verificada' : 'Credencial Inválida o Revocada'}
                   </span>
-                  <span className="text-[11px] font-mono text-slate-700">
+                  <span className="text-[11px] font-mono text-black">
                     Integridad HMAC: {data.integrity_verified ? 'Verificada ✓' : 'No coincide ✗'}
                   </span>
                 </div>
@@ -188,7 +188,7 @@ export default function VerifyCertificatePage() {
 
             <div className="p-5 sm:p-6 space-y-5">
               <div className="border-b border-slate-200 pb-4">
-                <span className="text-[10px] font-black uppercase tracking-widest text-slate-500 block">
+                <span className="text-[10px] font-black uppercase tracking-widest text-black block">
                   Titular de la Credencial
                 </span>
                 <h2 className="text-2xl font-black font-serif text-slate-950 mt-1 break-words">
@@ -201,7 +201,7 @@ export default function VerifyCertificatePage() {
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="border border-slate-200 bg-slate-50 p-3">
-                  <span className="text-[9.5px] font-black uppercase tracking-wider text-slate-600 block">
+                  <span className="text-[9.5px] font-black uppercase tracking-wider text-black block">
                     {data.score_label}
                   </span>
                   <span className="text-lg font-black font-mono text-[#8A6500] mt-0.5 block">
@@ -210,7 +210,7 @@ export default function VerifyCertificatePage() {
                 </div>
 
                 <div className="border border-slate-200 bg-slate-50 p-3">
-                  <span className="text-[9.5px] font-black uppercase tracking-wider text-slate-600 block">
+                  <span className="text-[9.5px] font-black uppercase tracking-wider text-black block">
                     Nivel MCER
                   </span>
                   <span className="text-lg font-black font-mono text-black mt-0.5 block">
@@ -219,7 +219,7 @@ export default function VerifyCertificatePage() {
                 </div>
 
                 <div className="border border-slate-200 bg-slate-50 p-3">
-                  <span className="text-[9.5px] font-black uppercase tracking-wider text-slate-600 block">
+                  <span className="text-[9.5px] font-black uppercase tracking-wider text-black block">
                     Desempeño
                   </span>
                   <span className="text-sm font-black text-black mt-1 block">
@@ -228,7 +228,7 @@ export default function VerifyCertificatePage() {
                 </div>
 
                 <div className="border border-slate-200 bg-slate-50 p-3">
-                  <span className="text-[9.5px] font-black uppercase tracking-wider text-slate-600 block">
+                  <span className="text-[9.5px] font-black uppercase tracking-wider text-black block">
                     Idioma
                   </span>
                   <span className="text-sm font-black text-slate-900 mt-1 block">
@@ -241,7 +241,7 @@ export default function VerifyCertificatePage() {
                 <div className="flex items-center gap-2">
                   <Calendar size={14} className="text-amber-800 shrink-0" />
                   <div>
-                    <span className="text-[10px] font-black uppercase text-slate-600 block">Fecha de Emisión</span>
+                    <span className="text-[10px] font-black uppercase text-black block">Fecha de Emisión</span>
                     <span className="font-mono font-bold text-slate-900">
                       {new Date(data.issued_at).toLocaleString()}
                     </span>
@@ -250,17 +250,17 @@ export default function VerifyCertificatePage() {
                 <div className="flex items-center gap-2">
                   <Hash size={14} className="text-amber-800 shrink-0" />
                   <div>
-                    <span className="text-[10px] font-black uppercase text-slate-600 block">Sello Criptográfico HMAC</span>
+                    <span className="text-[10px] font-black uppercase text-black block">Sello Criptográfico HMAC</span>
                     <span className="font-mono font-bold text-slate-900">{data.signature_code}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] text-slate-600 pt-1">
+              <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] text-black pt-1">
                 <span className="inline-flex items-center gap-1 font-semibold text-emerald-800">
                   <CheckCircle2 size={13} /> Emitido por OnixLingo Academic Board
                 </span>
-                <span className="inline-flex items-center gap-1 font-mono text-slate-700">
+                <span className="inline-flex items-center gap-1 font-mono text-black">
                   <Award size={13} className="text-amber-700" /> {data.signature_status}
                 </span>
               </div>

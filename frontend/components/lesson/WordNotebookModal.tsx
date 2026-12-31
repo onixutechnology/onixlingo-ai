@@ -329,7 +329,7 @@ export default function WordNotebookModal({
                 <h3 className="text-[12px] sm:text-[13px] font-black text-slate-900 leading-tight truncate">
                   Libreta de Palabras y Apuntes
                 </h3>
-                <p className="text-[9.5px] font-bold text-slate-600 leading-tight truncate">
+                <p className="text-[9.5px] font-bold text-black leading-tight truncate">
                   {LANG_LABEL[normLang]} {lessonTitle ? `· ${lessonTitle}` : ''}
                 </p>
               </div>
@@ -344,7 +344,7 @@ export default function WordNotebookModal({
               <button
                 type="button"
                 onClick={handleCloseModal}
-                className="p-1 rounded-md border border-amber-200 bg-white hover:bg-amber-50 text-slate-800 transition-colors"
+                className="p-1 rounded-md border border-amber-200 bg-white hover:bg-amber-50 text-black transition-colors"
                 aria-label="Cerrar libreta"
               >
                 <X size={13} />
@@ -371,13 +371,13 @@ export default function WordNotebookModal({
                     className={`px-1 py-1.5 rounded-md text-[9.5px] sm:text-[10.5px] font-black transition-all flex items-center justify-center gap-1 min-w-0 ${
                       isActive
                         ? 'bg-white text-slate-900 shadow-2xs border border-amber-200'
-                        : 'text-slate-700 hover:text-slate-900'
+                        : 'text-black hover:text-slate-900'
                     }`}
                   >
                     {tab.icon}
                     <span className="truncate">{tab.label}</span>
                     {typeof tab.count === 'number' && tab.count > 0 && (
-                      <span className="hidden sm:inline text-[9px] font-mono text-slate-500">
+                      <span className="hidden sm:inline text-[9px] font-mono text-black">
                         ({tab.count})
                       </span>
                     )}
@@ -417,7 +417,7 @@ export default function WordNotebookModal({
                       value={newNote}
                       onChange={(e) => setNewNote(e.target.value)}
                       placeholder="Traducción (opcional)..."
-                      className="sm:col-span-5 px-2 py-1 text-[11px] font-medium text-slate-800 bg-slate-50/80 border border-slate-200 rounded-md outline-none focus:border-amber-500 focus:bg-white"
+                      className="sm:col-span-5 px-2 py-1 text-[11px] font-medium text-black bg-slate-50/80 border border-slate-200 rounded-md outline-none focus:border-amber-500 focus:bg-white"
                     />
                     <button
                       type="submit"
@@ -432,7 +432,7 @@ export default function WordNotebookModal({
 
                 {words.length > 4 && (
                   <div className="relative">
-                    <Search size={11} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400" />
+                    <Search size={11} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-black" />
                     <input
                       type="text"
                       value={searchQuery}
@@ -481,7 +481,7 @@ export default function WordNotebookModal({
                                 className={`p-1 rounded-md border transition-colors ${
                                   w.starred
                                     ? 'bg-amber-50 border-amber-300 text-amber-600'
-                                    : 'bg-slate-50 border-slate-200 text-slate-400 hover:text-amber-600'
+                                    : 'bg-slate-50 border-slate-200 text-black hover:text-amber-600'
                                 }`}
                                 title={w.starred ? 'Quitar de Repaso' : 'Marcar para Repaso'}
                               >
@@ -491,7 +491,7 @@ export default function WordNotebookModal({
                                 <button
                                   type="button"
                                   onClick={() => onSpeak(w.word)}
-                                  className="p-1 rounded-md bg-slate-100 hover:bg-blue-50 border border-slate-200 text-slate-800 transition-colors"
+                                  className="p-1 rounded-md bg-slate-100 hover:bg-blue-50 border border-slate-200 text-black transition-colors"
                                   title="Escuchar pronunciación"
                                 >
                                   <Volume2 size={11} />
@@ -514,14 +514,14 @@ export default function WordNotebookModal({
                               value={w.translation || ''}
                               onChange={(e) => handleWordTranslationChange(w.key, e.target.value)}
                               placeholder="Guardar traducción aquí..."
-                              className="w-full px-2 py-1 text-[10.5px] font-semibold text-indigo-950 bg-indigo-50/40 border border-indigo-200/75 rounded-md outline-none focus:border-indigo-500 focus:bg-white placeholder:text-slate-400"
+                              className="w-full px-2 py-1 text-[10.5px] font-semibold text-indigo-950 bg-indigo-50/40 border border-indigo-200/75 rounded-md outline-none focus:border-indigo-500 focus:bg-white placeholder:text-black"
                             />
                             <input
                               type="text"
                               value={w.note || ''}
                               onChange={(e) => handleWordNoteChange(w.key, e.target.value)}
                               placeholder="Apunte, ejemplo o recordatorio..."
-                              className="w-full px-2 py-1 text-[10.5px] font-medium text-slate-900 bg-[#FFFDF7] border border-amber-200/80 rounded-md outline-none focus:border-amber-500 placeholder:text-slate-400"
+                              className="w-full px-2 py-1 text-[10.5px] font-medium text-slate-900 bg-[#FFFDF7] border border-amber-200/80 rounded-md outline-none focus:border-amber-500 placeholder:text-black"
                             />
                           </div>
                         </div>
@@ -530,10 +530,10 @@ export default function WordNotebookModal({
                   </div>
                 ) : (
                   <div className="p-4 rounded-lg border border-dashed border-amber-300 bg-white/85 text-center space-y-1">
-                    <p className="text-[11px] font-black text-slate-800">
+                    <p className="text-[11px] font-black text-black">
                       Tu libreta de palabras está lista
                     </p>
-                    <p className="text-[10px] font-medium text-slate-600">
+                    <p className="text-[10px] font-medium text-black">
                       Las palabras practicadas se anotarán automáticamente, o puedes agregar las tuyas arriba.
                     </p>
                   </div>
@@ -544,7 +544,7 @@ export default function WordNotebookModal({
             {/* 2. HOJA DE APUNTES */}
             {activeTab === 'notes' && (
               <div className="flex flex-col h-full min-h-[340px]">
-                <p className="text-[10px] font-bold text-slate-700 mb-1.5">
+                <p className="text-[10px] font-bold text-black mb-1.5">
                   Apuntes libres ({lessonTitle || lessonId}) — guardado automático:
                 </p>
                 <textarea
@@ -560,7 +560,7 @@ export default function WordNotebookModal({
             {activeTab === 'theory' && (
               <div className="space-y-2">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-bold text-slate-700">
+                  <span className="text-[10px] font-bold text-black">
                     Resumen teórico de la lección:
                   </span>
                   <span className={`text-[9px] font-black px-1.5 py-0.5 rounded border ${translationsRemaining > 0 ? 'bg-indigo-50 border-indigo-200 text-indigo-800' : 'bg-rose-50 border-rose-200 text-rose-700'}`}>
@@ -617,7 +617,7 @@ export default function WordNotebookModal({
                     );
                   })
                 ) : (
-                  <div className="p-4 rounded-lg border border-dashed border-emerald-300 bg-white/85 text-center text-[11px] font-medium text-slate-600">
+                  <div className="p-4 rounded-lg border border-dashed border-emerald-300 bg-white/85 text-center text-[11px] font-medium text-black">
                     Esta lección es práctica directa; no incluye láminas de teoría previa.
                   </div>
                 )}
@@ -627,7 +627,7 @@ export default function WordNotebookModal({
             {/* 4. REPASO RÁPIDO (ESTRELLAS Y ERRORES) */}
             {activeTab === 'review' && (
               <div className="space-y-2">
-                <p className="text-[10px] font-bold text-slate-700">
+                <p className="text-[10px] font-bold text-black">
                   Palabras marcadas con ★ o con errores recientes para practicar como tarjeta de memoria:
                 </p>
                 {reviewWords.length > 0 ? (
@@ -649,7 +649,7 @@ export default function WordNotebookModal({
                               <button
                                 type="button"
                                 onClick={() => onSpeak(w.word)}
-                                className="p-1 rounded-md bg-slate-100 hover:bg-blue-50 border border-slate-200 text-slate-800"
+                                className="p-1 rounded-md bg-slate-100 hover:bg-blue-50 border border-slate-200 text-black"
                                 title="Escuchar"
                               >
                                 <Volume2 size={11} />
@@ -666,14 +666,14 @@ export default function WordNotebookModal({
                         </div>
 
                         {isRevealed ? (
-                          <div className="p-2 rounded-md bg-[#FFFDF7] border border-amber-200/80 text-[11px] text-slate-800 flex items-center justify-between gap-2">
+                          <div className="p-2 rounded-md bg-[#FFFDF7] border border-amber-200/80 text-[11px] text-black flex items-center justify-between gap-2">
                             <span>
                               {w.note || w.translation || `Practicada en ${w.lessonTitle || w.lessonId} (${w.level})`}
                             </span>
                             <button
                               type="button"
                               onClick={() => setRevealedKeys((prev) => ({ ...prev, [w.key]: false }))}
-                              className="text-[9.5px] font-black text-slate-500 hover:text-slate-800 shrink-0"
+                              className="text-[9.5px] font-black text-black hover:text-black shrink-0"
                             >
                               Ocultar
                             </button>
@@ -692,8 +692,8 @@ export default function WordNotebookModal({
                   })
                 ) : (
                   <div className="p-4 rounded-lg border border-dashed border-amber-300 bg-white/85 text-center space-y-1">
-                    <p className="text-[11px] font-black text-slate-800">Sin palabras pendientes de repaso</p>
-                    <p className="text-[10px] font-medium text-slate-600">
+                    <p className="text-[11px] font-black text-black">Sin palabras pendientes de repaso</p>
+                    <p className="text-[10px] font-medium text-black">
                       Toca la estrella ★ en cualquier palabra de tu lista (o falla un ejercicio) para enviarla aquí.
                     </p>
                   </div>
@@ -705,7 +705,7 @@ export default function WordNotebookModal({
             {activeTab === 'phrases' && (
               <div className="flex flex-col gap-1.5 h-full min-h-0">
                 <div className="flex items-center justify-between gap-2 shrink-0">
-                  <p className="text-[10px] font-bold text-slate-700">
+                  <p className="text-[10px] font-bold text-black">
                     Oraciones reales de esta lección (desliza para ver más):
                   </p>
                   <span className={`text-[9px] font-black px-1.5 py-0.5 rounded border shrink-0 ${translationsRemaining > 0 ? 'bg-indigo-50 border-indigo-200 text-indigo-800' : 'bg-rose-50 border-rose-200 text-rose-700'}`}>
@@ -743,7 +743,7 @@ export default function WordNotebookModal({
                                 <button
                                   type="button"
                                   onClick={() => onSpeak(item.sentence)}
-                                  className="p-1 rounded-md bg-slate-100 hover:bg-blue-50 border border-slate-200 text-slate-800"
+                                  className="p-1 rounded-md bg-slate-100 hover:bg-blue-50 border border-slate-200 text-black"
                                   title="Escuchar oración"
                                 >
                                   <Volume2 size={11} />
@@ -787,7 +787,7 @@ export default function WordNotebookModal({
                             </p>
                           )}
                           {item.explanation && (
-                            <p className="text-[10px] font-medium text-slate-600 leading-snug">
+                            <p className="text-[10px] font-medium text-black leading-snug">
                               {item.explanation}
                             </p>
                           )}
@@ -796,7 +796,7 @@ export default function WordNotebookModal({
                     })}
                   </div>
                 ) : (
-                  <div className="p-4 rounded-lg border border-dashed border-indigo-300 bg-white/85 text-center text-[11px] font-medium text-slate-600">
+                  <div className="p-4 rounded-lg border border-dashed border-indigo-300 bg-white/85 text-center text-[11px] font-medium text-black">
                     No hay oraciones contextuales disponibles en esta lección.
                   </div>
                 )}

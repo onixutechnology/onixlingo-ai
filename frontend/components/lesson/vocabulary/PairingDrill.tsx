@@ -217,7 +217,7 @@ export default function PairingDrill({
               Ronda {currentBatch}/{totalBatches}
             </span>
             <span className="text-slate-300 text-[10px]">•</span>
-            <span className="text-[9.5px] font-bold text-slate-600 truncate">
+            <span className="text-[9.5px] font-bold text-black truncate">
               {stage?.description || "Empareja los conceptos."}
             </span>
           </div>
@@ -229,7 +229,7 @@ export default function PairingDrill({
         {/* Barra de Progreso */}
         <div className="w-28 sm:w-44 shrink-0 flex flex-col items-end">
             <div className="flex items-center justify-between w-full text-[11px] font-black mb-1">
-                <span className="text-slate-600">{progressPercent}%</span>
+                <span className="text-black">{progressPercent}%</span>
                 <span className="inline-flex items-center gap-1 text-blue-800 font-mono">
                   <Zap size={12} fill="currentColor" className="text-[#B4820C]" />
                   {completedPairIds.size}/{pairs.length}
@@ -314,7 +314,7 @@ export default function PairingDrill({
           
           {/* Loading State cuando cambia de lote */}
           {activeCards.length === 0 && completedPairIds.size < pairs.length && (
-              <div className="col-span-full flex items-center justify-center h-56 text-slate-600 font-bold text-sm animate-pulse">
+              <div className="col-span-full flex items-center justify-center h-56 text-black font-bold text-sm animate-pulse">
                   Cargando siguiente ronda...
               </div>
           )}

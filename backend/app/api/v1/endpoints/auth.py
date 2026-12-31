@@ -20,6 +20,7 @@ from app.core.security import verify_password, get_password_hash, create_access_
 
 # Importamos nuestro nuevo servicio de correos
 from app.services.email_service import send_password_reset_email, send_welcome_email
+from app.services.progress_service import record_login_day
 
 router = APIRouter()
 logger = logging.getLogger("OnixLingo.Auth")
@@ -235,7 +236,8 @@ def login(user: UserLogin, response: Response, db: Session = Depends(get_db)):
         max_age=60 * 60 * 24 # 24 horas
     )
 
-    # 5. Preparar respuesta
+    # 5. Registrar login real y preparar respuesta
+    record_login_day(db, db_user.id, commit=True)
     progress_map = {}
     if db_user.progress:
         progress_map = {p.lesson_id: {"stars": p.stars} for p in db_user.progress}
@@ -366,6 +368,7 @@ def authenticate_google(payload: GoogleAuthRequest, response: Response, db: Sess
         max_age=60 * 60 * 24
     )
 
+    record_login_day(db, db_user.id, commit=True)
     progress_map = {}
     if db_user.progress:
         progress_map = {p.lesson_id: {"stars": p.stars} for p in db_user.progress}

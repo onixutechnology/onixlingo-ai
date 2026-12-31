@@ -127,7 +127,7 @@ export default function PracticePage() {
           <h2 className="text-xl font-serif font-black italic uppercase tracking-wider text-[#D4AF37] mb-2">
             Función Premium
           </h2>
-          <p className="text-[10px] text-slate-600 leading-relaxed mb-8 uppercase tracking-wider font-bold">
+          <p className="text-[10px] text-black leading-relaxed mb-8 uppercase tracking-wider font-bold">
             Las prácticas de simulación conversacional libre (Speech Tutor) no están disponibles en el Plan Free.
           </p>
           
@@ -140,7 +140,7 @@ export default function PracticePage() {
             </button>
             <button 
               onClick={() => router.push('/dashboard')}
-              className="w-full py-3 border border-gray-700 bg-transparent text-slate-600 hover:text-slate-900 font-black text-[9px] uppercase tracking-[0.2em] transition-all rounded-none"
+              className="w-full py-3 border border-gray-700 bg-transparent text-black hover:text-slate-900 font-black text-[9px] uppercase tracking-[0.2em] transition-all rounded-none"
             >
               Volver al Dashboard
             </button>
@@ -157,7 +157,7 @@ export default function PracticePage() {
       <header className="h-16 px-6 flex items-center justify-between sticky top-0 z-20 bg-white/80 backdrop-blur-md border-b border-slate-200">
         <div className="flex items-center gap-4">
             <Link href={isPro ? "/dashboard/pro" : "/dashboard"}>
-                <button className="p-2 rounded-none transition-colors hover:bg-white/10 text-slate-600 hover:text-slate-900">
+                <button className="p-2 rounded-none transition-colors hover:bg-white/10 text-black hover:text-slate-900">
                     <ArrowLeft size={24} />
                 </button>
             </Link>
@@ -241,14 +241,14 @@ export default function PracticePage() {
                             onChange={(e) => setInput(e.target.value)}
                             onKeyDown={handleKeyDown}
                             placeholder="Escribe tu respuesta..."
-                            className="w-full bg-transparent p-4 outline-none resize-none h-[60px] text-slate-900 placeholder:text-gray-600 text-xs font-bold"
+                            className="w-full bg-transparent p-4 outline-none resize-none h-[60px] text-slate-900 placeholder:text-black text-xs font-bold"
                         />
                         <button 
                             onClick={handleMicToggle}
                             className={`absolute right-3 bottom-3 p-2 rounded-none transition-colors ${
                                 isRecording 
                                     ? 'bg-[#D4AF37]/100 text-slate-900 animate-pulse' 
-                                    : 'text-slate-500 hover:text-slate-900'
+                                    : 'text-black hover:text-slate-900'
                             }`}
                         >
                             <Mic size={20} />
@@ -264,7 +264,7 @@ export default function PracticePage() {
                     </button>
                 </div>
                 
-                <div className="mt-3 flex justify-between items-center text-[10px] uppercase font-black tracking-widest text-slate-500">
+                <div className="mt-3 flex justify-between items-center text-[10px] uppercase font-black tracking-widest text-black">
                     <span>Press Enter to send</span>
                     <span className="flex items-center gap-1"><MonitorPlay size={10} className="text-[#D4AF37]"/> {isPro ? 'GPT-4 Turbo' : 'Standard Model'}</span>
                 </div>

@@ -59,7 +59,7 @@ export default function SuccessPage() {
         <h1 className="text-4xl md:text-5xl font-black text-slate-900 mb-3 tracking-tight font-serif italic">
           ¡Bienvenido a la Élite!
         </h1>
-        <p className="text-slate-600 text-sm mb-10 leading-relaxed font-bold uppercase tracking-wider">
+        <p className="text-black text-sm mb-10 leading-relaxed font-bold uppercase tracking-wider">
           Tu acceso <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#D4AF37] to-[#b5952f] font-black">Titanium Pro</span> ha sido activado correctamente.
         </p>
 
@@ -70,7 +70,7 @@ export default function SuccessPage() {
           </h3>
           <ul className="space-y-3 relative z-10">
             {['Simulador Interactivo de Entrevistas', 'Certificación TOEIC Ilimitada', 'Modo Offline & Sin Anuncios'].map((item, i) => (
-              <li key={i} className="flex items-center gap-3 text-slate-700 text-xs font-bold uppercase tracking-wider">
+              <li key={i} className="flex items-center gap-3 text-black text-xs font-bold uppercase tracking-wider">
                 <div className="w-1.5 h-1.5 rounded-none bg-[#D4AF37] shadow-[0_0_8px_rgba(212,175,55,0.8)]"></div>
                 {item}
               </li>
@@ -86,7 +86,7 @@ export default function SuccessPage() {
             <ArrowRight size={20} className="group-hover:translate-x-1 transition-transform" />
         </button>
         
-        <p className="mt-8 text-[10px] text-gray-600 uppercase tracking-wider font-black">
+        <p className="mt-8 text-[10px] text-black uppercase tracking-wider font-black">
           Recibo enviado a tu correo electrónico
         </p>
       </div>

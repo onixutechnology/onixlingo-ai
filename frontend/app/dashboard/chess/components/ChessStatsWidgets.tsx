@@ -41,7 +41,7 @@ export const ChessLeaderboardWidget = ({ leaderboard }: ChessLeaderboardWidgetPr
           </span>
         </div>
 
-        <span className="w-5 h-5 rounded-md flex items-center justify-center text-slate-500 hover:bg-slate-100 shrink-0" aria-hidden="true">
+        <span className="w-5 h-5 rounded-md flex items-center justify-center text-black hover:bg-slate-100 shrink-0" aria-hidden="true">
           {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
         </span>
       </div>
@@ -49,7 +49,7 @@ export const ChessLeaderboardWidget = ({ leaderboard }: ChessLeaderboardWidgetPr
       {isExpanded && (
         <div className="mt-2 pt-2 border-t border-slate-200/70 space-y-1.5">
           <div className="flex items-center justify-between">
-            <p className="text-[9.5px] font-bold text-slate-700 leading-snug">
+            <p className="text-[9.5px] font-bold text-black leading-snug">
               Clasificación real por ELO PvP
             </p>
             <span className="text-[8.5px] font-black uppercase text-sky-800">
@@ -78,7 +78,7 @@ export const ChessLeaderboardWidget = ({ leaderboard }: ChessLeaderboardWidgetPr
                             ? 'bg-slate-200 text-slate-900'
                             : displayRank === 3
                               ? 'bg-amber-200 text-amber-950'
-                              : 'bg-white border border-slate-200 text-slate-700'
+                              : 'bg-white border border-slate-200 text-black'
                       }`}
                     >
                       {displayRank}
@@ -87,7 +87,7 @@ export const ChessLeaderboardWidget = ({ leaderboard }: ChessLeaderboardWidgetPr
                       <p className="text-[10.5px] font-black leading-tight truncate">
                         {shortName} {entry.isMe ? '(Tú)' : ''}
                       </p>
-                      <p className="text-[8.5px] font-semibold text-slate-600 leading-tight">
+                      <p className="text-[8.5px] font-semibold text-black leading-tight">
                         {entry.tierLabel || 'Asociado'}
                         {entry.matchesPlayed > 0 ? ` · ${entry.matchesPlayed} PvP` : ''}
                       </p>
@@ -140,7 +140,7 @@ export const ChessTrophiesWidget = ({ stats, user }: ChessTrophiesWidgetProps) =
           </span>
         </div>
 
-        <span className="w-5 h-5 rounded-md flex items-center justify-center text-slate-500 hover:bg-slate-100 shrink-0" aria-hidden="true">
+        <span className="w-5 h-5 rounded-md flex items-center justify-center text-black hover:bg-slate-100 shrink-0" aria-hidden="true">
           {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
         </span>
       </div>

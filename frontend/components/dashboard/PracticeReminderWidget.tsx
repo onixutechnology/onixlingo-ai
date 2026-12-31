@@ -219,7 +219,7 @@ export default function PracticeReminderWidget({
                       ? 'bg-emerald-100/90 text-emerald-900 border-emerald-300'
                       : isWood
                         ? 'bg-[#361d0f] text-amber-200/80 border-[#5d3017]'
-                        : 'bg-white/90 text-slate-800 border-sky-200'
+                        : 'bg-white/90 text-black border-sky-200'
                   }`}
                 >
                   {enabled ? 'Activo' : 'Inactivo'} · {reminderTimes.length}
@@ -278,7 +278,7 @@ export default function PracticeReminderWidget({
             <div className="flex items-center justify-between gap-2">
               <p
                 className={`text-[10px] font-semibold leading-snug ${
-                  isWood ? 'text-amber-100/85' : 'text-slate-700'
+                  isWood ? 'text-amber-100/85' : 'text-black'
                 }`}
               >
                 Configura hasta 5 alertas diarias para proteger tu racha.
@@ -327,7 +327,7 @@ export default function PracticeReminderWidget({
                       className={`w-5 h-5 rounded flex items-center justify-center transition-colors cursor-pointer ${
                         isWood
                           ? 'text-amber-200/70 hover:bg-red-950/60 hover:text-red-400'
-                          : 'text-slate-500 hover:bg-red-50 hover:text-red-600'
+                          : 'text-black hover:bg-red-50 hover:text-red-600'
                       }`}
                       title="Eliminar alerta"
                       aria-label={`Eliminar alerta ${idx + 1}`}

@@ -315,22 +315,6 @@ export default function DashboardPage() {
         </div>
       </nav>
 
-      {/* Navegación rápida móvil / PWA */}
-      <div className="lg:hidden bg-white/95 border-b border-slate-200 px-3 py-2 flex items-center justify-around gap-1.5 overflow-x-auto">
-        <Link href="/dashboard/vocabulary" className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-black text-black uppercase tracking-wider shrink-0">
-          Vocabulario
-        </Link>
-        <Link href="/dashboard/chess" className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-black text-black uppercase tracking-wider shrink-0">
-          Ajedrez
-        </Link>
-        <Link href="/dashboard/leaderboard?tab=ranking" className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-black text-black uppercase tracking-wider shrink-0">
-          Ranking
-        </Link>
-        <Link href="/dashboard/profile" className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-black text-black uppercase tracking-wider shrink-0">
-          Perfil
-        </Link>
-      </div>
-
       <div className="max-w-full mx-auto flex flex-col xl:flex-row gap-4 pt-3.5 px-2.5 md:px-4">
         
         {/* ESPACIO PUBLICITARIO DERECHO */}
@@ -353,7 +337,7 @@ export default function DashboardPage() {
                 className={`px-1.5 py-0.5 rounded-md text-[8.5px] font-black uppercase tracking-wider ${
                   userTier === 'executive' || userTier === 'pro'
                     ? 'bg-[#D4AF37]/15 text-[#B45309] border border-[#D4AF37]/35'
-                    : 'bg-slate-100 text-slate-700 border border-slate-200'
+                    : 'bg-slate-100 text-black border border-slate-200'
                 }`}
               >
                 {userTier === 'executive' ? 'Executive Tier' : userTier === 'pro' ? 'Pro Tier' : 'Free Tier'}
@@ -370,7 +354,7 @@ export default function DashboardPage() {
                     className={`px-2 py-0.5 rounded-lg text-[9.5px] font-black uppercase tracking-wider transition-all ${
                       isActive
                         ? 'bg-white text-slate-900 shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'
+                        : 'text-black hover:text-slate-900'
                     }`}
                   >
                     {lang === 'en' ? 'Inglés' : lang === 'fr' ? 'Francés' : 'Chino'}
@@ -381,10 +365,10 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex items-center justify-between px-1 mb-1">
-            <span className="text-[10.5px] font-black uppercase tracking-widest text-slate-800">
+            <span className="text-[10.5px] font-black uppercase tracking-widest text-black">
               1. Evaluación y Progreso
             </span>
-            <span className="text-[9.5px] font-bold text-slate-600 uppercase tracking-wider">
+            <span className="text-[9.5px] font-bold text-black uppercase tracking-wider">
               Métricas
             </span>
           </div>
@@ -410,10 +394,10 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex items-center justify-between px-1 mb-1">
-            <span className="text-[10.5px] font-black uppercase tracking-widest text-slate-800">
+            <span className="text-[10.5px] font-black uppercase tracking-widest text-black">
               2. Hábito y Recordatorio
             </span>
-            <span className="text-[9.5px] font-bold text-slate-600 uppercase tracking-wider">
+            <span className="text-[9.5px] font-bold text-black uppercase tracking-wider">
               Práctica diaria
             </span>
           </div>
@@ -422,10 +406,10 @@ export default function DashboardPage() {
           </div>
 
           <div className="flex items-center justify-between px-1 mb-1">
-            <span className="text-[10.5px] font-black uppercase tracking-widest text-slate-800">
+            <span className="text-[10.5px] font-black uppercase tracking-widest text-black">
               3. Ejercicios por Nivel
             </span>
-            <span className="text-[9.5px] font-bold text-slate-600 uppercase tracking-wider">
+            <span className="text-[9.5px] font-bold text-black uppercase tracking-wider">
               Lecciones
             </span>
           </div>
@@ -483,7 +467,7 @@ export default function DashboardPage() {
                     `}
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${isLockedTier ? 'bg-slate-100 text-slate-400' : 'bg-sky-100/90 text-sky-800 border border-sky-200/70'}`}>
+                      <div className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${isLockedTier ? 'bg-slate-100 text-black' : 'bg-sky-100/90 text-sky-800 border border-sky-200/70'}`}>
                         {isLockedTier ? <Lock size={12} /> : <LayoutGrid size={13} />}
                       </div>
                       <div className="min-w-0">
@@ -716,7 +700,7 @@ export default function DashboardPage() {
                         className={`inline-flex items-center gap-1 px-1.5 py-[1px] rounded-md border text-[8.5px] font-bold whitespace-nowrap ${
                           isExecLocked
                             ? 'bg-red-50/90 border-red-200 text-red-700'
-                            : 'bg-sky-50 border-sky-200 text-slate-700'
+                            : 'bg-sky-50 border-sky-200 text-black'
                         }`}
                       >
                         <Clock size={8.5} className={isExecLocked ? 'text-red-500' : 'text-blue-600'} />

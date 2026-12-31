@@ -221,6 +221,7 @@ export default function ExecutiveDashboard() {
     };
 
     fetchCoreData();
+    apiClient.post('/progress/track-event', { event: 'PRO_VISITED' }).catch(() => {});
   }, [activeLanguage]);
 
   const getProLeaderboard = () => {
@@ -476,18 +477,18 @@ export default function ExecutiveDashboard() {
 
       </main>
 
-      {showReadingStudio && <ReadingStudio onClose={() => setShowReadingStudio(false)} />}
-      {showB2BNegotiations && <B2BNegotiations onClose={() => setShowB2BNegotiations(false)} />}
+      {showReadingStudio && <ReadingStudio onClose={() => { apiClient.post('/progress/track-event', { event: 'READING_STUDIO_SESSION', increment: true }).catch(() => {}); setShowReadingStudio(false); }} />}
+      {showB2BNegotiations && <B2BNegotiations onClose={() => { apiClient.post('/progress/track-event', { event: 'B2B_SESSION', increment: true }).catch(() => {}); setShowB2BNegotiations(false); }} />}
       {showCommandCenter && (
         <ExecutiveCommandCenter
-          onClose={() => setShowCommandCenter(false)}
+          onClose={() => { apiClient.post('/progress/track-event', { event: 'COMMAND_CENTER_VISITED', increment: true }).catch(() => {}); setShowCommandCenter(false); }}
           kpis={kpis}
           completedLessons={kpis.completedModules}
         />
       )}
       {showSpeechCalibrate && (
         <SpeechCalibrateModal
-          onClose={() => setShowSpeechCalibrate(false)}
+          onClose={() => { apiClient.post('/progress/track-event', { event: 'SPEECH_CALIBRATION_DONE', increment: true }).catch(() => {}); setShowSpeechCalibrate(false); }}
           initialAccuracy={kpis.accuracy}
           initialFluency={kpis.fluencyScore}
         />

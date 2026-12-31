@@ -2035,7 +2035,7 @@ export default function LessonRunnerEngine() {
           <h2 className="text-xl font-serif font-black italic uppercase tracking-wider text-teal-400 mb-2">
             Energía Insuficiente
           </h2>
-          <p className="text-[10px] text-slate-500 leading-relaxed mb-8 uppercase tracking-wider">
+          <p className="text-[10px] text-black leading-relaxed mb-8 uppercase tracking-wider">
             Completar una lección normal consume 38% de energía. Tu energía actual es de {energy}%.
           </p>
           
@@ -2048,7 +2048,7 @@ export default function LessonRunnerEngine() {
             </button>
             <button 
               onClick={() => router.push('/dashboard')}
-              className="w-full py-3 border border-slate-700 bg-transparent text-slate-500 hover:text-slate-900 font-black text-[9px] uppercase tracking-[0.2em] transition-all rounded-none"
+              className="w-full py-3 border border-slate-700 bg-transparent text-black hover:text-slate-900 font-black text-[9px] uppercase tracking-[0.2em] transition-all rounded-none"
             >
               Volver al Dashboard
             </button>
@@ -2074,7 +2074,7 @@ export default function LessonRunnerEngine() {
     <div className="min-h-screen flex flex-col items-center justify-center p-6 md:p-10 bg-white">
       <AlertTriangle size={48} className="text-[#D4AF37] mb-4" />
       <h2 className="text-xl font-bold text-slate-900 mb-2">Error de Conexión</h2>
-      <p className="text-slate-600 mb-4 text-center">{error}</p>
+      <p className="text-black mb-4 text-center">{error}</p>
       <button onClick={() => window.location.reload()} className="bg-[#D4AF37]/20 text-slate-900 px-6 py-2 rounded-none font-bold">
         Reintentar
       </button>
@@ -2109,7 +2109,7 @@ export default function LessonRunnerEngine() {
     <div className="min-h-screen flex flex-col items-center justify-center p-6 md:p-10 bg-white text-slate-900">
       <AlertTriangle size={48} className="text-[#D4AF37] mb-4" />
       <h2 className="text-xl font-bold text-slate-900 mb-2">La lección está vacía</h2>
-      <p className="text-slate-600 mb-4 text-center">No se encontraron etapas (stages) para esta lección o el backend devolvió datos incompletos.</p>
+      <p className="text-black mb-4 text-center">No se encontraron etapas (stages) para esta lección o el backend devolvió datos incompletos.</p>
       <div className="bg-white p-4 rounded text-xs font-mono w-full max-w-2xl overflow-auto text-left mb-6 max-h-64">
         {JSON.stringify(lesson, null, 2)}
       </div>
@@ -2173,7 +2173,7 @@ export default function LessonRunnerEngine() {
           ))}
         </div>
       ) : (
-        <p className="text-[10px] font-medium text-slate-600 pt-1 border-t border-slate-100">
+        <p className="text-[10px] font-medium text-black pt-1 border-t border-slate-100">
           Las palabras que practiques aparecerán aquí automáticamente.
         </p>
       )}
@@ -2208,7 +2208,7 @@ export default function LessonRunnerEngine() {
               <span className="text-amber-800 whitespace-nowrap">
                 Fase {currentStageIndex + 1}/{lesson?.stages.length || 1}
               </span>
-              <div className="flex items-center gap-2 text-slate-700 font-mono">
+              <div className="flex items-center gap-2 text-black font-mono">
                 <span>{stats.totalQuestionsAnswered > 0 ? `${calculateAccuracy()}% prec.` : `${stats.correctAnswers} aciertos`}</span>
                 <span className="text-amber-700">+{stats.xpAccumulated} XP</span>
                 <span className="text-blue-700">{getProgressPercentage()}%</span>
@@ -2227,7 +2227,7 @@ export default function LessonRunnerEngine() {
               <Clock size={12} className={timeMode !== 'basic' && seconds < 60 ? 'text-rose-600' : 'text-amber-700'} />
               <span className={`font-mono text-xs sm:text-sm font-black tracking-wider ${timeMode !== 'basic' && seconds < 60 ? 'text-rose-700' : 'text-slate-900'}`}>{formatTime(seconds)}</span>
             </div>
-            <button onClick={() => setShowSettings(!showSettings)} className="p-1.5 hover:bg-slate-100 rounded-lg border border-transparent hover:border-slate-200 text-slate-600 hover:text-slate-900">
+            <button onClick={() => setShowSettings(!showSettings)} className="p-1.5 hover:bg-slate-100 rounded-lg border border-transparent hover:border-slate-200 text-black hover:text-slate-900">
               <Settings size={16} />
             </button>
           </div>
@@ -2274,11 +2274,11 @@ export default function LessonRunnerEngine() {
 
           <div className="flex-1 min-w-0 max-w-md space-y-1">
             <div className="flex items-center justify-between gap-2 text-[9.5px] sm:text-[10px] font-black uppercase tracking-wider">
-              <span className="text-slate-800 whitespace-nowrap">
+              <span className="text-black whitespace-nowrap">
                 Fase {currentStageIndex + 1}/{lesson?.stages.length || 1}
               </span>
               <div className="flex items-center gap-2 font-mono">
-                <span className="text-slate-700">
+                <span className="text-black">
                   {stats.totalQuestionsAnswered > 0 ? `${calculateAccuracy()}%` : `${stats.correctAnswers} ✓`}
                 </span>
                 <span className="text-amber-700">+{stats.xpAccumulated} XP</span>
@@ -2295,7 +2295,7 @@ export default function LessonRunnerEngine() {
 
           <div className="flex items-center gap-2 shrink-0">
             {timeMode !== 'basic' && (
-              <div className={`flex items-center gap-1 px-2 py-1 rounded-lg border transition-colors ${seconds < 60 ? 'bg-rose-50 border-rose-300 text-rose-700 animate-pulse' : 'bg-slate-50 border-slate-200 text-slate-800'}`}>
+              <div className={`flex items-center gap-1 px-2 py-1 rounded-lg border transition-colors ${seconds < 60 ? 'bg-rose-50 border-rose-300 text-rose-700 animate-pulse' : 'bg-slate-50 border-slate-200 text-black'}`}>
                 <Clock size={11} />
                 <span className="font-mono text-[10px] font-black">{formatTime(seconds)}</span>
               </div>
@@ -2400,10 +2400,10 @@ export default function LessonRunnerEngine() {
                 }`}
               >
                 <span className="flex items-center gap-1.5 text-[11.5px] font-black">
-                  {subtitlesEnabled ? <Eye size={14} className="text-blue-700 shrink-0" /> : <EyeOff size={14} className="text-slate-700 shrink-0" />}
+                  {subtitlesEnabled ? <Eye size={14} className="text-blue-700 shrink-0" /> : <EyeOff size={14} className="text-black shrink-0" />}
                   Subtítulos
                 </span>
-                <span className={`text-[9.5px] font-black uppercase ${subtitlesEnabled ? 'text-blue-700' : 'text-slate-700'}`}>
+                <span className={`text-[9.5px] font-black uppercase ${subtitlesEnabled ? 'text-blue-700' : 'text-black'}`}>
                   {subtitlesEnabled ? 'ON' : 'OFF'}
                 </span>
               </button>
@@ -2418,10 +2418,10 @@ export default function LessonRunnerEngine() {
                 }`}
               >
                 <span className="flex items-center gap-1.5 text-[11.5px] font-black">
-                  <BarChart3 size={14} className={showAnalytics ? 'text-indigo-700 shrink-0' : 'text-slate-700 shrink-0'} />
+                  <BarChart3 size={14} className={showAnalytics ? 'text-indigo-700 shrink-0' : 'text-black shrink-0'} />
                   Analítica
                 </span>
-                <span className={`text-[9.5px] font-black uppercase ${showAnalytics ? 'text-indigo-700' : 'text-slate-700'}`}>
+                <span className={`text-[9.5px] font-black uppercase ${showAnalytics ? 'text-indigo-700' : 'text-black'}`}>
                   {showAnalytics ? 'ON' : 'OFF'}
                 </span>
               </button>
@@ -2436,10 +2436,10 @@ export default function LessonRunnerEngine() {
                 }`}
               >
                 <span className="flex items-center gap-1.5 text-[11.5px] font-black">
-                  <Check size={14} className={accessibilityMode ? 'text-amber-700 shrink-0' : 'text-slate-700 shrink-0'} />
+                  <Check size={14} className={accessibilityMode ? 'text-amber-700 shrink-0' : 'text-black shrink-0'} />
                   Accesible
                 </span>
-                <span className={`text-[9.5px] font-black uppercase ${accessibilityMode ? 'text-amber-700' : 'text-slate-700'}`}>
+                <span className={`text-[9.5px] font-black uppercase ${accessibilityMode ? 'text-amber-700' : 'text-black'}`}>
                   {accessibilityMode ? 'ON' : 'OFF'}
                 </span>
               </button>
@@ -2702,7 +2702,7 @@ export default function LessonRunnerEngine() {
                   className={`w-full py-1.5 rounded-xl flex items-center justify-center gap-1.5 text-[10px] font-black uppercase border ${
                     bookmarks.includes(currentStage.id)
                       ? 'bg-amber-50 border-amber-300 text-amber-800'
-                      : 'bg-slate-50 text-slate-800 border-slate-200 hover:bg-slate-100'
+                      : 'bg-slate-50 text-black border-slate-200 hover:bg-slate-100'
                   }`}
                 >
                   <Heart size={11} /> {bookmarks.includes(currentStage.id) ? 'Guardado en marcadores' : 'Guardar explicación'}
@@ -2738,7 +2738,7 @@ export default function LessonRunnerEngine() {
               {/* Recomendación compacta */}
               <div className="bg-amber-50/70 border border-amber-200/80 rounded-lg px-2.5 py-1.5 flex items-start gap-1.5">
                 <Lightbulb size={12} className="text-amber-700 shrink-0 mt-0.5" />
-                <p className="text-[10.5px] font-medium text-slate-800 leading-snug">
+                <p className="text-[10.5px] font-medium text-black leading-snug">
                   {isPro
                     ? 'Lee la estructura clave, escucha el audio e identifica 2 frases de alto impacto antes de pasar a la práctica.'
                     : 'Escucha la explicación completa, repite en voz alta las palabras nuevas y avanza al quiz para fijar el contenido.'}
@@ -2758,7 +2758,7 @@ export default function LessonRunnerEngine() {
                           ? 'bg-blue-50/80 border-blue-300 text-slate-900 font-black'
                           : isDone
                             ? 'bg-emerald-50/60 border-emerald-200 text-emerald-800 font-bold'
-                            : 'bg-slate-50/70 border-slate-200/80 text-slate-600 font-semibold'
+                            : 'bg-slate-50/70 border-slate-200/80 text-black font-semibold'
                       }`}
                     >
                       <span className="truncate">
@@ -2791,7 +2791,7 @@ export default function LessonRunnerEngine() {
                 </span>
               </div>
 
-              <p className="text-[14px] font-semibold text-slate-600 mb-4">
+              <p className="text-[14px] font-semibold text-black mb-4">
                 Empareja cada término con su equivalente correcto:
               </p>
 
@@ -2811,7 +2811,7 @@ export default function LessonRunnerEngine() {
                             ? 'bg-emerald-50 border-emerald-200 text-emerald-700 opacity-75 cursor-not-allowed'
                             : isSelected
                               ? 'bg-blue-50 border-blue-500 text-blue-900 scale-[0.99] shadow-xs'
-                              : 'bg-white border-slate-200 text-slate-800 hover:border-blue-400 hover:bg-slate-50/70'
+                              : 'bg-white border-slate-200 text-black hover:border-blue-400 hover:bg-slate-50/70'
                           }
                         `}
                       >
@@ -2836,7 +2836,7 @@ export default function LessonRunnerEngine() {
                             ? 'bg-emerald-50 border-emerald-200 text-emerald-700 opacity-75 cursor-not-allowed'
                             : isSelected
                               ? 'bg-blue-50 border-blue-500 text-blue-900 scale-[0.99] shadow-xs'
-                              : 'bg-white border-slate-200 text-slate-800 hover:border-blue-400 hover:bg-slate-50/70'
+                              : 'bg-white border-slate-200 text-black hover:border-blue-400 hover:bg-slate-50/70'
                           }
                         `}
                       >
@@ -2862,7 +2862,7 @@ export default function LessonRunnerEngine() {
               ) : (
                 <button
                   disabled
-                  className="w-full font-black py-3 rounded-xl flex justify-center gap-2 text-[13px] uppercase tracking-wider bg-slate-100 text-slate-400 cursor-not-allowed border border-slate-200"
+                  className="w-full font-black py-3 rounded-xl flex justify-center gap-2 text-[13px] uppercase tracking-wider bg-slate-100 text-black cursor-not-allowed border border-slate-200"
                 >
                   Empareja todas las tarjetas para continuar
                 </button>
@@ -2889,7 +2889,7 @@ export default function LessonRunnerEngine() {
                       <span>🔥 {stats.streakCount}</span>
                     </div>
                   )}
-                  <span className="text-[10.5px] font-black font-mono px-1.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-slate-800">
+                  <span className="text-[10.5px] font-black font-mono px-1.5 py-0.5 rounded-md bg-slate-100 border border-slate-200 text-black">
                     {currentQuestionIndex + 1} / {currentStage.questions.length}
                   </span>
                 </div>
@@ -2990,7 +2990,7 @@ export default function LessonRunnerEngine() {
                     {activeQuestion.type === 'order_sentence' && (
                       <div className="space-y-3">
                         <div className="min-h-[60px] p-3 border-2 border-dashed rounded-xl flex flex-wrap gap-1.5 items-center transition-colors bg-slate-50/70 border-slate-300">
-                          {sentenceBuilder.length === 0 && <span className="text-slate-500 text-[12.5px] italic">Toca las palabras abajo para construir la oración...</span>}
+                          {sentenceBuilder.length === 0 && <span className="text-black text-[12.5px] italic">Toca las palabras abajo para construir la oración...</span>}
                           {sentenceBuilder.map((word, idx) => (
                             <button key={`built-${idx}`} onClick={() => handleWordClick(word, idx, false)} className="px-2.5 py-1 font-bold text-[12.5px] sm:text-[14.5px] rounded-lg border border-blue-300 bg-blue-50 text-blue-900 transition-colors animate-in zoom-in">
                               {word}
@@ -2999,13 +2999,13 @@ export default function LessonRunnerEngine() {
                         </div>
                         <div className="flex flex-wrap gap-1.5 justify-center">
                           {wordPool.map((word, idx) => (
-                            <button key={`pool-${idx}`} onClick={() => handleWordClick(word, idx, true)} className="px-2.5 py-1 border font-semibold text-[12.5px] sm:text-[14.5px] rounded-lg hover:-translate-y-0.5 transition-all bg-white border-slate-200 text-slate-800 hover:border-blue-400">
+                            <button key={`pool-${idx}`} onClick={() => handleWordClick(word, idx, true)} className="px-2.5 py-1 border font-semibold text-[12.5px] sm:text-[14.5px] rounded-lg hover:-translate-y-0.5 transition-all bg-white border-slate-200 text-black hover:border-blue-400">
                               {word}
                             </button>
                           ))}
                         </div>
                         <div className="flex items-center justify-between gap-2 pt-1.5">
-                          <button onClick={() => { setSentenceBuilder([]); setWordPool([...(activeQuestion.parts || [])]); }} className="text-slate-500 hover:text-slate-900 flex items-center gap-1 text-[12.5px] font-bold">
+                          <button onClick={() => { setSentenceBuilder([]); setWordPool([...(activeQuestion.parts || [])]); }} className="text-black hover:text-slate-900 flex items-center gap-1 text-[12.5px] font-bold">
                             <RefreshCw size={13} /> Reiniciar
                           </button>
                           <button onClick={() => validateAnswer(activeQuestion)} disabled={sentenceBuilder.length === 0 || !!feedback} className="font-black py-2 px-4 rounded-xl text-[12.5px] uppercase tracking-wider disabled:opacity-50 disabled:cursor-not-allowed bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black">
@@ -3028,7 +3028,7 @@ export default function LessonRunnerEngine() {
                             {isSimulator ? "Siguiente pregunta" : "Comprobar"}
                           </button>
                           {isPro && (
-                            <button onClick={() => { setShowHints(!showHints); setHintsUsed(prev => prev + 1); }} className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200">
+                            <button onClick={() => { setShowHints(!showHints); setHintsUsed(prev => prev + 1); }} className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-black border border-slate-200">
                               💡
                             </button>
                           )}
@@ -3046,7 +3046,7 @@ export default function LessonRunnerEngine() {
                             className={`w-full px-3 py-2 rounded-xl border text-left font-semibold text-[12.5px] sm:text-[14.5px] transition-all
                               ${selectedOption === opt
                                 ? 'bg-blue-50 border-blue-600 text-blue-950 shadow-xs'
-                                : 'bg-white border-slate-200 text-slate-800 hover:border-blue-400 hover:bg-slate-50/60'
+                                : 'bg-white border-slate-200 text-black hover:border-blue-400 hover:bg-slate-50/60'
                               }
                             `}
                           >
@@ -3062,7 +3062,7 @@ export default function LessonRunnerEngine() {
                           </button>
                           {isPro && (
                             <button onClick={() => skipQuestion()} className="px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 hover:bg-slate-200 transition-colors" title="Saltar pregunta">
-                              <SkipForward size={15} className="text-slate-700" />
+                              <SkipForward size={15} className="text-black" />
                             </button>
                           )}
                         </div>
@@ -3124,7 +3124,7 @@ export default function LessonRunnerEngine() {
         {currentStage.type === 'practice_chat' && (
           <div className="max-w-3xl w-full text-center mt-20">
             <h2 className={`text-2xl font-bold ${isPro ? 'text-slate-900' : 'text-slate-900'}`}>Modo Conversación</h2>
-            <p className="text-slate-600 mb-6">Esta sección requiere el módulo de voz activado.</p>
+            <p className="text-black mb-6">Esta sección requiere el módulo de voz activado.</p>
             <button onClick={nextStage} className="bg-[#D4AF37]/20 text-slate-900 px-6 py-2 rounded-none">
               Saltar por ahora
             </button>

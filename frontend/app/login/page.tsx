@@ -344,12 +344,12 @@ export default function LoginPage() {
               <h3 className="text-[13px] font-extrabold text-slate-900 tracking-tight">
                 Elige tu Plan de Membresía
               </h3>
-              <p className="text-[9px] text-slate-600 font-medium">
+              <p className="text-[9px] text-black font-medium">
                 7 días de prueba gratis en Pro y Executive ($0 hoy) · Garantía Paddle de 14 días.
               </p>
 
               <div className="flex items-center justify-center gap-2 pt-0.5">
-                <span className={`text-[9px] font-bold uppercase tracking-wider ${billingPeriod === 'monthly' ? 'text-slate-900' : 'text-slate-500'}`}>
+                <span className={`text-[9px] font-bold uppercase tracking-wider ${billingPeriod === 'monthly' ? 'text-slate-900' : 'text-black'}`}>
                   Mensual
                 </span>
                 <button
@@ -361,7 +361,7 @@ export default function LoginPage() {
                   <div className={`w-2.5 h-2.5 bg-[#D4AF37] transition-all ${billingPeriod === 'yearly' ? 'translate-x-3' : 'translate-x-0'}`} />
                 </button>
                 <div className="flex items-center gap-1">
-                  <span className={`text-[9px] font-bold uppercase tracking-wider ${billingPeriod === 'yearly' ? 'text-slate-900' : 'text-slate-500'}`}>
+                  <span className={`text-[9px] font-bold uppercase tracking-wider ${billingPeriod === 'yearly' ? 'text-slate-900' : 'text-black'}`}>
                     Anual
                   </span>
                   <span className="px-1 py-0 bg-[#D4AF37]/20 text-[#B45309] text-[8px] font-black uppercase tracking-widest">
@@ -431,19 +431,19 @@ export default function LoginPage() {
                   <div className="space-y-3">
                     <div>
                       <h4 className="font-black text-base text-slate-900 uppercase tracking-tight">{plan.name}</h4>
-                      <p className="text-[11px] text-slate-600 mt-0.5 leading-snug">{plan.desc}</p>
+                      <p className="text-[11px] text-black mt-0.5 leading-snug">{plan.desc}</p>
                     </div>
 
                     <div className="border-y border-slate-200 py-2.5">
                       <div className="flex items-baseline gap-1">
                         <span className="text-xs font-bold text-slate-900">$</span>
                         <span className="text-2xl font-black text-slate-900 font-mono">{plan.price}</span>
-                        <span className="text-[10px] font-bold text-slate-700 uppercase">
+                        <span className="text-[10px] font-bold text-black uppercase">
                           MXN / {billingPeriod === 'monthly' ? 'mes' : 'año'}
                         </span>
                       </div>
                       {billingPeriod === 'yearly' && plan.equiv > 0 && (
-                        <p className="text-[10px] font-bold text-slate-500 mt-0.5">
+                        <p className="text-[10px] font-bold text-black mt-0.5">
                           Equivale a ${plan.equiv} MXN/mes
                         </p>
                       )}
@@ -451,7 +451,7 @@ export default function LoginPage() {
 
                     <ul className="space-y-1.5">
                       {plan.features.map((feat) => (
-                        <li key={feat} className="flex items-start gap-2 text-[11px] text-slate-800 font-medium">
+                        <li key={feat} className="flex items-start gap-2 text-[11px] text-black font-medium">
                           <Check size={13} className={`shrink-0 mt-0.5 ${plan.highlighted ? 'text-[#D4AF37]' : 'text-slate-900'}`} />
                           <span>{feat}</span>
                         </li>

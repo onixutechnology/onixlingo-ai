@@ -50,7 +50,7 @@ export default function Journal() {
             <h1 className="text-4xl md:text-5xl font-extrabold text-slate-900 tracking-tight uppercase mb-4">
               Journal OnixLingo
             </h1>
-            <p className="text-xl text-slate-600 max-w-2xl mx-auto font-light">
+            <p className="text-xl text-black max-w-2xl mx-auto font-light">
               Perspectivas, investigaciones y artículos sobre la intersección de la tecnología, la educación y el liderazgo estratégico.
             </p>
           </div>
@@ -60,12 +60,12 @@ export default function Journal() {
               <article key={article.id} className="bg-white border border-gray-200 p-8 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-300">
                 <div className="flex justify-between items-center mb-4">
                   <span className="text-[#D4AF37] text-xs font-bold uppercase tracking-widest">{article.category}</span>
-                  <span className="text-gray-400 text-xs font-medium">{article.date}</span>
+                  <span className="text-black text-xs font-medium">{article.date}</span>
                 </div>
                 <h2 className="text-2xl font-bold text-slate-900 mb-3 leading-snug">
                   {article.title}
                 </h2>
-                <p className="text-gray-600 leading-relaxed mb-6">
+                <p className="text-black leading-relaxed mb-6">
                   {article.excerpt}
                 </p>
                 <Link href={`#`} className="text-black font-bold uppercase tracking-widest text-sm hover:text-[#D4AF37] transition-colors flex items-center gap-2">

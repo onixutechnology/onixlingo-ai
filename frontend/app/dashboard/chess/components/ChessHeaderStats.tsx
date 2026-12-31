@@ -177,7 +177,7 @@ export const ChessHeaderStats = ({ user, stats }: ChessHeaderStatsProps) => {
             type="button"
             onClick={() => setSelectedLabel(null)}
             aria-label="Cerrar explicación"
-            className="p-1 rounded-lg text-slate-500 hover:text-black hover:bg-slate-100 shrink-0"
+            className="p-1 rounded-lg text-black hover:text-black hover:bg-slate-100 shrink-0"
           >
             <X size={13} />
           </button>

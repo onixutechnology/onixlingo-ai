@@ -259,7 +259,7 @@ function RegisterForm() {
         </h3>
         {isPaidPlan ? (
           <div className="space-y-3">
-            <p className="text-xs font-medium text-slate-700">
+            <p className="text-xs font-medium text-black">
               Estás contratando el plan <strong className="uppercase">{selectedTier}</strong> con <strong>7 días de prueba gratis ($0 hoy)</strong>. Solo se hará el registro de tu método de pago; <strong>no se te cobrará nada hasta después de los 7 días</strong> (${selectedPlanPrice} MXN / {billingPeriod === 'monthly' ? 'mes' : 'año'}).
             </p>
             {checkoutError && (
@@ -276,7 +276,7 @@ function RegisterForm() {
             </button>
             <Link
               href="/dashboard"
-              className="block text-[10px] font-bold uppercase tracking-widest text-slate-500 hover:text-slate-900 pt-1"
+              className="block text-[10px] font-bold uppercase tracking-widest text-black hover:text-slate-900 pt-1"
             >
               Ir al Dashboard
             </Link>
@@ -313,7 +313,7 @@ function RegisterForm() {
           <div className="p-3.5 space-y-3">
             <div className="flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-600">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-black">
                   {isPaidPlan ? 'Membresía elegida' : 'Cuenta seleccionada'}
                 </p>
                 <div className="flex items-center gap-2 mt-0.5 flex-wrap">
@@ -335,7 +335,7 @@ function RegisterForm() {
                   ${selectedPlanPrice}
                   <span className="text-[10px] font-bold text-black ml-1">MXN</span>
                 </p>
-                <p className="text-[10px] font-semibold text-slate-600 mt-1 whitespace-nowrap">
+                <p className="text-[10px] font-semibold text-black mt-1 whitespace-nowrap">
                   {selectedTier === 'free' ? 'Gratis para siempre' : billingPeriod === 'monthly' ? 'por mes después' : 'por año después'}
                 </p>
               </div>
@@ -377,7 +377,7 @@ function RegisterForm() {
               </div>
             )}
 
-            <p className="text-[11px] text-slate-700 leading-snug">
+            <p className="text-[11px] text-black leading-snug">
               {isPaidPlan
                 ? 'Completa tus datos abajo para crear tu cuenta y registrar tu prueba de 7 días en Paddle.'
                 : 'Completa tus datos abajo para activar tu acceso gratuito.'}

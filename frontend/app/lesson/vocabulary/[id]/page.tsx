@@ -672,7 +672,7 @@ export default function VocabularyLessonPage() {
                 <Clock size={30} strokeWidth={2.5} className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]" />
               </div>
               <h3 className="text-base font-serif font-black italic uppercase tracking-wider text-rose-700 mb-2">¡Tiempo Agotado!</h3>
-              <p className="text-[11px] text-slate-800 leading-relaxed mb-6 uppercase tracking-wider font-semibold">
+              <p className="text-[11px] text-black leading-relaxed mb-6 uppercase tracking-wider font-semibold">
                 El tiempo límite para el nivel de dificultad <strong className="text-slate-950">{difficulty.toUpperCase()}</strong> ha expirado. El Neuro Link se ha desconectado.
               </p>
               <div className="flex flex-col gap-2.5">

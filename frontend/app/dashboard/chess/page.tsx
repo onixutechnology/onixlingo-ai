@@ -332,10 +332,10 @@ export default function ChessLobbyPage() {
             
             {/* TARJETA: PUZZLE DIARIO (~20% más compacta) */}
             <div className="flex items-center justify-between px-1 -mb-1.5">
-              <span className="text-[10.5px] font-black uppercase tracking-widest text-slate-800">
+              <span className="text-[10.5px] font-black uppercase tracking-widest text-black">
                 1. Evaluación y Reto Diario
               </span>
-              <span className="text-[9.5px] font-bold text-slate-600 uppercase tracking-wider">
+              <span className="text-[9.5px] font-bold text-black uppercase tracking-wider">
                 Evaluación
               </span>
             </div>
@@ -363,10 +363,10 @@ export default function ChessLobbyPage() {
 
             {/* SECCIÓN: MODOS DE JUEGO (~20% más compacta) */}
             <div className="flex items-center justify-between px-1 -mb-1.5">
-              <span className="text-[10.5px] font-black uppercase tracking-widest text-slate-800">
+              <span className="text-[10.5px] font-black uppercase tracking-widest text-black">
                 2. Herramientas y Modos de Juego
               </span>
-              <span className="text-[9.5px] font-bold text-slate-600 uppercase tracking-wider">
+              <span className="text-[9.5px] font-bold text-black uppercase tracking-wider">
                 Simulador y PvP
               </span>
             </div>
@@ -410,10 +410,10 @@ export default function ChessLobbyPage() {
 
             {/* PANEL DE COMPETENCIA Y HÁBITOS (~20% más compacto) */}
             <div className="flex items-center justify-between px-1 -mb-1.5">
-              <span className="text-[12px] font-black uppercase tracking-widest text-slate-800">
+              <span className="text-[12px] font-black uppercase tracking-widest text-black">
                 3. Seguimiento y Logros
               </span>
-              <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+              <span className="text-[11px] font-bold text-black uppercase tracking-wider">
                 Actividad
               </span>
             </div>
@@ -426,10 +426,10 @@ export default function ChessLobbyPage() {
             {/* RUTA DE APRENDIZAJE DETALLADA Y AGRUPADA EN NIVELES COGNITIVOS */}
             <div className="space-y-3">
               <div className="flex items-center justify-between px-1 -mb-1.5">
-                <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+                <span className="text-[12.5px] font-black uppercase tracking-widest text-black">
                   4. Ejercicios por Nivel
                 </span>
-                <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                <span className="text-[11px] font-bold text-black uppercase tracking-wider">
                   Lecciones
                 </span>
               </div>

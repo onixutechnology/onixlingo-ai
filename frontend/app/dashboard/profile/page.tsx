@@ -845,7 +845,7 @@ export default function ProfilePage() {
                     <Star size={7} fill="currentColor" /> {rank.label}
                   </span>
                 </div>
-                <p className="text-[10.5px] font-medium text-slate-600 mt-0.5 flex flex-wrap items-center gap-x-1.5">
+                <p className="text-[10.5px] font-medium text-black mt-0.5 flex flex-wrap items-center gap-x-1.5">
                   <span>{(userTier === 'executive' || userTier === 'pro' || profile?.is_pro) ? 'Cuenta Ejecutiva' : 'Cuenta Estándar'}</span>
                   {formData.country_code && (
                     <span>• {COUNTRIES.find(c => c.code === formData.country_code)?.label || formData.country_code}</span>
@@ -857,7 +857,7 @@ export default function ProfilePage() {
 
           <div className="mt-2 pt-2 border-t border-slate-100">
             <div className="flex justify-between items-center mb-1">
-              <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wider">Nivel de elocuencia</span>
+              <span className="text-[10px] font-bold text-black uppercase tracking-wider">Nivel de elocuencia</span>
               <span className="text-[10px] font-black text-black font-mono">{userPoints.toLocaleString()} / {rank.max.toLocaleString()} XP</span>
             </div>
             <div className="w-full h-1.5 bg-slate-100 rounded-full border border-slate-200 overflow-hidden">
@@ -867,8 +867,8 @@ export default function ProfilePage() {
               />
             </div>
             <div className="flex justify-between mt-0.5">
-              <span className="text-[9px] text-slate-500 font-bold uppercase">{rank.label}</span>
-              <span className="text-[9px] text-slate-500 font-bold uppercase flex items-center gap-0.5"><ChevronUp size={8} />{rank.nextLabel}</span>
+              <span className="text-[9px] text-black font-bold uppercase">{rank.label}</span>
+              <span className="text-[9px] text-black font-bold uppercase flex items-center gap-0.5"><ChevronUp size={8} />{rank.nextLabel}</span>
             </div>
           </div>
 
@@ -879,7 +879,7 @@ export default function ProfilePage() {
               onClick={() => { setHistoryTab('xp'); setShowHistoryModal(true); }}
               className="py-1 px-1.5 rounded-lg bg-slate-50 border border-slate-200/80 hover:border-[#D4AF37]/50 text-center transition-all"
             >
-              <p className="text-[8.5px] font-bold uppercase text-slate-500 leading-none">Elocuencia</p>
+              <p className="text-[8.5px] font-bold uppercase text-black leading-none">Elocuencia</p>
               <p className="text-[11px] font-black text-[#78590b] font-mono mt-0.5 leading-tight">{userPoints.toLocaleString()} XP</p>
             </button>
             <button
@@ -887,7 +887,7 @@ export default function ProfilePage() {
               onClick={() => { setHistoryTab('streak'); setShowHistoryModal(true); }}
               className="py-1 px-1.5 rounded-lg bg-slate-50 border border-slate-200/80 hover:border-[#D4AF37]/50 text-center transition-all"
             >
-              <p className="text-[8.5px] font-bold uppercase text-slate-500 leading-none">Racha</p>
+              <p className="text-[8.5px] font-bold uppercase text-black leading-none">Racha</p>
               <p className="text-[11px] font-black text-black font-mono mt-0.5 leading-tight">🔥 {streakDays} d</p>
             </button>
             <button
@@ -895,7 +895,7 @@ export default function ProfilePage() {
               onClick={() => setShowUpgradeModal(true)}
               className="py-1 px-1.5 rounded-lg bg-amber-50/70 border border-[#D4AF37]/40 hover:border-[#D4AF37] text-center transition-all"
             >
-              <p className="text-[8.5px] font-bold uppercase text-slate-600 leading-none">Plan</p>
+              <p className="text-[8.5px] font-bold uppercase text-black leading-none">Plan</p>
               <p className="text-[11px] font-black text-[#78590b] uppercase mt-0.5 leading-tight">{userTier}</p>
             </button>
           </div>
@@ -904,10 +904,10 @@ export default function ProfilePage() {
         {/* ─── BLOQUE 4 (MÓVIL ABAJO / PC IZQUIERDA): COMUNIDAD E HISTORIAL ─── */}
         <div className="order-3 lg:order-none lg:col-start-1 lg:col-span-5 space-y-1">
           <div className="flex items-center justify-between px-1">
-            <span className="text-[11px] font-black uppercase tracking-wider text-slate-800">
+            <span className="text-[11px] font-black uppercase tracking-wider text-black">
               3. Comunidad e Historial
             </span>
-            <span className="text-[9.5px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-[9.5px] font-bold uppercase tracking-wider text-black">
               Social
             </span>
           </div>
@@ -924,17 +924,17 @@ export default function ProfilePage() {
                   <Award size={13} className="text-[#b5952f] shrink-0" />
                   <div className="min-w-0">
                     <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-black leading-snug">Red de referidos</h3>
-                    <p className="text-[10.5px] text-slate-600 font-medium leading-tight">
+                    <p className="text-[10.5px] text-black font-medium leading-tight">
                       Código: {profile?.referral_code || '------'} • {profile?.referral_count ?? 0} invitaciones
                     </p>
                   </div>
                 </div>
-                <ChevronDown size={13} className={`text-slate-600 shrink-0 transition-transform duration-200 ${referralOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown size={13} className={`text-black shrink-0 transition-transform duration-200 ${referralOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {referralOpen && (
                 <div className="p-2.5 border-t border-slate-100">
-                  <p className="text-[11px] text-slate-700 font-medium mb-2 leading-snug">
+                  <p className="text-[11px] text-black font-medium mb-2 leading-snug">
                     Comparte tu código personal con colegas para que se registren en OnixLingo y suma puntos de elocuencia por cada cuenta activa.
                   </p>
                   <div className="bg-amber-50/60 border border-[#D4AF37]/40 rounded-lg p-2 mb-1.5">
@@ -951,7 +951,7 @@ export default function ProfilePage() {
                       </div>
                     </div>
                   </div>
-                  <p className="text-[10px] text-slate-600 font-bold uppercase text-center tracking-wider">{profile?.referral_count ?? 0} Invitaciones confirmadas</p>
+                  <p className="text-[10px] text-black font-bold uppercase text-center tracking-wider">{profile?.referral_count ?? 0} Invitaciones confirmadas</p>
                 </div>
               )}
             </div>
@@ -967,7 +967,7 @@ export default function ProfilePage() {
                   <Activity size={13} className="text-blue-600 shrink-0" />
                   <div className="min-w-0">
                     <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-black leading-snug">Actividad reciente</h3>
-                    <p className="text-[10.5px] text-slate-600 font-medium leading-tight">
+                    <p className="text-[10.5px] text-black font-medium leading-tight">
                       Historial de tus últimas lecciones completadas.
                     </p>
                   </div>
@@ -976,7 +976,7 @@ export default function ProfilePage() {
                   <span className="px-1.5 py-0.5 rounded-full bg-blue-50 border border-blue-200 text-[9.5px] font-black text-blue-800">
                     {completedLessons.length}
                   </span>
-                  <ChevronDown size={13} className={`text-slate-600 transition-transform duration-200 ${activityOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown size={13} className={`text-black transition-transform duration-200 ${activityOpen ? 'rotate-180' : ''}`} />
                 </div>
               </button>
               {activityOpen && (
@@ -999,17 +999,17 @@ export default function ProfilePage() {
                         <p className="text-[11px] font-black uppercase tracking-tight text-black">
                           {item.lesson_type === 'pro' ? 'Lección Exec' : item.lesson_type === 'vocab' ? 'Vocabulario' : item.lesson_type === 'chess' ? 'Ajedrez Táctico' : 'Lección Estándar'}
                         </p>
-                        <p className="text-[10px] text-slate-600 font-semibold truncate mt-0.5">
+                        <p className="text-[10px] text-black font-semibold truncate mt-0.5">
                           ID: {item.lesson_id.toUpperCase()} · Precisión: {item.score}%
                         </p>
                       </div>
-                      <span className="text-[9.5px] text-slate-500 font-bold uppercase tracking-wider whitespace-nowrap">
+                      <span className="text-[9.5px] text-black font-bold uppercase tracking-wider whitespace-nowrap">
                         {formatActivityTime(item.updated_at)}
                       </span>
                     </div>
                   ))
                 ) : (
-                  <div className="p-4 text-center text-slate-600 flex flex-col items-center justify-center gap-1">
+                  <div className="p-4 text-center text-black flex flex-col items-center justify-center gap-1">
                     <Clock size={13} />
                     <p className="text-[9.5px] font-bold uppercase tracking-wider">Sin actividad registrada aún</p>
                   </div>
@@ -1026,10 +1026,10 @@ export default function ProfilePage() {
         {/* ─── GRUPO 1: MEMBRESÍA Y DESEMPEÑO ─── */}
         <div className="space-y-1">
           <div className="flex items-center justify-between px-1">
-            <span className="text-[11px] font-black uppercase tracking-wider text-slate-800">
+            <span className="text-[11px] font-black uppercase tracking-wider text-black">
               1. Membresía y Desempeño
             </span>
-            <span className="text-[9.5px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-[9.5px] font-bold uppercase tracking-wider text-black">
               Plan y Logros
             </span>
           </div>
@@ -1048,7 +1048,7 @@ export default function ProfilePage() {
                     <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-black leading-snug">
                       Membresía y Pase Digital
                     </h3>
-                    <p className="text-[10.5px] text-slate-600 font-medium leading-tight">
+                    <p className="text-[10.5px] text-black font-medium leading-tight">
                       Plan {userTier.toUpperCase()} • Renovación: {renewalDateText}
                     </p>
                   </div>
@@ -1057,7 +1057,7 @@ export default function ProfilePage() {
                   <span className="px-1.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[9px] font-black text-emerald-700 uppercase">
                     Activo
                   </span>
-                  <ChevronDown size={13} className={`text-slate-600 transition-transform duration-200 ${passOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown size={13} className={`text-black transition-transform duration-200 ${passOpen ? 'rotate-180' : ''}`} />
                 </div>
               </button>
 
@@ -1068,7 +1068,7 @@ export default function ProfilePage() {
                     <div className="flex justify-between items-start gap-2">
                       <div>
                         <p className="text-[9px] text-[#78590b] font-black tracking-widest uppercase">OnixLingo Corporate</p>
-                        <p className="text-[10px] text-slate-700 font-bold tracking-wider uppercase mt-0.5">Pase de Miembro</p>
+                        <p className="text-[10px] text-black font-bold tracking-wider uppercase mt-0.5">Pase de Miembro</p>
                       </div>
                       {userTier !== 'executive' && (
                         <button onClick={() => setShowUpgradeModal(true)} className="bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 text-black px-2 py-0.5 rounded text-[9px] font-black uppercase tracking-wider transition-colors">
@@ -1078,11 +1078,11 @@ export default function ProfilePage() {
                     </div>
                     <div className="flex justify-between items-end pt-1.5 border-t border-slate-200/70 gap-2">
                       <div className="min-w-0">
-                        <p className="text-[8.5px] text-slate-500 font-bold uppercase tracking-wider">Titular</p>
+                        <p className="text-[8.5px] text-black font-bold uppercase tracking-wider">Titular</p>
                         <p className="text-[10px] text-black font-black font-mono uppercase mt-0.5 truncate">{profile?.username}</p>
                       </div>
                       <div className="text-right min-w-0">
-                        <p className="text-[8.5px] text-slate-500 font-bold uppercase tracking-wider">ID de Pase</p>
+                        <p className="text-[8.5px] text-black font-bold uppercase tracking-wider">ID de Pase</p>
                         <p className="text-[10px] text-black font-black font-mono uppercase mt-0.5 truncate">ONX-{profile?.referral_code || 'EX-0000'}</p>
                       </div>
                     </div>
@@ -1097,10 +1097,10 @@ export default function ProfilePage() {
                     ].map((b, i) => (
                       <div key={i} className="flex items-center gap-1.5">
                         <CheckCircle2 size={11} className="text-[#D4AF37] shrink-0" />
-                        <span className="text-[11px] font-medium text-slate-800">{b}</span>
+                        <span className="text-[11px] font-medium text-black">{b}</span>
                       </div>
                     ))}
-                    <p className="text-[10px] text-slate-600 font-bold uppercase pt-1 border-t border-slate-200">
+                    <p className="text-[10px] text-black font-bold uppercase pt-1 border-t border-slate-200">
                       Renovación: {renewalDateText}
                     </p>
                   </div>
@@ -1121,7 +1121,7 @@ export default function ProfilePage() {
                     <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-black leading-snug">
                       Vitrina de Trofeos Directivos
                     </h3>
-                    <p className="text-[10.5px] text-slate-600 font-medium leading-tight">
+                    <p className="text-[10.5px] text-black font-medium leading-tight">
                       Insignias, logros y méritos desbloqueados.
                     </p>
                   </div>
@@ -1130,7 +1130,7 @@ export default function ProfilePage() {
                   <span className="px-1.5 py-0.5 rounded-full bg-amber-50 border border-amber-300 text-[9px] font-black text-[#78590b]">
                     {unlockedCount} / 500
                   </span>
-                  <ChevronDown size={13} className={`text-slate-600 transition-transform duration-200 ${trophiesOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown size={13} className={`text-black transition-transform duration-200 ${trophiesOpen ? 'rotate-180' : ''}`} />
                 </div>
               </button>
 
@@ -1190,7 +1190,7 @@ export default function ProfilePage() {
 
                         <div className="flex-1 flex flex-col justify-center">
                           <p className="text-[11px] font-black uppercase tracking-tight mb-0.5 text-black">{trophy.title}</p>
-                          <p className="text-[10px] text-slate-600 font-medium leading-snug line-clamp-2">
+                          <p className="text-[10px] text-black font-medium leading-snug line-clamp-2">
                             {trophy.isUnlocked ? trophy.desc : trophy.req}
                           </p>
                         </div>
@@ -1238,12 +1238,12 @@ export default function ProfilePage() {
                     <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-black leading-snug">
                       Habilidades Corporativas Reales
                     </h3>
-                    <p className="text-[10.5px] text-slate-600 font-medium leading-tight">
+                    <p className="text-[10.5px] text-black font-medium leading-tight">
                       Habla, escucha, lectura, escritura y gramática.
                     </p>
                   </div>
                 </div>
-                <ChevronDown size={13} className={`text-slate-600 shrink-0 transition-transform duration-200 ${skillsOpen ? 'rotate-180' : ''}`} />
+                <ChevronDown size={13} className={`text-black shrink-0 transition-transform duration-200 ${skillsOpen ? 'rotate-180' : ''}`} />
               </button>
               {skillsOpen && (
                 <div className="p-2.5 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -1261,7 +1261,7 @@ export default function ProfilePage() {
                       <div className="w-full h-1.5 bg-white rounded-full border border-slate-200 overflow-hidden">
                         <div className={`h-full rounded-full bg-gradient-to-r ${skill.color}`} style={{ width: `${skill.val}%` }} />
                       </div>
-                      <p className="text-[10px] text-slate-600 font-medium mt-1">{skill.desc}</p>
+                      <p className="text-[10px] text-black font-medium mt-1">{skill.desc}</p>
                     </div>
                   ))}
                 </div>
@@ -1281,7 +1281,7 @@ export default function ProfilePage() {
                     <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-black leading-snug">
                       Registro y Logros de Palabras
                     </h3>
-                    <p className="text-[10.5px] text-slate-600 font-medium leading-tight">
+                    <p className="text-[10.5px] text-black font-medium leading-tight">
                       Vocabulario utilizado agrupado por idioma y nivel.
                     </p>
                   </div>
@@ -1290,7 +1290,7 @@ export default function ProfilePage() {
                   <span className="px-1.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-[9px] font-black text-emerald-700">
                     {registeredWords.length} palabras
                   </span>
-                  <ChevronDown size={13} className={`text-slate-600 transition-transform duration-200 ${wordLogOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown size={13} className={`text-black transition-transform duration-200 ${wordLogOpen ? 'rotate-180' : ''}`} />
                 </div>
               </button>
 
@@ -1298,7 +1298,7 @@ export default function ProfilePage() {
                 <div className="p-2.5 border-t border-slate-100 bg-white space-y-3">
                   {/* Logros por volumen de palabras dominadas */}
                   <div>
-                    <p className="text-[9.5px] font-black uppercase tracking-wider text-slate-700 mb-1.5">
+                    <p className="text-[9.5px] font-black uppercase tracking-wider text-black mb-1.5">
                       Hitos de Vocabulario
                     </p>
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
@@ -1315,12 +1315,12 @@ export default function ProfilePage() {
                             <div className="flex items-center justify-between gap-1 mb-1">
                               <span className="text-[10px] font-black text-black truncate">{ach.title}</span>
                               <span className={`text-[8.5px] font-black uppercase px-1.5 py-0.5 rounded-full ${
-                                unlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-slate-700'
+                                unlocked ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200 text-black'
                               }`}>
                                 {unlocked ? 'Logrado' : `${registeredWords.length}/${ach.threshold}`}
                               </span>
                             </div>
-                            <p className="text-[9.5px] text-slate-600 font-medium leading-tight mb-1.5">{ach.desc}</p>
+                            <p className="text-[9.5px] text-black font-medium leading-tight mb-1.5">{ach.desc}</p>
                             <div className="w-full h-1 bg-white rounded-full overflow-hidden border border-slate-200">
                               <div
                                 className={`h-full rounded-full ${unlocked ? 'bg-[#D4AF37]' : 'bg-blue-500'}`}
@@ -1335,7 +1335,7 @@ export default function ProfilePage() {
 
                   {/* Filtro de idioma */}
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
-                    <span className="text-[9.5px] font-black uppercase tracking-wider text-slate-700">
+                    <span className="text-[9.5px] font-black uppercase tracking-wider text-black">
                       Palabras agrupadas ({wordGroupsByLangAndLevel.reduce((acc, g) => acc + g.words.length, 0)})
                     </span>
                     <div className="flex flex-wrap gap-1">
@@ -1352,7 +1352,7 @@ export default function ProfilePage() {
                           className={`px-2 py-0.5 rounded-md text-[9.5px] font-black uppercase tracking-wider border transition-all ${
                             wordLangFilter === tab.id
                               ? 'bg-[#D4AF37]/20 border-[#D4AF37] text-black'
-                              : 'bg-slate-50 border-slate-200 text-slate-700 hover:border-slate-300'
+                              : 'bg-slate-50 border-slate-200 text-black hover:border-slate-300'
                           }`}
                         >
                           {tab.label}
@@ -1370,7 +1370,7 @@ export default function ProfilePage() {
                             <span className="text-[10px] font-black uppercase tracking-wider text-blue-900">
                               {group.langLabel} · Nivel {group.level}
                             </span>
-                            <span className="text-[9px] font-bold text-slate-600">
+                            <span className="text-[9px] font-bold text-black">
                               {group.words.length} {group.words.length === 1 ? 'término' : 'términos'}
                             </span>
                           </div>
@@ -1383,7 +1383,7 @@ export default function ProfilePage() {
                               >
                                 <span>{w.word}</span>
                                 {w.translation && (
-                                  <span className="text-[9.5px] font-medium text-slate-500">· {w.translation}</span>
+                                  <span className="text-[9.5px] font-medium text-black">· {w.translation}</span>
                                 )}
                                 {w.note && (
                                   <span className="text-[9.5px] font-medium text-amber-800 bg-amber-50 border border-amber-200 px-1 rounded">
@@ -1400,7 +1400,7 @@ export default function ProfilePage() {
                       ))}
                     </div>
                   ) : (
-                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-center text-[11px] font-medium text-slate-600">
+                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-center text-[11px] font-medium text-black">
                       Aún no hay palabras registradas. Completa ejercicios o emparejamientos en tus lecciones para ver aquí tu control y logros de vocabulario.
                     </div>
                   )}
@@ -1413,10 +1413,10 @@ export default function ProfilePage() {
         {/* ─── GRUPO 2: CUENTA Y CONFIGURACIÓN ─── */}
         <div className="space-y-1">
           <div className="flex items-center justify-between px-1">
-            <span className="text-[11px] font-black uppercase tracking-wider text-slate-800">
+            <span className="text-[11px] font-black uppercase tracking-wider text-black">
               2. Cuenta y Configuración
             </span>
-            <span className="text-[9.5px] font-bold uppercase tracking-wider text-slate-500">
+            <span className="text-[9.5px] font-bold uppercase tracking-wider text-black">
               Seguridad
             </span>
           </div>
@@ -1432,7 +1432,7 @@ export default function ProfilePage() {
                     <h3 className="text-[11.5px] font-extrabold uppercase tracking-wide text-black leading-snug">
                       Información Personal y Seguridad
                     </h3>
-                    <p className="text-[10.5px] text-slate-600 font-medium leading-tight">
+                    <p className="text-[10.5px] text-black font-medium leading-tight">
                       Nombre, correo, país, contraseña y alertas.
                     </p>
                   </div>
@@ -1443,7 +1443,7 @@ export default function ProfilePage() {
                       Sin guardar
                     </span>
                   )}
-                  <ChevronDown size={13} className={`text-slate-600 transition-transform duration-200 ${accountOpen ? 'rotate-180' : ''}`} />
+                  <ChevronDown size={13} className={`text-black transition-transform duration-200 ${accountOpen ? 'rotate-180' : ''}`} />
                 </div>
               </button>
 

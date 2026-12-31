@@ -99,7 +99,7 @@ export const LessonZigZagCard = ({
             className={`md:hidden inline-flex items-center gap-0.5 px-1 py-[1px] rounded border text-[8.5px] font-bold whitespace-nowrap ${
               isLocked
                 ? 'bg-red-50/80 border-red-200/80 text-red-700'
-                : 'bg-sky-50 border-sky-200/80 text-slate-700'
+                : 'bg-sky-50 border-sky-200/80 text-black'
             }`}
             title="Tiempo promedio estimado"
           >

@@ -259,7 +259,7 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
               <>Elige tu plan de <span className="text-[#78590b]">OnixLingo</span></>
             )}
           </h2>
-          <p className="text-slate-700 text-[11px] sm:text-xs font-medium mt-0.5 max-w-lg mx-auto">
+          <p className="text-black text-[11px] sm:text-xs font-medium mt-0.5 max-w-lg mx-auto">
             {activeTier === 'executive'
               ? 'Ya cuentas con el nivel más alto y acceso ilimitado a todo el sistema.'
               : 'Desbloquea el inglés general o especialízate en el entorno corporativo global.'}
@@ -302,13 +302,13 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
               <div className="flex items-center justify-between gap-2 mb-0.5">
                 <span className="text-[10px] font-black text-black/70 uppercase tracking-widest">Básico</span>
                 {activeTier === 'free' && (
-                  <span className="bg-slate-100 text-slate-700 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border border-slate-200">
+                  <span className="bg-slate-100 text-black text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border border-slate-200">
                     Actual
                   </span>
                 )}
               </div>
               <h3 className="text-base font-black text-black mb-0.5">FREE</h3>
-              <p className="text-[11px] text-slate-700 font-medium leading-snug mb-2">Para arrancar tus bases de forma guiada.</p>
+              <p className="text-[11px] text-black font-medium leading-snug mb-2">Para arrancar tus bases de forma guiada.</p>
               
               <div className="flex items-baseline gap-1 text-black mb-2">
                 <span className="text-xl font-black">$0</span>
@@ -367,7 +367,7 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
                 )}
               </div>
               <h3 className="text-base font-black text-black mb-0.5">PRO</h3>
-              <p className="text-[11px] text-slate-700 font-medium leading-snug mb-2">Acceso completo a todos los niveles estándar del idioma.</p>
+              <p className="text-[11px] text-black font-medium leading-snug mb-2">Acceso completo a todos los niveles estándar del idioma.</p>
               
               <div className="flex items-baseline gap-1.5 text-black mb-1 flex-wrap">
                 <span className="text-[11px] text-black/50 line-through">{billingPeriod === 'monthly' ? '$199' : '$1,499'}</span>
@@ -414,7 +414,7 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
               ) : activeTier === 'executive' ? (
                 <button
                   disabled
-                  className="w-full py-2 bg-slate-100 text-slate-700 border border-slate-200 font-black text-[11px] uppercase tracking-wider rounded-xl cursor-default flex items-center justify-center gap-1"
+                  className="w-full py-2 bg-slate-100 text-black border border-slate-200 font-black text-[11px] uppercase tracking-wider rounded-xl cursor-default flex items-center justify-center gap-1"
                 >
                   <Check size={13} /> Incluido en Executive
                 </button>
@@ -447,7 +447,7 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
                 )}
               </div>
               <h3 className="text-base font-black text-black mb-0.5">EXECUTIVE</h3>
-              <p className="text-[11px] text-slate-700 font-medium leading-snug mb-2">Desbloqueo definitivo. Inglés de negocios y tutoría avanzada.</p>
+              <p className="text-[11px] text-black font-medium leading-snug mb-2">Desbloqueo definitivo. Inglés de negocios y tutoría avanzada.</p>
               
               <div className="flex items-baseline gap-1.5 text-black mb-1 flex-wrap">
                 <span className="text-[11px] text-black/50 line-through">
@@ -524,7 +524,7 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
                 value={couponCode}
                 onChange={(e) => setCouponCode(e.target.value)}
                 disabled={couponLoading || loading}
-                className="flex-1 bg-slate-50 border border-slate-300 text-black rounded-xl px-3 py-1.5 text-xs placeholder:text-slate-500 focus:outline-none focus:border-blue-500 transition-colors uppercase font-bold tracking-wider"
+                className="flex-1 bg-slate-50 border border-slate-300 text-black rounded-xl px-3 py-1.5 text-xs placeholder:text-black focus:outline-none focus:border-blue-500 transition-colors uppercase font-bold tracking-wider"
               />
               <button
                 type="submit"
@@ -579,7 +579,7 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
                     type="button"
                     onClick={() => router.push('/dashboard')}
                     disabled={loading || couponLoading}
-                    className="text-[11px] text-slate-700 font-black hover:text-black uppercase tracking-wider transition-colors"
+                    className="text-[11px] text-black font-black hover:text-black uppercase tracking-wider transition-colors"
                   >
                     Ir a pantalla principal
                   </button>

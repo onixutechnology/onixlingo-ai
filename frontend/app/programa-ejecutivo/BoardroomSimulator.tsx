@@ -347,7 +347,7 @@ export default function BoardroomSimulator({ currentScenario }: BoardroomSimulat
 
             <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg space-y-1.5">
               <span className="text-[11px] text-black font-black uppercase tracking-wider block border-b border-slate-200 pb-1">Frase a Leer en Voz Alta:</span>
-              <p className="text-xs md:text-sm italic text-slate-800 leading-relaxed font-semibold">"{currentScenario.teleprompter}"</p>
+              <p className="text-xs md:text-sm italic text-black leading-relaxed font-semibold">"{currentScenario.teleprompter}"</p>
             </div>
 
             {/* Mode Selector Tabs */}
@@ -356,14 +356,14 @@ export default function BoardroomSimulator({ currentScenario }: BoardroomSimulat
                 type="button"
                 disabled={!speechSupported}
                 onClick={() => setIsWrittenMode(false)}
-                className={`flex-1 py-1 px-2 text-center text-[10px] font-bold uppercase rounded transition-all ${!isWrittenMode ? 'bg-[#D4AF37] text-black font-black' : 'text-black hover:text-slate-800 disabled:opacity-40'}`}
+                className={`flex-1 py-1 px-2 text-center text-[10px] font-bold uppercase rounded transition-all ${!isWrittenMode ? 'bg-[#D4AF37] text-black font-black' : 'text-black hover:text-black disabled:opacity-40'}`}
               >
                 Micrófono
               </button>
               <button
                 type="button"
                 onClick={() => setIsWrittenMode(true)}
-                className={`flex-1 py-1 px-2 text-center text-[10px] font-bold uppercase rounded transition-all ${isWrittenMode ? 'bg-[#D4AF37] text-black font-black' : 'text-black hover:text-slate-800'}`}
+                className={`flex-1 py-1 px-2 text-center text-[10px] font-bold uppercase rounded transition-all ${isWrittenMode ? 'bg-[#D4AF37] text-black font-black' : 'text-black hover:text-black'}`}
               >
                 Texto Escrito
               </button>
@@ -398,7 +398,7 @@ export default function BoardroomSimulator({ currentScenario }: BoardroomSimulat
                   value={writtenText}
                   onChange={(e) => setWrittenText(e.target.value)}
                   placeholder="Escribe tu frase aquí..."
-                  className="w-full p-2.5 bg-slate-50 border border-slate-200 text-slate-800 text-xs focus:border-[#D4AF37] outline-none font-mono rounded-lg"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 text-black text-xs focus:border-[#D4AF37] outline-none font-mono rounded-lg"
                 />
                 <div className="flex justify-end">
                   <button

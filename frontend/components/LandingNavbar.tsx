@@ -52,7 +52,7 @@ export default function LandingNavbar() {
 
         {/* Menú Móvil Desplegable */}
         {isMenuOpen && (
-          <div className="w-full absolute top-[48px] md:top-[56px] lg:hidden bg-white border-b border-gray-200 shadow-none px-5 py-3.5 flex flex-col gap-2.5 text-[11px] font-bold text-gray-800 uppercase tracking-[0.16em]">
+          <div className="w-full absolute top-[48px] md:top-[56px] lg:hidden bg-white border-b border-gray-200 shadow-none px-5 py-3.5 flex flex-col gap-2.5 text-[11px] font-bold text-black uppercase tracking-[0.16em]">
             <Link href="/caracteristicas" className="hover:text-[#D4AF37] transition-colors" onClick={() => setIsMenuOpen(false)}>Características</Link>
             <Link href="/vocabulario" className="hover:text-[#D4AF37] transition-colors" onClick={() => setIsMenuOpen(false)}>Vocabulario</Link>
             <Link href="/programa-ejecutivo" className="hover:text-[#D4AF37] transition-colors" onClick={() => setIsMenuOpen(false)}>Ejecutivo</Link>

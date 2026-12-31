@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function RefundsPage() {
   return (
-    <div className="prose prose-invert max-w-none text-slate-700">
+    <div className="prose prose-invert max-w-none text-black">
       <h2 className="text-3xl font-black mb-6 text-slate-900 font-serif italic">Política de Cancelación y Reembolsos</h2>
       <p className="text-sm text-[#D4AF37] mb-8 font-bold uppercase tracking-widest">Última actualización: Mayo 2026</p>
 
@@ -30,7 +30,7 @@ export default function RefundsPage() {
         Esta política cumple con los <strong>Buyer Terms de Paddle.com</strong>, nuestro Merchant of Record. Para solicitar un reembolso dentro del período de 14 días, contáctenos en <strong>soporte@onixu.company</strong> indicando su correo de registro y número de transacción.
       </p>
 
-      <ul className="list-disc pl-6 mb-4 space-y-2 text-sm text-slate-600">
+      <ul className="list-disc pl-6 mb-4 space-y-2 text-sm text-black">
         <li><strong>Planes Mensuales:</strong> Reembolso completo disponible dentro de los primeros 14 días naturales desde la fecha de cargo.</li>
         <li><strong>Planes Anuales:</strong> Reembolso completo disponible dentro de los primeros 14 días naturales desde la fecha de cargo. Transcurrido dicho periodo, el reembolso será proporcional al tiempo no utilizado, evaluado caso a caso.</li>
         <li><strong>Cargos Erróneos o Duplicados:</strong> Si se identifica un cargo doble o erróneo debido a un fallo en el sistema de pagos, se procesará la devolución del importe excedente de manera inmediata tras la validación técnica del caso, independientemente del período transcurrido.</li>
@@ -40,7 +40,7 @@ export default function RefundsPage() {
       <p className="mb-4 leading-relaxed">
         Para solicitar un reembolso dentro del período de 14 días, siga estos pasos:
       </p>
-      <ol className="list-decimal pl-6 mb-4 space-y-2 text-sm text-slate-600">
+      <ol className="list-decimal pl-6 mb-4 space-y-2 text-sm text-black">
         <li>Envíe un correo electrónico a <strong>soporte@onixu.company</strong> con el asunto: <em>"Solicitud de Reembolso"</em>.</li>
         <li>Incluya su nombre completo, correo de registro y el número de transacción o recibo de pago.</li>
         <li>Nuestro equipo procesará su solicitud en un plazo máximo de <strong>2 días hábiles</strong>.</li>

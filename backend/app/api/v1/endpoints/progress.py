@@ -1,7 +1,9 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
+from pydantic import BaseModel
 from sqlalchemy.orm import Session
-from sqlalchemy import func # 🔥 IMPORTANTE: Necesario para sumar el XP en el ranking
-from typing import List, Dict, Any
+from sqlalchemy import func, or_ # 🔥 IMPORTANTE: Necesario para sumar el XP en el ranking
+from typing import List, Dict, Any, Optional
+from datetime import datetime, timezone, timedelta
 
 # --- IMPORTS DE INFRAESTRUCTURA ---
 from app.database import get_db
@@ -167,6 +169,7 @@ def get_user_stats(
         })
 
     level_data = _level_details(total_xp)
+    trophy_telemetry = _compute_trophy_telemetry(db, current_user, raw_progress)
 
     return {
         "username": current_user.username,
@@ -181,12 +184,394 @@ def get_user_stats(
         "global_progress": min(int((modules_count / 60) * 100), 100),
         "skills_radar": radar_data,
         "is_pro": current_user.is_pro,
-        "achievements": [a.achievement_code for a in current_user.achievements],
+        "tier": (current_user.tier or "free").lower(),
+        "eloquence_points": current_user.eloquence_points or 0,
+        "chess_elo": current_user.chess_elo if current_user.chess_elo is not None else 1200,
+        "chess_tactical_elo": current_user.chess_tactical_elo if current_user.chess_tactical_elo is not None else 800,
+        "country_code": (current_user.country_code or "MX").upper(),
+        "achievements": trophy_telemetry["events"],
+        "trophy_telemetry": trophy_telemetry,
         "premium_users_count": premium_count,
         "total_tickets": sum(p.tickets_earned for p in raw_progress if p.tickets_earned),
         "accuracy": avg_accuracy,
         "fluency_score": avg_fluency
     }
+
+
+def _to_naive_utc(dt: Optional[datetime]) -> Optional[datetime]:
+    if not dt:
+        return None
+    if dt.tzinfo is not None:
+        return dt.astimezone(timezone.utc).replace(tzinfo=None)
+    return dt
+
+
+def _max_consecutive_dates(date_strs: List[str]) -> int:
+    if not date_strs:
+        return 0
+    days = sorted({datetime.strptime(d, "%Y-%m-%d").date() for d in date_strs})
+    best = 1
+    cur = 1
+    for i in range(1, len(days)):
+        if (days[i] - days[i - 1]).days == 1:
+            cur += 1
+            if cur > best:
+                best = cur
+        else:
+            cur = 1
+    return best
+
+
+def _compute_trophy_telemetry(
+    db: Session,
+    current_user: models.User,
+    raw_progress: List[models.Progress],
+) -> Dict[str, Any]:
+    """Calcula telemetría real para los 1,000 trofeos a partir de datos reales en DB."""
+    progress_service.record_login_day(db, current_user.id, commit=True)
+
+    ach_rows = db.query(models.UserAchievement.achievement_code).filter(
+        models.UserAchievement.user_id == current_user.id
+    ).all()
+    events = [r[0] for r in ach_rows if r and r[0]]
+    events_set = set(events)
+
+    login_dates = {
+        e.split(":", 1)[1]
+        for e in events
+        if e.startswith("LOGIN_DAY:") and len(e.split(":", 1)[1]) == 10
+    }
+
+    completed = [p for p in raw_progress if p.status == "completed"]
+    completed_sorted = sorted(
+        completed,
+        key=lambda p: _to_naive_utc(p.updated_at) or datetime.min,
+    )
+
+    day_lessons: Dict[str, int] = {}
+    day_xp: Dict[str, int] = {}
+    week_lessons: Dict[str, int] = {}
+    week_xp: Dict[str, int] = {}
+    week_scores: Dict[str, List[int]] = {}
+    week_days: Dict[str, set] = {}
+    weekend_lessons: Dict[str, int] = {}
+    early_days: List[str] = []
+    late_days: List[str] = []
+    early_count = 0
+    late_22_count = 0
+    late_23_count = 0
+
+    three_star_count = 0
+    cur_3star = 0
+    max_3star = 0
+    cur_2star = 0
+    max_2star = 0
+    perfect_count = 0
+    cur_perfect = 0
+    max_perfect = 0
+
+    lang_perfect = {"en": 0, "fr": 0, "zh": 0, "pro": 0, "vocab": 0}
+    lang_cur_perfect = {"en": 0, "fr": 0, "zh": 0, "pro": 0, "vocab": 0}
+    lang_max_perfect = {"en": 0, "fr": 0, "zh": 0, "pro": 0, "vocab": 0}
+
+    created_utc = _to_naive_utc(current_user.created_at) or datetime.utcnow()
+    first_day_lessons = 0
+    first_week_lessons = 0
+    first_month_lessons = 0
+
+    for p in completed_sorted:
+        dt = _to_naive_utc(p.updated_at)
+        stars = int(p.stars or 0)
+        score = int(p.score or 0)
+        lid = (p.lesson_id or "").lower()
+        ltype = (p.lesson_type or "").lower()
+        plang = (p.language or "en").lower()
+
+        if ltype == "pro" or lid.startswith("pro-") or lid.startswith("exec-"):
+            grp = "pro"
+        elif ltype == "vocab":
+            grp = "vocab"
+        elif plang == "fr" or lid.startswith("fr-"):
+            grp = "fr"
+        elif plang == "zh" or lid.startswith("zh-"):
+            grp = "zh"
+        else:
+            grp = "en"
+
+        if stars >= 3:
+            three_star_count += 1
+            cur_3star += 1
+            max_3star = max(max_3star, cur_3star)
+        else:
+            cur_3star = 0
+
+        if stars >= 2:
+            cur_2star += 1
+            max_2star = max(max_2star, cur_2star)
+        else:
+            cur_2star = 0
+
+        if score >= 100:
+            perfect_count += 1
+            cur_perfect += 1
+            max_perfect = max(max_perfect, cur_perfect)
+            lang_perfect[grp] += 1
+            lang_cur_perfect[grp] += 1
+            lang_max_perfect[grp] = max(lang_max_perfect[grp], lang_cur_perfect[grp])
+        else:
+            cur_perfect = 0
+            lang_cur_perfect[grp] = 0
+
+        if dt:
+            d_str = dt.strftime("%Y-%m-%d")
+            login_dates.add(d_str)
+            day_lessons[d_str] = day_lessons.get(d_str, 0) + 1
+            day_xp[d_str] = day_xp.get(d_str, 0) + score
+
+            iso = dt.isocalendar()
+            w_key = f"{iso[0]}-W{iso[1]:02d}"
+            week_lessons[w_key] = week_lessons.get(w_key, 0) + 1
+            week_xp[w_key] = week_xp.get(w_key, 0) + score
+            week_scores.setdefault(w_key, []).append(score)
+            week_days.setdefault(w_key, set()).add(iso[2])
+
+            if dt.weekday() in (5, 6):
+                weekend_lessons[w_key] = weekend_lessons.get(w_key, 0) + 1
+            if dt.hour < 7:
+                early_count += 1
+                early_days.append(d_str)
+            if dt.hour >= 22:
+                late_22_count += 1
+                late_days.append(d_str)
+            if dt.hour >= 23:
+                late_23_count += 1
+
+            delta_days = (dt - created_utc).total_seconds() / 86400.0
+            if delta_days <= 1.0:
+                first_day_lessons += 1
+            if delta_days <= 7.0:
+                first_week_lessons += 1
+            if delta_days <= 30.0:
+                first_month_lessons += 1
+
+    # Simuladores completados reales (ExamAttempt)
+    exam_rows = db.query(models.ExamAttempt).filter(
+        models.ExamAttempt.user_id == current_user.id,
+        models.ExamAttempt.status == "completed",
+    ).all()
+    exam_attempts = []
+    for ex in exam_rows:
+        st = _to_naive_utc(ex.started_at)
+        fin = _to_naive_utc(ex.finished_at) or st
+        dur = int((fin - st).total_seconds()) if (st and fin) else 0
+        if fin:
+            d_str = fin.strftime("%Y-%m-%d")
+            login_dates.add(d_str)
+        exam_attempts.append({
+            "exam_id": ex.exam_id,
+            "score": int(ex.score or 0),
+            "duration_seconds": max(0, dur),
+            "time_limit_seconds": int(ex.time_limit_seconds or 7200),
+            "hour": fin.hour if fin else 12,
+            "day": fin.strftime("%Y-%m-%d") if fin else "",
+        })
+
+    # Ajedrez real (ChessProgress + ChessMatch)
+    chess_prog_rows = db.query(models.ChessProgress).filter(
+        models.ChessProgress.user_id == current_user.id,
+        models.ChessProgress.status == "completed",
+    ).all()
+    chess_lessons_ids = [cp.lesson_id for cp in chess_prog_rows]
+    for cp in chess_prog_rows:
+        cdt = _to_naive_utc(cp.completed_at)
+        if cdt:
+            cd_str = cdt.strftime("%Y-%m-%d")
+            login_dates.add(cd_str)
+            day_xp[cd_str] = day_xp.get(cd_str, 0) + int(cp.earned_xp or 0)
+            iso = cdt.isocalendar()
+            w_key = f"{iso[0]}-W{iso[1]:02d}"
+            week_xp[w_key] = week_xp.get(w_key, 0) + int(cp.earned_xp or 0)
+
+    pvp_matches = db.query(models.ChessMatch).filter(
+        or_(
+            models.ChessMatch.white_player_id == current_user.id,
+            models.ChessMatch.black_player_id == current_user.id,
+        ),
+        models.ChessMatch.status.in_(["completed", "draw"]),
+    ).order_by(models.ChessMatch.created_at.asc()).all()
+
+    pvp_played = len(pvp_matches)
+    pvp_wins = 0
+    pvp_draws = 0
+    pvp_cur_streak = 0
+    pvp_max_streak = 0
+    blitz_games = 0
+    bullet_games = 0
+    for m in pvp_matches:
+        if m.winner_id == current_user.id:
+            pvp_wins += 1
+            pvp_cur_streak += 1
+            pvp_max_streak = max(pvp_max_streak, pvp_cur_streak)
+        else:
+            pvp_cur_streak = 0
+        if m.status == "draw":
+            pvp_draws += 1
+        wt = int(m.white_time_ms or 600000)
+        if wt <= 60000:
+            bullet_games += 1
+        elif wt <= 300000:
+            blitz_games += 1
+
+    chess_elo = int(current_user.chess_elo if current_user.chess_elo is not None else 1200)
+    chess_tactical_elo = int(current_user.chess_tactical_elo if current_user.chess_tactical_elo is not None else 800)
+    has_ai_chess = ("CHESS_AI_PLAYED" in events_set) or any(e.startswith("CHESS_AI_WIN:") for e in events_set)
+    chess_has_activity = bool(
+        chess_lessons_ids
+        or pvp_played > 0
+        or has_ai_chess
+        or (chess_elo != 1200)
+        or (chess_tactical_elo != 800)
+    )
+
+    speech_logs_count = db.query(models.SpeechPracticeLog.id).filter(
+        models.SpeechPracticeLog.user_id == current_user.id
+    ).count()
+    ai_logs_count = db.query(models.AIPracticeLog.id).filter(
+        models.AIPracticeLog.user_id == current_user.id
+    ).count()
+    referral_count = db.query(models.Referral.id).filter(
+        models.Referral.referrer_id == current_user.id
+    ).count()
+
+    my_eloq = int(current_user.eloquence_points or 0)
+    my_country = (current_user.country_code or "MX").upper()
+    my_global_rank = 1 + db.query(models.User.id).filter(
+        models.User.is_active == True,
+        models.User.role != "bot",
+        or_(
+            func.coalesce(models.User.eloquence_points, 0) > my_eloq,
+            (func.coalesce(models.User.eloquence_points, 0) == my_eloq) & (models.User.id < current_user.id),
+        ),
+    ).count()
+    my_country_rank = 1 + db.query(models.User.id).filter(
+        models.User.is_active == True,
+        models.User.role != "bot",
+        models.User.country_code == my_country,
+        or_(
+            func.coalesce(models.User.eloquence_points, 0) > my_eloq,
+            (func.coalesce(models.User.eloquence_points, 0) == my_eloq) & (models.User.id < current_user.id),
+        ),
+    ).count()
+
+    active_months = {d[:7] for d in login_dates if len(d) >= 7}
+    max_weekly_acc = max(
+        (sum(sc) / len(sc) for sc in week_scores.values() if len(sc) >= 3),
+        default=0.0,
+    )
+    perfect_weeks_count = sum(1 for days_set in week_days.values() if len(days_set) >= 7)
+
+    return {
+        "has_logged_in": True,
+        "login_days_count": max(1, len(login_dates)),
+        "active_months_count": max(1, len(active_months)),
+        "first_day_lessons": first_day_lessons,
+        "first_week_lessons": first_week_lessons,
+        "first_month_lessons": first_month_lessons,
+        "max_lessons_single_day": max(day_lessons.values(), default=0),
+        "max_lessons_weekend": max(weekend_lessons.values(), default=0),
+        "early_morning_count": early_count,
+        "early_morning_streak": _max_consecutive_dates(early_days),
+        "late_night_count": late_22_count,
+        "late_night_after_11_count": late_23_count,
+        "late_night_streak": _max_consecutive_dates(late_days),
+        "three_star_count": three_star_count,
+        "max_consecutive_three_stars": max_3star,
+        "max_consecutive_two_stars": max_2star,
+        "perfect_score_count": perfect_count,
+        "max_consecutive_perfect_scores": max_perfect,
+        "perfect_by_group": {
+            k: {"count": lang_perfect[k], "max_streak": lang_max_perfect[k]}
+            for k in lang_perfect
+        },
+        "max_daily_xp": max(day_xp.values(), default=0),
+        "max_weekly_xp": max(week_xp.values(), default=0),
+        "max_weekly_accuracy": round(max_weekly_acc, 1),
+        "perfect_weeks_count": perfect_weeks_count,
+        "exam_attempts": exam_attempts,
+        "chess": {
+            "has_activity": chess_has_activity,
+            "elo": chess_elo,
+            "tactical_elo": chess_tactical_elo,
+            "lessons_completed": chess_lessons_ids,
+            "lessons_count": len(chess_lessons_ids),
+            "pvp_played": pvp_played,
+            "pvp_wins": pvp_wins,
+            "pvp_draws": pvp_draws,
+            "pvp_max_win_streak": pvp_max_streak,
+            "blitz_games": blitz_games,
+            "bullet_games": bullet_games,
+        },
+        "speech_logs_count": speech_logs_count,
+        "ai_logs_count": ai_logs_count,
+        "referral_count": referral_count,
+        "eloquence_points": my_eloq,
+        "country_code": my_country,
+        "my_global_rank": my_global_rank,
+        "my_country_rank": my_country_rank,
+        "events": events,
+    }
+
+
+class TrackEventRequest(BaseModel):
+    event: str
+    increment: bool = False
+
+
+ALLOWED_TRACK_EVENT_PREFIXES = (
+    "FIRST_LOGIN",
+    "DIAGNOSTIC_DONE",
+    "PRO_VISITED",
+    "COMMAND_CENTER_VISITED",
+    "CHESS_AI_PLAYED",
+    "CHESS_AI_WIN:",
+    "CHESS_CHECK_GIVEN",
+    "CHESS_QUEEN_SAFE_WIN",
+    "CHESS_FAST_WIN_15",
+    "CHESS_FAST_WIN_10",
+    "B2B_SESSION",
+    "B2B_WIN",
+    "BOARDROOM_SESSION",
+    "READING_STUDIO_SESSION",
+    "SPEECH_CALIBRATION_DONE",
+    "SPEECH_SESSION",
+)
+
+
+@router.post("/track-event", response_model=Dict[str, Any])
+def track_trophy_event(
+    payload: TrackEventRequest,
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(deps.get_current_active_user),
+):
+    """Registra eventos verificados de actividad del usuario en UserAchievement."""
+    ev = (payload.event or "").strip().upper()
+    if not ev or not any(ev == p or ev.startswith(p) for p in ALLOWED_TRACK_EVENT_PREFIXES):
+        raise HTTPException(status_code=400, detail="Evento no permitido.")
+
+    if payload.increment:
+        existing_cnt = db.query(models.UserAchievement.id).filter(
+            models.UserAchievement.user_id == current_user.id,
+            or_(
+                models.UserAchievement.achievement_code == ev,
+                models.UserAchievement.achievement_code.like(f"{ev}#%"),
+            ),
+        ).count()
+        code = f"{ev}#{existing_cnt + 1}"
+        progress_service.record_user_event(db, current_user.id, code, commit=True)
+        return {"recorded": True, "code": code, "count": existing_cnt + 1}
+
+    created = progress_service.record_user_event(db, current_user.id, ev, commit=True)
+    return {"recorded": created, "code": ev}
 
 @router.get("/eloquence-leaderboard")
 def get_eloquence_leaderboard(
@@ -462,7 +847,6 @@ def unlock_all_levels(
 # ==============================================================================
 # 🔥 SIMULADORES OFICIALES (TOEIC, TOEFL, IELTS) - CONTROL DE TIEMPO RESISTENTE A LOGOUT
 # ==============================================================================
-from datetime import datetime, timezone, timedelta
 
 @router.get("/exam/{exam_id}/status", response_model=Dict[str, Any])
 def get_exam_status(

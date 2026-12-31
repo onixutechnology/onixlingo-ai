@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function PrivacyPage() {
   return (
-    <div className="prose prose-invert max-w-none text-slate-700">
+    <div className="prose prose-invert max-w-none text-black">
       <h2 className="text-3xl font-black mb-6 text-slate-900 font-serif italic">Política de Privacidad</h2>
       <p className="text-sm text-[#D4AF37] mb-8 font-bold uppercase tracking-widest">Última actualización: Mayo 2026</p>
 
@@ -14,7 +14,7 @@ export default function PrivacyPage() {
       <p className="mb-4 leading-relaxed">
         Recopilamos la información estrictamente necesaria para proveer y optimizar la experiencia de aprendizaje:
       </p>
-      <ul className="list-disc pl-6 mb-4 space-y-2 text-sm text-slate-600">
+      <ul className="list-disc pl-6 mb-4 space-y-2 text-sm text-black">
         <li><strong>Información de Registro:</strong> Nombre de usuario, dirección de correo electrónico y credenciales de acceso.</li>
         <li><strong>Datos de Progreso:</strong> Lecciones completadas, estadísticas de rendimiento (XP, rachas), prácticas de pronunciación por voz y resultados de simuladores.</li>
         <li><strong>Información Técnica:</strong> Dirección IP, tipo de navegador e identificadores de dispositivo recopilados de manera automática para fines de seguridad y analítica básica.</li>
@@ -34,7 +34,7 @@ export default function PrivacyPage() {
       <p className="mb-4 leading-relaxed">
         Utilizamos la información recolectada únicamente para:
       </p>
-      <ul className="list-disc pl-6 mb-4 space-y-2 text-sm text-slate-600">
+      <ul className="list-disc pl-6 mb-4 space-y-2 text-sm text-black">
         <li>Proporcionar y personalizar las lecciones e interacción didáctica con el Sistema Analítico Avanzado.</li>
         <li>Registrar y mostrar el progreso del estudiante en la tabla de clasificación (Leaderboard).</li>
         <li>Enviar notificaciones operativas importantes (restablecimiento de contraseña, avisos de facturación).</li>

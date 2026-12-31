@@ -314,7 +314,7 @@ export default function PwaAppShell() {
           <p className="text-xs font-black uppercase tracking-wide text-black">
             Vista de escritorio detectada en celular
           </p>
-          <p className="text-xs font-medium text-slate-800 leading-snug mt-0.5">
+          <p className="text-xs font-medium text-black leading-snug mt-0.5">
             Desactiva <strong>&quot;Sitio para computadora&quot;</strong> en el menú (⋮) de tu navegador y recarga para ver OnixLingo en tamaño móvil.
           </p>
         </div>
@@ -491,7 +491,7 @@ export default function PwaAppShell() {
                   <h3 className="text-[14px] font-black text-black leading-tight tracking-tight truncate">
                     Historial de Lecciones
                   </h3>
-                  <p className="text-[10px] font-semibold text-slate-600 leading-tight">
+                  <p className="text-[10px] font-semibold text-black leading-tight">
                     Retoma tus prácticas pausadas o repasa las recientes
                   </p>
                 </div>
@@ -511,7 +511,7 @@ export default function PwaAppShell() {
               {/* Sección superior: Múltiples lecciones en pausa (hasta 3 visibles simultáneamente) */}
               <div className="shrink-0 px-3.5 py-2.5 bg-slate-50/50 flex flex-col">
                 <div className="flex items-center justify-between mb-1.5 shrink-0">
-                  <p className="text-[10.5px] font-black uppercase tracking-widest text-slate-800">
+                  <p className="text-[10.5px] font-black uppercase tracking-widest text-black">
                     1. Lecciones en pausa
                   </p>
                   <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300/80">
@@ -533,11 +533,11 @@ export default function PwaAppShell() {
                                 {item.section}
                               </span>
                               {item.progressLabel && (
-                                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 border border-slate-200 leading-none">
+                                <span className="text-[9px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-black border border-slate-200 leading-none">
                                   {item.progressLabel}
                                 </span>
                               )}
-                              <span className="text-[9.5px] font-semibold text-slate-500 inline-flex items-center gap-1">
+                              <span className="text-[9.5px] font-semibold text-black inline-flex items-center gap-1">
                                 <Clock size={9.5} />
                                 {formatPausedRelativeTime(item.timestamp)}
                               </span>
@@ -574,13 +574,13 @@ export default function PwaAppShell() {
                     {Array.from({ length: Math.max(0, 3 - pausedLessons.length) }).map((_, slotIdx) => (
                       <div
                         key={`empty-paused-slot-${slotIdx}`}
-                        className="rounded-xl border border-dashed border-slate-300/90 bg-white/65 px-3 py-2.5 flex items-center justify-between gap-2 text-slate-500"
+                        className="rounded-xl border border-dashed border-slate-300/90 bg-white/65 px-3 py-2.5 flex items-center justify-between gap-2 text-black"
                       >
                         <div className="min-w-0">
-                          <p className="text-[10px] font-black uppercase tracking-wider text-slate-500">
+                          <p className="text-[10px] font-black uppercase tracking-wider text-black">
                             Espacio disponible #{pausedLessons.length + slotIdx + 1}
                           </p>
-                          <p className="text-[11px] font-medium text-slate-500 leading-tight mt-0.5">
+                          <p className="text-[11px] font-medium text-black leading-tight mt-0.5">
                             Si pausas otra lección (Inicio, Vocab, Ajedrez o Exec), se guardará aquí.
                           </p>
                         </div>
@@ -590,14 +590,14 @@ export default function PwaAppShell() {
                 ) : (
                   <div className="space-y-1.5">
                     <div className="rounded-xl border border-slate-200 bg-white px-3 py-3 flex items-center justify-center text-center">
-                      <p className="text-[11.5px] font-bold text-slate-700">
+                      <p className="text-[11.5px] font-bold text-black">
                         No tienes ninguna lección en pausa en este momento.
                       </p>
                     </div>
                     {[1, 2].map((n) => (
                       <div
                         key={`empty-paused-init-${n}`}
-                        className="rounded-xl border border-dashed border-slate-300/85 bg-white/60 px-3 py-2 flex items-center justify-between text-slate-500"
+                        className="rounded-xl border border-dashed border-slate-300/85 bg-white/60 px-3 py-2 flex items-center justify-between text-black"
                       >
                         <span className="text-[10.5px] font-semibold">
                           Espacio libre #{n + 1} para otra lección en pausa
@@ -611,7 +611,7 @@ export default function PwaAppShell() {
               {/* Mitad inferior: Últimas lecciones completadas */}
               <div className="flex-1 min-h-0 px-4 py-3 flex flex-col">
                 <div className="flex items-center justify-between mb-2 shrink-0">
-                  <p className="text-[11px] font-black uppercase tracking-widest text-slate-800">
+                  <p className="text-[11px] font-black uppercase tracking-widest text-black">
                     2. Últimas lecciones realizadas
                   </p>
                   <span className="text-[10.5px] font-black px-2 py-0.5 rounded-full bg-blue-50 text-blue-800 border border-blue-200">
@@ -641,7 +641,7 @@ export default function PwaAppShell() {
                             <p className="text-xs font-black uppercase text-black truncate">
                               {item.section} • {item.id}
                             </p>
-                            <p className="text-[10.5px] font-semibold text-slate-700 mt-0.5 flex items-center gap-2">
+                            <p className="text-[10.5px] font-semibold text-black mt-0.5 flex items-center gap-2">
                               <span>Precisión: {item.score}%</span>
                               {item.updatedAt && (
                                 <span className="inline-flex items-center gap-1">
@@ -667,7 +667,7 @@ export default function PwaAppShell() {
             </div>
 
             {/* Pie de resumen */}
-            <div className="px-4 py-2.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-[11px] font-black uppercase text-slate-800 shrink-0">
+            <div className="px-4 py-2.5 border-t border-slate-200 bg-slate-50 flex items-center justify-between text-[11px] font-black uppercase text-black shrink-0">
               <span>Completadas recientes: {recentLessons.length}</span>
               <span>{pausedLessons.length === 1 ? '1 pendiente' : `${pausedLessons.length} pendientes`}</span>
             </div>
@@ -699,7 +699,7 @@ export default function PwaAppShell() {
               <p className="text-xs font-bold leading-tight text-slate-900">
                 Inicia sesión primero
               </p>
-              <p className="text-[11px] leading-snug text-slate-600 mt-0.5">
+              <p className="text-[11px] leading-snug text-black mt-0.5">
                 Debes iniciar sesión para desbloquear e interactuar con {lockedNotice}.
               </p>
             </div>
@@ -718,7 +718,7 @@ export default function PwaAppShell() {
               type="button"
               onClick={() => setLockedNotice(null)}
               aria-label="Cerrar aviso"
-              className="p-1 rounded-lg text-slate-400 hover:text-slate-700 transition-colors"
+              className="p-1 rounded-lg text-black hover:text-black transition-colors"
             >
               <X size={14} />
             </button>

@@ -52,7 +52,7 @@ export default function WritingEvaluator({ stage, onComplete, isPro }: WritingEv
             <Edit3 size={24} />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-800">{stage.scenario || "Writing Task"}</h2>
+            <h2 className="text-xl font-bold text-black">{stage.scenario || "Writing Task"}</h2>
             <p className="text-sm text-black">Evaluación Cognitiva Profesional</p>
           </div>
         </div>
@@ -101,7 +101,7 @@ export default function WritingEvaluator({ stage, onComplete, isPro }: WritingEv
       ) : (
         /* Resultados de la Evaluación */
         <div className="bg-white rounded-2xl shadow-sm border border-emerald-100 p-6 animate-in fade-in slide-in-from-bottom-4">
-          <h3 className="text-xl font-bold text-slate-800 mb-6 flex items-center gap-2">
+          <h3 className="text-xl font-bold text-black mb-6 flex items-center gap-2">
             <CheckCircle2 className="text-emerald-500" /> Resultados del Evaluador Analítico
           </h3>
           
@@ -140,7 +140,7 @@ export default function WritingEvaluator({ stage, onComplete, isPro }: WritingEv
             <h4 className="text-sm font-bold text-black uppercase tracking-wider mb-3">
               Reescritura Profesional (Sugerencia)
             </h4>
-            <div className="p-5 bg-gradient-to-br from-slate-50 to-white border border-slate-200 rounded-xl text-slate-800 italic shadow-sm">
+            <div className="p-5 bg-gradient-to-br from-slate-50 to-white border border-slate-200 rounded-xl text-black italic shadow-sm">
               "{result.rewrite_suggestion}"
             </div>
           </div>

@@ -314,10 +314,10 @@ export default function VocabularyPage() {
         <div className="flex-1 min-w-0 max-w-[1860px] mx-auto w-full flex flex-col">
 
         <div className="flex items-center justify-between px-1 mb-1.5">
-          <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+          <span className="text-[12.5px] font-black uppercase tracking-widest text-black">
             1. Evaluación y Retención
           </span>
-          <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+          <span className="text-[11px] font-bold text-black uppercase tracking-wider">
             Métricas
           </span>
         </div>
@@ -363,10 +363,10 @@ export default function VocabularyPage() {
 
         {/* --- GRID DE EXCELENCIA: RANKING Y TROFEOS --- */}
         <div className="flex items-center justify-between px-1 mb-1.5">
-          <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+          <span className="text-[12.5px] font-black uppercase tracking-widest text-black">
             2. Seguimiento y Logros
           </span>
-          <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+          <span className="text-[11px] font-bold text-black uppercase tracking-wider">
             Actividad
           </span>
         </div>
@@ -393,10 +393,10 @@ export default function VocabularyPage() {
           <>
             {/* --- SELECTOR DE CATEGORÍAS (GRID ORGANIZADO) --- */}
             <div className="flex items-center justify-between px-1 mb-1.5">
-              <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+              <span className="text-[12.5px] font-black uppercase tracking-widest text-black">
                 3. Categorías de Vocabulario
               </span>
-              <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+              <span className="text-[11px] font-bold text-black uppercase tracking-wider">
                 Temas
               </span>
             </div>
@@ -424,10 +424,10 @@ export default function VocabularyPage() {
 
             {/* --- HEADER DINÁMICO --- */}
             <div className="flex items-center justify-between px-1 mb-1.5">
-              <span className="text-[12.5px] font-black uppercase tracking-widest text-slate-800">
+              <span className="text-[12.5px] font-black uppercase tracking-widest text-black">
                 4. Ejercicios y Prácticas
               </span>
-              <span className="text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+              <span className="text-[11px] font-bold text-black uppercase tracking-wider">
                 Lecciones
               </span>
             </div>
@@ -505,7 +505,7 @@ export default function VocabularyPage() {
 
                     <div className="shrink-0 flex items-center gap-1.5">
                       <span className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md border text-[9px] font-bold whitespace-nowrap ${
-                        isLocked ? 'bg-red-50/90 border-red-200 text-red-700' : 'bg-sky-50 border-sky-200 text-slate-700'
+                        isLocked ? 'bg-red-50/90 border-red-200 text-red-700' : 'bg-sky-50 border-sky-200 text-black'
                       }`}>
                         <Clock size={9} className={isLocked ? 'text-red-500' : 'text-blue-600'} />
                         ~{estimatedMinutes} min

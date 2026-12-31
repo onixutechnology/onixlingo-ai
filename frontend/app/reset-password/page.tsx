@@ -65,7 +65,7 @@ function ResetPasswordForm() {
           <CheckCircle className="h-8 w-8 text-[#D4AF37]" />
         </div>
         <h3 className="text-xl font-bold text-slate-900 mb-2">¡Todo listo!</h3>
-        <p className="text-slate-600 text-sm mb-6">{message}</p>
+        <p className="text-black text-sm mb-6">{message}</p>
         <Link href="/login" className="w-full flex justify-center py-3 px-4 shadow-none text-sm font-bold text-black bg-[#D4AF37] hover:bg-[#b5952f] active:scale-[0.98] transition-all uppercase tracking-widest">
           Ir a iniciar sesión
         </Link>
@@ -83,12 +83,12 @@ function ResetPasswordForm() {
       )}
 
       <div>
-        <label htmlFor="password" className="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">
+        <label htmlFor="password" className="block text-[9px] font-black text-black uppercase tracking-widest mb-1.5 ml-1">
           Nueva Contraseña
         </label>
         <div className="relative group">
           <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-            <Lock className="h-5 w-5 text-slate-500 group-focus-within:text-[#D4AF37] transition-colors" />
+            <Lock className="h-5 w-5 text-black group-focus-within:text-[#D4AF37] transition-colors" />
           </div>
           <input
             id="password"
@@ -103,12 +103,12 @@ function ResetPasswordForm() {
       </div>
 
       <div>
-        <label htmlFor="confirmPassword" className="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-1.5 ml-1">
+        <label htmlFor="confirmPassword" className="block text-[9px] font-black text-black uppercase tracking-widest mb-1.5 ml-1">
           Confirmar Contraseña
         </label>
         <div className="relative group">
           <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
-            <Lock className="h-5 w-5 text-slate-500 group-focus-within:text-[#D4AF37] transition-colors" />
+            <Lock className="h-5 w-5 text-black group-focus-within:text-[#D4AF37] transition-colors" />
           </div>
           <input
             id="confirmPassword"
@@ -155,7 +155,7 @@ export default function ResetPasswordPage() {
         <h2 className="mt-6 text-center text-3xl font-black text-slate-900 tracking-tight font-serif italic">
           Nueva Contraseña
         </h2>
-        <p className="mt-2 text-center text-xs text-slate-500 font-bold uppercase tracking-widest">
+        <p className="mt-2 text-center text-xs text-black font-bold uppercase tracking-widest">
           Asegúrate de usar una contraseña segura y que no olvides.
         </p>
       </div>
