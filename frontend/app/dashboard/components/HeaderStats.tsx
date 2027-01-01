@@ -21,15 +21,20 @@ interface HeaderStatsProps {
 }
 
 export const HeaderStats = ({ xp, streak, onOpenStats }: HeaderStatsProps) => {
-  const { energy, userTier, checkAndResetDailyLimits } = useUIStore();
+  const { energy: rawEnergy, userTier, regenerateEnergy } = useUIStore();
   const { user } = useAuthStore();
-  const effectiveTier = user?.tier
-    ? (user.tier === 'free' && user.is_pro ? 'pro' : user.tier)
-    : userTier;
+  const energy = Number.isFinite(rawEnergy) ? Math.max(0, Math.min(100, Math.round(rawEnergy))) : 100;
+  const rawTierVal = (userTier || user?.tier || 'free').toLowerCase();
+  const effectiveTier =
+    rawTierVal === 'titanium' || rawTierVal === 'executive'
+      ? 'executive'
+      : rawTierVal === 'pro' || user?.is_pro
+        ? 'pro'
+        : 'free';
 
   useEffect(() => {
-    checkAndResetDailyLimits();
-  }, [checkAndResetDailyLimits]);
+    regenerateEnergy();
+  }, [regenerateEnergy]);
 
   const level = calculateLevel(xp);
 

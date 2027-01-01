@@ -108,6 +108,7 @@ export async function performFullLogout(redirectTo: string = '/login'): Promise<
         localStorage.removeItem('titanium-auth');
         localStorage.removeItem('onix_pwa_last_route');
         localStorage.removeItem('onix-ui-storage');
+        localStorage.removeItem('onixlingo-ui-prefs');
         try { sessionStorage.clear(); } catch {}
         window.dispatchEvent(new Event('onix_logout'));
         try { window.top?.dispatchEvent(new Event('onix_logout')); } catch {}

@@ -177,12 +177,20 @@ const buildProLessons = (blockId: string, lang: 'en' | 'fr', templateIdx: number
   const templateKey = TEMPLATE_KEYS[templateIdx];
   const dbKey = `${lang}-${blockId}`;
   
+  const certNode = {
+    id: `pro-${blockId}-cert`,
+    title: lang === 'fr' ? 'Examen de Certification (20m)' : 'Examen de Certificación (20m)',
+  };
+
   // If we have injected the JSON array for this block, use it!
   if (PRO_LESSONS_DB[dbKey] && PRO_LESSONS_DB[dbKey].length > 0) {
-    return PRO_LESSONS_DB[dbKey].map((title, idx) => ({
-      id: `pro-${blockId}-${idx + 1}`,
-      title
-    }));
+    return [
+      ...PRO_LESSONS_DB[dbKey].map((title, idx) => ({
+        id: `pro-${blockId}-${idx + 1}`,
+        title
+      })),
+      certNode,
+    ];
   }
 
   // Fallback to the algorithmic generator for blocks we haven't injected yet
@@ -219,6 +227,7 @@ const buildProLessons = (blockId: string, lang: 'en' | 'fr', templateIdx: number
     
     lessons.push({ id, title });
   }
+  lessons.push(certNode);
   return lessons;
 };
 

@@ -113,7 +113,11 @@ export default function LoginPage() {
         localStorage.setItem('token', data.access_token);
       }
     }
+    const prevUsername = Cookies.get('username');
     const resolvedUsername = data.username || fallbackUsername;
+    if (prevUsername && prevUsername !== resolvedUsername) {
+      useUIStore.getState().resetUI();
+    }
     Cookies.set('username', resolvedUsername, { expires: 30, path: '/' });
 
     if (data.access_token) {

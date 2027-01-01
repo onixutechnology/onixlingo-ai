@@ -68,7 +68,7 @@ def update_lesson_progress(
         if lesson_type == "vocab":
             user = db.query(models.User).filter(models.User.id == user_id).first()
             if user:
-                is_premium_tier = user.is_pro or (user.tier in ["pro", "executive"])
+                is_premium_tier = user.is_pro or ((user.tier or "").lower() in ["pro", "executive", "titanium"])
                 if difficulty_completed == "pro" and is_premium_tier:
                     progress.tickets_earned = 5
                 else:

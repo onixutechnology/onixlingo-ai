@@ -33,6 +33,7 @@ import apiClient, { API_ORIGIN } from '@/lib/apiClient';
 import confetti from 'canvas-confetti';
 import MiniVortexTransition from '@/components/MiniVortexTransition';
 import { downloadSessionReportPdf } from '@/lib/certificatePdf';
+import { CERTIFICATION_EXAM_SECONDS, isLevelCertificationLessonId } from '@/lib/certification';
 import {
   getRegisteredWords,
   recordPracticedWords,
@@ -155,7 +156,12 @@ export default function LessonRunnerEngine() {
            ['toeic_listening_v', 'toeic_reading_v', 'toeic_mock_v', 'toefl_mock_v', 'ielts_mock_v'].some(prefix => lid.startsWith(prefix));
   }, [params?.lessonId]);
 
+  const isCertExam = useMemo(() => {
+    return isLevelCertificationLessonId(params?.lessonId as string);
+  }, [params?.lessonId]);
+
   const defaultExamSeconds = useMemo(() => {
+    if (isCertExam) return CERTIFICATION_EXAM_SECONDS;
     const lid = (params?.lessonId as string || '').toLowerCase();
     const baseLid = lid.split('_v')[0];
     const limits: Record<string, number> = {
@@ -166,17 +172,18 @@ export default function LessonRunnerEngine() {
       ielts_mock: 10200
     };
     return limits[baseLid] || 7200;
-  }, [params?.lessonId]);
+  }, [params?.lessonId, isCertExam]);
 
   const initialSeconds = useMemo(() => {
-    if (isSimulator) return defaultExamSeconds;
+    if (isSimulator || isCertExam) return defaultExamSeconds;
     return timeMode === 'advanced' ? 300 : timeMode === 'intermediate' ? 600 : 0;
-  }, [isSimulator, defaultExamSeconds, timeMode]);
+  }, [isSimulator, isCertExam, defaultExamSeconds, timeMode]);
 
   // ✅ CORRECCIÓN 2: El userId ahora es dinámico (Estado real)
   const [userId, setUserId] = useState<string>('estudiante_anonimo');
 
   useEffect(() => {
+    useUIStore.getState().regenerateEnergy();
     // Al cargar la página, leemos quién es el usuario real
     const storedUser = localStorage.getItem('currentUser');
     if (storedUser) {
@@ -257,6 +264,9 @@ export default function LessonRunnerEngine() {
   // ========== CARACTERÍSTICAS PRO ==========
   const [seconds, setSeconds] = useState(() => {
     const lid = (params?.lessonId as string || '').toLowerCase();
+    if (isLevelCertificationLessonId(lid)) {
+      return CERTIFICATION_EXAM_SECONDS;
+    }
     const isSim = ['toeic_listening', 'toeic_reading', 'toeic_mock', 'toefl_mock', 'ielts_mock'].includes(lid) ||
                   ['toeic_listening_v', 'toeic_reading_v', 'toeic_mock_v', 'toefl_mock_v', 'ielts_mock_v'].some(prefix => lid.startsWith(prefix));
     if (isSim) {
@@ -1525,7 +1535,7 @@ export default function LessonRunnerEngine() {
     if (isActive) {
       interval = setInterval(() => {
         setSeconds(s => {
-          if (timeMode !== 'basic' || isSimulator) {
+          if (timeMode !== 'basic' || isSimulator || isCertExam) {
             if (s <= 1) {
               clearInterval(interval);
               finishLesson(); // Finalizar examen al agotarse el tiempo
@@ -1539,7 +1549,7 @@ export default function LessonRunnerEngine() {
       }, 1000);
     }
     return () => clearInterval(interval);
-  }, [isActive, timeMode, isSimulator]);
+  }, [isActive, timeMode, isSimulator, isCertExam]);
 
   // ============================================================================
   // ==================== EFECTO PARA CARGA DE LECCIÓN =======================
@@ -1710,10 +1720,10 @@ export default function LessonRunnerEngine() {
     setIsActive(false);
     setIsSaving(true);
 
-    // Consume 50% de energía si es plan gratuito
+    // Consume 20% de energía si es plan gratuito
     const { consumeEnergy, userTier } = useUIStore.getState();
     if (userTier === 'free') {
-      consumeEnergy(38);
+      consumeEnergy(20);
     }
 
     // Calcular métricas finales
@@ -2021,7 +2031,7 @@ export default function LessonRunnerEngine() {
   // ==================== RENDERS CONDICIONALES ==============================
   // ============================================================================
 
-  if (userTier === 'free' && energy < 38) {
+  if (userTier === 'free' && energy < 20) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900 p-6 relative overflow-hidden font-sans">
       <AnimatedMeshBackground className="absolute inset-0 z-[0] opacity-30 mix-blend-screen" />
@@ -2036,7 +2046,7 @@ export default function LessonRunnerEngine() {
             Energía Insuficiente
           </h2>
           <p className="text-[10px] text-black leading-relaxed mb-8 uppercase tracking-wider">
-            Completar una lección normal consume 38% de energía. Tu energía actual es de {energy}%.
+            Completar una lección normal consume 20% de energía. Tu energía actual es de {energy}%.
           </p>
           
           <div className="flex flex-col gap-3">
@@ -2100,6 +2110,7 @@ export default function LessonRunnerEngine() {
         completionMessage={lesson?.completion_message}
         lessonTitle={lesson?.title}
         skipSave={true}
+        isCertificationExam={isSimulator || isCertExam}
       />
     );
   }

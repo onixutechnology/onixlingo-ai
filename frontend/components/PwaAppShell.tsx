@@ -731,8 +731,7 @@ export default function PwaAppShell() {
         className="fixed bottom-0 left-0 right-0 bg-white border-t border-slate-200"
         style={{
           zIndex: 90,
-          backgroundColor: 'rgba(255, 255, 255, 0.96)',
-          backdropFilter: 'blur(12px)',
+          backgroundColor: 'rgba(255, 255, 255, 0.98)',
           boxShadow: '0 -4px 20px rgba(0, 0, 0, 0.08)',
           paddingBottom: 'env(safe-area-inset-bottom, 0px)',
         }}

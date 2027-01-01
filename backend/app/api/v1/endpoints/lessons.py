@@ -11,6 +11,7 @@ from sqlalchemy.orm import Session
 from app.api.deps import get_current_active_user, is_subscription_active
 from app.database import get_db
 from app.db.models import Lesson
+from app.services.cert_exam_builder import build_standard_or_pro_cert_exam, is_certification_lesson_id
 
 # Configuramos el logger
 logger = logging.getLogger("OnixLingo.ContentDelivery")
@@ -136,6 +137,12 @@ async def get_lesson_content(
                     status_code=status.HTTP_403_FORBIDDEN,
                     detail="Esta lección premium requiere una suscripción OnixPro o Executive activa."
                 )
+
+    # Examen de certificación de 20 minutos al final de cada nivel/bloque
+    if is_certification_lesson_id(lesson_id) and not is_simulator:
+        effective_lang = "fr" if lesson_id.startswith("fr-") else ("zh" if lesson_id.startswith("zh-") else lang)
+        exam_payload = build_standard_or_pro_cert_exam(lesson_id, effective_lang, db)
+        return LessonContent(**exam_payload)
 
     filename = f"{lesson_id}.json"
     

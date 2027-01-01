@@ -11,6 +11,14 @@ interface DashboardCache {
 let globalCache: DashboardCache | null = null;
 let activePromise: Promise<DashboardCache> | null = null;
 
+interface TimedEntry<T> {
+  data: T;
+  timestamp: number;
+}
+
+const leaderboardCaches: Record<string, TimedEntry<any>> = {};
+const leaderboardPromises: Record<string, Promise<any> | undefined> = {};
+
 const CACHE_DURATION_MS = 1000 * 60 * 5; // 5 minutos de cache
 
 export const fetchDashboardDataCached = async (force = false): Promise<DashboardCache> => {
@@ -48,9 +56,52 @@ export const fetchDashboardDataCached = async (force = false): Promise<Dashboard
   return activePromise;
 };
 
+const fetchTimedEndpoint = async <T = any>(key: string, endpoint: string, force = false): Promise<T | null> => {
+  const now = Date.now();
+  const cached = leaderboardCaches[key];
+  if (!force && cached && (now - cached.timestamp < CACHE_DURATION_MS)) {
+    return cached.data as T;
+  }
+
+  const inflight = leaderboardPromises[key];
+  if (inflight && !force) {
+    return inflight as Promise<T | null>;
+  }
+
+  const req = apiClient
+    .get(endpoint)
+    .then((res) => {
+      leaderboardCaches[key] = { data: res.data, timestamp: Date.now() };
+      delete leaderboardPromises[key];
+      return res.data as T;
+    })
+    .catch((err) => {
+      delete leaderboardPromises[key];
+      throw err;
+    });
+
+  leaderboardPromises[key] = req;
+  return req;
+};
+
+export const fetchVocabLeaderboardCached = (limit = 10, force = false) =>
+  fetchTimedEndpoint(`vocab_lb_${limit}`, `/progress/vocab-leaderboard?limit=${limit}`, force);
+
+export const fetchChessProgressCached = (force = false) =>
+  fetchTimedEndpoint('chess_progress', '/chess/progress', force);
+
+export const fetchChessArenaSummaryCached = (force = false) =>
+  fetchTimedEndpoint('chess_arena', '/chess/arena-summary', force);
+
 export const clearDashboardCache = () => {
   globalCache = null;
   activePromise = null;
+  for (const key of Object.keys(leaderboardCaches)) {
+    delete leaderboardCaches[key];
+  }
+  for (const key of Object.keys(leaderboardPromises)) {
+    delete leaderboardPromises[key];
+  }
 };
 
 if (typeof window !== 'undefined') {

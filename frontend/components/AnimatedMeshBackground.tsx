@@ -30,13 +30,13 @@ export default function AnimatedMeshBackground({ className = "fixed inset-0 z-[-
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(circle at 18% 18%, rgba(147,51,234,0.045) 0%, transparent 48%), radial-gradient(circle at 82% 28%, rgba(14,165,233,0.045) 0%, transparent 50%), radial-gradient(circle at 50% 82%, rgba(212,175,55,0.04) 0%, transparent 52%)',
+            'radial-gradient(circle at 18% 18%, rgba(147,51,234,0.04) 0%, transparent 48%), radial-gradient(circle at 82% 28%, rgba(14,165,233,0.04) 0%, transparent 50%), radial-gradient(circle at 50% 82%, rgba(212,175,55,0.035) 0%, transparent 52%)',
         }}
       />
 
-      {/* Capa 2: Panel de hexágonos difuminado y de baja saturación */}
+      {/* Capa 2: Panel de hexágonos atenuado sin filtros blur costosos en composición */}
       <div
-        className="absolute inset-0 opacity-35 blur-[2.5px] scale-[1.03]"
+        className="absolute inset-0 opacity-25"
         style={{
           backgroundImage: bgUrl,
           backgroundRepeat: 'repeat',
@@ -45,12 +45,12 @@ export default function AnimatedMeshBackground({ className = "fixed inset-0 z-[-
         }}
       />
 
-      {/* Velo esmerilado suave para atenuar color y mejorar legibilidad */}
+      {/* Velo esmerilado ligero sin backdrop-filter para evitar repintados pesados */}
       <div
-        className="absolute inset-0 pointer-events-none backdrop-blur-[2px]"
+        className="absolute inset-0 pointer-events-none"
         style={{
           background:
-            'radial-gradient(circle at 50% 45%, rgba(255,255,255,0.42) 0%, rgba(255,255,255,0.62) 100%)',
+            'radial-gradient(circle at 50% 45%, rgba(255,255,255,0.48) 0%, rgba(255,255,255,0.70) 100%)',
         }}
       />
     </div>

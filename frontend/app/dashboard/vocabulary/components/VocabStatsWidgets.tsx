@@ -17,7 +17,7 @@ export const VocabLeaderboardWidget = ({ leaderboard }: VocabLeaderboardWidgetPr
   const myScore = myEntry?.count ?? '0 parejas';
 
   return (
-    <div className="bg-white border border-sky-200/80 px-3.5 py-2.5 rounded-xl shadow-[0_6px_20px_rgba(14,165,233,0.06)] flex flex-col justify-between relative overflow-hidden">
+    <div className="bg-white border border-sky-200/80 px-2.5 py-1.5 rounded-xl shadow-[0_6px_20px_rgba(14,165,233,0.06)] flex flex-col justify-between relative overflow-hidden">
       <div
         role="button"
         tabIndex={0}
@@ -29,20 +29,20 @@ export const VocabLeaderboardWidget = ({ leaderboard }: VocabLeaderboardWidgetPr
             setIsExpanded((prev) => !prev);
           }
         }}
-        className="flex items-center justify-between gap-2 cursor-pointer select-none"
+        className="flex items-center justify-between gap-1 cursor-pointer select-none"
       >
-        <div className="flex items-center gap-2 min-w-0">
-          <Trophy size={14} className="text-[#D4AF37] shrink-0" />
-          <h3 className="font-black uppercase tracking-tight text-sky-950 truncate" style={{ fontSize: '12.5px' }}>
+        <div className="flex items-center gap-1 min-w-0">
+          <Trophy size={11} className="text-[#D4AF37] shrink-0" />
+          <h3 className="font-black uppercase tracking-tight text-sky-950 truncate" style={{ fontSize: '10px' }}>
             Ranking de Vocabulario
           </h3>
-          <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-sky-50 text-sky-900 border border-sky-200 shrink-0 font-mono">
+          <span className="text-[8px] font-black px-1.5 py-0 rounded-md bg-sky-50 text-sky-900 border border-sky-200 shrink-0 font-mono">
             {myPosition} · {myScore}
           </span>
         </div>
 
-        <span className="w-7 h-7 rounded-lg flex items-center justify-center text-black hover:bg-slate-100 shrink-0" aria-hidden="true">
-          {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+        <span className="w-5 h-5 rounded-lg flex items-center justify-center text-black hover:bg-slate-100 shrink-0" aria-hidden="true">
+          {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
         </span>
       </div>
 
@@ -107,7 +107,7 @@ export const VocabTrophiesWidget = ({ trophies }: VocabTrophiesWidgetProps) => {
   const unlockedCount = trophies.filter((t) => t.unlocked).length;
 
   return (
-    <div className="bg-white border border-sky-200/80 px-3.5 py-2.5 rounded-xl shadow-[0_6px_20px_rgba(14,165,233,0.06)] flex flex-col justify-between relative overflow-hidden">
+    <div className="bg-white border border-sky-200/80 px-2.5 py-1.5 rounded-xl shadow-[0_6px_20px_rgba(14,165,233,0.06)] flex flex-col justify-between relative overflow-hidden">
       <div
         role="button"
         tabIndex={0}
@@ -119,20 +119,20 @@ export const VocabTrophiesWidget = ({ trophies }: VocabTrophiesWidgetProps) => {
             setIsExpanded((prev) => !prev);
           }
         }}
-        className="flex items-center justify-between gap-2 cursor-pointer select-none"
+        className="flex items-center justify-between gap-1 cursor-pointer select-none"
       >
-        <div className="flex items-center gap-2 min-w-0">
-          <Award size={14} className="text-[#D4AF37] shrink-0" />
-          <h3 className="font-black uppercase tracking-tight text-sky-950 truncate" style={{ fontSize: '12.5px' }}>
+        <div className="flex items-center gap-1 min-w-0">
+          <Award size={11} className="text-[#D4AF37] shrink-0" />
+          <h3 className="font-black uppercase tracking-tight text-sky-950 truncate" style={{ fontSize: '10px' }}>
             Trofeos de Vocabulario
           </h3>
-          <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-sky-50 text-sky-900 border border-sky-200 shrink-0 font-mono">
+          <span className="text-[8px] font-black px-1.5 py-0 rounded-md bg-sky-50 text-sky-900 border border-sky-200 shrink-0 font-mono">
             {unlockedCount}/100
           </span>
         </div>
 
-        <span className="w-7 h-7 rounded-lg flex items-center justify-center text-black hover:bg-slate-100 shrink-0" aria-hidden="true">
-          {isExpanded ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+        <span className="w-5 h-5 rounded-lg flex items-center justify-center text-black hover:bg-slate-100 shrink-0" aria-hidden="true">
+          {isExpanded ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
         </span>
       </div>
 

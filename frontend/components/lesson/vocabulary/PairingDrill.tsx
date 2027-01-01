@@ -10,12 +10,22 @@ import { useUIStore } from '@/store/uiStore';
 const BATCH_SIZE = 6; // Número de parejas por ronda (12 cartas en total)
 
 // --- TIPOS ---
+interface VocabPair {
+  id: string;
+  en?: string;
+  fr?: string;
+  zh?: string;
+  word?: string;
+  es: string;
+}
+
 interface PairingDrillProps {
   stage: {
     title?: string;
     description?: string;
   };
-  pairs: { id: string; en: string; es: string }[]; // Recibe TODAS las palabras
+  pairs: VocabPair[]; // Recibe TODAS las palabras
+  targetLang?: string;
   isPro: boolean;
   onComplete: () => void;
   onError: () => void;
@@ -35,6 +45,7 @@ interface CardItem {
 export default function PairingDrill({ 
   stage, 
   pairs = [], // Default array vacío para evitar crash
+  targetLang,
   isPro, 
   onComplete, 
   onError, 
@@ -43,10 +54,11 @@ export default function PairingDrill({
   onProgressChange
 }: PairingDrillProps) {
   const { activeLanguage } = useUIStore();
+  const langKey = (targetLang || activeLanguage || 'en') as 'en' | 'fr' | 'zh';
   
-  // Determinamos las etiquetas de idioma dinámicamente
-  const leftLabel = activeLanguage === 'en' ? 'EN' : 'ES';
-  const rightLabel = activeLanguage === 'en' ? 'ES' : (activeLanguage === 'fr' ? 'FR' : 'ZH');
+  // Etiqueta correcta: 'EN' | 'FR' | 'ZH' para la tarjeta objetivo y 'ES' para español
+  const targetLabel = langKey === 'fr' ? 'FR' : langKey === 'zh' ? 'ZH' : 'EN';
+  const spanishLabel = 'ES';
   
   // --- ESTADOS ---
   const [activeCards, setActiveCards] = useState<CardItem[]>([]);
@@ -83,11 +95,14 @@ export default function PairingDrill({
     // 2. Tomar las siguientes N parejas
     const nextBatch = remainingPairs.slice(0, BATCH_SIZE);
 
-    // 3. Generar las cartas (EN + ES)
-    const newCards: CardItem[] = nextBatch.flatMap(pair => [
-      { id: `${pair.id}_en`, pairId: pair.id, text: pair.en, type: 'en', status: 'idle' },
-      { id: `${pair.id}_es`, pairId: pair.id, text: pair.es, type: 'es', status: 'idle' }
-    ]);
+    // 3. Generar las cartas (Idioma objetivo EN/FR/ZH + ES)
+    const newCards: CardItem[] = nextBatch.flatMap(pair => {
+      const foreignText = pair[langKey] || pair.fr || pair.zh || pair.en || pair.word || '';
+      return [
+        { id: `${pair.id}_en`, pairId: pair.id, text: foreignText, type: 'en', status: 'idle' },
+        { id: `${pair.id}_es`, pairId: pair.id, text: pair.es, type: 'es', status: 'idle' }
+      ];
+    });
 
     // 4. Barajar y setear (con pequeño delay para que la animación de salida termine)
     setTimeout(() => {
@@ -294,7 +309,7 @@ export default function PairingDrill({
                               : 'bg-[#065f46] text-white'
                       }
                       `}>
-                      {card.type === 'en' ? leftLabel : rightLabel}
+                      {card.type === 'en' ? targetLabel : spanishLabel}
                       </span>
 
                       <span className={`relative z-10 text-center font-extrabold tracking-tight leading-tight px-2 pt-2 text-[17.5px] sm:text-[18.5px] ${card.status === 'selected' ? 'text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.3)]' : 'drop-shadow-[0_1px_0_rgba(255,255,255,0.65)]'}`}>

@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import PracticeReminderWidget from '@/components/dashboard/PracticeReminderWidget';
 import { getStandardSectionAverageMinutes, SIMULATOR_MINUTES } from '@/data/lessonDurations';
+import { isLevelCertificationLessonId } from '@/lib/certification';
 
 // Extracted Components
 import { PulseLoader } from '@/components/PulseLoader';
@@ -59,7 +60,6 @@ export default function DashboardPage() {
   const [dashboardData, setDashboardData] = useState<any>({ standard: [], pro: [], vocab: [] });
   const [userStats, setUserStats] = useState<any>({ xp: 0, lessons: 0, streak: 0, premiumCount: 0, xp_history: [], level_details: null, last_activity_at: null });
   const [isUserPremium, setIsUserPremium] = useState(false);
-  const [globalProgress, setGlobalProgress] = useState(0);
   const [timeMode, setTimeMode] = useState<'basic' | 'intermediate' | 'advanced'>('basic');
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const [showStatsModal, setShowStatsModal] = useState(false);
@@ -70,8 +70,6 @@ export default function DashboardPage() {
   const [navigatingExec, setNavigatingExec] = useState(false);
   const [currentCurriculum, setCurrentCurriculum] = useState<any[]>([]);
   const SECTION_PAGE_SIZE = 20;
-
-  const getProgressPercentage = () => globalProgress;
 
   const getCompletedCount = (baseId: string) => {
     let count = 0;
@@ -142,13 +140,13 @@ export default function DashboardPage() {
               level_details: cache.statsRes.level_details || null,
               last_activity_at: cache.statsRes.last_activity_at || null
             });
-            setGlobalProgress(cache.statsRes.global_progress || 0);
           }
           if (cache.userRes) {
             let tierVal = (cache.userRes.membership?.tier || cache.userRes.tier || 'free').toLowerCase();
             if (tierVal === 'titanium') tierVal = 'executive';
             setUserTier(tierVal as 'free' | 'pro' | 'executive');
             setIsUserPremium(tierVal === 'pro' || tierVal === 'executive');
+            useAuthStore.getState().updateUser({ tier: tierVal, is_pro: tierVal !== 'free' });
 
             if (cache.userRes.username) {
               setCurrentUser(cache.userRes.username);
@@ -196,6 +194,29 @@ export default function DashboardPage() {
     return map;
   }, [dashboardData?.standard, activeLanguage]);
 
+  const courseProgress = useMemo(() => {
+    const total = allLessonsFlat.length;
+    if (total === 0) return { completed: 0, total: 0, percent: 0, barWidth: 0 };
+
+    let completed = 0;
+    for (const lesson of allLessonsFlat) {
+      if (standardLessonsMap.get(lesson.id)?.status === 'completed') {
+        completed++;
+      }
+    }
+
+    const rawPercent = (completed / total) * 100;
+    const percent =
+      completed === 0
+        ? 0
+        : rawPercent < 10
+          ? Number(rawPercent.toFixed(1))
+          : Math.round(rawPercent);
+    const barWidth = completed === 0 ? 0 : Math.max(1.5, Math.min(100, rawPercent));
+
+    return { completed, total, percent, barWidth };
+  }, [allLessonsFlat, standardLessonsMap]);
+
   const getLessonState = (lessonId: string): LessonStatus => {
     const firstLessonId = currentCurriculum?.[0]?.lessons?.[0]?.id;
     if (!dashboardData?.standard || dashboardData.standard.length === 0) {
@@ -204,6 +225,15 @@ export default function DashboardPage() {
     const node = standardLessonsMap.get(lessonId);
     if (node) {
       return node.status === 'completed' ? 'completed' : 'active';
+    }
+    if (isLevelCertificationLessonId(lessonId)) {
+      const idx = lessonGlobalIndexMap.get(lessonId);
+      if (idx !== undefined && idx > 0) {
+        const prevId = allLessonsFlat[idx - 1]?.id;
+        if (prevId && standardLessonsMap.get(prevId)?.status === 'completed') {
+          return 'active';
+        }
+      }
     }
     return lessonId === firstLessonId ? 'active' : 'locked';
   };
@@ -288,9 +318,15 @@ export default function DashboardPage() {
           <button
             disabled={navigatingExec}
             onClick={() => {
-              setNavigatingExec(true);
-              setMode('professional');
-              router.push('/dashboard/pro');
+              const rawTier = (userTier || useAuthStore.getState().user?.tier || 'free').toLowerCase();
+              const isExec = rawTier === 'executive' || rawTier === 'titanium';
+              if (isExec) {
+                setNavigatingExec(true);
+                setMode('professional');
+                router.push('/dashboard/pro');
+              } else {
+                setShowUpgradeModal(true);
+              }
             }}
             className="bg-amber-400 hover:bg-amber-500 disabled:opacity-75 text-black border border-amber-500 px-2.5 sm:px-4 py-1 sm:py-2 rounded-lg sm:rounded-xl text-[10px] sm:text-xs font-black uppercase tracking-wide sm:tracking-[0.12em] shadow-sm transition-all active:scale-95 shrink-0 whitespace-nowrap"
           >
@@ -368,24 +404,28 @@ export default function DashboardPage() {
             <span className="text-[10.5px] font-black uppercase tracking-widest text-black">
               1. Evaluación y Progreso
             </span>
-            <span className="text-[9.5px] font-bold text-black uppercase tracking-wider">
-              Métricas
-            </span>
           </div>
           <div className="grid grid-cols-1 gap-2 mb-2">
 
             <div className="bg-white border border-sky-200/80 px-3 py-2 rounded-xl shadow-[0_4px_16px_rgba(14,165,233,0.06)] flex flex-col justify-between animate-fade-in-up opacity-0 [animation-delay:100ms]">
               <div>
-                <div className="flex justify-between items-center font-black uppercase tracking-wider text-sky-950 mb-1.5">
+                <div className="flex justify-between items-center font-black uppercase tracking-wider text-black mb-1.5 gap-2">
                   <span className="flex items-center gap-1.5" style={{ fontSize: '11px' }}>
-                    <Trophy size={12} className="text-[#D4AF37]" /> Progreso General del Curso
+                    <Trophy size={12} className="text-[#D4AF37] shrink-0" /> Progreso General del Curso
                   </span>
-                  <span className="text-[#B45309] font-black text-xs">{getProgressPercentage()}%</span>
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {courseProgress.total > 0 && (
+                      <span className="text-[10px] font-bold font-mono text-black">
+                        {courseProgress.completed}/{courseProgress.total}
+                      </span>
+                    )}
+                    <span className="text-[#B45309] font-black text-xs">{courseProgress.percent}%</span>
+                  </div>
                 </div>
-                <div className="h-1.5 bg-sky-100 rounded-none overflow-hidden border border-sky-200">
+                <div className="h-2 bg-sky-100 rounded-full overflow-hidden border border-sky-200">
                   <div
-                    className={`h-full ${theme.barBg} transition-all duration-500`}
-                    style={{ width: `${getProgressPercentage()}%` }}
+                    className={`h-full ${theme.barBg} rounded-full transition-all duration-500`}
+                    style={{ width: `${courseProgress.barWidth}%` }}
                   />
                 </div>
               </div>
@@ -395,10 +435,7 @@ export default function DashboardPage() {
 
           <div className="flex items-center justify-between px-1 mb-1">
             <span className="text-[10.5px] font-black uppercase tracking-widest text-black">
-              2. Hábito y Recordatorio
-            </span>
-            <span className="text-[9.5px] font-bold text-black uppercase tracking-wider">
-              Práctica diaria
+              2. Recordatorio
             </span>
           </div>
           <div className="mb-2.5">
@@ -409,9 +446,6 @@ export default function DashboardPage() {
             <span className="text-[10.5px] font-black uppercase tracking-widest text-black">
               3. Ejercicios por Nivel
             </span>
-            <span className="text-[9.5px] font-bold text-black uppercase tracking-wider">
-              Lecciones
-            </span>
           </div>
           <div className="flex items-center justify-between gap-2 px-2.5 py-2 mb-2 rounded-xl bg-white/95 border border-[#D4AF37]/50 shadow-xs">
             <div className="flex items-center gap-2 min-w-0">
@@ -421,7 +455,7 @@ export default function DashboardPage() {
               <div className="min-w-0">
                 <h2
                   className="font-black uppercase tracking-wide leading-tight bg-gradient-to-r from-amber-700 via-yellow-600 to-[#B45309] bg-clip-text text-transparent"
-                  style={{ fontSize: '12.5px' }}
+                  style={{ fontSize: '12px' }}
                 >
                   Ruta de Aprendizaje
                 </h2>
@@ -497,7 +531,7 @@ export default function DashboardPage() {
                         title="Duración promedio por lección en este nivel"
                       >
                         <Clock size={8.5} />
-                        ~{sectionAvgMinutes}m/lec
+                        {sectionAvgMinutes}m/lec
                       </span>
                       {!isLockedTier ? (
                         <span className="text-[9.5px] font-black px-1.5 py-[1px] rounded-full bg-sky-50 text-sky-900 border border-sky-200 font-mono">
@@ -602,30 +636,30 @@ export default function DashboardPage() {
             })}
           </motion.div>
 
-          <div className="mt-4 mb-6">
-            <div className="flex items-center justify-between gap-2 px-2.5 py-2 mb-2 rounded-xl bg-white/95 border border-[#D4AF37]/50 shadow-xs">
-              <div className="flex items-center gap-2 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#D4AF37] to-[#b5952f] flex items-center justify-center text-slate-950 shadow-xs shrink-0">
-                  <Shield size={14} />
+          <div className="mt-3.5 mb-5">
+            <div className="flex items-center justify-between gap-1.5 px-2 py-1.5 mb-1.5 rounded-xl bg-white/95 border border-[#D4AF37]/50 shadow-xs">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <div className="w-6 h-6 rounded-lg bg-gradient-to-br from-[#D4AF37] to-[#b5952f] flex items-center justify-center text-slate-950 shadow-xs shrink-0">
+                  <Shield size={12.5} />
                 </div>
                 <div className="min-w-0">
                   <h2
                     className="font-black uppercase tracking-wide leading-tight bg-gradient-to-r from-amber-700 via-yellow-600 to-[#B45309] bg-clip-text text-transparent"
-                    style={{ fontSize: '12.5px' }}
+                    style={{ fontSize: '11.2px' }}
                   >
                     Simuladores Estratégicos · Inglés TOEIC®
                   </h2>
-                  <p className="text-[10px] font-semibold text-black leading-snug">
+                  <p className="text-[9px] font-semibold text-black leading-snug">
                     Práctica intensiva y evaluación tipo TOEIC®.
                   </p>
                 </div>
               </div>
-              <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#B45309] border border-[#D4AF37]/40 shrink-0">
+              <span className="text-[8.5px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-[#D4AF37]/15 text-[#B45309] border border-[#D4AF37]/40 shrink-0">
                 3 modos
               </span>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 sm:gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1.5 sm:gap-2">
               {[
                 {
                   id: 'toeic_listening',
@@ -657,26 +691,26 @@ export default function DashboardPage() {
                     key={id}
                     href={href}
                     onClick={(e) => handleSimulatorClick(e, id)}
-                    className={`px-2.5 py-2 rounded-xl border border-l-4 transition-all flex items-center gap-2 group relative overflow-hidden ${
+                    className={`px-2 py-1.5 rounded-xl border border-l-4 transition-all flex items-center gap-1.5 group relative overflow-hidden ${
                       isExecLocked
                         ? 'bg-gradient-to-r from-red-50/50 via-white to-white border-red-200 border-l-red-500'
                         : 'bg-gradient-to-r from-blue-50/70 via-white to-white border-blue-300 border-l-blue-600 hover:border-blue-500 shadow-xs'
                     }`}
                   >
                     <div
-                      className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                      className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
                         isExecLocked
                           ? 'bg-red-100 text-red-700 border border-red-200'
                           : 'bg-blue-600 text-white shadow-xs'
                       }`}
                     >
-                      <Icon size={14} />
+                      <Icon size={12.5} />
                     </div>
 
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-1 mb-0.5">
                         <span
-                          className={`text-[8.5px] font-black uppercase tracking-wider ${
+                          className={`text-[8px] font-black uppercase tracking-wider ${
                             isExecLocked
                               ? 'text-red-700'
                               : completedCount > 0
@@ -687,32 +721,32 @@ export default function DashboardPage() {
                           {isExecLocked ? 'Executive · Bloqueado' : completedCount > 0 ? '✓ Completado' : 'Disponible · Versión Única'}
                         </span>
                       </div>
-                      <h4 className="font-black text-black uppercase tracking-tight leading-tight truncate" style={{ fontSize: '11px' }}>
+                      <h4 className="font-black text-black uppercase tracking-tight leading-tight truncate" style={{ fontSize: '10px' }}>
                         {title}
                       </h4>
-                      <p className="text-black font-medium leading-snug mt-0.5 truncate" style={{ fontSize: '9.5px' }}>
+                      <p className="text-black font-medium leading-snug mt-0.5 truncate" style={{ fontSize: '8.5px' }}>
                         {subtitle}
                       </p>
                     </div>
 
                     <div className="shrink-0 flex items-center gap-1">
                       <span
-                        className={`inline-flex items-center gap-1 px-1.5 py-[1px] rounded-md border text-[8.5px] font-bold whitespace-nowrap ${
+                        className={`inline-flex items-center gap-0.5 px-1.5 py-[1px] rounded-md border text-[8px] font-bold whitespace-nowrap ${
                           isExecLocked
                             ? 'bg-red-50/90 border-red-200 text-red-700'
                             : 'bg-sky-50 border-sky-200 text-black'
                         }`}
                       >
-                        <Clock size={8.5} className={isExecLocked ? 'text-red-500' : 'text-blue-600'} />
-                        ~{SIMULATOR_MINUTES[id] ?? 60}m
+                        <Clock size={8} className={isExecLocked ? 'text-red-500' : 'text-blue-600'} />
+                        {SIMULATOR_MINUTES[id] ?? 60}m
                       </span>
                       {isExecLocked ? (
-                        <span className="w-6 h-6 rounded-md bg-red-100 text-red-700 border border-red-200 flex items-center justify-center">
-                          <Lock size={11} />
+                        <span className="w-5 h-5 rounded-md bg-red-100 text-red-700 border border-red-200 flex items-center justify-center">
+                          <Lock size={10} />
                         </span>
                       ) : (
-                        <span className="w-6 h-6 rounded-md bg-blue-600 text-white flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
-                          <ArrowRight size={12} />
+                        <span className="w-5 h-5 rounded-md bg-blue-600 text-white flex items-center justify-center group-hover:translate-x-0.5 transition-transform">
+                          <ArrowRight size={10.5} />
                         </span>
                       )}
                     </div>

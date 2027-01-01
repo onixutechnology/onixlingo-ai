@@ -4,7 +4,13 @@
   "version": "4.0-ARTISAN",
   "level": "A2",
   "total_xp": 500,
-  "tags": ["A2", "Grammar", "Past Tense", "Imparfait", "Childhood"],
+  "tags": [
+    "A2",
+    "Grammar",
+    "Past Tense",
+    "Imparfait",
+    "Childhood"
+  ],
   "completion_message": "¡Excelente! Acabas de desbloquear el 'Imparfait'. Ahora puedes describir cómo eran las cosas en el pasado y hablar de tus recuerdos de infancia con total fluidez.",
   "stages": [
     {
@@ -28,21 +34,199 @@
       "title": "Interactive Quiz",
       "description": "Evalúa tu conocimiento sobre cómo formar y usar el imperfecto.",
       "questions": [
-        { "id": "fra2-6-q1", "type": "quiz_choice", "question": "¿Para qué se utiliza principalmente el Imparfait?", "options": ["Descripciones en el pasado y hábitos", "Acciones rápidas que terminaron de golpe", "Hablar del futuro", "Dar órdenes formales"], "correct_answer": "Descripciones en el pasado y hábitos", "explanation": "El imperfecto describe escenarios pasados (El sol brillaba, yo jugaba)." },
-        { "id": "fra2-6-q2", "type": "quiz_choice", "question": "¿Cuál es el primer paso para formar el imperfecto de un verbo regular?", "options": ["Tomar la forma 'Nous' del presente", "Usar el auxiliar Avoir", "Añadir -é al final", "Tomar el infinitivo completo"], "correct_answer": "Tomar la forma 'Nous' del presente", "explanation": "El truco es usar la raíz de 'Nous' en presente (ej: nous mangeons -> mange-)." },
-        { "id": "fra2-6-q3", "type": "quiz_choice", "question": "¿Cuáles son las terminaciones del imperfecto para Je, Tu, Il?", "options": ["-ais, -ais, -ait", "-e, -es, -e", "-ai, -as, -a", "-is, -is, -it"], "correct_answer": "-ais, -ais, -ait", "explanation": "Je parlais, Tu parlais, Il parlait." },
-        { "id": "fra2-6-q4", "type": "quiz_choice", "question": "¿Cómo se dice 'Yo era' o 'Yo estaba'?", "options": ["J'étais", "J'ai été", "Je suis", "J'avais"], "correct_answer": "J'étais", "explanation": "Être es irregular: J'étais." },
-        { "id": "fra2-6-q5", "type": "quiz_choice", "question": "¿Cómo se dice 'Nosotros hablábamos'?", "options": ["Nous parlions", "Nous parlons", "Nous parlions", "Nous parlait"], "correct_answer": "Nous parlions", "explanation": "Raíz parl- + terminación -ions = Nous parlions." },
-        { "id": "fra2-6-q6", "type": "quiz_choice", "question": "¿Cuál es el ÚNICO verbo irregular en el imperfecto?", "options": ["Être", "Avoir", "Aller", "Faire"], "correct_answer": "Être", "explanation": "Être es el único cuya raíz (ét-) no viene de la forma 'Nous' del presente." },
-        { "id": "fra2-6-q7", "type": "quiz_choice", "question": "Completa: Quand je ____ petit... (Cuando yo era pequeño...)", "options": ["suis", "étais", "été", "avais"], "correct_answer": "étais", "explanation": "Cuando yo ERA pequeño = Quand j'étais petit." },
-        { "id": "fra2-6-q8", "type": "quiz_choice", "question": "¿Cómo suenan 'Je parlais' (Yo hablaba) e 'Ils parlaient' (Ellos hablaban)?", "options": ["Suenan exactamente igual", "La segunda suena con 'ent' al final", "La segunda suena con 'on' al final", "Tienen acentos muy diferentes"], "correct_answer": "Suenan exactamente igual", "explanation": "Las terminaciones -ais, -ait y -aient son homófonas en francés." },
-        { "id": "fra2-6-q9", "type": "quiz_choice", "question": "¿Cómo se dice 'Yo tenía' (Verbo Avoir)?", "options": ["J'avais", "J'ai eu", "J'étais", "J'ai"], "correct_answer": "J'avais", "explanation": "Raíz de avoir (nous avons -> av-) + ais = J'avais." },
-        { "id": "fra2-6-q10", "type": "quiz_choice", "question": "¿Cómo se dice 'Tú comías' (Verbo Manger)?", "options": ["Tu mangeais", "Tu as mangé", "Tu mangais", "Tu manges"], "correct_answer": "Tu mangeais", "explanation": "Manger mantiene la 'e' antes de la 'a' para conservar el sonido suave (mangeais)." },
-        { "id": "fra2-6-q11", "type": "quiz_choice", "question": "Completa: Il ____ beau. (Hacía buen tiempo).", "options": ["faisait", "fait", "a fait", "faisais"], "correct_answer": "faisait", "explanation": "Faire -> nous faisons -> fais- + ait = Il faisait." },
-        { "id": "fra2-6-q12", "type": "quiz_choice", "question": "¿Cómo se dice 'Nosotros éramos'?", "options": ["Nous étions", "Nous sommes", "Nous avons été", "Nous étiez"], "correct_answer": "Nous étions", "explanation": "Raíz ét- + ions = Nous étions." },
-        { "id": "fra2-6-q13", "type": "quiz_choice", "question": "Completa: Vous ____ au tennis. (Ustedes jugaban).", "options": ["jouiez", "jouez", "jouaient", "jouions"], "correct_answer": "jouiez", "explanation": "Raíz jou- + iez = Vous jouiez." },
-        { "id": "fra2-6-q14", "type": "quiz_choice", "question": "¿Cómo se dice 'Ellos iban' (Verbo aller)?", "options": ["Ils allaient", "Ils vont", "Ils sont allés", "Ils allait"], "correct_answer": "Ils allaient", "explanation": "Raíz all- + aient = Ils allaient." },
-        { "id": "fra2-6-q15", "type": "quiz_choice", "question": "El imperfecto se usa a menudo para describir el clima en el pasado.", "options": ["Verdadero", "Falso"], "correct_answer": "Verdadero", "explanation": "Verdadero. Para decir 'Llovía' o 'Hacía sol' se usa el imperfecto." }
+        {
+          "id": "fra2-6-q1",
+          "type": "quiz_choice",
+          "question": "¿Para qué se utiliza principalmente el Imparfait?",
+          "options": [
+            "Descripciones en el pasado y hábitos",
+            "Acciones rápidas que terminaron de golpe",
+            "Hablar del futuro",
+            "Dar órdenes formales"
+          ],
+          "correct_answer": "Descripciones en el pasado y hábitos",
+          "explanation": "El imperfecto describe escenarios pasados (El sol brillaba, yo jugaba)."
+        },
+        {
+          "id": "fra2-6-q2",
+          "type": "quiz_choice",
+          "question": "¿Cuál es el primer paso para formar el imperfecto de un verbo regular?",
+          "options": [
+            "Tomar la forma 'Nous' del presente",
+            "Usar el auxiliar Avoir",
+            "Añadir -é al final",
+            "Tomar el infinitivo completo"
+          ],
+          "correct_answer": "Tomar la forma 'Nous' del presente",
+          "explanation": "El truco es usar la raíz de 'Nous' en presente (ej: nous mangeons -> mange-)."
+        },
+        {
+          "id": "fra2-6-q3",
+          "type": "quiz_choice",
+          "question": "¿Cuáles son las terminaciones del imperfecto para Je, Tu, Il?",
+          "options": [
+            "-ais, -ais, -ait",
+            "-e, -es, -e",
+            "-ai, -as, -a",
+            "-is, -is, -it"
+          ],
+          "correct_answer": "-ais, -ais, -ait",
+          "explanation": "Je parlais, Tu parlais, Il parlait."
+        },
+        {
+          "id": "fra2-6-q4",
+          "type": "quiz_choice",
+          "question": "¿Cómo se dice 'Yo era' o 'Yo estaba'?",
+          "options": [
+            "J'étais",
+            "J'ai été",
+            "Je suis",
+            "J'avais"
+          ],
+          "correct_answer": "J'étais",
+          "explanation": "Être es irregular: J'étais."
+        },
+        {
+          "id": "fra2-6-q5",
+          "type": "quiz_choice",
+          "question": "¿Cómo se dice 'Nosotros hablábamos'?",
+          "options": [
+            "Nous parlions",
+            "Nous parlons",
+            "Nous parlerons",
+            "Nous parlait"
+          ],
+          "correct_answer": "Nous parlions",
+          "explanation": "Raíz parl- + terminación -ions = Nous parlions."
+        },
+        {
+          "id": "fra2-6-q6",
+          "type": "quiz_choice",
+          "question": "¿Cuál es el ÚNICO verbo irregular en el imperfecto?",
+          "options": [
+            "Être",
+            "Avoir",
+            "Aller",
+            "Faire"
+          ],
+          "correct_answer": "Être",
+          "explanation": "Être es el único cuya raíz (ét-) no viene de la forma 'Nous' del presente."
+        },
+        {
+          "id": "fra2-6-q7",
+          "type": "quiz_choice",
+          "question": "Completa: Quand je ____ petit... (Cuando yo era pequeño...)",
+          "options": [
+            "suis",
+            "étais",
+            "été",
+            "avais"
+          ],
+          "correct_answer": "étais",
+          "explanation": "Cuando yo ERA pequeño = Quand j'étais petit."
+        },
+        {
+          "id": "fra2-6-q8",
+          "type": "quiz_choice",
+          "question": "¿Cómo suenan 'Je parlais' (Yo hablaba) e 'Ils parlaient' (Ellos hablaban)?",
+          "options": [
+            "Suenan exactamente igual",
+            "La segunda suena con 'ent' al final",
+            "La segunda suena con 'on' al final",
+            "Tienen acentos muy diferentes"
+          ],
+          "correct_answer": "Suenan exactamente igual",
+          "explanation": "Las terminaciones -ais, -ait y -aient son homófonas en francés."
+        },
+        {
+          "id": "fra2-6-q9",
+          "type": "quiz_choice",
+          "question": "¿Cómo se dice 'Yo tenía' (Verbo Avoir)?",
+          "options": [
+            "J'avais",
+            "J'ai eu",
+            "J'étais",
+            "J'ai"
+          ],
+          "correct_answer": "J'avais",
+          "explanation": "Raíz de avoir (nous avons -> av-) + ais = J'avais."
+        },
+        {
+          "id": "fra2-6-q10",
+          "type": "quiz_choice",
+          "question": "¿Cómo se dice 'Tú comías' (Verbo Manger)?",
+          "options": [
+            "Tu mangeais",
+            "Tu as mangé",
+            "Tu mangais",
+            "Tu manges"
+          ],
+          "correct_answer": "Tu mangeais",
+          "explanation": "Manger mantiene la 'e' antes de la 'a' para conservar el sonido suave (mangeais)."
+        },
+        {
+          "id": "fra2-6-q11",
+          "type": "quiz_choice",
+          "question": "Completa: Il ____ beau. (Hacía buen tiempo).",
+          "options": [
+            "faisait",
+            "fait",
+            "a fait",
+            "faisais"
+          ],
+          "correct_answer": "faisait",
+          "explanation": "Faire -> nous faisons -> fais- + ait = Il faisait."
+        },
+        {
+          "id": "fra2-6-q12",
+          "type": "quiz_choice",
+          "question": "¿Cómo se dice 'Nosotros éramos'?",
+          "options": [
+            "Nous étions",
+            "Nous sommes",
+            "Nous avons été",
+            "Nous étiez"
+          ],
+          "correct_answer": "Nous étions",
+          "explanation": "Raíz ét- + ions = Nous étions."
+        },
+        {
+          "id": "fra2-6-q13",
+          "type": "quiz_choice",
+          "question": "Completa: Vous ____ au tennis. (Ustedes jugaban).",
+          "options": [
+            "jouiez",
+            "jouez",
+            "jouaient",
+            "jouions"
+          ],
+          "correct_answer": "jouiez",
+          "explanation": "Raíz jou- + iez = Vous jouiez."
+        },
+        {
+          "id": "fra2-6-q14",
+          "type": "quiz_choice",
+          "question": "¿Cómo se dice 'Ellos iban' (Verbo aller)?",
+          "options": [
+            "Ils allaient",
+            "Ils vont",
+            "Ils sont allés",
+            "Ils allait"
+          ],
+          "correct_answer": "Ils allaient",
+          "explanation": "Raíz all- + aient = Ils allaient."
+        },
+        {
+          "id": "fra2-6-q15",
+          "type": "quiz_choice",
+          "question": "El imperfecto se usa a menudo para describir el clima en el pasado.",
+          "options": [
+            "Verdadero",
+            "Falso"
+          ],
+          "correct_answer": "Verdadero",
+          "explanation": "Verdadero. Para decir 'Llovía' o 'Hacía sol' se usa el imperfecto."
+        }
       ]
     },
     {
@@ -51,16 +235,76 @@
       "title": "Written Expression",
       "description": "Escribe el verbo en imperfecto (¡Atención a la ortografía de las terminaciones!).",
       "questions": [
-        { "id": "fra2-6-f1", "type": "fill_input", "question": "Yo hablaba = Je parl____", "correct_answer": "ais", "explanation": "ais" },
-        { "id": "fra2-6-f2", "type": "fill_input", "question": "Él hablaba = Il parl____", "correct_answer": "ait", "explanation": "ait" },
-        { "id": "fra2-6-f3", "type": "fill_input", "question": "Yo era / estaba = J'____", "correct_answer": "étais", "explanation": "étais" },
-        { "id": "fra2-6-f4", "type": "fill_input", "question": "Yo tenía = J'av____", "correct_answer": "ais", "explanation": "ais" },
-        { "id": "fra2-6-f5", "type": "fill_input", "question": "Nosotros éramos = Nous ét____", "correct_answer": "ions", "explanation": "ions" },
-        { "id": "fra2-6-f6", "type": "fill_input", "question": "Ellos hablaban = Ils parl____", "correct_answer": "aient", "explanation": "aient" },
-        { "id": "fra2-6-f7", "type": "fill_input", "question": "Ustedes jugaban (Jouer) = Vous jou____", "correct_answer": "iez", "explanation": "iez" },
-        { "id": "fra2-6-f8", "type": "fill_input", "question": "Cuando yo ERA pequeño = Quand j'____ petit", "correct_answer": "étais", "explanation": "étais" },
-        { "id": "fra2-6-f9", "type": "fill_input", "question": "Hacía sol (Faire) = Il fais____ du soleil", "correct_answer": "ait", "explanation": "ait" },
-        { "id": "fra2-6-f10", "type": "fill_input", "question": "Tú ibas (Aller) = Tu all____", "correct_answer": "ais", "explanation": "ais" }
+        {
+          "id": "fra2-6-f1",
+          "type": "fill_input",
+          "question": "Yo hablaba = Je parl____",
+          "correct_answer": "ais",
+          "explanation": "ais"
+        },
+        {
+          "id": "fra2-6-f2",
+          "type": "fill_input",
+          "question": "Él hablaba = Il parl____",
+          "correct_answer": "ait",
+          "explanation": "ait"
+        },
+        {
+          "id": "fra2-6-f3",
+          "type": "fill_input",
+          "question": "Yo era / estaba = J'____",
+          "correct_answer": "étais",
+          "explanation": "étais"
+        },
+        {
+          "id": "fra2-6-f4",
+          "type": "fill_input",
+          "question": "Yo tenía = J'av____",
+          "correct_answer": "ais",
+          "explanation": "ais"
+        },
+        {
+          "id": "fra2-6-f5",
+          "type": "fill_input",
+          "question": "Nosotros éramos = Nous ét____",
+          "correct_answer": "ions",
+          "explanation": "ions"
+        },
+        {
+          "id": "fra2-6-f6",
+          "type": "fill_input",
+          "question": "Ellos hablaban = Ils parl____",
+          "correct_answer": "aient",
+          "explanation": "aient"
+        },
+        {
+          "id": "fra2-6-f7",
+          "type": "fill_input",
+          "question": "Ustedes jugaban (Jouer) = Vous jou____",
+          "correct_answer": "iez",
+          "explanation": "iez"
+        },
+        {
+          "id": "fra2-6-f8",
+          "type": "fill_input",
+          "question": "Cuando yo ERA pequeño = Quand j'____ petit",
+          "correct_answer": "étais",
+          "explanation": "étais"
+        },
+        {
+          "id": "fra2-6-f9",
+          "type": "fill_input",
+          "question": "Hacía sol (Faire) = Il fais____ du soleil",
+          "correct_answer": "ait",
+          "explanation": "ait"
+        },
+        {
+          "id": "fra2-6-f10",
+          "type": "fill_input",
+          "question": "Tú ibas (Aller) = Tu all____",
+          "correct_answer": "ais",
+          "explanation": "ais"
+        }
       ]
     },
     {
@@ -68,14 +312,46 @@
       "type": "pairing_drill",
       "title": "Synthesis Match",
       "pairs": [
-        {"id": "fra2-6-p1", "source": "Je parlais", "target": "Yo hablaba"},
-        {"id": "fra2-6-p2", "source": "J'étais", "target": "Yo era / Yo estaba"},
-        {"id": "fra2-6-p3", "source": "J'avais", "target": "Yo tenía"},
-        {"id": "fra2-6-p4", "source": "Il faisait beau", "target": "Hacía buen tiempo"},
-        {"id": "fra2-6-p5", "source": "Nous étions", "target": "Nosotros éramos"},
-        {"id": "fra2-6-p6", "source": "Ils allaient", "target": "Ellos iban"},
-        {"id": "fra2-6-p7", "source": "Tu mangeais", "target": "Tú comías"},
-        {"id": "fra2-6-p8", "source": "Quand j'étais petit", "target": "Cuando yo era pequeño"}
+        {
+          "id": "fra2-6-p1",
+          "source": "Je parlais",
+          "target": "Yo hablaba"
+        },
+        {
+          "id": "fra2-6-p2",
+          "source": "J'étais",
+          "target": "Yo era / Yo estaba"
+        },
+        {
+          "id": "fra2-6-p3",
+          "source": "J'avais",
+          "target": "Yo tenía"
+        },
+        {
+          "id": "fra2-6-p4",
+          "source": "Il faisait beau",
+          "target": "Hacía buen tiempo"
+        },
+        {
+          "id": "fra2-6-p5",
+          "source": "Nous étions",
+          "target": "Nosotros éramos"
+        },
+        {
+          "id": "fra2-6-p6",
+          "source": "Ils allaient",
+          "target": "Ellos iban"
+        },
+        {
+          "id": "fra2-6-p7",
+          "source": "Tu mangeais",
+          "target": "Tú comías"
+        },
+        {
+          "id": "fra2-6-p8",
+          "source": "Quand j'étais petit",
+          "target": "Cuando yo era pequeño"
+        }
       ]
     },
     {
@@ -84,11 +360,76 @@
       "title": "Listening Comprehension",
       "description": "Escucha e identifica el verbo en imperfecto. Recuerda que suenan muy parecido.",
       "questions": [
-        { "id": "fra2-6-l1", "type": "listening_match", "question": "Écoutez:", "tts_text": "Je parlais", "options": ["Je parlais", "Je parle", "J'ai parlé", "Nous parlions"], "correct_answer": "Je parlais", "explanation": "Audio dice: Je parlais (Yo hablaba)." },
-        { "id": "fra2-6-l2", "type": "listening_match", "question": "Écoutez:", "tts_text": "J'étais petit", "options": ["J'étais petit", "Je suis petit", "J'ai été petit", "Il était petit"], "correct_answer": "J'étais petit", "explanation": "Audio dice: J'étais petit (Yo era pequeño)." },
-        { "id": "fra2-6-l3", "type": "listening_match", "question": "Écoutez:", "tts_text": "Il faisait beau", "options": ["Il faisait beau", "Il fait beau", "Il a fait beau", "Je faisais beau"], "correct_answer": "Il faisait beau", "explanation": "Audio dice: Il faisait beau (Hacía buen tiempo)." },
-        { "id": "fra2-6-l4", "type": "listening_match", "question": "Écoutez:", "tts_text": "Nous étions", "options": ["Nous étions", "Nous sommes", "Vous étiez", "Ils étaient"], "correct_answer": "Nous étions", "explanation": "Audio dice: Nous étions (Nosotros éramos)." },
-        { "id": "fra2-6-l5", "type": "listening_match", "question": "Écoutez:", "tts_text": "Ils allaient au cinéma", "options": ["Ils allaient au cinéma", "Ils vont au cinéma", "Ils sont allés au cinéma", "J'allais au cinéma"], "correct_answer": "Ils allaient au cinéma", "explanation": "Audio dice: Ils allaient au cinéma (Ellos iban al cine)." }
+        {
+          "id": "fra2-6-l1",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "Je parlais",
+          "options": [
+            "Je parlais",
+            "Je parle",
+            "J'ai parlé",
+            "Nous parlions"
+          ],
+          "correct_answer": "Je parlais",
+          "explanation": "Audio dice: Je parlais (Yo hablaba)."
+        },
+        {
+          "id": "fra2-6-l2",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "J'étais petit",
+          "options": [
+            "J'étais petit",
+            "Je suis petit",
+            "J'ai été petit",
+            "Il était petit"
+          ],
+          "correct_answer": "J'étais petit",
+          "explanation": "Audio dice: J'étais petit (Yo era pequeño)."
+        },
+        {
+          "id": "fra2-6-l3",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "Il faisait beau",
+          "options": [
+            "Il faisait beau",
+            "Il fait beau",
+            "Il a fait beau",
+            "Je faisais beau"
+          ],
+          "correct_answer": "Il faisait beau",
+          "explanation": "Audio dice: Il faisait beau (Hacía buen tiempo)."
+        },
+        {
+          "id": "fra2-6-l4",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "Nous étions",
+          "options": [
+            "Nous étions",
+            "Nous sommes",
+            "Vous étiez",
+            "Ils étaient"
+          ],
+          "correct_answer": "Nous étions",
+          "explanation": "Audio dice: Nous étions (Nosotros éramos)."
+        },
+        {
+          "id": "fra2-6-l5",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "Ils allaient au cinéma",
+          "options": [
+            "Ils allaient au cinéma",
+            "Ils vont au cinéma",
+            "Ils sont allés au cinéma",
+            "J'allais au cinéma"
+          ],
+          "correct_answer": "Ils allaient au cinéma",
+          "explanation": "Audio dice: Ils allaient au cinéma (Ellos iban al cine)."
+        }
       ]
     }
   ]

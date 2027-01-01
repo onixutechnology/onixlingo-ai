@@ -4,7 +4,13 @@
   "version": "4.0-ARTISAN",
   "level": "A1",
   "total_xp": 500,
-  "tags": ["A1", "Vocabulary", "Grammar", "French", "Nationalities"],
+  "tags": [
+    "A1",
+    "Vocabulary",
+    "Grammar",
+    "French",
+    "Nationalities"
+  ],
   "completion_message": "¡Formidable! Ya sabes cómo expresar nacionalidades en francés y dominas la concordancia de estos adjetivos especiales.",
   "stages": [
     {
@@ -12,8 +18,14 @@
       "type": "lecture",
       "title": "Las Nacionalidades (A1)",
       "parts": [
-        { "visual": "Vocabulario de Nacionalidades (Les nationalités): \n\n(Masculino → Femenino): \n- Français → Française (Francés/a) \n- Espagnol → Espagnole (Español/a) \n- Américain → Américaine (Americano/a) \n- Mexicain → Mexicaine (Mexicano/a) \n- Anglais → Anglaise (Inglés/a) \n- Allemand → Allemande (Alemán/a) \n- Italien → Italienne (Italiano/a - doble N) \n- Chinois → Chinoise (Chino/a) \n- Japonais → Japonaise (Japonés/a)", "audio": "Hoy aprenderemos las nacionalidades. Al igual que otros adjetivos, concuerdan en género. Escucha los pares: Français, francés, Française, francesa. Espagnol, español, Espagnole, española. Américain con nasal, Américaine con la E final pronunciada. Mexicain, Mexicaine. Anglais, Anglaise. Allemand, Allemande. Italiano en francés es Italienne para el masculino y también Italienne para el femenino, con doble N. Chinois, Chinoise. Japonais, Japonaise." },
-        { "visual": "Regla especial: Mayúscula vs. Minúscula \n\nEn francés hay una distinción IMPORTANTE entre el adjetivo de nacionalidad y el sustantivo (la persona): \n\n1. Adjetivo de nacionalidad → MINÚSCULA: \nEj: Je suis mexicain. (Soy mexicano). \n\n2. Sustantivo (la persona) → MAYÚSCULA: \nEj: C'est un Mexicain. (Es un mexicano / Es una persona mexicana). \n\nUsando Je suis (sin artículo) = siempre minúscula \nUsando C'est un/une... = MAYÚSCULA", "audio": "Atención a una regla única del francés: la diferencia entre mayúscula y minúscula para las nacionalidades. Cuando la nacionalidad funciona como ADJETIVO, siempre va en minúscula. Por ejemplo: Je suis mexicain. No se pone artículo y va en minúscula. Pero cuando la nacionalidad funciona como SUSTANTIVO para referirse a la persona, va con mayúscula y lleva artículo. Por ejemplo: C'est un Mexicain. Esta distinción es muy elegante pero importante para escribir correctamente en francés." }
+        {
+          "visual": "Vocabulario de Nacionalidades (Les nationalités): \n\n(Masculino → Femenino): \n- Français → Française (Francés/a) \n- Espagnol → Espagnole (Español/a) \n- Américain → Américaine (Americano/a) \n- Mexicain → Mexicaine (Mexicano/a) \n- Anglais → Anglaise (Inglés/a) \n- Allemand → Allemande (Alemán/a) \n- Italien → Italienne (Italiano/a - doble N) \n- Chinois → Chinoise (Chino/a) \n- Japonais → Japonaise (Japonés/a)",
+          "audio": "Hoy aprenderemos las nacionalidades. Al igual que otros adjetivos, concuerdan en género. Escucha los pares: Français, francés, Française, francesa. Espagnol, español, Espagnole, española. Américain con nasal, Américaine con la E final pronunciada. Mexicain, Mexicaine. Anglais, Anglaise. Allemand, Allemande. Italiano en francés es Italienne para el masculino y también Italienne para el femenino, con doble N. Chinois, Chinoise. Japonais, Japonaise."
+        },
+        {
+          "visual": "Regla especial: Mayúscula vs. Minúscula \n\nEn francés hay una distinción IMPORTANTE entre el adjetivo de nacionalidad y el sustantivo (la persona): \n\n1. Adjetivo de nacionalidad → MINÚSCULA: \nEj: Je suis mexicain. (Soy mexicano). \n\n2. Sustantivo (la persona) → MAYÚSCULA: \nEj: C'est un Mexicain. (Es un mexicano / Es una persona mexicana). \n\nUsando Je suis (sin artículo) = siempre minúscula \nUsando C'est un/une... = MAYÚSCULA",
+          "audio": "Atención a una regla única del francés: la diferencia entre mayúscula y minúscula para las nacionalidades. Cuando la nacionalidad funciona como ADJETIVO, siempre va en minúscula. Por ejemplo: Je suis mexicain. No se pone artículo y va en minúscula. Pero cuando la nacionalidad funciona como SUSTANTIVO para referirse a la persona, va con mayúscula y lleva artículo. Por ejemplo: C'est un Mexicain. Esta distinción es muy elegante pero importante para escribir correctamente en francés."
+        }
       ]
     },
     {
@@ -22,16 +34,136 @@
       "title": "Interactive Quiz",
       "description": "Elige la nacionalidad correcta en género o la regla ortográfica adecuada.",
       "questions": [
-        { "id": "fra1-19-q1", "type": "quiz_choice", "question": "¿Cuál es el femenino de 'Américain'?", "options": ["Américaine", "Américan", "Américaine", "Américanne"], "correct_answer": "Américaine", "explanation": "Américain → Américaine (añade 'e')." },
-        { "id": "fra1-19-q2", "type": "quiz_choice", "question": "Je suis ____. (Soy francesa - mujer hablando).", "options": ["française", "Française", "Francais", "français"], "correct_answer": "française", "explanation": "Adjetivo tras Je suis: siempre en minúscula y en forma femenina (française)." },
-        { "id": "fra1-19-q3", "type": "quiz_choice", "question": "¿Cuál es el femenino de 'Espagnol'?", "options": ["Espagnole", "Espagnol", "Espagnols", "Espagnola"], "correct_answer": "Espagnole", "explanation": "Espagnol → Espagnole." },
-        { "id": "fra1-19-q4", "type": "quiz_choice", "question": "¿Cuándo se escribe la nacionalidad con MAYÚSCULA en francés?", "options": ["Cuando funciona como sustantivo con artículo (C'est un Mexicain)", "Siempre", "Cuando funciona como adjetivo", "Nunca"], "correct_answer": "Cuando funciona como sustantivo con artículo (C'est un Mexicain)", "explanation": "Sustantivo (persona) = mayúscula. Adjetivo = minúscula." },
-        { "id": "fra1-19-q5", "type": "quiz_choice", "question": "Il est ____. (Él es inglés - adjetivo).", "options": ["anglais", "Anglais", "anglaise", "Anglaise"], "correct_answer": "anglais", "explanation": "Adjetivo = minúscula: il est anglais." },
-        { "id": "fra1-19-q6", "type": "quiz_choice", "question": "¿Cuál es la forma femenina de 'Italien'?", "options": ["Italienne", "Italiene", "Italiana", "Italiens"], "correct_answer": "Italienne", "explanation": "Italien → Italienne (doble N en el femenino)." },
-        { "id": "fra1-19-q7", "type": "quiz_choice", "question": "C'est une ____. (Es una japonesa - sustantivo femenino).", "options": ["Japonaise", "japonaise", "Japonais", "japonais"], "correct_answer": "Japonaise", "explanation": "Sustantivo (persona) con C'est une = Mayúscula." },
-        { "id": "fra1-19-q8", "type": "quiz_choice", "question": "¿Cuál es el masculino de 'Chinoise'?", "options": ["Chinois", "Chinos", "Chinoi", "Chinese"], "correct_answer": "Chinois", "explanation": "Chinoise → Chinois (se quita la 'e' final para el masculino)." },
-        { "id": "fra1-19-q9", "type": "quiz_choice", "question": "Elle est ____. (Ella es alemana - adjetivo).", "options": ["allemande", "Allemande", "allemand", "Allem"], "correct_answer": "allemande", "explanation": "Adjetivo femenino = minúscula: elle est allemande." },
-        { "id": "fra1-19-q10", "type": "quiz_choice", "question": "¿Cómo dices correctamente 'Soy mexicano' si eres hombre?", "options": ["Je suis mexicain.", "Je suis Mexicain.", "Je suis mexicaine.", "Je suis un mexicain."], "correct_answer": "Je suis mexicain.", "explanation": "Je suis + adjetivo = minúscula, sin artículo, masculino." }
+        {
+          "id": "fra1-19-q1",
+          "type": "quiz_choice",
+          "question": "¿Cuál es el femenino de 'Américain'?",
+          "options": [
+            "Américaine",
+            "Américan",
+            "Américaines",
+            "Américanne"
+          ],
+          "correct_answer": "Américaine",
+          "explanation": "Américain → Américaine (añade 'e')."
+        },
+        {
+          "id": "fra1-19-q2",
+          "type": "quiz_choice",
+          "question": "Je suis ____. (Soy francesa - mujer hablando).",
+          "options": [
+            "française",
+            "Française",
+            "Francais",
+            "français"
+          ],
+          "correct_answer": "française",
+          "explanation": "Adjetivo tras Je suis: siempre en minúscula y en forma femenina (française)."
+        },
+        {
+          "id": "fra1-19-q3",
+          "type": "quiz_choice",
+          "question": "¿Cuál es el femenino de 'Espagnol'?",
+          "options": [
+            "Espagnole",
+            "Espagnol",
+            "Espagnols",
+            "Espagnola"
+          ],
+          "correct_answer": "Espagnole",
+          "explanation": "Espagnol → Espagnole."
+        },
+        {
+          "id": "fra1-19-q4",
+          "type": "quiz_choice",
+          "question": "¿Cuándo se escribe la nacionalidad con MAYÚSCULA en francés?",
+          "options": [
+            "Cuando funciona como sustantivo con artículo (C'est un Mexicain)",
+            "Siempre",
+            "Cuando funciona como adjetivo",
+            "Nunca"
+          ],
+          "correct_answer": "Cuando funciona como sustantivo con artículo (C'est un Mexicain)",
+          "explanation": "Sustantivo (persona) = mayúscula. Adjetivo = minúscula."
+        },
+        {
+          "id": "fra1-19-q5",
+          "type": "quiz_choice",
+          "question": "Il est ____. (Él es inglés - adjetivo).",
+          "options": [
+            "anglais",
+            "Anglais",
+            "anglaise",
+            "Anglaise"
+          ],
+          "correct_answer": "anglais",
+          "explanation": "Adjetivo = minúscula: il est anglais."
+        },
+        {
+          "id": "fra1-19-q6",
+          "type": "quiz_choice",
+          "question": "¿Cuál es la forma femenina de 'Italien'?",
+          "options": [
+            "Italienne",
+            "Italiene",
+            "Italiana",
+            "Italiens"
+          ],
+          "correct_answer": "Italienne",
+          "explanation": "Italien → Italienne (doble N en el femenino)."
+        },
+        {
+          "id": "fra1-19-q7",
+          "type": "quiz_choice",
+          "question": "C'est une ____. (Es una japonesa - sustantivo femenino).",
+          "options": [
+            "Japonaise",
+            "japonaise",
+            "Japonais",
+            "japonais"
+          ],
+          "correct_answer": "Japonaise",
+          "explanation": "Sustantivo (persona) con C'est une = Mayúscula."
+        },
+        {
+          "id": "fra1-19-q8",
+          "type": "quiz_choice",
+          "question": "¿Cuál es el masculino de 'Chinoise'?",
+          "options": [
+            "Chinois",
+            "Chinos",
+            "Chinoi",
+            "Chinese"
+          ],
+          "correct_answer": "Chinois",
+          "explanation": "Chinoise → Chinois (se quita la 'e' final para el masculino)."
+        },
+        {
+          "id": "fra1-19-q9",
+          "type": "quiz_choice",
+          "question": "Elle est ____. (Ella es alemana - adjetivo).",
+          "options": [
+            "allemande",
+            "Allemande",
+            "allemand",
+            "Allem"
+          ],
+          "correct_answer": "allemande",
+          "explanation": "Adjetivo femenino = minúscula: elle est allemande."
+        },
+        {
+          "id": "fra1-19-q10",
+          "type": "quiz_choice",
+          "question": "¿Cómo dices correctamente 'Soy mexicano' si eres hombre?",
+          "options": [
+            "Je suis mexicain.",
+            "Je suis Mexicain.",
+            "Je suis mexicaine.",
+            "Je suis un mexicain."
+          ],
+          "correct_answer": "Je suis mexicain.",
+          "explanation": "Je suis + adjetivo = minúscula, sin artículo, masculino."
+        }
       ]
     },
     {
@@ -40,14 +172,62 @@
       "title": "Written Expression",
       "description": "Escribe la nacionalidad en la forma y escritura correctas.",
       "questions": [
-        { "id": "fra1-19-f1", "type": "fill_input", "question": "Je suis ____. (Soy francés - hombre, adj.)", "correct_answer": "français", "explanation": "français" },
-        { "id": "fra1-19-f2", "type": "fill_input", "question": "Je suis ____. (Soy francesa - mujer, adj.)", "correct_answer": "française", "explanation": "française" },
-        { "id": "fra1-19-f3", "type": "fill_input", "question": "Je suis ____. (Soy español - hombre, adj.)", "correct_answer": "espagnol", "explanation": "espagnol" },
-        { "id": "fra1-19-f4", "type": "fill_input", "question": "Je suis ____. (Soy americano - hombre, adj.)", "correct_answer": "américain", "explanation": "américain" },
-        { "id": "fra1-19-f5", "type": "fill_input", "question": "Je suis ____. (Soy inglés - hombre, adj.)", "correct_answer": "anglais", "explanation": "anglais" },
-        { "id": "fra1-19-f6", "type": "fill_input", "question": "C'est un ____. (Es un italiano - sustantivo, masc.)", "correct_answer": "Italien", "explanation": "Italien (mayúscula como sustantivo)" },
-        { "id": "fra1-19-f7", "type": "fill_input", "question": "Elle est ____. (Ella es italiana - adj.)", "correct_answer": "italienne", "explanation": "italienne" },
-        { "id": "fra1-19-f8", "type": "fill_input", "question": "Il est ____. (Él es chino - adj.)", "correct_answer": "chinois", "explanation": "chinois" }
+        {
+          "id": "fra1-19-f1",
+          "type": "fill_input",
+          "question": "Je suis ____. (Soy francés - hombre, adj.)",
+          "correct_answer": "français",
+          "explanation": "français"
+        },
+        {
+          "id": "fra1-19-f2",
+          "type": "fill_input",
+          "question": "Je suis ____. (Soy francesa - mujer, adj.)",
+          "correct_answer": "française",
+          "explanation": "française"
+        },
+        {
+          "id": "fra1-19-f3",
+          "type": "fill_input",
+          "question": "Je suis ____. (Soy español - hombre, adj.)",
+          "correct_answer": "espagnol",
+          "explanation": "espagnol"
+        },
+        {
+          "id": "fra1-19-f4",
+          "type": "fill_input",
+          "question": "Je suis ____. (Soy americano - hombre, adj.)",
+          "correct_answer": "américain",
+          "explanation": "américain"
+        },
+        {
+          "id": "fra1-19-f5",
+          "type": "fill_input",
+          "question": "Je suis ____. (Soy inglés - hombre, adj.)",
+          "correct_answer": "anglais",
+          "explanation": "anglais"
+        },
+        {
+          "id": "fra1-19-f6",
+          "type": "fill_input",
+          "question": "C'est un ____. (Es un italiano - sustantivo, masc.)",
+          "correct_answer": "Italien",
+          "explanation": "Italien (mayúscula como sustantivo)"
+        },
+        {
+          "id": "fra1-19-f7",
+          "type": "fill_input",
+          "question": "Elle est ____. (Ella es italiana - adj.)",
+          "correct_answer": "italienne",
+          "explanation": "italienne"
+        },
+        {
+          "id": "fra1-19-f8",
+          "type": "fill_input",
+          "question": "Il est ____. (Él es chino - adj.)",
+          "correct_answer": "chinois",
+          "explanation": "chinois"
+        }
       ]
     },
     {
@@ -55,14 +235,46 @@
       "type": "pairing_drill",
       "title": "Nationalities Match",
       "pairs": [
-        {"id": "fra1-19-p1", "source": "Français / Française", "target": "Francés / Francesa"},
-        {"id": "fra1-19-p2", "source": "Espagnol / Espagnole", "target": "Español / Española"},
-        {"id": "fra1-19-p3", "source": "Américain / Américaine", "target": "Americano / Americana"},
-        {"id": "fra1-19-p4", "source": "Mexicain / Mexicaine", "target": "Mexicano / Mexicana"},
-        {"id": "fra1-19-p5", "source": "Anglais / Anglaise", "target": "Inglés / Inglesa"},
-        {"id": "fra1-19-p6", "source": "Allemand / Allemande", "target": "Alemán / Alemana"},
-        {"id": "fra1-19-p7", "source": "Italien / Italienne", "target": "Italiano / Italiana"},
-        {"id": "fra1-19-p8", "source": "Japonais / Japonaise", "target": "Japonés / Japonesa"}
+        {
+          "id": "fra1-19-p1",
+          "source": "Français / Française",
+          "target": "Francés / Francesa"
+        },
+        {
+          "id": "fra1-19-p2",
+          "source": "Espagnol / Espagnole",
+          "target": "Español / Española"
+        },
+        {
+          "id": "fra1-19-p3",
+          "source": "Américain / Américaine",
+          "target": "Americano / Americana"
+        },
+        {
+          "id": "fra1-19-p4",
+          "source": "Mexicain / Mexicaine",
+          "target": "Mexicano / Mexicana"
+        },
+        {
+          "id": "fra1-19-p5",
+          "source": "Anglais / Anglaise",
+          "target": "Inglés / Inglesa"
+        },
+        {
+          "id": "fra1-19-p6",
+          "source": "Allemand / Allemande",
+          "target": "Alemán / Alemana"
+        },
+        {
+          "id": "fra1-19-p7",
+          "source": "Italien / Italienne",
+          "target": "Italiano / Italiana"
+        },
+        {
+          "id": "fra1-19-p8",
+          "source": "Japonais / Japonaise",
+          "target": "Japonés / Japonesa"
+        }
       ]
     },
     {
@@ -71,11 +283,76 @@
       "title": "Listening Comprehension",
       "description": "Escucha y selecciona la nacionalidad correcta.",
       "questions": [
-        { "id": "fra1-19-l1", "type": "listening_match", "question": "Écoutez:", "tts_text": "Je suis français", "options": ["Je suis français", "Je suis française", "Je suis espagnol", "Je suis anglais"], "correct_answer": "Je suis français", "explanation": "Audio dice: Je suis français." },
-        { "id": "fra1-19-l2", "type": "listening_match", "question": "Écoutez:", "tts_text": "Elle est italienne", "options": ["Elle est italienne", "Il est italien", "Elle est française", "Elle est espagnole"], "correct_answer": "Elle est italienne", "explanation": "Audio dice: Elle est italienne." },
-        { "id": "fra1-19-l3", "type": "listening_match", "question": "Écoutez:", "tts_text": "Il est américain", "options": ["Il est américain", "Il est mexicain", "Elle est américaine", "Il est anglais"], "correct_answer": "Il est américain", "explanation": "Audio dice: Il est américain." },
-        { "id": "fra1-19-l4", "type": "listening_match", "question": "Écoutez:", "tts_text": "C'est une Japonaise", "options": ["C'est une Japonaise", "C'est un Japonais", "Elle est japonaise", "C'est une Chinoise"], "correct_answer": "C'est une Japonaise", "explanation": "Audio dice: C'est une Japonaise." },
-        { "id": "fra1-19-l5", "type": "listening_match", "question": "Écoutez:", "tts_text": "Je suis mexicaine", "options": ["Je suis mexicaine", "Je suis mexicain", "Je suis française", "Je suis américaine"], "correct_answer": "Je suis mexicaine", "explanation": "Audio dice: Je suis mexicaine." }
+        {
+          "id": "fra1-19-l1",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "Je suis français",
+          "options": [
+            "Je suis français",
+            "Je suis française",
+            "Je suis espagnol",
+            "Je suis anglais"
+          ],
+          "correct_answer": "Je suis français",
+          "explanation": "Audio dice: Je suis français."
+        },
+        {
+          "id": "fra1-19-l2",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "Elle est italienne",
+          "options": [
+            "Elle est italienne",
+            "Il est italien",
+            "Elle est française",
+            "Elle est espagnole"
+          ],
+          "correct_answer": "Elle est italienne",
+          "explanation": "Audio dice: Elle est italienne."
+        },
+        {
+          "id": "fra1-19-l3",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "Il est américain",
+          "options": [
+            "Il est américain",
+            "Il est mexicain",
+            "Elle est américaine",
+            "Il est anglais"
+          ],
+          "correct_answer": "Il est américain",
+          "explanation": "Audio dice: Il est américain."
+        },
+        {
+          "id": "fra1-19-l4",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "C'est une Japonaise",
+          "options": [
+            "C'est une Japonaise",
+            "C'est un Japonais",
+            "Elle est japonaise",
+            "C'est une Chinoise"
+          ],
+          "correct_answer": "C'est une Japonaise",
+          "explanation": "Audio dice: C'est une Japonaise."
+        },
+        {
+          "id": "fra1-19-l5",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "Je suis mexicaine",
+          "options": [
+            "Je suis mexicaine",
+            "Je suis mexicain",
+            "Je suis française",
+            "Je suis américaine"
+          ],
+          "correct_answer": "Je suis mexicaine",
+          "explanation": "Audio dice: Je suis mexicaine."
+        }
       ]
     }
   ]

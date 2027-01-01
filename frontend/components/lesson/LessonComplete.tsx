@@ -13,6 +13,7 @@ import confetti from 'canvas-confetti';
 import { useUIStore } from '@/store/uiStore';
 import { clearDashboardCache } from '@/lib/dashboardCache';
 import { downloadCertificate, type CertificateExportFormat } from '@/lib/certificatePdf';
+import { isCertificationLessonId } from '@/lib/certification';
 import CertificateQrCode from './CertificateQrCode';
 
 interface Props {
@@ -27,6 +28,7 @@ interface Props {
   completionMessage?: string;
   skipSave?: boolean;
   lessonTitle?: string;
+  isCertificationExam?: boolean;
 }
 
 export default function LessonComplete({
@@ -40,16 +42,19 @@ export default function LessonComplete({
   answerHistory = [],
   completionMessage,
   skipSave = false,
-  lessonTitle
+  lessonTitle,
+  isCertificationExam = false,
 }: Props) {
   const { mode, activeLanguage } = useUIStore();
   const isPro = mode === 'professional' || lessonType === 'pro' || lessonId.includes('mock');
+  const isExamMock = lessonId.includes('mock') || lessonId.includes('listening') || lessonId.includes('reading');
+  const hasCertificate = Boolean(isCertificationExam || isExamMock || isCertificationLessonId(lessonId));
 
   const [isSaving, setIsSaving] = useState(!skipSave);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [studentName, setStudentName] = useState<string>('Estudiante OnixLingo');
   const [resolvedLessonTitle, setResolvedLessonTitle] = useState<string>(() => (lessonTitle || '').trim());
-  const [activeTab, setActiveTab] = useState<'cert' | 'report' | 'review'>('cert');
+  const [activeTab, setActiveTab] = useState<'cert' | 'report' | 'review'>(() => (hasCertificate ? 'cert' : 'report'));
   const [certHash, setCertHash] = useState<string>('ONX-PENDIENTE');
   const [issuedDateStr, setIssuedDateStr] = useState<string>(() => new Date().toLocaleDateString());
   const [hasMoreReviewBelow, setHasMoreReviewBelow] = useState(false);
@@ -89,7 +94,6 @@ export default function LessonComplete({
 
   const isSuccess = accuracy >= 50;
   const isSatisfactory = accuracy >= 70;
-  const isExamMock = lessonId.includes('mock') || lessonId.includes('listening') || lessonId.includes('reading');
 
   // Cargar nombre de usuario real y generar hash único
   useEffect(() => {
@@ -258,6 +262,34 @@ export default function LessonComplete({
 
       const listeningScore = Math.min(495, Math.max(5, Math.round(5 + lAcc * 490)));
       const readingScore = Math.min(495, Math.max(5, Math.round(5 + rAcc * 490)));
+      const isListeningOnly = lessonId.includes('toeic_listening');
+      const isReadingOnly = lessonId.includes('toeic_reading');
+
+      if (isListeningOnly || isReadingOnly) {
+        const sectionScore = isListeningOnly ? listeningScore : readingScore;
+        let cefr = 'A1';
+        let description = 'Principiante básico';
+        if (sectionScore >= 445) { cefr = 'C1'; description = 'Usuario Profesional Avanzado'; }
+        else if (sectionScore >= 385) { cefr = 'B2'; description = 'Usuario Independiente Avanzado'; }
+        else if (sectionScore >= 275) { cefr = 'B1'; description = 'Usuario de Nivel Intermedio'; }
+        else if (sectionScore >= 110) { cefr = 'A2'; description = 'Principiante con Habilidades Básicas'; }
+
+        return {
+          title: isListeningOnly ? 'TOEIC® Listening' : 'TOEIC® Reading',
+          scoreLabel: isListeningOnly ? 'Puntaje Listening' : 'Puntaje Reading',
+          score: `${sectionScore} / 495`,
+          cefr,
+          description,
+          subscores: [
+            {
+              name: isListeningOnly ? 'Listening (Comprensión Auditiva)' : 'Reading (Comprensión Lectora)',
+              val: `${sectionScore} / 495`
+            },
+            { name: 'Precisión Global', val: `${accuracy}%` }
+          ]
+        };
+      }
+
       const totalScore = listeningScore + readingScore;
 
       let cefr = 'A1';
@@ -457,9 +489,9 @@ export default function LessonComplete({
       });
   }, [lessonId, lessonType, activeLanguage, lessonTitle, resolvedLessonTitle]);
 
-  // Emitir/recuperar folio permanente verificable en el backend
+  // Emitir/recuperar folio permanente verificable en el backend (SOLO exámenes de certificación)
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (!hasCertificate || typeof window === 'undefined') return;
     const isAlreadyIssuedWithSameTitle =
       certHash !== 'ONX-PENDIENTE' &&
       !certHash.startsWith('ONIX-') &&
@@ -492,7 +524,7 @@ export default function LessonComplete({
       .catch(() => {
         issuedTitleRef.current = '';
       });
-  }, [lessonId, lessonType, activeLanguage, accuracy, xpEarned, examData.title, examData.scoreLabel, examData.score, examData.cefr, certHash]);
+  }, [hasCertificate, lessonId, lessonType, activeLanguage, accuracy, xpEarned, examData.title, examData.scoreLabel, examData.score, examData.cefr, certHash]);
 
   const folioVerifyUrl =
     typeof window !== 'undefined'
@@ -581,9 +613,11 @@ export default function LessonComplete({
                               ? 'Suficiente'
                               : 'Participación'}
                     </span>
-                    <span className="text-[10px] font-bold font-mono text-black truncate">
-                      {certHash}
-                    </span>
+                    {hasCertificate && (
+                      <span className="text-[10px] font-bold font-mono text-black truncate">
+                        {certHash}
+                      </span>
+                    )}
                   </div>
                   <h2 className="text-[15px] sm:text-[17px] font-black text-black leading-tight break-words mt-0.5">
                     {isSatisfactory
@@ -648,52 +682,58 @@ export default function LessonComplete({
             </div>
 
             {/* BARRA DE PESTAÑAS SEGMENTADA */}
-            <div className={`grid gap-1 bg-slate-100 p-0.5 rounded-xl border border-slate-200/80 mt-2.5 ${hasReview ? 'grid-cols-3' : 'grid-cols-2'}`}>
-              <button
-                type="button"
-                onClick={() => setActiveTab('cert')}
-                className={`py-1 px-1.5 rounded-lg text-[9.5px] sm:text-[10px] font-black transition-all flex items-center justify-center gap-1 ${activeTab === 'cert'
-                  ? 'bg-white text-black shadow-xs border border-slate-200'
-                  : 'text-black/80 hover:text-black'
-                  }`}
-              >
-                <Award size={11} className="text-amber-700 shrink-0" />
-                <span>Certificado</span>
-              </button>
+            {(hasCertificate || hasReview) && (
+              <div className={`grid gap-1 bg-slate-100 p-0.5 rounded-xl border border-slate-200/80 mt-2.5 ${
+                hasCertificate && hasReview ? 'grid-cols-3' : (hasCertificate || hasReview) ? 'grid-cols-2' : 'grid-cols-1'
+              }`}>
+                {hasCertificate && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('cert')}
+                    className={`py-1 px-1.5 rounded-lg text-[9.5px] sm:text-[10px] font-black transition-all flex items-center justify-center gap-1 ${activeTab === 'cert'
+                      ? 'bg-white text-black shadow-xs border border-slate-200'
+                      : 'text-black/80 hover:text-black'
+                      }`}
+                  >
+                    <Award size={11} className="text-amber-700 shrink-0" />
+                    <span>Certificado</span>
+                  </button>
+                )}
 
-              <button
-                type="button"
-                onClick={() => setActiveTab('report')}
-                className={`py-1 px-1.5 rounded-lg text-[9.5px] sm:text-[10px] font-black transition-all flex items-center justify-center gap-1 ${activeTab === 'report'
-                  ? 'bg-white text-black shadow-xs border border-slate-200'
-                  : 'text-black/80 hover:text-black'
-                  }`}
-              >
-                <FileText size={11} className="text-blue-700 shrink-0" />
-                <span>Reporte</span>
-              </button>
-
-              {hasReview && (
                 <button
                   type="button"
-                  onClick={() => setActiveTab('review')}
-                  className={`py-1 px-1.5 rounded-lg text-[9.5px] sm:text-[10px] font-black transition-all flex items-center justify-center gap-1 ${activeTab === 'review'
+                  onClick={() => setActiveTab('report')}
+                  className={`py-1 px-1.5 rounded-lg text-[9.5px] sm:text-[10px] font-black transition-all flex items-center justify-center gap-1 ${activeTab === 'report'
                     ? 'bg-white text-black shadow-xs border border-slate-200'
                     : 'text-black/80 hover:text-black'
                     }`}
                 >
-                  <BookOpen size={11} className="text-emerald-700 shrink-0" />
-                  <span>Revisión ({answerHistory.length})</span>
+                  <FileText size={11} className="text-blue-700 shrink-0" />
+                  <span>Reporte</span>
                 </button>
-              )}
-            </div>
+
+                {hasReview && (
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab('review')}
+                    className={`py-1 px-1.5 rounded-lg text-[9.5px] sm:text-[10px] font-black transition-all flex items-center justify-center gap-1 ${activeTab === 'review'
+                      ? 'bg-white text-black shadow-xs border border-slate-200'
+                      : 'text-black/80 hover:text-black'
+                      }`}
+                  >
+                    <BookOpen size={11} className="text-emerald-700 shrink-0" />
+                    <span>Revisión ({answerHistory.length})</span>
+                  </button>
+                )}
+              </div>
+            )}
           </div>
 
           {/* CUERPO PRINCIPAL */}
           <div className="p-3.5 sm:p-5 space-y-4">
             <AnimatePresence mode="wait">
-              {/* PESTAÑA 1: CERTIFICADO / CREDENCIAL */}
-              {activeTab === 'cert' && (
+              {/* PESTAÑA 1: CERTIFICADO / CREDENCIAL (SOLO EN EXÁMENES DE CERTIFICACIÓN) */}
+              {hasCertificate && activeTab === 'cert' && (
                 <motion.div
                   key="cert-view"
                   initial={{ opacity: 0, y: 6 }}

@@ -1,9 +1,11 @@
 from fastapi import APIRouter, Depends, HTTPException, status, Query
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
-from sqlalchemy import func, or_ # 🔥 IMPORTANTE: Necesario para sumar el XP en el ranking
+from sqlalchemy import func, or_, case # 🔥 IMPORTANTE: Necesario para sumar el XP en el ranking
 from typing import List, Dict, Any, Optional
 from datetime import datetime, timezone, timedelta
+import threading
+import time
 
 # --- IMPORTS DE INFRAESTRUCTURA ---
 from app.database import get_db
@@ -17,6 +19,42 @@ from app.schemas.titanium import ProgressUpdate, ProgressRead, DashboardMap
 from app.services import progress_service
 
 router = APIRouter()
+
+_LEADERBOARD_CACHE_TTL_SEC = 30.0
+_leaderboard_cache_lock = threading.Lock()
+_leaderboard_cache: Dict[str, tuple[float, List[Dict[str, Any]]]] = {}
+
+
+def _progress_xp(progress: models.Progress) -> int:
+    if progress.lesson_type == "vocab" and progress.status == "completed":
+        diff = (getattr(progress, "difficulty_completed", None) or "easy").lower()
+        if diff == "pro":
+            return 150
+        if diff == "medium":
+            return 100
+        return 50
+    return int(progress.score or 0)
+
+
+def _invalidate_leaderboard_cache() -> None:
+    with _leaderboard_cache_lock:
+        _leaderboard_cache.clear()
+
+
+def _format_leaderboard_slice(ranked_rows: List[Dict[str, Any]], current_user_id: int, limit: int, builder) -> List[Dict[str, Any]]:
+    leaderboard_data = []
+    me_entry = None
+    for idx, item in enumerate(ranked_rows):
+        is_me = item["user_id"] == current_user_id
+        entry = builder(idx + 1, item, is_me)
+        if idx < limit:
+            leaderboard_data.append(entry)
+        if is_me:
+            me_entry = entry
+
+    if me_entry and not any(u["isMe"] for u in leaderboard_data):
+        leaderboard_data.append(me_entry)
+    return leaderboard_data
 
 # ==============================================================================
 # 1. GUARDAR PROGRESO Y DESBLOQUEAR (El corazón del sistema)
@@ -47,6 +85,7 @@ def complete_lesson(
             language=getattr(data, 'language', 'en') or 'en',
             user_timezone=getattr(data, 'user_timezone', 'UTC')
         )
+        _invalidate_leaderboard_cache()
         return progress
     except Exception as e:
         print(f"❌ Error en complete_lesson: {str(e)}") 
@@ -79,7 +118,7 @@ def get_dashboard_map(
         models.ChessProgress.user_id == current_user.id
     ).scalar() or 0
 
-    total_xp = sum(p.score for p in all_progress) + chess_xp
+    total_xp = sum(_progress_xp(p) for p in all_progress) + chess_xp
 
     return DashboardMap(
         standard=standard_list,
@@ -104,6 +143,7 @@ def get_user_stats(
     
     completed_lessons = [p for p in raw_progress if p.status == 'completed']
     modules_count = len(completed_lessons)
+    standard_completed_count = len([p for p in completed_lessons if p.lesson_type == 'standard'])
     
     # Calcular precisión y fluidez real basada en las lecciones completadas
     if completed_lessons:
@@ -151,7 +191,7 @@ def get_user_stats(
     chess_xp = db.query(func.sum(models.ChessProgress.earned_xp)).filter(
         models.ChessProgress.user_id == current_user.id
     ).scalar() or 0
-    total_xp = sum(p.score for p in raw_progress) + chess_xp
+    total_xp = sum(_progress_xp(p) for p in raw_progress) + chess_xp
 
     # Obtener historial real de XP
     recent_prog = db.query(models.Progress).filter(
@@ -163,7 +203,7 @@ def get_user_stats(
     xp_history = []
     for rp in recent_prog:
         xp_history.append({
-            "amount": rp.score,
+            "amount": _progress_xp(rp),
             "module": rp.lesson_id.replace("_", " ").title(),
             "date": rp.updated_at.isoformat() if rp.updated_at else None
         })
@@ -181,7 +221,7 @@ def get_user_stats(
         "last_activity_at": current_user.last_activity_at.isoformat() if current_user.last_activity_at else None,
         "xp_history": xp_history,
         "completed_modules": modules_count,
-        "global_progress": min(int((modules_count / 60) * 100), 100),
+        "global_progress": round(min((standard_completed_count / 900) * 100, 100), 1),
         "skills_radar": radar_data,
         "is_pro": current_user.is_pro,
         "tier": (current_user.tier or "free").lower(),
@@ -699,56 +739,68 @@ def get_global_leaderboard(
     Obtiene a los usuarios activos con mayor XP acumulada con agregación real en BD.
     """
     try:
-        users_query = (
-            db.query(models.User.id, models.User.username, models.User.tier)
-            .filter(models.User.is_active == True, models.User.role != "bot")
-            .all()
-        )
+        now_ts = time.monotonic()
+        with _leaderboard_cache_lock:
+            cached = _leaderboard_cache.get("global")
+        if cached and (now_ts - cached[0]) < _LEADERBOARD_CACHE_TTL_SEC:
+            leaderboard_list = cached[1]
+        else:
+            users_query = (
+                db.query(models.User.id, models.User.username, models.User.tier)
+                .filter(models.User.is_active == True, models.User.role != "bot")
+                .all()
+            )
 
-        xp_rows = (
-            db.query(models.Progress.user_id, func.sum(models.Progress.score))
-            .group_by(models.Progress.user_id)
-            .all()
-        )
-        xp_map = {uid: int(total or 0) for uid, total in xp_rows}
+            xp_expr = case(
+                (
+                    (models.Progress.lesson_type == "vocab") & (models.Progress.status == "completed"),
+                    case(
+                        (func.lower(func.coalesce(models.Progress.difficulty_completed, "easy")) == "pro", 150),
+                        (func.lower(func.coalesce(models.Progress.difficulty_completed, "easy")) == "medium", 100),
+                        else_=50,
+                    ),
+                ),
+                else_=func.coalesce(models.Progress.score, 0),
+            )
+            xp_rows = (
+                db.query(models.Progress.user_id, func.sum(xp_expr))
+                .group_by(models.Progress.user_id)
+                .all()
+            )
+            xp_map = {uid: int(total or 0) for uid, total in xp_rows}
 
-        chess_rows = (
-            db.query(models.ChessProgress.user_id, func.sum(models.ChessProgress.earned_xp))
-            .group_by(models.ChessProgress.user_id)
-            .all()
-        )
-        chess_map = {uid: int(total or 0) for uid, total in chess_rows}
+            chess_rows = (
+                db.query(models.ChessProgress.user_id, func.sum(models.ChessProgress.earned_xp))
+                .group_by(models.ChessProgress.user_id)
+                .all()
+            )
+            chess_map = {uid: int(total or 0) for uid, total in chess_rows}
 
-        leaderboard_list = [
-            {
-                "user_id": uid,
-                "username": uname or "Usuario",
-                "tier": (utier or "free").lower(),
-                "xp": xp_map.get(uid, 0) + chess_map.get(uid, 0),
-            }
-            for uid, uname, utier in users_query
-        ]
-        leaderboard_list.sort(key=lambda u: (-u["xp"], u["user_id"]))
+            leaderboard_list = [
+                {
+                    "user_id": uid,
+                    "username": uname or "Usuario",
+                    "tier": (utier or "free").lower(),
+                    "xp": xp_map.get(uid, 0) + chess_map.get(uid, 0),
+                }
+                for uid, uname, utier in users_query
+            ]
+            leaderboard_list.sort(key=lambda u: (-u["xp"], u["user_id"]))
+            with _leaderboard_cache_lock:
+                _leaderboard_cache["global"] = (now_ts, leaderboard_list)
 
-        leaderboard_data = []
-        me_entry = None
-        for idx, item in enumerate(leaderboard_list):
-            is_me = item["user_id"] == current_user.id
-            entry = {
-                "rank": idx + 1,
+        leaderboard_data = _format_leaderboard_slice(
+            leaderboard_list,
+            current_user.id,
+            limit,
+            lambda rank, item, is_me: {
+                "rank": rank,
                 "alias": item["username"],
                 "xp": item["xp"],
                 "tier": item["tier"],
                 "isMe": is_me,
-            }
-            if idx < limit:
-                leaderboard_data.append(entry)
-            if is_me:
-                me_entry = entry
-
-        if me_entry and not any(u["isMe"] for u in leaderboard_data):
-            leaderboard_data.append(me_entry)
-
+            },
+        )
         return {"leaderboard": leaderboard_data}
 
     except Exception as e:
@@ -769,55 +821,56 @@ def get_vocab_leaderboard(
     Ranking real de vocabulario basado en lecciones de vocabulario completadas (50 parejas/lección).
     """
     try:
-        users_query = (
-            db.query(models.User.id, models.User.username, models.User.tier)
-            .filter(models.User.is_active == True, models.User.role != "bot")
-            .all()
-        )
-
-        vocab_rows = (
-            db.query(models.Progress.user_id, func.count(models.Progress.id))
-            .filter(
-                models.Progress.lesson_type == "vocab",
-                models.Progress.status == "completed",
+        now_ts = time.monotonic()
+        with _leaderboard_cache_lock:
+            cached = _leaderboard_cache.get("vocab")
+        if cached and (now_ts - cached[0]) < _LEADERBOARD_CACHE_TTL_SEC:
+            ranked = cached[1]
+        else:
+            users_query = (
+                db.query(models.User.id, models.User.username, models.User.tier)
+                .filter(models.User.is_active == True, models.User.role != "bot")
+                .all()
             )
-            .group_by(models.Progress.user_id)
-            .all()
-        )
-        vocab_map = {uid: int(cnt or 0) for uid, cnt in vocab_rows}
 
-        ranked = [
-            {
-                "user_id": uid,
-                "username": uname or "Usuario",
-                "tier": (utier or "free").lower(),
-                "completed_vocab": vocab_map.get(uid, 0),
-                "pairs": vocab_map.get(uid, 0) * 50,
-            }
-            for uid, uname, utier in users_query
-        ]
-        ranked.sort(key=lambda u: (-u["pairs"], u["user_id"]))
+            vocab_rows = (
+                db.query(models.Progress.user_id, func.count(models.Progress.id))
+                .filter(
+                    models.Progress.lesson_type == "vocab",
+                    models.Progress.status == "completed",
+                )
+                .group_by(models.Progress.user_id)
+                .all()
+            )
+            vocab_map = {uid: int(cnt or 0) for uid, cnt in vocab_rows}
 
-        leaderboard_data = []
-        me_entry = None
-        for idx, item in enumerate(ranked):
-            is_me = item["user_id"] == current_user.id
-            entry = {
-                "rank": idx + 1,
+            ranked = [
+                {
+                    "user_id": uid,
+                    "username": uname or "Usuario",
+                    "tier": (utier or "free").lower(),
+                    "completed_vocab": vocab_map.get(uid, 0),
+                    "pairs": vocab_map.get(uid, 0) * 50,
+                }
+                for uid, uname, utier in users_query
+            ]
+            ranked.sort(key=lambda u: (-u["pairs"], u["user_id"]))
+            with _leaderboard_cache_lock:
+                _leaderboard_cache["vocab"] = (now_ts, ranked)
+
+        leaderboard_data = _format_leaderboard_slice(
+            ranked,
+            current_user.id,
+            limit,
+            lambda rank, item, is_me: {
+                "rank": rank,
                 "alias": item["username"],
                 "completed_vocab": item["completed_vocab"],
                 "pairs": item["pairs"],
                 "tier": item["tier"],
                 "isMe": is_me,
-            }
-            if idx < limit:
-                leaderboard_data.append(entry)
-            if is_me:
-                me_entry = entry
-
-        if me_entry and not any(u["isMe"] for u in leaderboard_data):
-            leaderboard_data.append(me_entry)
-
+            },
+        )
         return {"leaderboard": leaderboard_data}
     except Exception as e:
         print(f"❌ Error generando vocab leaderboard: {e}")
@@ -859,7 +912,7 @@ def get_exam_status(
     marca el intento como expirado.
     """
     # 🚨 Protección de nivel Executive
-    if current_user.tier not in ["executive", "titanium"] and current_user.role != "admin":
+    if (current_user.tier or "").lower() not in ["executive", "titanium"] and (current_user.role or "").lower() != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Los simuladores oficiales de certificación están limitados al plan EXECUTIVE."
@@ -909,7 +962,7 @@ def start_exam_attempt(
     Si ya hay uno activo y no expirado, lo devuelve.
     """
     # 🚨 Protección de nivel Executive
-    if current_user.tier not in ["executive", "titanium"] and current_user.role != "admin":
+    if (current_user.tier or "").lower() not in ["executive", "titanium"] and (current_user.role or "").lower() != "admin":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Los simuladores oficiales de certificación están limitados al plan EXECUTIVE."

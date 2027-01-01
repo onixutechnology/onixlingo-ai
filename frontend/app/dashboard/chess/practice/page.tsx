@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 
 import { API_ORIGIN } from '@/lib/apiClient';
+import { clearDashboardCache } from '@/lib/dashboardCache';
 import { savePausedLesson, removePausedLesson } from '@/lib/resumeLessons';
 
 const API_URL = API_ORIGIN;
@@ -58,11 +59,12 @@ function PracticeArena() {
   const params = useSearchParams();
   const router = useRouter();
   const lessonId = params.get('lessonId');
-  const { userTier, energy, chessPuzzlesToday, checkAndResetDailyLimits } = useUIStore();
+  const { userTier, energy, chessPuzzlesToday, regenerateEnergy } = useUIStore();
+  const chessSubmittedRef = useRef(false);
 
   useEffect(() => {
-    checkAndResetDailyLimits();
-  }, [checkAndResetDailyLimits]);
+    regenerateEnergy();
+  }, [lessonId, regenerateEnergy]);
 
   const [lessonData, setLessonData] = useState<LessonData | null>(null);
   const [fen, setFen] = useState('start');
@@ -111,9 +113,10 @@ function PracticeArena() {
 
   const saveProgress = useCallback(async () => {
     const token = Cookies.get('access_token');
-    if (!token || !lessonId) return;
+    if (!token || !lessonId || chessSubmittedRef.current) return;
+    chessSubmittedRef.current = true;
 
-    // Consume 10% de energía si es plan gratuito e incrementa el contador
+    // Consume 15% de energía si es plan gratuito e incrementa el contador
     const { consumeEnergy, addChessPuzzle, userTier } = useUIStore.getState();
     if (userTier === 'free') {
       consumeEnergy(15);
@@ -154,6 +157,7 @@ function PracticeArena() {
           status: 'completed',
         }),
       });
+      clearDashboardCache();
     } catch (error) {
       console.error('Error guardando progreso:', error);
     }
@@ -190,6 +194,7 @@ function PracticeArena() {
       if (safeFen !== 'start') {
         nextGame.load(safeFen);
       }
+      chessSubmittedRef.current = false;
       gameRef.current = nextGame;
       setFen(nextGame.fen());
       setStatus('playing');
@@ -464,7 +469,7 @@ function PracticeArena() {
     return null;
   }, [showGuide, lessonData]);
 
-  if (userTier === 'free' && (chessPuzzlesToday >= 5 || energy < 15)) {
+  if (userTier === 'free' && (chessPuzzlesToday >= 2 || energy < 15)) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center text-black p-4 sm:p-6 font-sans">
         <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 max-w-md w-full shadow-xl text-center space-y-5">
@@ -473,11 +478,11 @@ function PracticeArena() {
           </div>
           <div>
             <h2 className="text-lg sm:text-xl font-black uppercase tracking-tight text-black">
-              {chessPuzzlesToday >= 5 ? "Límite Diario de Puzzles" : "Energía Insuficiente"}
+              {chessPuzzlesToday >= 2 ? "Límite Diario de Puzzles" : "Energía Insuficiente"}
             </h2>
             <p className="text-xs sm:text-sm text-black font-medium leading-relaxed mt-2">
-              {chessPuzzlesToday >= 5
-                ? "En el Plan Free estás limitado a resolver 5 puzzles de ajedrez al día."
+              {chessPuzzlesToday >= 2
+                ? "En el Plan Free estás limitado a resolver 2 puzzles de ajedrez al día."
                 : `Cada puzzle de ajedrez consume 15% de energía. Tu energía actual es de ${energy}%.`}
             </p>
           </div>

@@ -601,85 +601,97 @@ function buildLessons(prefix: string, rawData: string[][], limit = 200): LessonN
   return lessons;
 }
 
+const makeFrCertNode = (id: string, levelLabel: string): LessonNode => ({
+  id,
+  title: `Examen de Certificación · ${levelLabel}`,
+  description: `Evaluación cronometrada de 20 minutos para obtener el certificado oficial de ${levelLabel}.`,
+  type: 'grammar',
+  locked: true,
+  completed: false,
+  stars: 0,
+  position: 'center',
+  aiPrompt: `Examen de certification en français (${levelLabel}) : évaluation minutée de 20 minutes.`,
+});
+
 const ALL_FR_A1_LESSONS = buildLessons('a1', TEMAS_A1_DATA);
 
 export const CURRICULUM_FR: LevelSection[] = [
   {
     id: 'FR-BASICS',
-    title: 'Nivel 0: Primeros Pasos (10 Lecciones)',
+    title: 'Nivel 0: Primeros Pasos',
     description: 'Empieza desde cero: saludos, presentaciones, números, cortesía, verbos -ER, familia y negación.',
     color: 'emerald',
-    lessons: ALL_FR_A1_LESSONS.slice(0, 10)
+    lessons: [...ALL_FR_A1_LESSONS.slice(0, 10), makeFrCertNode('fr-a1-cert-basics', 'Primeros Pasos')]
   },
   {
     id: 'FR-A1',
     title: 'Nivel A1: Bases y Supervivencia',
     description: 'Establece los cimientos del francés: saludos, números, rutinas básicas de oficina.',
     color: 'emerald',
-    lessons: ALL_FR_A1_LESSONS.slice(10)
+    lessons: [...ALL_FR_A1_LESSONS.slice(10), makeFrCertNode('fr-a1-cert', 'Nivel A1')]
   },
   {
     id: 'FR-A2',
     title: 'Nivel A2: Comunicación Cotidiana',
     description: 'Interactúa en situaciones elementales: pedidos, correos básicos, desplazamientos.',
     color: 'emerald',
-    lessons: buildLessons('a2', TEMAS_A2_DATA)
+    lessons: [...buildLessons('a2', TEMAS_A2_DATA), makeFrCertNode('fr-a2-cert', 'Nivel A2')]
   },
   {
     id: 'FR-B1',
     title: 'Nivel B1: Autonomía Profesional',
     description: 'Redacta correos formales, lidera juntas y expresa opiniones con soltura.',
     color: 'blue',
-    lessons: buildLessons('b1', TEMAS_B1_DATA)
+    lessons: [...buildLessons('b1', TEMAS_B1_DATA), makeFrCertNode('fr-b1-cert', 'Nivel B1')]
   },
   {
     id: 'FR-B2',
     title: 'Nivel B2: Operaciones Ejecutivas',
     description: 'Domina la gestión de proyectos, equipos y presupuestos en francés de negocios.',
     color: 'blue',
-    lessons: buildLessons('b2', TEMAS_B2_DATA)
+    lessons: [...buildLessons('b2', TEMAS_B2_DATA), makeFrCertNode('fr-b2-cert', 'Nivel B2')]
   },
   {
     id: 'FR-C1',
     title: 'Nivel C1: Liderazgo Estratégico',
     description: 'Lidera negociaciones de alto nivel, discursos corporativos y estrategia organizacional.',
     color: 'orange',
-    lessons: buildLessons('c1', TEMAS_C1_DATA)
+    lessons: [...buildLessons('c1', TEMAS_C1_DATA), makeFrCertNode('fr-c1-cert', 'Nivel C1')]
   },
   {
     id: 'FR-C2',
     title: 'Nivel C2: Geopolítica Global',
     description: 'Domina retórica ejecutiva, geopolítica corporativa y toma de decisiones globales.',
     color: 'orange',
-    lessons: buildLessons('c2', TEMAS_C2_DATA)
+    lessons: [...buildLessons('c2', TEMAS_C2_DATA), makeFrCertNode('fr-c2-cert', 'Nivel C2')]
   },
   {
     id: 'FR-TFI',
     title: 'Nivel TFI: Certificación TFI®',
     description: 'Preparación intensiva para el examen oficial TFI® con ejercicios del formato real.',
     color: 'purple',
-    lessons: buildLessons('tfi', TEMAS_TFI_DATA)
+    lessons: [...buildLessons('tfi', TEMAS_TFI_DATA), makeFrCertNode('fr-tfi-cert', 'Certificación TFI®')]
   },
   {
     id: 'FR-M1',
     title: 'Nivel M1: RRPP y Gestión de Crisis',
     description: 'Gestiona la comunicación de crisis, relaciones públicas y reputación de marca.',
     color: 'purple',
-    lessons: buildLessons('m1', TEMAS_M1_DATA)
+    lessons: [...buildLessons('m1', TEMAS_M1_DATA), makeFrCertNode('fr-m1-cert', 'Nivel M1')]
   },
   {
     id: 'FR-M2',
     title: 'Nivel M2: Fusiones y Adquisiciones',
     description: 'Lidera integraciones corporativas y negociaciones de F&A transfronterizas.',
     color: 'purple',
-    lessons: buildLessons('m2', TEMAS_M2_DATA)
+    lessons: [...buildLessons('m2', TEMAS_M2_DATA), makeFrCertNode('fr-m2-cert', 'Nivel M2')]
   },
   {
     id: 'FR-PRO',
     title: 'Nivel PRO: Pro Executive: Gobernanza',
     description: 'Domina la supervisión del consejo, auditoría ética y sucesión ejecutiva global.',
     color: 'purple',
-    lessons: buildLessons('pro', TEMAS_PRO_DATA)
+    lessons: [...buildLessons('pro', TEMAS_PRO_DATA), makeFrCertNode('fr-pro-cert', 'Pro Executive')]
   },
 ];
 

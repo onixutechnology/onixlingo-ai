@@ -120,7 +120,7 @@ export const ChessLevelAccordion = ({
                               </span>
                               <span className="inline-flex items-center gap-1 px-1 py-[1px] rounded bg-sky-50 border border-sky-200 text-[8px] font-bold text-black whitespace-nowrap">
                                 <Clock size={8} className="text-blue-600" />
-                                ~{getChessModuleAverageMinutes(module.lessons, level.id)} min/lec
+                                {getChessModuleAverageMinutes(module.lessons, level.id)} min/lec
                               </span>
                             </div>
                             {!module.locked && (
@@ -203,7 +203,7 @@ export const ChessLevelAccordion = ({
                                   <div className="flex items-center gap-1.5 shrink-0 ml-2">
                                     <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-black whitespace-nowrap">
                                       <Clock size={8} />
-                                      ~{getChessLessonMinutes(lesson.id, level.id)}m
+                                      {getChessLessonMinutes(lesson.id, level.id)}m
                                     </span>
                                     <div className="flex gap-0.5">
                                       {[1, 2, 3].map((star) => (
@@ -215,7 +215,7 @@ export const ChessLevelAccordion = ({
                                   <div className="flex items-center gap-1.5 shrink-0 ml-2">
                                     <span className="inline-flex items-center gap-0.5 text-[9px] font-bold text-red-700 whitespace-nowrap">
                                       <Clock size={8} />
-                                      ~{getChessLessonMinutes(lesson.id, level.id)}m
+                                      {getChessLessonMinutes(lesson.id, level.id)}m
                                     </span>
                                     <span className="text-[9.5px] font-black uppercase text-red-700">
                                       Bloqueado
@@ -225,7 +225,7 @@ export const ChessLevelAccordion = ({
                                   <div className="flex items-center gap-1.5 shrink-0 ml-2">
                                     <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-sky-50 border border-sky-200 text-[9px] font-bold text-black whitespace-nowrap">
                                       <Clock size={8} className="text-blue-600" />
-                                      ~{getChessLessonMinutes(lesson.id, level.id)}m
+                                      {getChessLessonMinutes(lesson.id, level.id)}m
                                     </span>
                                     <span className="w-6 h-6 rounded-lg bg-blue-600 text-white flex items-center justify-center">
                                       <Play size={10} fill="currentColor" />

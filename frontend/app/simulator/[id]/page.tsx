@@ -1,20 +1,20 @@
 'use client';
-import AnimatedMeshBackground from '@/components/AnimatedMeshBackground';
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
   ArrowLeft, Clock, AlertTriangle, CheckCircle2, ChevronRight,
-  ChevronLeft, Mic, Square, Trophy, Loader2
+  ChevronLeft, Mic, Square, Loader2, Volume2
 } from 'lucide-react';
-import apiClient, { API_ORIGIN } from '@/lib/apiClient';
+import apiClient, { getAuthToken } from '@/lib/apiClient';
 import { clearDashboardCache } from '@/lib/dashboardCache';
-import Cookies from 'js-cookie';
+import LessonComplete from '@/components/lesson/LessonComplete';
 
 interface Question {
   id: string;
   question: string;
   options: string[];
   correct_answer: string;
+  explanation?: string;
 }
 
 interface SimulatorSection {
@@ -45,6 +45,7 @@ function normalizeSections(rawStages: any[]): SimulatorSection[] {
       question: q.question || q.q || `Pregunta ${qIdx + 1}`,
       options: Array.isArray(q.options) ? q.options : Array.isArray(q.opts) ? q.opts : [],
       correct_answer: q.correct_answer || q.ans || '',
+      explanation: q.explanation || undefined,
     }));
 
     return {
@@ -80,6 +81,8 @@ export default function SimulatorPage() {
   const [sections, setSections] = useState<SimulatorSection[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [showExitConfirm, setShowExitConfirm] = useState(false);
+  const [audioError, setAudioError] = useState(false);
+  const [imageError, setImageError] = useState(false);
   const submittedRef = useRef(false);
 
   useEffect(() => {
@@ -137,6 +140,8 @@ export default function SimulatorPage() {
         if (data && Array.isArray(data.stages)) {
           const normalized = normalizeSections(data.stages);
           setSections(normalized);
+
+          let restoredTimeLeft: number | null = null;
           try {
             const raw = localStorage.getItem(`session_sim_${simulatorId}`);
             if (raw) {
@@ -151,11 +156,30 @@ export default function SimulatorPage() {
                 }
                 if (saved.answers) setAnswers(saved.answers);
                 if (typeof saved.timeLeft === 'number' && saved.timeLeft > 0) {
-                  setTimeLeft(saved.timeLeft);
+                  restoredTimeLeft = saved.timeLeft;
                 }
               }
             }
           } catch { }
+
+          // Sincronizar intento oficial en DB (ExamAttempt) para medir duración y tiempo real
+          try {
+            if (getAuthToken()) {
+              const startRes = await apiClient.post(`/progress/exam/${simulatorId}/start`);
+              const serverRemaining = startRes?.data?.remaining_seconds;
+              if (typeof serverRemaining === 'number' && serverRemaining > 0) {
+                setTimeLeft(restoredTimeLeft ? Math.min(restoredTimeLeft, serverRemaining) : serverRemaining);
+              } else if (restoredTimeLeft) {
+                setTimeLeft(restoredTimeLeft);
+              }
+            } else if (restoredTimeLeft) {
+              setTimeLeft(restoredTimeLeft);
+            }
+          } catch {
+            if (restoredTimeLeft) {
+              setTimeLeft(restoredTimeLeft);
+            }
+          }
         }
       } catch (error: any) {
         console.error('Error fetching simulator data:', error);
@@ -205,22 +229,52 @@ export default function SimulatorPage() {
     return { totalQuestions, answeredCount, correctCount, accuracy, toeicScore, maxScale };
   }, [sections, answers, simulatorId]);
 
+  const answerHistory = useMemo(() => {
+    const items: any[] = [];
+    for (const sec of sections) {
+      const idLower = sec.id.toLowerCase();
+      const isListeningStage =
+        sec.type === 'listening' ||
+        Boolean(sec.audioUrl) ||
+        idLower.startsWith('part1') ||
+        idLower.startsWith('part2') ||
+        idLower.startsWith('part3') ||
+        idLower.startsWith('part4');
+
+      for (const q of sec.questions) {
+        const userAns = answers[q.id] || '';
+        const isCorrect = Boolean(
+          userAns &&
+            ((q.correct_answer && userAns === q.correct_answer) ||
+              (sec.type === 'speaking' && userAns === '[Audio Recorded Successfully]') ||
+              (sec.type === 'writing' && userAns.trim().split(/\s+/).filter(Boolean).length >= 50))
+        );
+
+        items.push({
+          id: q.id,
+          type: isListeningStage ? 'listening_match' : 'reading',
+          question: `[${sec.title}] ${q.question}`,
+          answer: userAns,
+          correctAnswer: q.correct_answer || (sec.type === 'writing' ? 'Respuesta extensa (>=50 palabras)' : 'Grabación completada'),
+          isCorrect,
+          explanation: q.explanation,
+        });
+      }
+    }
+    return items;
+  }, [sections, answers]);
+
   const finishAndSave = useCallback(async () => {
     setIsFinished(true);
     if (submittedRef.current) return;
     submittedRef.current = true;
     setIsSavingResult(true);
     try {
-      const token = Cookies.get('access_token');
+      const token = getAuthToken();
       if (token && resultsSummary.totalQuestions > 0) {
         const stars = resultsSummary.accuracy >= 90 ? 3 : resultsSummary.accuracy >= 70 ? 2 : resultsSummary.accuracy >= 50 ? 1 : 0;
-        await fetch(`${API_ORIGIN}/api/v1/progress/complete`, {
-          method: 'POST',
-          headers: {
-            Authorization: token.startsWith('Bearer ') ? token : `Bearer ${token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
+        await Promise.allSettled([
+          apiClient.post('/progress/complete', {
             lesson_id: simulatorId,
             lesson_type: 'standard',
             score: resultsSummary.accuracy,
@@ -229,7 +283,8 @@ export default function SimulatorPage() {
             stars,
             language: 'en',
           }),
-        });
+          apiClient.post(`/progress/exam/${simulatorId}/submit?score=${resultsSummary.toeicScore}`),
+        ]);
         clearDashboardCache();
       }
     } catch {
@@ -238,6 +293,30 @@ export default function SimulatorPage() {
       setIsSavingResult(false);
     }
   }, [simulatorId, resultsSummary]);
+
+  const handleRetrySimulator = useCallback(async () => {
+    try {
+      localStorage.removeItem(`session_sim_${simulatorId}`);
+    } catch { }
+    submittedRef.current = false;
+    setAnswers({});
+    setCurrentSectionIndex(0);
+    setCurrentQuestionIndex(0);
+    setAudioError(false);
+    setImageError(false);
+    setTimeLeft(getInitialSeconds(simulatorId));
+    setIsFinished(false);
+    try {
+      if (getAuthToken()) {
+        await apiClient.post(`/progress/exam/${simulatorId}/start`);
+      }
+    } catch { }
+  }, [simulatorId]);
+
+  useEffect(() => {
+    setAudioError(false);
+    setImageError(false);
+  }, [currentSectionIndex]);
 
   useEffect(() => {
     if (isFinished || isLoading || sections.length === 0) return;
@@ -320,42 +399,44 @@ export default function SimulatorPage() {
     }
   };
 
+  const handleSpeakFallback = (text: string) => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    utterance.rate = 0.95;
+    window.speechSynthesis.speak(utterance);
+  };
+
   if (isFinished) {
+    const simulatorTitle =
+      simulatorId.toLowerCase().includes('toeic_listening')
+        ? 'TOEIC® Listening'
+        : simulatorId.toLowerCase().includes('toeic_reading')
+          ? 'TOEIC® Reading'
+          : 'Simulador TOEIC®';
+
     return (
-      <div className="relative overflow-hidden min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 sm:p-8">
-        <AnimatedMeshBackground className="absolute inset-0 z-[0] opacity-30 mix-blend-screen" />
-        <div className="relative z-10 bg-white p-6 sm:p-10 rounded-2xl shadow-xl border border-slate-200 text-center max-w-md w-full space-y-5">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mx-auto text-emerald-600">
-            <Trophy size={32} />
-          </div>
-          <div>
-            <h1 className="text-2xl font-black text-slate-900 uppercase tracking-tight">Evaluación Completada</h1>
-            <p className="text-xs font-semibold text-black mt-1">
-              {simulatorId.replace('_v1', '').replace('_', ' ').toUpperCase()} · {isSavingResult ? 'Guardando resultado...' : 'Resultado registrado'}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 bg-slate-50 border border-slate-200 rounded-xl p-3">
-            <div>
-              <p className="text-[10px] font-black uppercase text-black">Score TOEIC</p>
-              <p className="text-lg font-black font-mono text-[#B45309]">{resultsSummary.toeicScore}/{resultsSummary.maxScale}</p>
-            </div>
-            <div>
-              <p className="text-[10px] font-black uppercase text-black">Aciertos</p>
-              <p className="text-lg font-black font-mono text-black">{resultsSummary.correctCount}/{resultsSummary.totalQuestions}</p>
-            </div>
-            <div>
-              <p className="text-[10px] font-black uppercase text-black">Precisión</p>
-              <p className="text-lg font-black font-mono text-emerald-700">{resultsSummary.accuracy}%</p>
-            </div>
-          </div>
-
-          <button
-            onClick={() => router.push('/dashboard')}
-            className="bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black font-black text-xs uppercase tracking-wider py-3.5 px-6 rounded-xl w-full transition-colors"
-          >
-            Volver al Dashboard
-          </button>
+      <div className="min-h-screen bg-slate-50 py-6 px-3 sm:px-6 flex items-start justify-center">
+        <div className="w-full max-w-4xl">
+          <LessonComplete
+            xpEarned={Math.max(100, Math.round(resultsSummary.accuracy * 2.5))}
+            accuracy={resultsSummary.accuracy}
+            lessonId={simulatorId}
+            lessonType="standard"
+            totalSteps={sections.length || 1}
+            answerHistory={answerHistory}
+            lessonTitle={simulatorTitle}
+            isCertificationExam={true}
+            skipSave={true}
+            completionMessage={
+              isSavingResult
+                ? 'Sincronizando resultado oficial en la base de datos...'
+                : `${resultsSummary.correctCount} de ${resultsSummary.totalQuestions} reactivos correctos · Escala ${resultsSummary.toeicScore}/${resultsSummary.maxScale}`
+            }
+            onRetry={() => void handleRetrySimulator()}
+            onExit={() => router.push('/dashboard')}
+          />
         </div>
       </div>
     );
@@ -497,8 +578,20 @@ export default function SimulatorPage() {
           <div className="w-full lg:w-1/2 space-y-4">
             {currentSection.imageUrl && (
               <div className="border border-slate-200 bg-white rounded-2xl p-3 shadow-xs">
-                <div className="flex items-center justify-center relative overflow-hidden rounded-xl bg-slate-100">
-                  <img src={currentSection.imageUrl} alt="Reference" className="max-w-full max-h-[360px] object-contain" />
+                <div className="flex items-center justify-center relative overflow-hidden rounded-xl bg-slate-100 min-h-[180px]">
+                  {!imageError ? (
+                    <img
+                      src={currentSection.imageUrl}
+                      alt="Reference"
+                      onError={() => setImageError(true)}
+                      className="max-w-full max-h-[360px] object-contain"
+                    />
+                  ) : (
+                    <div className="p-6 text-center space-y-1">
+                      <p className="text-xs font-black uppercase tracking-wider text-black">Imagen de referencia no disponible sin conexión</p>
+                      <p className="text-[11px] font-medium text-black">Escucha la pista de audio y selecciona la descripción correcta.</p>
+                    </div>
+                  )}
                   <div className="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded uppercase tracking-wider font-bold">
                     Referencia Visual
                   </div>
@@ -508,10 +601,36 @@ export default function SimulatorPage() {
 
             {currentSection.audioUrl && (
               <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-2">
-                <p className="text-[10px] font-black uppercase tracking-widest text-blue-700">Audio del Examen</p>
-                <audio key={currentSection.audioUrl} controls src={currentSection.audioUrl} className="w-full" controlsList="nodownload">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-blue-700">Audio del Examen</p>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleSpeakFallback(
+                        `${currentQuestion.question}. ${(currentQuestion.options || []).join('. ')}`
+                      )
+                    }
+                    className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-black text-[10px] font-black uppercase tracking-wider transition-colors"
+                  >
+                    <Volume2 size={12} className="text-blue-700" />
+                    Voz IA
+                  </button>
+                </div>
+                <audio
+                  key={currentSection.audioUrl}
+                  controls
+                  src={currentSection.audioUrl}
+                  onError={() => setAudioError(true)}
+                  className="w-full"
+                  controlsList="nodownload"
+                >
                   Tu navegador no soporta el elemento de audio.
                 </audio>
+                {audioError && (
+                  <p className="text-[11px] font-semibold text-amber-700">
+                    No se pudo cargar la pista MP3; utiliza el botón Voz IA para reproducir el reactivo.
+                  </p>
+                )}
               </div>
             )}
 

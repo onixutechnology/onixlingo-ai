@@ -38,6 +38,26 @@ interface UIState {
   resetUI: () => void;
 }
 
+const getLocalDateKey = () => {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+};
+
+const clampEnergy = (val: unknown): number => {
+  const num = typeof val === 'number' ? val : Number(val);
+  if (!Number.isFinite(num)) return 100;
+  return Math.max(0, Math.min(100, Math.round(num)));
+};
+
+const clampCount = (val: unknown): number => {
+  const num = typeof val === 'number' ? val : Number(val);
+  if (!Number.isFinite(num)) return 0;
+  return Math.max(0, Math.floor(num));
+};
+
 export const useUIStore = create<UIState>()(
   persist(
     (set, get) => ({
@@ -64,25 +84,33 @@ export const useUIStore = create<UIState>()(
       chessPuzzlesToday: 0,
 
       setEnergy: (energy) => set({ 
-        energy: Math.max(0, Math.min(100, energy)),
+        energy: clampEnergy(energy),
         lastEnergyUpdateTimestamp: Date.now()
       }),
       
       regenerateEnergy: () => {
-        const lastUpdate = get().lastEnergyUpdateTimestamp || Date.now();
+        get().checkAndResetDailyLimits();
         const now = Date.now();
-        const minutesPassed = Math.floor((now - lastUpdate) / 60000);
-        
+        const rawTs = get().lastEnergyUpdateTimestamp;
+        const lastUpdate = Number.isFinite(rawTs) && rawTs > 0 && rawTs <= now ? rawTs : now;
+        const currentEnergy = clampEnergy(get().energy);
+
+        if (lastUpdate !== rawTs || currentEnergy !== get().energy) {
+          set({ energy: currentEnergy, lastEnergyUpdateTimestamp: lastUpdate });
+        }
+
+        const elapsed = Math.max(0, now - lastUpdate);
+        const minutesPassed = Math.floor(elapsed / 60000);
+
         if (minutesPassed > 0) {
-          const currentEnergy = get().energy;
           if (currentEnergy < 100) {
-            const newEnergy = Math.min(100, currentEnergy + minutesPassed);
-            set({ 
+            const newEnergy = clampEnergy(currentEnergy + minutesPassed);
+            set({
               energy: newEnergy,
-              lastEnergyUpdateTimestamp: lastUpdate + (minutesPassed * 60000)
+              lastEnergyUpdateTimestamp: newEnergy >= 100 ? now : lastUpdate + (minutesPassed * 60000),
             });
           } else {
-             set({ lastEnergyUpdateTimestamp: now });
+            set({ energy: 100, lastEnergyUpdateTimestamp: now });
           }
         }
       },
@@ -91,15 +119,18 @@ export const useUIStore = create<UIState>()(
         if (get().userTier !== 'free') {
           return true; // No consume energía si es Premium (Pro o Executive)
         }
+        if (!Number.isFinite(amount) || amount <= 0) {
+          return true;
+        }
         
-        get().checkAndResetDailyLimits(); // Asegurar límites al día
-        get().regenerateEnergy(); // Regenerar energía antes de consumir
+        get().regenerateEnergy(); // Garantiza reinicio diario y minutos acumulados antes de descontar
 
-        const currentEnergy = get().energy;
+        const currentEnergy = clampEnergy(get().energy);
+        const cost = Math.round(amount);
         
-        if (currentEnergy >= amount) {
+        if (currentEnergy >= cost) {
           set({ 
-            energy: currentEnergy - amount,
+            energy: clampEnergy(currentEnergy - cost),
             lastEnergyUpdateTimestamp: Date.now()
           });
           return true;
@@ -110,27 +141,27 @@ export const useUIStore = create<UIState>()(
       addVocabLesson: () => {
         get().checkAndResetDailyLimits();
         set((state) => ({
-          vocabLessonsToday: state.vocabLessonsToday + 1
+          vocabLessonsToday: clampCount(state.vocabLessonsToday) + 1
         }));
       },
 
       addChessPuzzle: () => {
         get().checkAndResetDailyLimits();
         set((state) => ({
-          chessPuzzlesToday: state.chessPuzzlesToday + 1
+          chessPuzzlesToday: clampCount(state.chessPuzzlesToday) + 1
         }));
       },
 
       refillEnergy: () => set({ energy: 100, lastEnergyUpdateTimestamp: Date.now() }),
 
       checkAndResetDailyLimits: () => {
-        const today = new Date().toISOString().split('T')[0];
+        const today = getLocalDateKey();
         if (get().lastActiveDate !== today) {
           set({
             lastActiveDate: today,
             vocabLessonsToday: 0,
             chessPuzzlesToday: 0,
-            energy: 100, // Se recarga a 100 al iniciar un nuevo día
+            energy: 100, // Se recarga a 100 al iniciar un nuevo día local
             lastEnergyUpdateTimestamp: Date.now()
           });
         }
@@ -143,7 +174,7 @@ export const useUIStore = create<UIState>()(
           activeLanguage: 'en', 
           userTier: 'free',
           energy: 100,
-          lastActiveDate: '',
+          lastActiveDate: getLocalDateKey(),
           lastEnergyUpdateTimestamp: Date.now(),
           vocabLessonsToday: 0,
           chessPuzzlesToday: 0
@@ -152,6 +183,15 @@ export const useUIStore = create<UIState>()(
     }),
     {
       name: 'onixlingo-ui-prefs', // 💾 Se guarda en localStorage automáticamente
+      onRehydrateStorage: () => (state) => {
+        if (!state) return;
+        state.energy = clampEnergy(state.energy);
+        state.vocabLessonsToday = clampCount(state.vocabLessonsToday);
+        state.chessPuzzlesToday = clampCount(state.chessPuzzlesToday);
+        if (typeof state.regenerateEnergy === 'function') {
+          state.regenerateEnergy();
+        }
+      },
     }
   )
 );

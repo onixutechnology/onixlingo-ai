@@ -54,20 +54,19 @@ for i in range(1, 10):
     NEXT_LESSON_MAP[f"pro-mastery-{i}"] = f"pro-mastery-{i+1}"
 
 # ==============================================================================
-# 3. RUTA VOCABULARY (Life, Business, Marketing, Tech, Travel)
-# Estructura: category_mod_01 hasta category_mod_20
-# Calculado según tu script generador: (5 niveles * 4 partes = 20 módulos)
+# 3. RUTA VOCABULARY (10 categorías × 6 niveles CEFR A1..C2 de 50 parejas cada uno)
 # ==============================================================================
-vocab_categories = ['basics', 'business', 'marketing', 'tech', 'travel']
+vocab_categories = [
+    'basics', 'travel', 'business', 'marketing', 'networking',
+    'leadership', 'finance', 'negotiation', 'lifestyle', 'innovation',
+    'food', 'health', 'tech', 'technology'
+]
 
 for cat in vocab_categories:
-    # Generamos del 1 al 19 para mapear al siguiente (el 20 es el final)
-    for i in range(1, 20): 
-        # Formato con ceros a la izquierda: basics_mod_01 -> basics_mod_02
-        current_id = f"{cat}_mod_{str(i).zfill(2)}"
-        next_id = f"{cat}_mod_{str(i+1).zfill(2)}"
-        
-        NEXT_LESSON_MAP[current_id] = next_id
+    for i in range(1, 6):
+        NEXT_LESSON_MAP[f"{cat}_mod_{i}"] = f"{cat}_mod_{i + 1}"
+        NEXT_LESSON_MAP[f"{cat}_mod_{str(i).zfill(2)}"] = f"{cat}_mod_{i + 1}"
+    NEXT_LESSON_MAP[f"{cat}_mod_6"] = f"{cat}_mod_cert"
 
 # ==============================================================================
 # 4. HELPER FUNCTION
@@ -77,4 +76,14 @@ def get_next_lesson_id(current_id: str) -> str | None:
     Devuelve el ID de la siguiente lección basado en la actual.
     Retorna None si no hay siguiente lección definida.
     """
-    return NEXT_LESSON_MAP.get(current_id)
+    if current_id in NEXT_LESSON_MAP:
+        return NEXT_LESSON_MAP[current_id]
+    if "_mod_" in (current_id or ""):
+        cat, mod_str = current_id.rsplit("_mod_", 1)
+        if mod_str.isdigit():
+            num = int(mod_str)
+            if 1 <= num < 6:
+                return f"{cat}_mod_{num + 1}"
+            if num == 6:
+                return f"{cat}_mod_cert"
+    return None

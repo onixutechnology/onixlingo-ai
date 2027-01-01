@@ -362,7 +362,6 @@ export default function LeaderboardPage() {
               {/* 1. RESUMEN Y PROGRESO */}
               <div className="flex items-center justify-between px-1">
                 <span className="text-[10px] font-black uppercase tracking-widest text-black">1. Resumen Ejecutivo</span>
-                <span className="text-[9px] font-bold uppercase tracking-wider text-black">Progreso</span>
               </div>
 
               {/* HERO METRIC BAR COMPACTO (~10% más compacto) */}
@@ -629,7 +628,6 @@ export default function LeaderboardPage() {
 
               <div className="flex items-center justify-between px-1 pt-0.5">
                 <span className="text-[8.5px] md:text-[9.5px] font-black uppercase tracking-widest text-black">1. Podio Global</span>
-                <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider text-black">Top 3</span>
               </div>
 
               {/* TOP 3 PODIO REDISEÑADO (HORIZONTAL EN MÓVIL, COMPACTO EN ESCRITORIO) */}
@@ -710,7 +708,6 @@ export default function LeaderboardPage() {
                 <>
                   <div className="flex items-center justify-between px-1 pt-0.5">
                     <span className="text-[8.5px] md:text-[9.5px] font-black uppercase tracking-widest text-black">2. Tabla de Posiciones</span>
-                    <span className="text-[8px] md:text-[9px] font-bold uppercase tracking-wider text-black">Clasificación</span>
                   </div>
                   <div className="bg-white/95 rounded-xl border border-slate-200 shadow-xs overflow-hidden">
                     <div className="grid grid-cols-[30px,1fr,46px,42px,58px] sm:grid-cols-[42px,1fr,68px,68px,82px] px-2 sm:px-3 py-1 bg-slate-50 text-black text-[8px] sm:text-[9px] font-black uppercase tracking-wider border-b border-slate-200">

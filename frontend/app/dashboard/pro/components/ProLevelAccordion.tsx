@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { ChevronDown, Play, Check, Lock, Clock } from 'lucide-react';
+import { ChevronDown, Play, Check, Lock, Clock, Award } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { getProLessonMinutes } from '@/data/lessonDurations';
+import { isLevelCertificationLessonId } from '@/lib/certification';
 
 interface ProLevelAccordionProps {
   currentCurriculum: any[];
@@ -133,8 +134,14 @@ export const ProLevelAccordion = ({
                 </div>
                 <div className="px-2.5 pb-2.5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1 bg-slate-50/60">
                   {section.lessons.map((lesson: any, idx: number) => {
+                    const isCertExam = isLevelCertificationLessonId(lesson.id);
+                    const prevLessonId = idx > 0 ? section.lessons[idx - 1]?.id : null;
                     const isCompleted = completedIds.has(lesson.id);
-                    const isActive = activeIds.has(lesson.id) || lesson.id === 'pro-exec-b1-1' || lesson.id === 'pro-b1-1';
+                    const isActive =
+                      activeIds.has(lesson.id) ||
+                      lesson.id === 'pro-exec-b1-1' ||
+                      lesson.id === 'pro-b1-1' ||
+                      (isCertExam && prevLessonId && completedIds.has(prevLessonId));
                     const isLocked = !isCompleted && !isActive;
                     const estimatedMinutes = getProLessonMinutes(lesson.id, activeLanguage, section.level);
 
@@ -148,21 +155,25 @@ export const ProLevelAccordion = ({
                             ? 'border-red-200/80 bg-red-50/50 cursor-not-allowed'
                             : isCompleted
                               ? 'border-emerald-200 bg-emerald-50/70 cursor-pointer hover:bg-emerald-50'
-                              : 'border-blue-200 bg-blue-50/70 hover:bg-blue-100/70 cursor-pointer'
+                              : isCertExam
+                                ? 'border-amber-400 bg-amber-50/80 hover:bg-amber-100/70 cursor-pointer'
+                                : 'border-blue-200 bg-blue-50/70 hover:bg-blue-100/70 cursor-pointer'
                           }`}
                       >
                         <div className="flex items-center gap-1.5 min-w-0 flex-1">
                           <div className={`w-5 h-5 rounded-md flex items-center justify-center flex-shrink-0 text-[9.5px] font-black
-                            ${isCompleted ? 'bg-emerald-100 text-emerald-700' : isLocked ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-700'}`}>
+                            ${isCompleted ? 'bg-emerald-100 text-emerald-700' : isLocked ? 'bg-red-100 text-red-600' : isCertExam ? 'bg-amber-200 text-amber-900' : 'bg-blue-100 text-blue-700'}`}>
                             {isCompleted
                               ? <Check size={10} />
                               : isLocked
                                 ? <Lock size={9.5} />
-                                : <span>{idx + 1}</span>
+                                : isCertExam
+                                  ? <Award size={10} />
+                                  : <span>{idx + 1}</span>
                             }
                           </div>
                           <span className={`text-[11px] font-bold tracking-tight leading-tight truncate
-                            ${isLocked ? 'text-red-700' : isCompleted ? 'text-emerald-800' : 'text-blue-900'}`}>
+                            ${isLocked ? 'text-red-700' : isCompleted ? 'text-emerald-800' : isCertExam ? 'text-amber-950' : 'text-blue-900'}`}>
                             {lesson.title}
                           </span>
                         </div>
@@ -177,7 +188,7 @@ export const ProLevelAccordion = ({
                             }`}
                           >
                             <Clock size={8} />
-                            ~{estimatedMinutes}m
+                            {estimatedMinutes}m
                           </span>
                           <Play
                             size={9}

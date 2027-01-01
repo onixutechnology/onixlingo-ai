@@ -11,6 +11,7 @@ from app.api import deps
 from app.config import settings
 from app.database import get_db
 from app.db import models
+from app.services.cert_exam_builder import is_certification_lesson_id
 
 router = APIRouter()
 
@@ -117,6 +118,11 @@ def issue_or_get_certificate(
 
     clean_lang = (payload.language or "en").strip().lower()[:16] or "en"
     clean_lesson = payload.lesson_id.strip()[:128]
+    if not is_certification_lesson_id(clean_lesson):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Solo los exámenes finales de certificación emiten certificado oficial.",
+        )
     safe_score = max(0, min(100, int(payload.score)))
     student_name = _resolve_student_name(current_user)
     tier_label = _compute_tier_label(safe_score)

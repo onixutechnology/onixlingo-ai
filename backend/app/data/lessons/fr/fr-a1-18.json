@@ -4,7 +4,13 @@
   "version": "4.0-ARTISAN",
   "level": "A1",
   "total_xp": 500,
-  "tags": ["A1", "Grammar", "Vocabulary", "French", "Adjectives"],
+  "tags": [
+    "A1",
+    "Grammar",
+    "Vocabulary",
+    "French",
+    "Adjectives"
+  ],
   "completion_message": "¡Très bien! Has expandido tu capacidad descriptiva con adjetivos de personalidad y aspecto. ¡Ahora puedes describir personas y cosas con mucho más detalle!",
   "stages": [
     {
@@ -12,8 +18,14 @@
       "type": "lecture",
       "title": "Adjetivos Calificativos y su Concordancia (A1)",
       "parts": [
-        { "visual": "Adjetivos comunes en francés: \n\n(Masculino → Femenino): \n- Grand → Grande (Alto / Alta) \n- Petit → Petite (Pequeño / Pequeña) \n- Beau → Belle (Guapo / Guapa) \n- Sympa → Sympa (Simpático - invariable) \n- Intelligent → Intelligente (Inteligente) \n- Amusant → Amusante (Divertido / Divertida) \n- Timide → Timide (Tímido - invariable) \n- Gentil → Gentille (Amable - doble L en femenino)", "audio": "Hoy aprenderemos adjetivos para describir personas. Escucha los pares masculino y femenino: Grand para grande o alto, y Grande para grande o alta. Petit y Petite para pequeño y pequeña. Beau y Belle para guapo y guapa. Sympa no cambia, es invariable para ambos géneros. Intelligent con la T final muda, e Intelligente para el femenino. Amusant y Amusante para divertido. Timide es invariable. Y Gentil para amable, con el femenino Gentille con doble L." },
-        { "visual": "Adjetivos que van ANTES del sustantivo (Excepciones BAGS): \n\nLa mayoría de adjetivos van DESPUÉS del sustantivo en francés. Sin embargo, hay un grupo de adjetivos muy comunes que van ANTES. Se memorizan con la regla BAGS: \n\n- B - Beauty (Belleza): Beau (Hermoso), Joli (Bonito) \n- A - Age (Edad): Jeune (Joven), Vieux (Viejo) \n- G - Goodness (Bondad): Bon (Bueno), Mauvais (Malo) \n- S - Size (Tamaño): Grand (Grande), Petit (Pequeño) \n\nEj: C'est un PETIT chat. (Es un gato pequeño) \nEj: C'est un BEAU garçon. (Es un chico guapo)", "audio": "Ya sabes que los adjetivos en francés van después del sustantivo. Pero hay una excepción importante: un grupo de adjetivos muy comunes que van ANTES. Se agrupan con la regla BAGS en inglés. B de Beauty, para adjetivos de belleza como Beau y Joli. A de Age, para Jeune, joven, y Vieux, viejo. G de Goodness, para Bon, bueno, y Mauvais, malo. Y S de Size o tamaño, para Grand y Petit. Por ejemplo: Un petit chat, un gato pequeño. Un beau garçon, un chico guapo." }
+        {
+          "visual": "Adjetivos comunes en francés: \n\n(Masculino → Femenino): \n- Grand → Grande (Alto / Alta) \n- Petit → Petite (Pequeño / Pequeña) \n- Beau → Belle (Guapo / Guapa) \n- Sympa → Sympa (Simpático - invariable) \n- Intelligent → Intelligente (Inteligente) \n- Amusant → Amusante (Divertido / Divertida) \n- Timide → Timide (Tímido - invariable) \n- Gentil → Gentille (Amable - doble L en femenino)",
+          "audio": "Hoy aprenderemos adjetivos para describir personas. Escucha los pares masculino y femenino: Grand para grande o alto, y Grande para grande o alta. Petit y Petite para pequeño y pequeña. Beau y Belle para guapo y guapa. Sympa no cambia, es invariable para ambos géneros. Intelligent con la T final muda, e Intelligente para el femenino. Amusant y Amusante para divertido. Timide es invariable. Y Gentil para amable, con el femenino Gentille con doble L."
+        },
+        {
+          "visual": "Adjetivos que van ANTES del sustantivo (Excepciones BAGS): \n\nLa mayoría de adjetivos van DESPUÉS del sustantivo en francés. Sin embargo, hay un grupo de adjetivos muy comunes que van ANTES. Se memorizan con la regla BAGS: \n\n- B - Beauty (Belleza): Beau (Hermoso), Joli (Bonito) \n- A - Age (Edad): Jeune (Joven), Vieux (Viejo) \n- G - Goodness (Bondad): Bon (Bueno), Mauvais (Malo) \n- S - Size (Tamaño): Grand (Grande), Petit (Pequeño) \n\nEj: C'est un PETIT chat. (Es un gato pequeño) \nEj: C'est un BEAU garçon. (Es un chico guapo)",
+          "audio": "Ya sabes que los adjetivos en francés van después del sustantivo. Pero hay una excepción importante: un grupo de adjetivos muy comunes que van ANTES. Se agrupan con la regla BAGS en inglés. B de Beauty, para adjetivos de belleza como Beau y Joli. A de Age, para Jeune, joven, y Vieux, viejo. G de Goodness, para Bon, bueno, y Mauvais, malo. Y S de Size o tamaño, para Grand y Petit. Por ejemplo: Un petit chat, un gato pequeño. Un beau garçon, un chico guapo."
+        }
       ]
     },
     {
@@ -22,16 +34,136 @@
       "title": "Interactive Quiz",
       "description": "Elige el adjetivo correcto en género, número y posición.",
       "questions": [
-        { "id": "fra1-18-q1", "type": "quiz_choice", "question": "¿Cuál es el femenino de 'Grand'?", "options": ["Grande", "Grandes", "Grandi", "Grandie"], "correct_answer": "Grande", "explanation": "Grand (masc.) → Grande (fem.)." },
-        { "id": "fra1-18-q2", "type": "quiz_choice", "question": "¿Cuál es el femenino de 'Gentil' (Amable)?", "options": ["Gentille", "Gentile", "Gentille", "Gentils"], "correct_answer": "Gentille", "explanation": "Gentil → Gentille (doble L en femenino)." },
-        { "id": "fra1-18-q3", "type": "quiz_choice", "question": "¿Cuál es la posición correcta del adjetivo 'intelligent' en esta frase? (Un estudiante inteligente)", "options": ["Un étudiant intelligent", "Un intelligent étudiant", "Intelligent un étudiant", "Un étudiant intelligente"], "correct_answer": "Un étudiant intelligent", "explanation": "Los adjetivos calificativos van DESPUÉS del sustantivo." },
-        { "id": "fra1-18-q4", "type": "quiz_choice", "question": "C'est un ____ garçon. (Es un chico guapo - adjetivo de belleza va ANTES).", "options": ["beau", "belle", "beaux", "bel"], "correct_answer": "beau", "explanation": "Beau va ANTES del sustantivo y en masculino singular es 'beau'." },
-        { "id": "fra1-18-q5", "type": "quiz_choice", "question": "C'est une ____ fille. (Es una chica guapa - adjetivo ANTES, forma femenina).", "options": ["belle", "beau", "bel", "beaux"], "correct_answer": "belle", "explanation": "Beau en femenino es Belle. Va antes del sustantivo." },
-        { "id": "fra1-18-q6", "type": "quiz_choice", "question": "¿Qué significa la regla BAGS en francés?", "options": ["Adjetivos que van ANTES del sustantivo", "Adjetivos que van DESPUÉS del sustantivo", "Adjetivos invariables", "Adjetivos de color"], "correct_answer": "Adjetivos que van ANTES del sustantivo", "explanation": "BAGS = Beauty, Age, Goodness, Size - van ANTES." },
-        { "id": "fra1-18-q7", "type": "quiz_choice", "question": "C'est un ____ appartement. (Es un pequeño apartamento - tamaño = ANTES).", "options": ["petit", "petite", "petits", "grandes"], "correct_answer": "petit", "explanation": "Petit va ANTES (regla BAGS - Size)." },
-        { "id": "fra1-18-q8", "type": "quiz_choice", "question": "Elle est ____. (Ella es tímida - adjetivo invariable).", "options": ["timide", "timides", "timid", "timida"], "correct_answer": "timide", "explanation": "Timide es invariable: igual para masculino y femenino." },
-        { "id": "fra1-18-q9", "type": "quiz_choice", "question": "¿Cuál es el femenino de 'Amusant' (Divertido)?", "options": ["Amusante", "Amusants", "Amusant", "Amusannte"], "correct_answer": "Amusante", "explanation": "Amusant → Amusante (añade 'e' al final)." },
-        { "id": "fra1-18-q10", "type": "quiz_choice", "question": "Des filles ____. (Unas chicas simpáticas - adjetivo invariable).", "options": ["sympas", "sympa", "sympathiques", "sympa"], "correct_answer": "sympas", "explanation": "Sympa en plural toma una 's': sympas." }
+        {
+          "id": "fra1-18-q1",
+          "type": "quiz_choice",
+          "question": "¿Cuál es el femenino de 'Grand'?",
+          "options": [
+            "Grande",
+            "Grandes",
+            "Grandi",
+            "Grandie"
+          ],
+          "correct_answer": "Grande",
+          "explanation": "Grand (masc.) → Grande (fem.)."
+        },
+        {
+          "id": "fra1-18-q2",
+          "type": "quiz_choice",
+          "question": "¿Cuál es el femenino de 'Gentil' (Amable)?",
+          "options": [
+            "Gentille",
+            "Gentile",
+            "Gentilles",
+            "Gentils"
+          ],
+          "correct_answer": "Gentille",
+          "explanation": "Gentil → Gentille (doble L en femenino)."
+        },
+        {
+          "id": "fra1-18-q3",
+          "type": "quiz_choice",
+          "question": "¿Cuál es la posición correcta del adjetivo 'intelligent' en esta frase? (Un estudiante inteligente)",
+          "options": [
+            "Un étudiant intelligent",
+            "Un intelligent étudiant",
+            "Intelligent un étudiant",
+            "Un étudiant intelligente"
+          ],
+          "correct_answer": "Un étudiant intelligent",
+          "explanation": "Los adjetivos calificativos van DESPUÉS del sustantivo."
+        },
+        {
+          "id": "fra1-18-q4",
+          "type": "quiz_choice",
+          "question": "C'est un ____ garçon. (Es un chico guapo - adjetivo de belleza va ANTES).",
+          "options": [
+            "beau",
+            "belle",
+            "beaux",
+            "bel"
+          ],
+          "correct_answer": "beau",
+          "explanation": "Beau va ANTES del sustantivo y en masculino singular es 'beau'."
+        },
+        {
+          "id": "fra1-18-q5",
+          "type": "quiz_choice",
+          "question": "C'est une ____ fille. (Es una chica guapa - adjetivo ANTES, forma femenina).",
+          "options": [
+            "belle",
+            "beau",
+            "bel",
+            "beaux"
+          ],
+          "correct_answer": "belle",
+          "explanation": "Beau en femenino es Belle. Va antes del sustantivo."
+        },
+        {
+          "id": "fra1-18-q6",
+          "type": "quiz_choice",
+          "question": "¿Qué significa la regla BAGS en francés?",
+          "options": [
+            "Adjetivos que van ANTES del sustantivo",
+            "Adjetivos que van DESPUÉS del sustantivo",
+            "Adjetivos invariables",
+            "Adjetivos de color"
+          ],
+          "correct_answer": "Adjetivos que van ANTES del sustantivo",
+          "explanation": "BAGS = Beauty, Age, Goodness, Size - van ANTES."
+        },
+        {
+          "id": "fra1-18-q7",
+          "type": "quiz_choice",
+          "question": "C'est un ____ appartement. (Es un pequeño apartamento - tamaño = ANTES).",
+          "options": [
+            "petit",
+            "petite",
+            "petits",
+            "grandes"
+          ],
+          "correct_answer": "petit",
+          "explanation": "Petit va ANTES (regla BAGS - Size)."
+        },
+        {
+          "id": "fra1-18-q8",
+          "type": "quiz_choice",
+          "question": "Elle est ____. (Ella es tímida - adjetivo invariable).",
+          "options": [
+            "timide",
+            "timides",
+            "timid",
+            "timida"
+          ],
+          "correct_answer": "timide",
+          "explanation": "Timide es invariable: igual para masculino y femenino."
+        },
+        {
+          "id": "fra1-18-q9",
+          "type": "quiz_choice",
+          "question": "¿Cuál es el femenino de 'Amusant' (Divertido)?",
+          "options": [
+            "Amusante",
+            "Amusants",
+            "Amusant",
+            "Amusannte"
+          ],
+          "correct_answer": "Amusante",
+          "explanation": "Amusant → Amusante (añade 'e' al final)."
+        },
+        {
+          "id": "fra1-18-q10",
+          "type": "quiz_choice",
+          "question": "Des filles ____. (Unas chicas simpáticas - adjetivo invariable).",
+          "options": [
+            "sympas",
+            "sympa",
+            "sympathiques",
+            "sympathique"
+          ],
+          "correct_answer": "sympas",
+          "explanation": "Sympa en plural toma una 's': sympas."
+        }
       ]
     },
     {
@@ -40,14 +172,62 @@
       "title": "Written Expression",
       "description": "Escribe el adjetivo en su forma correcta.",
       "questions": [
-        { "id": "fra1-18-f1", "type": "fill_input", "question": "Il est ____. (Él es grande - masc.)", "correct_answer": "grand", "explanation": "grand" },
-        { "id": "fra1-18-f2", "type": "fill_input", "question": "Elle est ____. (Ella es grande - fem.)", "correct_answer": "grande", "explanation": "grande" },
-        { "id": "fra1-18-f3", "type": "fill_input", "question": "Un ____ garçon. (Un chico guapo - BAGS, antes)", "correct_answer": "beau", "explanation": "beau" },
-        { "id": "fra1-18-f4", "type": "fill_input", "question": "Une ____ fille. (Una chica guapa - BAGS, antes)", "correct_answer": "belle", "explanation": "belle" },
-        { "id": "fra1-18-f5", "type": "fill_input", "question": "Il est ____. (Él es amable - gentil → fem.)", "correct_answer": "gentil", "explanation": "gentil" },
-        { "id": "fra1-18-f6", "type": "fill_input", "question": "Elle est ____. (Ella es amable - fem.)", "correct_answer": "gentille", "explanation": "gentille" },
-        { "id": "fra1-18-f7", "type": "fill_input", "question": "Un ____ chien. (Un perro pequeño - antes)", "correct_answer": "petit", "explanation": "petit" },
-        { "id": "fra1-18-f8", "type": "fill_input", "question": "Elle est ____. (Ella es inteligente)", "correct_answer": "intelligente", "explanation": "intelligente" }
+        {
+          "id": "fra1-18-f1",
+          "type": "fill_input",
+          "question": "Il est ____. (Él es grande - masc.)",
+          "correct_answer": "grand",
+          "explanation": "grand"
+        },
+        {
+          "id": "fra1-18-f2",
+          "type": "fill_input",
+          "question": "Elle est ____. (Ella es grande - fem.)",
+          "correct_answer": "grande",
+          "explanation": "grande"
+        },
+        {
+          "id": "fra1-18-f3",
+          "type": "fill_input",
+          "question": "Un ____ garçon. (Un chico guapo - BAGS, antes)",
+          "correct_answer": "beau",
+          "explanation": "beau"
+        },
+        {
+          "id": "fra1-18-f4",
+          "type": "fill_input",
+          "question": "Une ____ fille. (Una chica guapa - BAGS, antes)",
+          "correct_answer": "belle",
+          "explanation": "belle"
+        },
+        {
+          "id": "fra1-18-f5",
+          "type": "fill_input",
+          "question": "Il est ____. (Él es amable - gentil → fem.)",
+          "correct_answer": "gentil",
+          "explanation": "gentil"
+        },
+        {
+          "id": "fra1-18-f6",
+          "type": "fill_input",
+          "question": "Elle est ____. (Ella es amable - fem.)",
+          "correct_answer": "gentille",
+          "explanation": "gentille"
+        },
+        {
+          "id": "fra1-18-f7",
+          "type": "fill_input",
+          "question": "Un ____ chien. (Un perro pequeño - antes)",
+          "correct_answer": "petit",
+          "explanation": "petit"
+        },
+        {
+          "id": "fra1-18-f8",
+          "type": "fill_input",
+          "question": "Elle est ____. (Ella es inteligente)",
+          "correct_answer": "intelligente",
+          "explanation": "intelligente"
+        }
       ]
     },
     {
@@ -55,14 +235,46 @@
       "type": "pairing_drill",
       "title": "Adjectives Match",
       "pairs": [
-        {"id": "fra1-18-p1", "source": "Grand / Grande", "target": "Alto / Alta"},
-        {"id": "fra1-18-p2", "source": "Petit / Petite", "target": "Pequeño / Pequeña"},
-        {"id": "fra1-18-p3", "source": "Beau / Belle", "target": "Guapo / Guapa"},
-        {"id": "fra1-18-p4", "source": "Gentil / Gentille", "target": "Amable (masc./fem.)"},
-        {"id": "fra1-18-p5", "source": "Intelligent / Intelligente", "target": "Inteligente (masc./fem.)"},
-        {"id": "fra1-18-p6", "source": "Amusant / Amusante", "target": "Divertido / Divertida"},
-        {"id": "fra1-18-p7", "source": "Timide", "target": "Tímido/a (invariable)"},
-        {"id": "fra1-18-p8", "source": "Sympa", "target": "Simpático/a (invariable)"}
+        {
+          "id": "fra1-18-p1",
+          "source": "Grand / Grande",
+          "target": "Alto / Alta"
+        },
+        {
+          "id": "fra1-18-p2",
+          "source": "Petit / Petite",
+          "target": "Pequeño / Pequeña"
+        },
+        {
+          "id": "fra1-18-p3",
+          "source": "Beau / Belle",
+          "target": "Guapo / Guapa"
+        },
+        {
+          "id": "fra1-18-p4",
+          "source": "Gentil / Gentille",
+          "target": "Amable (masc./fem.)"
+        },
+        {
+          "id": "fra1-18-p5",
+          "source": "Intelligent / Intelligente",
+          "target": "Inteligente (masc./fem.)"
+        },
+        {
+          "id": "fra1-18-p6",
+          "source": "Amusant / Amusante",
+          "target": "Divertido / Divertida"
+        },
+        {
+          "id": "fra1-18-p7",
+          "source": "Timide",
+          "target": "Tímido/a (invariable)"
+        },
+        {
+          "id": "fra1-18-p8",
+          "source": "Sympa",
+          "target": "Simpático/a (invariable)"
+        }
       ]
     },
     {
@@ -71,11 +283,76 @@
       "title": "Listening Comprehension",
       "description": "Escucha y selecciona el adjetivo correcto.",
       "questions": [
-        { "id": "fra1-18-l1", "type": "listening_match", "question": "Écoutez:", "tts_text": "Elle est grande", "options": ["Elle est grande", "Il est grand", "Elle est petite", "Elle est belle"], "correct_answer": "Elle est grande", "explanation": "Audio dice: Elle est grande." },
-        { "id": "fra1-18-l2", "type": "listening_match", "question": "Écoutez:", "tts_text": "C'est un beau garçon", "options": ["C'est un beau garçon", "C'est une belle fille", "C'est un grand garçon", "C'est un petit garçon"], "correct_answer": "C'est un beau garçon", "explanation": "Audio dice: C'est un beau garçon." },
-        { "id": "fra1-18-l3", "type": "listening_match", "question": "Écoutez:", "tts_text": "Elle est intelligente", "options": ["Elle est intelligente", "Il est intelligent", "Elle est amusante", "Elle est gentille"], "correct_answer": "Elle est intelligente", "explanation": "Audio dice: Elle est intelligente." },
-        { "id": "fra1-18-l4", "type": "listening_match", "question": "Écoutez:", "tts_text": "Un petit chien", "options": ["Un petit chien", "Un grand chien", "Un beau chien", "Un vieux chien"], "correct_answer": "Un petit chien", "explanation": "Audio dice: Un petit chien." },
-        { "id": "fra1-18-l5", "type": "listening_match", "question": "Écoutez:", "tts_text": "Timide", "options": ["Timide", "Gentil", "Amusant", "Grand"], "correct_answer": "Timide", "explanation": "Audio dice: Timide." }
+        {
+          "id": "fra1-18-l1",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "Elle est grande",
+          "options": [
+            "Elle est grande",
+            "Il est grand",
+            "Elle est petite",
+            "Elle est belle"
+          ],
+          "correct_answer": "Elle est grande",
+          "explanation": "Audio dice: Elle est grande."
+        },
+        {
+          "id": "fra1-18-l2",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "C'est un beau garçon",
+          "options": [
+            "C'est un beau garçon",
+            "C'est une belle fille",
+            "C'est un grand garçon",
+            "C'est un petit garçon"
+          ],
+          "correct_answer": "C'est un beau garçon",
+          "explanation": "Audio dice: C'est un beau garçon."
+        },
+        {
+          "id": "fra1-18-l3",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "Elle est intelligente",
+          "options": [
+            "Elle est intelligente",
+            "Il est intelligent",
+            "Elle est amusante",
+            "Elle est gentille"
+          ],
+          "correct_answer": "Elle est intelligente",
+          "explanation": "Audio dice: Elle est intelligente."
+        },
+        {
+          "id": "fra1-18-l4",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "Un petit chien",
+          "options": [
+            "Un petit chien",
+            "Un grand chien",
+            "Un beau chien",
+            "Un vieux chien"
+          ],
+          "correct_answer": "Un petit chien",
+          "explanation": "Audio dice: Un petit chien."
+        },
+        {
+          "id": "fra1-18-l5",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "Timide",
+          "options": [
+            "Timide",
+            "Gentil",
+            "Amusant",
+            "Grand"
+          ],
+          "correct_answer": "Timide",
+          "explanation": "Audio dice: Timide."
+        }
       ]
     }
   ]

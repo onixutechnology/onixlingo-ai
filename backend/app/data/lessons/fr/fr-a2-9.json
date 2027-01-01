@@ -4,7 +4,13 @@
   "version": "4.0-ARTISAN",
   "level": "A2",
   "total_xp": 500,
-  "tags": ["A2", "Grammar", "Politeness", "Conditionnel", "Restaurant"],
+  "tags": [
+    "A2",
+    "Grammar",
+    "Politeness",
+    "Conditionnel",
+    "Restaurant"
+  ],
   "completion_message": "¡Très bien! Ahora dominas el Condicional. Ya puedes hacer peticiones en restaurantes o tiendas con una cortesía perfecta, como un verdadero parisino.",
   "stages": [
     {
@@ -28,21 +34,201 @@
       "title": "Interactive Quiz",
       "description": "Demuestra tu máxima cortesía francesa.",
       "questions": [
-        { "id": "fra2-9-q1", "type": "quiz_choice", "question": "¿Por qué NO debes usar 'Je veux' en un restaurante?", "options": ["Porque suena demasiado directo y descortés", "Porque significa 'No quiero'", "Porque es plural", "Porque es una grosería"], "correct_answer": "Porque suena demasiado directo y descortés", "explanation": "Decir 'Yo quiero' suena a una orden fuerte." },
-        { "id": "fra2-9-q2", "type": "quiz_choice", "question": "¿Cuál es la fórmula para crear el Condicional Presente?", "options": ["Raíz del futuro (infinitivo) + Terminaciones del imperfecto (-ais)", "Raíz del presente + terminaciones de Avoir", "Verbo Être + Participio", "Raíz de Nous + terminaciones del presente"], "correct_answer": "Raíz del futuro (infinitivo) + Terminaciones del imperfecto (-ais)", "explanation": "El condicional es la mezcla del Futuro y el Imperfecto." },
-        { "id": "fra2-9-q3", "type": "quiz_choice", "question": "¿Cómo se dice 'Me gustaría / Yo querría'?", "options": ["Je voudrais", "Je veux", "J'ai voulu", "Je voudrai"], "correct_answer": "Je voudrais", "explanation": "Je voudrais (con 's' final) es el condicional de querer." },
-        { "id": "fra2-9-q4", "type": "quiz_choice", "question": "¿Qué significa 'J'aimerais'?", "options": ["Me encantaría / Me gustaría", "Yo amo", "Yo amaré", "Yo amaba"], "correct_answer": "Me encantaría / Me gustaría", "explanation": "J'aimerais es el condicional de Aimer." },
-        { "id": "fra2-9-q5", "type": "quiz_choice", "question": "¿Cómo preguntas educadamente '¿Podría usted...?'", "options": ["Pourriez-vous...?", "Pouvez-vous...?", "Peux-tu...?", "Voudriez-vous...?"], "correct_answer": "Pourriez-vous...?", "explanation": "El condicional de Pouvoir con Vous es Pourriez-vous." },
-        { "id": "fra2-9-q6", "type": "quiz_choice", "question": "Completa con extrema cortesía: ____ un croissant, s'il vous plaît.", "options": ["Je voudrais", "Je veux", "Je mange", "J'ai"], "correct_answer": "Je voudrais", "explanation": "Je voudrais es la forma estándar y educada de pedir algo." },
-        { "id": "fra2-9-q7", "type": "quiz_choice", "question": "¿Cómo se dice 'Yo hablaría'?", "options": ["Je parlerais", "Je parlerai", "Je parlais", "Je parlerait"], "correct_answer": "Je parlerais", "explanation": "Infinitivo (parler) + ais = Je parlerais." },
-        { "id": "fra2-9-q8", "type": "quiz_choice", "question": "¿Cómo diferencias 'Je parlerai' (Futuro) de 'Je parlerais' (Condicional) en la escritura?", "options": ["El condicional tiene una 'S' al final", "El futuro tiene una 'S' al final", "El condicional termina en 'T'", "Son exactamente iguales"], "correct_answer": "El condicional tiene una 'S' al final", "explanation": "Futuro: ai. Condicional: ais." },
-        { "id": "fra2-9-q9", "type": "quiz_choice", "question": "¿Qué significa 'Pourrais-tu m'aider ?'", "options": ["¿Podrías ayudarme? (Informal pero educado)", "¿Podría usted ayudarme? (Formal)", "¿Puedes ayudarme? (Presente)", "¿Quieres ayudarme?"], "correct_answer": "¿Podrías ayudarme? (Informal pero educado)", "explanation": "Pourrais-tu es condicional con 'Tu'." },
-        { "id": "fra2-9-q10", "type": "quiz_choice", "question": "Completa: Nous ____ (aimer) aller au cinéma. (Nos gustaría ir al cine).", "options": ["aimerions", "aimerons", "aimons", "aimions"], "correct_answer": "aimerions", "explanation": "Aimer + ions = aimerions." },
-        { "id": "fra2-9-q11", "type": "quiz_choice", "question": "El condicional también se usa para dar consejos. ¿Cómo dirías 'Deberías estudiar' (Verbo Devoir = deber)?", "options": ["Tu devrais étudier", "Tu dois étudier", "Tu devras étudier", "Tu devais étudier"], "correct_answer": "Tu devrais étudier", "explanation": "Devoir -> raíz devr- + ais = devrais." },
-        { "id": "fra2-9-q12", "type": "quiz_choice", "question": "¿Cómo se dice 'A ella le gustaría'?", "options": ["Elle aimerait", "Elle aimerait", "Elle aimera", "Elle aimait"], "correct_answer": "Elle aimerait", "explanation": "Aimer + ait = aimerait." },
-        { "id": "fra2-9-q13", "type": "quiz_choice", "question": "¿Qué verbo es el origen de 'Je voudrais'?", "options": ["Vouloir", "Voir", "Venir", "Vivre"], "correct_answer": "Vouloir", "explanation": "Vouloir = querer. Voudrais = querría/gustaría." },
-        { "id": "fra2-9-q14", "type": "quiz_choice", "question": "¿Qué verbo es el origen de 'Pourriez-vous'?", "options": ["Pouvoir", "Prendre", "Parler", "Partir"], "correct_answer": "Pouvoir", "explanation": "Pouvoir = poder. Pourriez = podrían." },
-        { "id": "fra2-9-q15", "type": "quiz_choice", "question": "Completa: Je ____ (faire) le travail si j'avais le temps. (Yo haría el trabajo si tuviera tiempo).", "options": ["ferais", "ferai", "faisais", "fais"], "correct_answer": "ferais", "explanation": "Hacer en futuro es fer-. Fer + ais = ferais." }
+        {
+          "id": "fra2-9-q1",
+          "type": "quiz_choice",
+          "question": "¿Por qué NO debes usar 'Je veux' en un restaurante?",
+          "options": [
+            "Porque suena demasiado directo y descortés",
+            "Porque significa 'No quiero'",
+            "Porque es plural",
+            "Porque es una grosería"
+          ],
+          "correct_answer": "Porque suena demasiado directo y descortés",
+          "explanation": "Decir 'Yo quiero' suena a una orden fuerte."
+        },
+        {
+          "id": "fra2-9-q2",
+          "type": "quiz_choice",
+          "question": "¿Cuál es la fórmula para crear el Condicional Presente?",
+          "options": [
+            "Raíz del futuro (infinitivo) + Terminaciones del imperfecto (-ais)",
+            "Raíz del presente + terminaciones de Avoir",
+            "Verbo Être + Participio",
+            "Raíz de Nous + terminaciones del presente"
+          ],
+          "correct_answer": "Raíz del futuro (infinitivo) + Terminaciones del imperfecto (-ais)",
+          "explanation": "El condicional es la mezcla del Futuro y el Imperfecto."
+        },
+        {
+          "id": "fra2-9-q3",
+          "type": "quiz_choice",
+          "question": "¿Cómo se dice 'Me gustaría / Yo querría'?",
+          "options": [
+            "Je voudrais",
+            "Je veux",
+            "J'ai voulu",
+            "Je voudrai"
+          ],
+          "correct_answer": "Je voudrais",
+          "explanation": "Je voudrais (con 's' final) es el condicional de querer."
+        },
+        {
+          "id": "fra2-9-q4",
+          "type": "quiz_choice",
+          "question": "¿Qué significa 'J'aimerais'?",
+          "options": [
+            "Me encantaría / Me gustaría",
+            "Yo amo",
+            "Yo amaré",
+            "Yo amaba"
+          ],
+          "correct_answer": "Me encantaría / Me gustaría",
+          "explanation": "J'aimerais es el condicional de Aimer."
+        },
+        {
+          "id": "fra2-9-q5",
+          "type": "quiz_choice",
+          "question": "¿Cómo preguntas educadamente '¿Podría usted...?'",
+          "options": [
+            "Pourriez-vous...?",
+            "Pouvez-vous...?",
+            "Peux-tu...?",
+            "Voudriez-vous...?"
+          ],
+          "correct_answer": "Pourriez-vous...?",
+          "explanation": "El condicional de Pouvoir con Vous es Pourriez-vous."
+        },
+        {
+          "id": "fra2-9-q6",
+          "type": "quiz_choice",
+          "question": "Completa con extrema cortesía: ____ un croissant, s'il vous plaît.",
+          "options": [
+            "Je voudrais",
+            "Je veux",
+            "Je mange",
+            "J'ai"
+          ],
+          "correct_answer": "Je voudrais",
+          "explanation": "Je voudrais es la forma estándar y educada de pedir algo."
+        },
+        {
+          "id": "fra2-9-q7",
+          "type": "quiz_choice",
+          "question": "¿Cómo se dice 'Yo hablaría'?",
+          "options": [
+            "Je parlerais",
+            "Je parlerai",
+            "Je parlais",
+            "Je parlerait"
+          ],
+          "correct_answer": "Je parlerais",
+          "explanation": "Infinitivo (parler) + ais = Je parlerais."
+        },
+        {
+          "id": "fra2-9-q8",
+          "type": "quiz_choice",
+          "question": "¿Cómo diferencias 'Je parlerai' (Futuro) de 'Je parlerais' (Condicional) en la escritura?",
+          "options": [
+            "El condicional tiene una 'S' al final",
+            "El futuro tiene una 'S' al final",
+            "El condicional termina en 'T'",
+            "Son exactamente iguales"
+          ],
+          "correct_answer": "El condicional tiene una 'S' al final",
+          "explanation": "Futuro: ai. Condicional: ais."
+        },
+        {
+          "id": "fra2-9-q9",
+          "type": "quiz_choice",
+          "question": "¿Qué significa 'Pourrais-tu m'aider ?'",
+          "options": [
+            "¿Podrías ayudarme? (Informal pero educado)",
+            "¿Podría usted ayudarme? (Formal)",
+            "¿Puedes ayudarme? (Presente)",
+            "¿Quieres ayudarme?"
+          ],
+          "correct_answer": "¿Podrías ayudarme? (Informal pero educado)",
+          "explanation": "Pourrais-tu es condicional con 'Tu'."
+        },
+        {
+          "id": "fra2-9-q10",
+          "type": "quiz_choice",
+          "question": "Completa: Nous ____ (aimer) aller au cinéma. (Nos gustaría ir al cine).",
+          "options": [
+            "aimerions",
+            "aimerons",
+            "aimons",
+            "aimions"
+          ],
+          "correct_answer": "aimerions",
+          "explanation": "Aimer + ions = aimerions."
+        },
+        {
+          "id": "fra2-9-q11",
+          "type": "quiz_choice",
+          "question": "El condicional también se usa para dar consejos. ¿Cómo dirías 'Deberías estudiar' (Verbo Devoir = deber)?",
+          "options": [
+            "Tu devrais étudier",
+            "Tu dois étudier",
+            "Tu devras étudier",
+            "Tu devais étudier"
+          ],
+          "correct_answer": "Tu devrais étudier",
+          "explanation": "Devoir -> raíz devr- + ais = devrais."
+        },
+        {
+          "id": "fra2-9-q12",
+          "type": "quiz_choice",
+          "question": "¿Cómo se dice 'A ella le gustaría'?",
+          "options": [
+            "Elle aimerait",
+            "Elle aime",
+            "Elle aimera",
+            "Elle aimait"
+          ],
+          "correct_answer": "Elle aimerait",
+          "explanation": "Aimer + ait = aimerait."
+        },
+        {
+          "id": "fra2-9-q13",
+          "type": "quiz_choice",
+          "question": "¿Qué verbo es el origen de 'Je voudrais'?",
+          "options": [
+            "Vouloir",
+            "Voir",
+            "Venir",
+            "Vivre"
+          ],
+          "correct_answer": "Vouloir",
+          "explanation": "Vouloir = querer. Voudrais = querría/gustaría."
+        },
+        {
+          "id": "fra2-9-q14",
+          "type": "quiz_choice",
+          "question": "¿Qué verbo es el origen de 'Pourriez-vous'?",
+          "options": [
+            "Pouvoir",
+            "Prendre",
+            "Parler",
+            "Partir"
+          ],
+          "correct_answer": "Pouvoir",
+          "explanation": "Pouvoir = poder. Pourriez = podrían."
+        },
+        {
+          "id": "fra2-9-q15",
+          "type": "quiz_choice",
+          "question": "Completa: Je ____ (faire) le travail si j'avais le temps. (Yo haría el trabajo si tuviera tiempo).",
+          "options": [
+            "ferais",
+            "ferai",
+            "faisais",
+            "fais"
+          ],
+          "correct_answer": "ferais",
+          "explanation": "Hacer en futuro es fer-. Fer + ais = ferais."
+        }
       ]
     },
     {
@@ -51,16 +237,76 @@
       "title": "Written Expression",
       "description": "Escribe el verbo en condicional para pedir las cosas educadamente.",
       "questions": [
-        { "id": "fra2-9-f1", "type": "fill_input", "question": "Yo hablaría = Je parler____", "correct_answer": "ais", "explanation": "ais" },
-        { "id": "fra2-9-f2", "type": "fill_input", "question": "Me gustaría (Querría) = Je voudr____", "correct_answer": "ais", "explanation": "ais" },
-        { "id": "fra2-9-f3", "type": "fill_input", "question": "¿Podría usted? = Pourr____-vous ?", "correct_answer": "iez", "explanation": "iez" },
-        { "id": "fra2-9-f4", "type": "fill_input", "question": "Me encantaría = J'aimer____", "correct_answer": "ais", "explanation": "ais" },
-        { "id": "fra2-9-f5", "type": "fill_input", "question": "Tú podrías = Tu pourr____", "correct_answer": "ais", "explanation": "ais" },
-        { "id": "fra2-9-f6", "type": "fill_input", "question": "A ella le gustaría = Elle aimer____", "correct_answer": "ait", "explanation": "ait" },
-        { "id": "fra2-9-f7", "type": "fill_input", "question": "Nosotros querríamos = Nous voudr____", "correct_answer": "ions", "explanation": "ions" },
-        { "id": "fra2-9-f8", "type": "fill_input", "question": "Yo comería = Je manger____", "correct_answer": "ais", "explanation": "ais" },
-        { "id": "fra2-9-f9", "type": "fill_input", "question": "Tú deberías (Consejo) = Tu devr____", "correct_answer": "ais", "explanation": "ais" },
-        { "id": "fra2-9-f10", "type": "fill_input", "question": "Ellos irían (Aller -> ir-) = Ils ir____", "correct_answer": "aient", "explanation": "aient" }
+        {
+          "id": "fra2-9-f1",
+          "type": "fill_input",
+          "question": "Yo hablaría = Je parler____",
+          "correct_answer": "ais",
+          "explanation": "ais"
+        },
+        {
+          "id": "fra2-9-f2",
+          "type": "fill_input",
+          "question": "Me gustaría (Querría) = Je voudr____",
+          "correct_answer": "ais",
+          "explanation": "ais"
+        },
+        {
+          "id": "fra2-9-f3",
+          "type": "fill_input",
+          "question": "¿Podría usted? = Pourr____-vous ?",
+          "correct_answer": "iez",
+          "explanation": "iez"
+        },
+        {
+          "id": "fra2-9-f4",
+          "type": "fill_input",
+          "question": "Me encantaría = J'aimer____",
+          "correct_answer": "ais",
+          "explanation": "ais"
+        },
+        {
+          "id": "fra2-9-f5",
+          "type": "fill_input",
+          "question": "Tú podrías = Tu pourr____",
+          "correct_answer": "ais",
+          "explanation": "ais"
+        },
+        {
+          "id": "fra2-9-f6",
+          "type": "fill_input",
+          "question": "A ella le gustaría = Elle aimer____",
+          "correct_answer": "ait",
+          "explanation": "ait"
+        },
+        {
+          "id": "fra2-9-f7",
+          "type": "fill_input",
+          "question": "Nosotros querríamos = Nous voudr____",
+          "correct_answer": "ions",
+          "explanation": "ions"
+        },
+        {
+          "id": "fra2-9-f8",
+          "type": "fill_input",
+          "question": "Yo comería = Je manger____",
+          "correct_answer": "ais",
+          "explanation": "ais"
+        },
+        {
+          "id": "fra2-9-f9",
+          "type": "fill_input",
+          "question": "Tú deberías (Consejo) = Tu devr____",
+          "correct_answer": "ais",
+          "explanation": "ais"
+        },
+        {
+          "id": "fra2-9-f10",
+          "type": "fill_input",
+          "question": "Ellos irían (Aller -> ir-) = Ils ir____",
+          "correct_answer": "aient",
+          "explanation": "aient"
+        }
       ]
     },
     {
@@ -68,14 +314,46 @@
       "type": "pairing_drill",
       "title": "Vocabulary Match",
       "pairs": [
-        {"id": "fra2-9-p1", "source": "Je voudrais", "target": "Me gustaría / Querría"},
-        {"id": "fra2-9-p2", "source": "J'aimerais", "target": "Me encantaría"},
-        {"id": "fra2-9-p3", "source": "Pourriez-vous...?", "target": "¿Podría usted...?"},
-        {"id": "fra2-9-p4", "source": "Tu devrais", "target": "Tú deberías (Consejo)"},
-        {"id": "fra2-9-p5", "source": "Je parlerais", "target": "Yo hablaría"},
-        {"id": "fra2-9-p6", "source": "Je ferais", "target": "Yo haría"},
-        {"id": "fra2-9-p7", "source": "Nous aimerions", "target": "A nosotros nos gustaría"},
-        {"id": "fra2-9-p8", "source": "Je veux (¡Cuidado!)", "target": "Yo quiero (Poco educado)"}
+        {
+          "id": "fra2-9-p1",
+          "source": "Je voudrais",
+          "target": "Me gustaría / Querría"
+        },
+        {
+          "id": "fra2-9-p2",
+          "source": "J'aimerais",
+          "target": "Me encantaría"
+        },
+        {
+          "id": "fra2-9-p3",
+          "source": "Pourriez-vous...?",
+          "target": "¿Podría usted...?"
+        },
+        {
+          "id": "fra2-9-p4",
+          "source": "Tu devrais",
+          "target": "Tú deberías (Consejo)"
+        },
+        {
+          "id": "fra2-9-p5",
+          "source": "Je parlerais",
+          "target": "Yo hablaría"
+        },
+        {
+          "id": "fra2-9-p6",
+          "source": "Je ferais",
+          "target": "Yo haría"
+        },
+        {
+          "id": "fra2-9-p7",
+          "source": "Nous aimerions",
+          "target": "A nosotros nos gustaría"
+        },
+        {
+          "id": "fra2-9-p8",
+          "source": "Je veux (¡Cuidado!)",
+          "target": "Yo quiero (Poco educado)"
+        }
       ]
     },
     {
@@ -84,11 +362,76 @@
       "title": "Listening Comprehension",
       "description": "Escucha las peticiones formales en condicional.",
       "questions": [
-        { "id": "fra2-9-l1", "type": "listening_match", "question": "Écoutez:", "tts_text": "Je voudrais", "options": ["Je voudrais", "Je veux", "J'ai voulu", "Je voudrai"], "correct_answer": "Je voudrais", "explanation": "Audio dice: Je voudrais (Me gustaría)." },
-        { "id": "fra2-9-l2", "type": "listening_match", "question": "Écoutez:", "tts_text": "Pourriez-vous m'aider", "options": ["Pourriez-vous m'aider", "Pouvez-vous m'aider", "Pourrais-tu m'aider", "Voudriez-vous m'aider"], "correct_answer": "Pourriez-vous m'aider", "explanation": "Audio dice: Pourriez-vous m'aider (¿Podría usted ayudarme?)." },
-        { "id": "fra2-9-l3", "type": "listening_match", "question": "Écoutez:", "tts_text": "J'aimerais", "options": ["J'aimerais", "J'aime", "J'aimerai", "J'ai aimé"], "correct_answer": "J'aimerais", "explanation": "Audio dice: J'aimerais (Me encantaría)." },
-        { "id": "fra2-9-l4", "type": "listening_match", "question": "Écoutez:", "tts_text": "Tu devrais", "options": ["Tu devrais", "Tu dois", "Il devrait", "Je devrais"], "correct_answer": "Tu devrais", "explanation": "Audio dice: Tu devrais (Deberías)." },
-        { "id": "fra2-9-l5", "type": "listening_match", "question": "Écoutez:", "tts_text": "Je parlerais", "options": ["Je parlerais", "Je parlerai", "Je parlais", "Il parlerait"], "correct_answer": "Je parlerais", "explanation": "Audio dice: Je parlerais (Yo hablaría)." }
+        {
+          "id": "fra2-9-l1",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "Je voudrais",
+          "options": [
+            "Je voudrais",
+            "Je veux",
+            "J'ai voulu",
+            "Je voudrai"
+          ],
+          "correct_answer": "Je voudrais",
+          "explanation": "Audio dice: Je voudrais (Me gustaría)."
+        },
+        {
+          "id": "fra2-9-l2",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "Pourriez-vous m'aider",
+          "options": [
+            "Pourriez-vous m'aider",
+            "Pouvez-vous m'aider",
+            "Pourrais-tu m'aider",
+            "Voudriez-vous m'aider"
+          ],
+          "correct_answer": "Pourriez-vous m'aider",
+          "explanation": "Audio dice: Pourriez-vous m'aider (¿Podría usted ayudarme?)."
+        },
+        {
+          "id": "fra2-9-l3",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "J'aimerais",
+          "options": [
+            "J'aimerais",
+            "J'aime",
+            "J'aimerai",
+            "J'ai aimé"
+          ],
+          "correct_answer": "J'aimerais",
+          "explanation": "Audio dice: J'aimerais (Me encantaría)."
+        },
+        {
+          "id": "fra2-9-l4",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "Tu devrais",
+          "options": [
+            "Tu devrais",
+            "Tu dois",
+            "Il devrait",
+            "Je devrais"
+          ],
+          "correct_answer": "Tu devrais",
+          "explanation": "Audio dice: Tu devrais (Deberías)."
+        },
+        {
+          "id": "fra2-9-l5",
+          "type": "listening_match",
+          "question": "Écoutez:",
+          "tts_text": "Je parlerais",
+          "options": [
+            "Je parlerais",
+            "Je parlerai",
+            "Je parlais",
+            "Il parlerait"
+          ],
+          "correct_answer": "Je parlerais",
+          "explanation": "Audio dice: Je parlerais (Yo hablaría)."
+        }
       ]
     }
   ]

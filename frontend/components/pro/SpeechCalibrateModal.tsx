@@ -666,7 +666,7 @@ export const SpeechCalibrateModal = ({ onClose, initialAccuracy = 92, initialFlu
                 <div className="flex gap-4 text-[8px] font-black text-black uppercase">
                   <span>Target: {selectedPhrase.targetWPM[0]}–{selectedPhrase.targetWPM[1]} WPM</span>
                   <span>Words: {fn1(selectedPhrase.text)}</span>
-                  <span>~{Math.round(fn1(selectedPhrase.text) / 130 * 60)}s at 130WPM</span>
+                  <span>{Math.max(1, Math.floor(fn1(selectedPhrase.text) / 130 * 60))}s at 130WPM</span>
                 </div>
 
                 {/* Waveform */}

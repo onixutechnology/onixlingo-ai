@@ -1,8 +1,8 @@
 'use client';
 
+import { useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { X, Languages } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { X, Languages, Check } from 'lucide-react';
 
 interface VocabLanguageModalProps {
   activeLanguage: string;
@@ -10,102 +10,108 @@ interface VocabLanguageModalProps {
   onClose: () => void;
 }
 
+const VOCAB_LANGUAGES: Array<{ id: 'en' | 'fr' | 'zh'; label: string; native: string; code: string }> = [
+  { id: 'en', label: 'Inglés', native: 'English · A1 → C2', code: 'EN' },
+  { id: 'fr', label: 'Francés', native: 'Français · A1 → C2', code: 'FR' },
+  { id: 'zh', label: 'Chino Mandarín', native: '中文 · A1 → C2', code: 'ZH' },
+];
+
 export const VocabLanguageModal = ({
   activeLanguage,
   setLanguage,
-  onClose
+  onClose,
 }: VocabLanguageModalProps) => {
-  const router = useRouter();
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-md">
+    <>
+      <div
+        className="fixed inset-0 z-40"
+        onClick={onClose}
+        aria-hidden="true"
+      />
       <motion.div
-        initial={{ scale: 0.95, opacity: 0, y: 15 }}
-        animate={{ scale: 1, opacity: 1, y: 0 }}
-        exit={{ scale: 0.95, opacity: 0, y: 15 }}
-        transition={{ type: "spring", stiffness: 350, damping: 28 }}
-        className="bg-white border border-slate-200 rounded-none p-6 max-w-md w-full shadow-2xl relative overflow-hidden"
+        initial={{ opacity: 0, y: -6, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: -6, scale: 0.97 }}
+        transition={{ duration: 0.16, ease: 'easeOut' }}
+        role="dialog"
+        aria-label="Cambiar idioma de vocabulario"
+        className="absolute right-0 top-full mt-1.5 z-50 w-64 sm:w-72 bg-white border border-slate-200 rounded-xl shadow-2xl p-2.5 text-black origin-top-right"
       >
-        <button 
-          onClick={onClose}
-          className="absolute top-4 right-4 text-black hover:text-black transition-colors p-1"
-          aria-label="Cerrar modal"
-        >
-          <X size={18} />
-        </button>
-
-        <div className="text-center mb-6">
-          <div className="inline-flex bg-orange-50 text-black p-2.5 mb-3 border border-slate-200">
-            <Languages size={22} />
+        <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-100 px-1">
+          <div className="flex items-center gap-1.5 min-w-0">
+            <Languages size={14} className="text-[#B45309] shrink-0" />
+            <span className="text-[11px] font-black uppercase tracking-wider text-black truncate">
+              Idioma de Vocabulario
+            </span>
           </div>
-          <h2 className="text-lg font-black text-black tracking-tight uppercase font-serif italic mb-1">
-            Idioma de Vocabulario
-          </h2>
-          <p className="text-black text-[11px] font-black uppercase tracking-[0.2em]">
-            Selecciona el diccionario ejecutivo que deseas practicar
-          </p>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-1 rounded-lg hover:bg-slate-100 text-black transition-colors shrink-0"
+            aria-label="Cerrar selector de idioma"
+          >
+            <X size={14} />
+          </button>
         </div>
 
-        <div className="flex flex-col gap-2 mb-6">
-          {[
-            { id: 'en', label: 'Inglés', native: 'English', flag: '🇺🇸' },
-            { id: 'fr', label: 'Francés', native: 'Français', flag: '🇫🇷' },
-            { id: 'zh', label: 'Chino Mandarín', native: '中文', flag: '🇨🇳' }
-          ].map((langOpt) => {
+        <div className="flex flex-col gap-1.5">
+          {VOCAB_LANGUAGES.map((langOpt) => {
             const isCurrent = activeLanguage === langOpt.id;
             return (
               <button
                 key={langOpt.id}
+                type="button"
                 onClick={() => {
-                  setLanguage(langOpt.id as 'en' | 'fr' | 'zh');
+                  setLanguage(langOpt.id);
+                  try {
+                    localStorage.setItem('vocab_lang_modal_seen', 'true');
+                  } catch {}
                   onClose();
-                  localStorage.setItem('vocab_lang_modal_seen', 'true');
                 }}
-                className={`
-                  w-full p-4 border text-left flex items-center justify-between transition-all rounded-none bg-white hover:border-black hover:bg-orange-50/10
-                  ${isCurrent ? 'border-black ring-1 ring-slate-500/20 bg-orange-50/5' : 'border-slate-200'}
-                `}
+                className={`w-full px-2.5 py-2 border text-left flex items-center justify-between gap-2 transition-all rounded-lg ${
+                  isCurrent
+                    ? 'border-[#D4AF37] bg-[#D4AF37]/15 shadow-2xs'
+                    : 'border-slate-200 bg-white hover:border-black hover:bg-slate-50'
+                }`}
               >
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl">{langOpt.flag}</span>
-                  <div>
-                    <h4 className="font-black text-black text-[15px] uppercase tracking-wider leading-none mb-1">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <span
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center text-[10px] font-black shrink-0 border ${
+                      isCurrent
+                        ? 'bg-amber-400 border-amber-500 text-black'
+                        : 'bg-slate-100 border-slate-200 text-black'
+                    }`}
+                  >
+                    {langOpt.code}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="font-black text-black text-xs uppercase tracking-wide leading-tight truncate">
                       {langOpt.label}
-                    </h4>
-                    <p className="text-[11px] font-black text-black uppercase tracking-widest leading-none">
+                    </p>
+                    <p className="text-[10px] font-bold text-black leading-tight truncate mt-0.5">
                       {langOpt.native}
                     </p>
                   </div>
                 </div>
-                {isCurrent ? (
-                  <span className="bg-black text-white text-[10px] font-black uppercase tracking-widest px-2 py-0.5 rounded-none">
-                    Seleccionado
-                  </span>
-                ) : (
-                  <span className="text-[11px] font-black text-black uppercase tracking-widest">
-                    Seleccionar
+                {isCurrent && (
+                  <span className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded-md bg-emerald-100 border border-emerald-300 text-emerald-900 text-[9px] font-black uppercase shrink-0">
+                    <Check size={10} strokeWidth={3} />
+                    Activo
                   </span>
                 )}
               </button>
             );
           })}
         </div>
-
-        <div className="flex justify-between items-center gap-3 border-t border-slate-100 pt-4">
-          <button
-            onClick={() => router.push('/dashboard')}
-            className="px-4 py-2 border border-slate-200 hover:border-black hover:bg-orange-50 text-black text-xs font-black uppercase tracking-widest transition-all rounded-none active:scale-[0.98]"
-          >
-            Regresar al Dashboard
-          </button>
-          <button
-            onClick={onClose}
-            className="px-6 py-2 bg-black hover:bg-slate-800 text-white text-xs font-black uppercase tracking-widest transition-all rounded-none active:scale-[0.98]"
-          >
-            Cancelar
-          </button>
-        </div>
       </motion.div>
-    </div>
+    </>
   );
 };

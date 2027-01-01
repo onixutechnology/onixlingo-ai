@@ -13,7 +13,11 @@ import {
 import dynamic from 'next/dynamic';
 import { BASE_MODULES, LOGICAL_MODULES } from './chess-data';
 import apiClient from '@/lib/apiClient';
-import { fetchDashboardDataCached } from '@/lib/dashboardCache';
+import {
+  fetchDashboardDataCached,
+  fetchChessProgressCached,
+  fetchChessArenaSummaryCached,
+} from '@/lib/dashboardCache';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useUIStore } from '@/store/uiStore';
 import PracticeReminderWidget from '@/components/dashboard/PracticeReminderWidget';
@@ -113,14 +117,14 @@ export default function ChessLobbyPage() {
       try {
         const [cacheSettled, chessSettled, arenaSettled] = await Promise.allSettled([
           fetchDashboardDataCached(),
-          apiClient.get('/chess/progress'),
-          apiClient.get('/chess/arena-summary'),
+          fetchChessProgressCached(),
+          fetchChessArenaSummaryCached(),
         ]);
 
         const cache = cacheSettled.status === 'fulfilled' ? cacheSettled.value : null;
         const userData = cache?.userRes;
-        const chessData = chessSettled.status === 'fulfilled' ? chessSettled.value?.data : null;
-        const arenaData = arenaSettled.status === 'fulfilled' ? arenaSettled.value?.data : null;
+        const chessData = chessSettled.status === 'fulfilled' ? chessSettled.value : null;
+        const arenaData = arenaSettled.status === 'fulfilled' ? arenaSettled.value : null;
 
         if (!userData && chessSettled.status === 'rejected') {
           const err = chessSettled.reason;
@@ -335,9 +339,6 @@ export default function ChessLobbyPage() {
               <span className="text-[10.5px] font-black uppercase tracking-widest text-black">
                 1. Evaluación y Reto Diario
               </span>
-              <span className="text-[9.5px] font-bold text-black uppercase tracking-wider">
-                Evaluación
-              </span>
             </div>
             <Link href="/dashboard/chess/practice?lessonId=daily-puzzle" className="block">
               <div className="bg-gradient-to-r from-amber-50/80 via-white to-white border border-[#D4AF37]/50 border-l-4 border-l-[#D4AF37] rounded-xl px-2.5 py-1.5 shadow-sm group cursor-pointer hover:border-[#D4AF37] transition-all flex items-center justify-between gap-2">
@@ -365,9 +366,6 @@ export default function ChessLobbyPage() {
             <div className="flex items-center justify-between px-1 -mb-1.5">
               <span className="text-[10.5px] font-black uppercase tracking-widest text-black">
                 2. Herramientas y Modos de Juego
-              </span>
-              <span className="text-[9.5px] font-bold text-black uppercase tracking-wider">
-                Simulador y PvP
               </span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
@@ -413,9 +411,6 @@ export default function ChessLobbyPage() {
               <span className="text-[12px] font-black uppercase tracking-widest text-black">
                 3. Seguimiento y Logros
               </span>
-              <span className="text-[11px] font-bold text-black uppercase tracking-wider">
-                Actividad
-              </span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-1.5">
               <PracticeReminderWidget themeColor="blue" compact />
@@ -428,9 +423,6 @@ export default function ChessLobbyPage() {
               <div className="flex items-center justify-between px-1 -mb-1.5">
                 <span className="text-[12.5px] font-black uppercase tracking-widest text-black">
                   4. Ejercicios por Nivel
-                </span>
-                <span className="text-[11px] font-bold text-black uppercase tracking-wider">
-                  Lecciones
                 </span>
               </div>
               <div className="flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl bg-white/95 border border-[#D4AF37]/50 shadow-sm">

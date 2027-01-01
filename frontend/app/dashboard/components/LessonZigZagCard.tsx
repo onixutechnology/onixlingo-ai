@@ -4,6 +4,7 @@ import { Play, Lock, Check, Trophy, ArrowRight, Clock, CheckCircle2, Timer } fro
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { getStandardLessonMinutes } from '@/data/lessonDurations';
+import { isLevelCertificationLessonId } from '@/lib/certification';
 
 export type LessonStatus = 'locked' | 'active' | 'completed';
 
@@ -33,6 +34,7 @@ export const LessonZigZagCard = ({
   const isLocked = status === 'locked';
   const isActive = status === 'active';
   const isCompleted = status === 'completed';
+  const isCertExam = isLevelCertificationLessonId(lesson.id);
   const targetHref = `/lesson/${lesson.id}?type=standard&timeMode=${timeMode}`;
 
   const estimatedMinutes = getStandardLessonMinutes(lesson.id);
@@ -78,10 +80,10 @@ export const LessonZigZagCard = ({
           <div className="flex items-center gap-1">
             <span
               className={`text-[8.5px] font-black uppercase tracking-wider ${
-                isLocked ? 'text-red-700' : 'text-blue-700'
+                isLocked ? 'text-red-700' : isCertExam ? 'text-[#B45309]' : 'text-blue-700'
               }`}
             >
-              Módulo {globalIndex + 1} · {isLocked ? 'Bloqueado' : isCompleted ? 'Completado' : 'Disponible'}
+              {isCertExam ? 'Examen Final · Certificación' : `Módulo ${globalIndex + 1}`} · {isLocked ? 'Bloqueado' : isCompleted ? 'Completado' : 'Disponible'}
             </span>
           </div>
 
@@ -104,7 +106,7 @@ export const LessonZigZagCard = ({
             title="Tiempo promedio estimado"
           >
             <Clock size={8} className={isLocked ? 'text-red-500' : 'text-blue-600'} />
-            ~{estimatedMinutes}m
+            {estimatedMinutes}m
           </span>
           {isActive && (
             <span className="w-5 h-5 rounded-md bg-blue-600 text-white flex items-center justify-center shadow-xs group-hover/card:translate-x-0.5 transition-transform">
@@ -169,11 +171,11 @@ export const LessonZigZagCard = ({
             {isEven ? (
               <>
                 <Clock size={10} className={isLocked ? 'opacity-60' : 'text-slate-900'} />
-                <span>Estimado: ~{estimatedMinutes}m</span>
+                <span>Estimado: {estimatedMinutes}m</span>
               </>
             ) : (
               <>
-                <span>Estimado: ~{estimatedMinutes}m</span>
+                <span>Estimado: {estimatedMinutes}m</span>
                 <Clock size={10} className={isLocked ? 'opacity-60' : 'text-slate-900'} />
               </>
             )}

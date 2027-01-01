@@ -18,13 +18,30 @@ interface StatsModalProps {
 
 export function StatsModal({ onClose, userStats, initialTab = 'level' }: StatsModalProps) {
   const router = useRouter();
-  const { energy, userTier, vocabLessonsToday, chessPuzzlesToday } = useUIStore();
+  const { energy, userTier, vocabLessonsToday, chessPuzzlesToday, lastEnergyUpdateTimestamp, regenerateEnergy } = useUIStore();
   const { user } = useAuthStore();
   const [activeTab, setActiveTab] = useState<StatsSectionTab>(initialTab);
+  const [secondsToNextEnergy, setSecondsToNextEnergy] = useState<number>(60);
 
   useEffect(() => {
     setActiveTab(initialTab);
   }, [initialTab]);
+
+  useEffect(() => {
+    regenerateEnergy();
+    const updateCountdown = () => {
+      const nowMs = Date.now();
+      const elapsedSinceLast = Math.max(0, nowMs - (lastEnergyUpdateTimestamp || nowMs));
+      const rem = Math.max(1, 60 - Math.floor((elapsedSinceLast % 60000) / 1000));
+      setSecondsToNextEnergy(rem);
+    };
+    updateCountdown();
+    const tick = setInterval(() => {
+      regenerateEnergy();
+      updateCountdown();
+    }, 1000);
+    return () => clearInterval(tick);
+  }, [lastEnergyUpdateTimestamp, regenerateEnergy]);
 
   const effectiveTier = user?.tier
     ? (user.tier === 'free' && user.is_pro ? 'pro' : user.tier)
@@ -341,20 +358,35 @@ export function StatsModal({ onClose, userStats, initialTab = 'level' }: StatsMo
                     style={{ width: `${energy}%` }}
                   />
                 </div>
+                <p className="text-[10px] font-bold text-black flex items-center justify-between">
+                  <span>{energy < 100 ? 'Regenerando automáticamente (+1% / min)' : 'Energía al máximo (100%)'}</span>
+                  {energy < 100 && (
+                    <span className="font-mono text-emerald-800 bg-emerald-50 border border-emerald-200 px-1.5 py-[1px] rounded">
+                      +1% en {secondsToNextEnergy}s
+                    </span>
+                  )}
+                </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px]">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 text-[11px]">
+                  <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center gap-2">
+                    <Sparkles size={14} className="text-amber-700 shrink-0" />
+                    <div>
+                      <p className="font-black text-black uppercase text-[10px]">Lección Estándar</p>
+                      <p className="text-black font-semibold">-20% energía c/u (Niveles 0 y A1)</p>
+                    </div>
+                  </div>
                   <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center gap-2">
                     <BookOpen size={14} className="text-amber-700 shrink-0" />
                     <div>
                       <p className="font-black text-black uppercase text-[10px]">Vocabulario hoy</p>
-                      <p className="text-black font-semibold">{vocabLessonsToday} / 1 lección diaria</p>
+                      <p className="text-black font-semibold">{vocabLessonsToday} / 2 diarias (-15% c/u)</p>
                     </div>
                   </div>
                   <div className="bg-slate-50 border border-slate-200 rounded-xl p-2.5 flex items-center gap-2">
                     <BrainCircuit size={14} className="text-amber-700 shrink-0" />
                     <div>
                       <p className="font-black text-black uppercase text-[10px]">Ajedrez hoy</p>
-                      <p className="text-black font-semibold">{chessPuzzlesToday} / 2 puzzles diarios</p>
+                      <p className="text-black font-semibold">{chessPuzzlesToday} / 2 diarios (-15% c/u)</p>
                     </div>
                   </div>
                 </div>
@@ -365,7 +397,7 @@ export function StatsModal({ onClose, userStats, initialTab = 'level' }: StatsMo
                     <Clock size={12} className="text-amber-700" /> ¿Cómo se gasta y recarga la energía?
                   </p>
                   <ul className="space-y-0.5 text-[10.5px] font-medium leading-snug list-disc pl-4">
-                    <li>En <strong>Plan Free</strong> dispones de <strong>100% de energía diaria</strong>, más el límite diario de <strong>1 lección de Vocabulario</strong> y <strong>2 puzzles de Ajedrez</strong>.</li>
+                    <li>En <strong>Plan Free</strong> dispones de <strong>100% de energía diaria</strong>: cada lección estándar consume <strong>20%</strong>, cada lección de Vocabulario <strong>15%</strong> (máx. 2/día) y cada puzzle de Ajedrez <strong>15%</strong> (máx. 2/día).</li>
                     <li>Tu energía se regenera automáticamente a razón de <strong>+1% por minuto</strong> y vuelve al <strong>100%</strong> cada nuevo día.</li>
                     <li>Al actualizar a <strong>PRO</strong> o <strong>Executive</strong> desbloqueas <strong>Energía Ilimitada</strong> sin topes diarios.</li>
                   </ul>

@@ -1,16 +1,17 @@
 'use client';
 import AnimatedMeshBackground from '@/components/AnimatedMeshBackground';
 import { PulseLoader } from '@/components/PulseLoader';
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { Loader2, AlertTriangle, X, Volume2, VolumeX, RefreshCcw, Home, Star as Sparkles, ChevronRight, ArrowLeft, Clock } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import Cookies from 'js-cookie';
-import apiClient, { API_ORIGIN } from '@/lib/apiClient';
+import apiClient, { API_ORIGIN, getAuthToken } from '@/lib/apiClient';
 import { useUIStore } from '@/store/uiStore';
 import { clearDashboardCache } from '@/lib/dashboardCache';
 import { recordPracticedWords } from '@/lib/wordRegistry';
 import { savePausedLesson, removePausedLesson } from '@/lib/resumeLessons';
+import { CERTIFICATION_EXAM_SECONDS, isLevelCertificationLessonId } from '@/lib/certification';
 
 // --- IMPORTACIÓN DE COMPONENTES ---
 import PairingDrill from '@/components/lesson/vocabulary/PairingDrill'; 
@@ -22,7 +23,10 @@ const API_URL = API_ORIGIN;
 // --- TIPOS STRICTOS (Punto 19) ---
 interface Pair {
   id: string;
-  en: string;
+  en?: string;
+  fr?: string;
+  zh?: string;
+  word?: string;
   es: string;
 }
 
@@ -47,17 +51,20 @@ export default function VocabularyLessonPage() {
   const params = useParams();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { activeLanguage, userTier, energy, vocabLessonsToday, checkAndResetDailyLimits } = useUIStore();
+  const { activeLanguage, userTier, energy, vocabLessonsToday, regenerateEnergy } = useUIStore();
   const effectiveLang = searchParams.get('lang') || activeLanguage || 'en';
-  
-  useEffect(() => {
-    checkAndResetDailyLimits();
-  }, [checkAndResetDailyLimits]);
+  const vocabSubmittedRef = useRef(false);
 
   // Manejo defensivo del ID (Punto 23)
   let rawLessonId = Array.isArray(params?.id) ? params.id[0] : params?.id;
   // Limpiamos los ceros a la izquierda si el usuario refrescó la página con la URL vieja (ej. basics_mod_01 -> basics_mod_1)
   const lessonId = rawLessonId ? rawLessonId.replace(/_mod_0+(\d+)/, '_mod_$1') : '';
+  const isCertExam = isLevelCertificationLessonId(lessonId);
+
+  useEffect(() => {
+    vocabSubmittedRef.current = false;
+    regenerateEnergy();
+  }, [lessonId, regenerateEnergy]);
 
   // --- ESTADOS ---
   const [lesson, setLesson] = useState<VocabularyLesson | null>(null);
@@ -83,10 +90,10 @@ export default function VocabularyLessonPage() {
   const [timerActive, setTimerActive] = useState(false);
   const [showTimeUpModal, setShowTimeUpModal] = useState(false);
 
-  // Countdown timer effect
+  // Countdown timer effect (pausado si el modal de retomar está abierto)
   useEffect(() => {
     let intervalId: any;
-    if (timerActive && timeLeft > 0) {
+    if (timerActive && !showResumePrompt && !showExitConfirm && timeLeft > 0) {
       intervalId = setInterval(() => {
         setTimeLeft(prev => {
           if (prev <= 1) {
@@ -99,7 +106,7 @@ export default function VocabularyLessonPage() {
       }, 1000);
     }
     return () => clearInterval(intervalId);
-  }, [timerActive, timeLeft]);
+  }, [timerActive, showResumePrompt, showExitConfirm, timeLeft]);
 
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60);
@@ -178,18 +185,19 @@ export default function VocabularyLessonPage() {
   // --- 3. FINALIZAR LECCIÓN & GUARDADO (Punto 26) ---
   const handleLessonComplete = async () => {
     setTimerActive(false); // Parar temporizador
-    if (!lesson) return;
+    if (!lesson || vocabSubmittedRef.current) return;
+    vocabSubmittedRef.current = true;
     setIsSaving(true);
 
     // Consume energía y actualiza el contador diario si es plan gratuito
     const { consumeEnergy, addVocabLesson, userTier } = useUIStore.getState();
     if (userTier === 'free') {
-      consumeEnergy(23);
+      consumeEnergy(15);
       addVocabLesson();
     }
 
     try {
-        const token = Cookies.get('access_token'); // (Punto 27)
+        const token = getAuthToken(); // (Punto 27)
         if (token) {
             await fetch(`${API_URL}/api/v1/progress/complete`, {
                 method: 'POST',
@@ -281,7 +289,7 @@ export default function VocabularyLessonPage() {
   // RENDERS DE ESTADO (Skeleton & Error mejorados)
   // =========================================================
 
-  if (userTier === 'free' && (vocabLessonsToday >= 1 || energy < 23)) {
+  if (userTier === 'free' && (vocabLessonsToday >= 2 || energy < 15)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50 text-slate-900 p-6 relative overflow-hidden font-sans">
       <AnimatedMeshBackground className="absolute inset-0 z-[0] opacity-30 mix-blend-screen" />
@@ -294,12 +302,12 @@ export default function VocabularyLessonPage() {
             <Sparkles size={32} className="animate-pulse" />
           </div>
           <h2 className="text-xl font-serif font-black italic uppercase tracking-wider text-blue-900 mb-2">
-            {vocabLessonsToday >= 1 ? "Límite Diario Alcanzado" : "Energía Insuficiente"}
+            {vocabLessonsToday >= 2 ? "Límite Diario Alcanzado" : "Energía Insuficiente"}
           </h2>
           <p className="text-[10px] text-black leading-relaxed mb-8 uppercase tracking-wider">
-            {vocabLessonsToday >= 1 
-              ? "En el Plan Free estás limitado a 1 lección de vocabulario (bloque de 50 palabras) al día." 
-              : `Completar una lección de vocabulario consume 23% de energía. Tu energía actual es de ${energy}%.`}
+            {vocabLessonsToday >= 2 
+              ? "En el Plan Free estás limitado a 2 lecciones de vocabulario al día." 
+              : `Completar una lección de vocabulario consume 15% de energía. Tu energía actual es de ${energy}%.`}
           </p>
           
           <div className="flex flex-col gap-3">
@@ -351,10 +359,16 @@ export default function VocabularyLessonPage() {
     </div>
   );
 
+  const DIFFICULTY_XP: Record<'easy' | 'medium' | 'pro', number> = {
+    easy: 50,
+    medium: 100,
+    pro: 150,
+  };
+
   // Pantalla de Éxito
   if (isLessonComplete) return (
     <LessonComplete 
-       xpEarned={lesson.total_xp} 
+       xpEarned={isCertExam ? 500 : DIFFICULTY_XP[difficulty]} 
        accuracy={100} 
        onRetry={() => window.location.reload()}
        onExit={handleExit}
@@ -363,36 +377,83 @@ export default function VocabularyLessonPage() {
        lessonTitle={lesson.title}
        totalSteps={1}
        skipSave={true}
+       isCertificationExam={isCertExam}
     />
   );
 
+  // Pantalla de Inicio de Examen de Certificación (20 minutos)
+  if (isCertExam && !hasSelectedDifficulty && lesson) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-[#D4AF37]/10/95 text-slate-900 p-3 sm:p-4 relative overflow-hidden font-sans">
+        <motion.div
+          initial={{ scale: 0.95, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          className="bg-white border-2 border-amber-400 p-5 max-w-md w-full shadow-2xl rounded-xl relative z-10"
+        >
+          <div className="flex justify-between items-start mb-3">
+            <button
+              onClick={() => router.push('/dashboard/vocabulary')}
+              className="p-1.5 border border-slate-200 text-black hover:border-black rounded-lg bg-white"
+            >
+              <ArrowLeft size={13} />
+            </button>
+            <div className="text-center px-2">
+              <span className="text-[9px] font-black uppercase tracking-[0.22em] text-[#B45309]">Examen Oficial</span>
+              <h2 className="text-sm font-black uppercase tracking-wider text-black mt-0.5 leading-snug">
+                {lesson.title}
+              </h2>
+            </div>
+            <div className="w-7" />
+          </div>
+
+          <div className="p-3.5 bg-amber-50/80 border border-amber-300 rounded-xl space-y-1.5 mb-4 text-black">
+            <p className="text-xs font-black uppercase">Evaluación de Certificación · 20 Minutos</p>
+            <p className="text-[11px] font-medium leading-snug">
+              Asocia las <strong>50 parejas</strong> de los niveles A1 a C2 antes de que termine el reloj de 20:00 min. Otorga <strong>+500 XP</strong> y desbloquea tu certificado oficial verificable.
+            </p>
+          </div>
+
+          <button
+            onClick={() => {
+              setDifficulty('pro');
+              setHasSelectedDifficulty(true);
+              setTimeLeft(CERTIFICATION_EXAM_SECONDS);
+              setTimerActive(true);
+            }}
+            className="w-full py-2.5 bg-amber-400 hover:bg-amber-500 border border-amber-500 text-black font-black text-xs uppercase tracking-widest rounded-xl transition-all"
+          >
+            Iniciar Examen de Certificación (20:00)
+          </button>
+        </motion.div>
+      </div>
+    );
+  }
+
   // Pantalla de Selección de Dificultad
   if (!hasSelectedDifficulty && lesson) {
-    const earnedXp = lesson.total_xp || 100;
-
     const difficultyOptions = [
       { 
         id: 'easy', 
         title: 'Nivel Fácil (Easy)', 
         time: 'Sin tiempo límite', 
-        desc: `Aprende y asocia palabras sin presión. Otorga +${earnedXp} XP al completar.`,
-        badge: `+${earnedXp} XP`,
+        desc: `Aprende y asocia palabras sin presión. Otorga +${DIFFICULTY_XP.easy} XP al completar.`,
+        badge: `+${DIFFICULTY_XP.easy} XP`,
         badgeColor: 'bg-amber-100/90 text-[#7A5908] border-[#B4820C]/45'
       },
       { 
         id: 'medium', 
         title: 'Nivel Medio (Medium)', 
         time: 'Límite de 3 Minutos', 
-        desc: `Pon a prueba tu rapidez mental bajo el reloj (3:00 min). Otorga +${earnedXp} XP al completar.`,
-        badge: `+${earnedXp} XP · Reloj`,
+        desc: `Pon a prueba tu rapidez mental bajo el reloj (3:00 min). Otorga +${DIFFICULTY_XP.medium} XP al completar.`,
+        badge: `+${DIFFICULTY_XP.medium} XP · Reloj`,
         badgeColor: 'bg-amber-100/90 text-[#7A5908] border-[#B4820C]/45'
       },
       { 
         id: 'pro', 
-        title: 'Nivel Pro (Rápido)', 
+        title: 'Nivel Pro (Difícil)', 
         time: 'Límite de 1 Minuto 30 Segundos', 
-        desc: `Para maestros del vocabulario con límite estricto (1:30 min). Otorga +${earnedXp} XP al completar.`,
-        badge: `+${earnedXp} XP · Intensivo`,
+        desc: `Para maestros del vocabulario con límite estricto (1:30 min). Otorga +${DIFFICULTY_XP.pro} XP al completar.`,
+        badge: `+${DIFFICULTY_XP.pro} XP · Intensivo`,
         badgeColor: 'bg-amber-200/80 text-[#6B4B06] border-amber-500/60'
       }
     ];
@@ -407,27 +468,23 @@ export default function VocabularyLessonPage() {
           animate={{ scale: 1, opacity: 1 }}
           className="bg-white border border-amber-200/80 p-4 md:p-6 max-w-md w-full shadow-2xl rounded-none relative z-10 backdrop-blur-md"
         >
-          <div className="flex justify-between items-start mb-3.5">
+          <div className="flex justify-between items-start mb-2.5">
             <button 
               onClick={() => router.push('/dashboard/vocabulary')}
-              className="p-1.5 border border-slate-200 text-black hover:text-[#7A5908] hover:border-[#B4820C]/50 transition-all rounded-none bg-white"
+              className="p-1 border border-slate-200 text-black hover:text-[#7A5908] hover:border-[#B4820C]/50 transition-all rounded-none bg-white"
             >
-              <ArrowLeft size={14} />
+              <ArrowLeft size={12} />
             </button>
             <div className="text-center px-2">
-              <span className="text-[9.5px] font-black uppercase tracking-[0.28em] text-[#7A5908]">Selector de Nivel</span>
-              <h2 className="text-[15.5px] font-serif font-black italic uppercase tracking-wider text-slate-900 mt-0.5 leading-snug">
+              <span className="text-[8px] font-black uppercase tracking-[0.25em] text-[#7A5908]">Selector de Nivel</span>
+              <h2 className="text-[13px] font-serif font-black italic uppercase tracking-wider text-slate-900 mt-0.5 leading-snug">
                 {lesson.title}
               </h2>
             </div>
-            <div className="w-7"></div>
+            <div className="w-6"></div>
           </div>
 
-          <p className="text-[9px] text-black text-center leading-snug mb-4 uppercase tracking-widest">
-            Selecciona la dificultad del Neuro Link. Elige sabiamente, la velocidad premiará a los valientes.
-          </p>
-
-          <div className="space-y-2.5 mb-5">
+          <div className="space-y-2 mb-4">
             {difficultyOptions.map((opt) => {
               const isSelected = difficulty === opt.id;
               return (
@@ -435,22 +492,22 @@ export default function VocabularyLessonPage() {
                   key={opt.id}
                   onClick={() => setDifficulty(opt.id as any)}
                   className={`
-                    w-full p-3 border text-left flex flex-col justify-between transition-all rounded-none relative
+                    w-full p-2.5 border text-left flex flex-col justify-between transition-all rounded-none relative
                     ${isSelected 
                       ? 'border-[#B4820C]/60 bg-amber-50/75 ring-1 ring-amber-600/70' 
                       : 'border-slate-200 bg-white hover:border-amber-400'}
                   `}
                 >
                   <div className="flex justify-between items-start w-full mb-0.5 gap-2">
-                    <h3 className={`font-black text-[10.5px] uppercase tracking-wider ${isSelected ? 'text-[#7A5908]' : 'text-slate-900'}`}>
+                    <h3 className={`font-black text-[9.5px] uppercase tracking-wider ${isSelected ? 'text-[#7A5908]' : 'text-slate-900'}`}>
                       {opt.title}
                     </h3>
-                    <span className={`text-[9.5px] font-black uppercase tracking-wider px-1.5 py-0.5 border rounded-none shrink-0 ${opt.badgeColor}`}>
+                    <span className={`text-[8.5px] font-black uppercase tracking-wider px-1.5 py-[1px] border rounded-none shrink-0 ${opt.badgeColor}`}>
                       {opt.badge}
                     </span>
                   </div>
-                  <span className="text-[11px] font-mono font-black text-black mb-1">{opt.time}</span>
-                  <p className="text-[10.5px] text-black font-bold uppercase tracking-wider leading-snug">
+                  <span className="text-[10px] font-mono font-black text-black mb-0.5">{opt.time}</span>
+                  <p className="text-[9.5px] text-black font-bold uppercase tracking-wider leading-snug">
                     {opt.desc}
                   </p>
                 </button>
@@ -469,7 +526,7 @@ export default function VocabularyLessonPage() {
                 setTimerActive(true);
               }
             }}
-            className="w-full py-3 bg-[#D4AF37]/30 hover:bg-amber-400 border border-[#B4820C]/35 text-slate-950 font-black text-[10px] uppercase tracking-[0.2em] transition-all rounded-none shadow-none active:scale-[0.98]"
+            className="w-full py-2.5 bg-[#D4AF37]/30 hover:bg-amber-400 border border-[#B4820C]/35 text-slate-950 font-black text-[9px] uppercase tracking-[0.2em] transition-all rounded-none shadow-none active:scale-[0.98]"
           >
             Sincronizar y Comenzar
           </button>
@@ -534,8 +591,17 @@ export default function VocabularyLessonPage() {
           {/* Renderizamos tu componente potente */}
           <PairingDrill 
               key={drillKey}
-              stage={currentStage || { title: 'Drill' }} // Fallback seguro
-              pairs={pairs} 
+              stage={{
+                ...(currentStage || {}),
+                title:
+                  difficulty === 'pro'
+                    ? 'Nivel Pro (Difícil)'
+                    : difficulty === 'medium'
+                      ? 'Nivel Medio (Medium)'
+                      : 'Nivel Fácil (Easy)',
+              }}
+              pairs={pairs}
+              targetLang={effectiveLang}
               isPro={true} // Siempre activamos el modo diseño PRO
               onComplete={handleLessonComplete}
               initialCompletedIds={savedProgressIds}
@@ -546,7 +612,7 @@ export default function VocabularyLessonPage() {
                       .map((pid) => pairs.find((p) => p.id === pid))
                       .filter(Boolean)
                       .map((p: any) => ({
-                        word: p.en,
+                        word: p[effectiveLang] || p.fr || p.zh || p.en || p.word || '',
                         lang: effectiveLang,
                         lessonId,
                         lessonTitle: lesson?.title,
@@ -681,7 +747,13 @@ export default function VocabularyLessonPage() {
                     setShowTimeUpModal(false);
                     setDrillKey(prev => prev + 1);
                     setSavedProgressIds([]);
-                    if (difficulty === 'medium') {
+                    if (typeof window !== 'undefined') {
+                      localStorage.removeItem(`session_vocab_${lessonId}`);
+                    }
+                    if (isCertExam) {
+                      setTimeLeft(CERTIFICATION_EXAM_SECONDS);
+                      setTimerActive(true);
+                    } else if (difficulty === 'medium') {
                       setTimeLeft(180);
                       setTimerActive(true);
                     } else if (difficulty === 'pro') {

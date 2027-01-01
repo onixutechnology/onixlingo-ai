@@ -230,11 +230,11 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
   return (
     <div
       onClick={!isEmbedded ? handleCancel : undefined}
-      className={isEmbedded ? "w-full my-4" : "fixed inset-0 z-[100] flex items-center justify-center p-3.5 sm:p-6 bg-slate-900/50 backdrop-blur-sm"}
+      className={isEmbedded ? "w-full my-4" : "fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-5 bg-slate-900/50 backdrop-blur-sm"}
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`bg-white border border-amber-300/70 w-[94%] relative text-black rounded-2xl ${isEmbedded ? 'max-w-5xl shadow-sm mx-auto p-4 sm:p-5' : 'max-w-3xl max-h-[78dvh] overflow-y-auto shadow-2xl p-3.5 sm:p-5'}`}
+        className={`bg-white border border-amber-300/70 relative text-black rounded-2xl ${isEmbedded ? 'w-[94%] max-w-5xl shadow-sm mx-auto p-4 sm:p-5' : 'w-[82%] sm:w-[88%] max-w-2xl max-h-[78dvh] overflow-y-auto shadow-2xl px-3 py-3 sm:px-4 sm:py-4 -translate-y-[5dvh]'}`}
       >
         
         {/* Botón de cerrar */}
@@ -242,37 +242,37 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
           <button 
             onClick={handleCancel}
             aria-label="Cerrar"
-            className="absolute top-3 right-3 text-black/70 hover:text-black bg-slate-100 hover:bg-slate-200 p-1.5 rounded-full transition-all z-20"
+            className="absolute top-2.5 right-2.5 text-black hover:text-black bg-slate-100 hover:bg-slate-200 p-1 rounded-full transition-all z-20"
           >
-            <X size={16} />
+            <X size={14} />
           </button>
         )}
         
-        <div className="text-center mb-3.5 relative z-10 pr-6 sm:pr-0">
-          <span className="bg-amber-50 text-[#78590b] text-[10px] font-black uppercase tracking-widest px-2.5 py-0.5 rounded-full border border-amber-300 inline-block">
+        <div className="text-center mb-2.5 relative z-10 pr-5 sm:pr-0">
+          <span className="bg-amber-50 text-[#78590b] text-[8.5px] font-black uppercase tracking-widest px-2 py-0.5 rounded-full border border-amber-300 inline-block">
             {activeTier === 'executive' ? 'Membresía Executive Activa' : activeTier === 'pro' ? 'Plan Pro Activo' : 'Membresía Comercial'}
           </span>
-          <h2 className="text-base sm:text-xl font-black text-black mt-1.5 tracking-tight">
+          <h2 className="text-sm sm:text-lg font-black text-black mt-1 tracking-tight">
             {activeTier === 'executive' ? (
               <>Tu membresía de <span className="text-[#78590b]">OnixLingo</span></>
             ) : (
               <>Elige tu plan de <span className="text-[#78590b]">OnixLingo</span></>
             )}
           </h2>
-          <p className="text-black text-[11px] sm:text-xs font-medium mt-0.5 max-w-lg mx-auto">
-            {activeTier === 'executive'
-              ? 'Ya cuentas con el nivel más alto y acceso ilimitado a todo el sistema.'
-              : 'Desbloquea el inglés general o especialízate en el entorno corporativo global.'}
-          </p>
+          {activeTier === 'executive' && (
+            <p className="text-black text-[9.5px] sm:text-[11px] font-medium mt-0.5 max-w-md mx-auto leading-snug">
+              Ya cuentas con el nivel más alto y acceso ilimitado a todo el sistema.
+            </p>
+          )}
 
           {/* Toggle Mensual/Anual (solo cuando hay upgrade disponible) */}
           {activeTier !== 'executive' && (
-            <div className="inline-flex items-center gap-1.5 p-0.5 rounded-xl bg-slate-100 border border-slate-200 mt-2.5">
+            <div className="inline-flex items-center gap-1 p-0.5 rounded-xl bg-slate-100 border border-slate-200 mt-2">
               <button
                 type="button"
                 onClick={() => setBillingPeriod('monthly')}
-                className={`px-3 py-1 rounded-lg text-[10.5px] font-black uppercase tracking-wider transition-all ${
-                  billingPeriod === 'monthly' ? 'bg-white text-black shadow-xs' : 'text-black/70 hover:text-black'
+                className={`px-2.5 py-0.5 rounded-lg text-[9.5px] font-black uppercase tracking-wider transition-all ${
+                  billingPeriod === 'monthly' ? 'bg-white text-black shadow-xs' : 'text-black hover:text-black'
                 }`}
               >
                 Mensual
@@ -280,12 +280,12 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
               <button
                 type="button"
                 onClick={() => setBillingPeriod('annual')}
-                className={`px-3 py-1 rounded-lg text-[10.5px] font-black uppercase tracking-wider transition-all flex items-center gap-1.5 ${
-                  billingPeriod === 'annual' ? 'bg-amber-400 text-black shadow-xs' : 'text-black/70 hover:text-black'
+                className={`px-2.5 py-0.5 rounded-lg text-[9.5px] font-black uppercase tracking-wider transition-all flex items-center gap-1 ${
+                  billingPeriod === 'annual' ? 'bg-amber-400 text-black shadow-xs' : 'text-black hover:text-black'
                 }`}
               >
                 Anual
-                <span className="bg-emerald-100 text-emerald-800 text-[9.5px] px-1.5 py-0.5 rounded-full font-black">
+                <span className="bg-emerald-100 text-emerald-800 text-[8.5px] px-1.5 py-0.5 rounded-full font-black">
                   -50%
                 </span>
               </button>
@@ -294,137 +294,137 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
         </div>
 
         {/* Rejilla de 3 Columnas */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 relative z-10 items-stretch mb-4">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-2 relative z-10 items-stretch mb-3">
           
           {/* Tarjeta 1: FREE */}
-          <div className="bg-white border border-slate-200 rounded-xl p-3 sm:p-4 flex flex-col justify-between shadow-xs">
+          <div className={`rounded-xl p-2.5 sm:p-3 flex flex-col justify-between shadow-xs ${activeTier === 'free' ? 'bg-emerald-50/40 border-2 border-emerald-500 ring-2 ring-emerald-500/20' : 'bg-white border border-slate-200'}`}>
             <div>
-              <div className="flex items-center justify-between gap-2 mb-0.5">
-                <span className="text-[10px] font-black text-black/70 uppercase tracking-widest">Básico</span>
+              <div className="flex items-center justify-between gap-1.5 mb-0.5">
+                <span className="text-[9px] font-black text-black uppercase tracking-widest">Básico</span>
                 {activeTier === 'free' && (
-                  <span className="bg-slate-100 text-black text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border border-slate-200">
-                    Actual
+                  <span className="bg-emerald-600 text-white text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full flex items-center gap-1">
+                    <Check size={9} /> Plan Actual
                   </span>
                 )}
               </div>
-              <h3 className="text-base font-black text-black mb-0.5">FREE</h3>
-              <p className="text-[11px] text-black font-medium leading-snug mb-2">Para arrancar tus bases de forma guiada.</p>
+              <h3 className="text-sm font-black text-black mb-0.5">FREE</h3>
+              <p className="text-[9.5px] text-black font-medium leading-snug mb-1.5">Para arrancar tus bases de forma guiada.</p>
               
-              <div className="flex items-baseline gap-1 text-black mb-2">
-                <span className="text-xl font-black">$0</span>
-                <span className="text-black text-[11px] font-bold">MXN / mes</span>
+              <div className="flex items-baseline gap-1 text-black mb-1.5">
+                <span className="text-lg font-black">$0</span>
+                <span className="text-black text-[9.5px] font-bold">MXN / mes</span>
               </div>
               
-              <hr className="border-slate-100 mb-2" />
+              <hr className="border-slate-100 mb-1.5" />
               
-              <ul className="space-y-1.5 text-[11px] text-black font-medium">
+              <ul className="space-y-1 text-[9.5px] text-black font-medium">
                 <li className="flex gap-1.5 items-start">
-                  <Check className="text-blue-600 shrink-0 mt-0.5" size={13} />
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={11} />
                   <span>Lecciones generales del nivel A1 (Inglés)</span>
                 </li>
                 <li className="flex gap-1.5 items-start">
-                  <Check className="text-blue-600 shrink-0 mt-0.5" size={13} />
-                  <span>Vocabulario limitado a <strong>1 lección al día</strong></span>
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={11} />
+                  <span>Vocabulario limitado a <strong>2 lecciones al día</strong></span>
                 </li>
                 <li className="flex gap-1.5 items-start">
-                  <Check className="text-blue-600 shrink-0 mt-0.5" size={13} />
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={11} />
                   <span>Ajedrez limitado a <strong>2 puzzles al día</strong></span>
                 </li>
                 <li className="flex gap-1.5 items-start text-red-700">
-                  <X className="shrink-0 mt-0.5" size={13} />
+                  <X className="shrink-0 mt-0.5" size={11} />
                   <span>Sin tutoría conversacional ni prácticas dinámicas.</span>
                 </li>
               </ul>
             </div>
             
-            <div className="mt-3">
+            <div className="mt-2.5">
               <button 
                 disabled 
-                className="w-full py-2 bg-slate-100 text-black/60 border border-slate-200 text-[11px] font-black uppercase tracking-wider rounded-xl cursor-default"
+                className="w-full py-1.5 bg-slate-100 text-black border border-slate-200 text-[9.5px] font-black uppercase tracking-wider rounded-xl cursor-default"
               >
-                {activeTier === 'free' ? 'Plan por Defecto' : 'Incluido'}
+                {activeTier === 'free' ? 'Plan Actual' : 'Incluido'}
               </button>
             </div>
           </div>
 
           {/* Tarjeta 2: PRO */}
-          <div className="bg-blue-50/40 border-2 border-blue-300 rounded-xl p-3 sm:p-4 flex flex-col justify-between shadow-xs">
+          <div className={`rounded-xl p-2.5 sm:p-3 flex flex-col justify-between shadow-xs ${activeTier === 'pro' ? 'bg-emerald-50/40 border-2 border-emerald-500 ring-2 ring-emerald-500/20' : 'bg-blue-50/40 border-2 border-blue-300'}`}>
             <div>
-              <div className="flex items-center justify-between gap-2 mb-0.5">
-                <span className="text-[10px] font-black text-blue-800 uppercase tracking-widest">Estándar</span>
+              <div className="flex items-center justify-between gap-1.5 mb-0.5">
+                <span className="text-[9px] font-black text-blue-800 uppercase tracking-widest">Estándar</span>
                 {activeTier === 'pro' ? (
-                  <span className="bg-emerald-600 text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full">
+                  <span className="bg-emerald-600 text-white text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full">
                     Plan Actual
                   </span>
                 ) : activeTier === 'executive' ? (
-                  <span className="bg-blue-100 text-blue-800 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full border border-blue-200">
+                  <span className="bg-blue-100 text-blue-800 text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full border border-blue-200">
                     Incluido
                   </span>
                 ) : (
-                  <span className="bg-emerald-600 text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full">
+                  <span className="bg-emerald-600 text-white text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full">
                     7 Días Gratis
                   </span>
                 )}
               </div>
-              <h3 className="text-base font-black text-black mb-0.5">PRO</h3>
-              <p className="text-[11px] text-black font-medium leading-snug mb-2">Acceso completo a todos los niveles estándar del idioma.</p>
+              <h3 className="text-sm font-black text-black mb-0.5">PRO</h3>
+              <p className="text-[9.5px] text-black font-medium leading-snug mb-1.5">Acceso completo a todos los niveles estándar del idioma.</p>
               
-              <div className="flex items-baseline gap-1.5 text-black mb-1 flex-wrap">
-                <span className="text-[11px] text-black/50 line-through">{billingPeriod === 'monthly' ? '$199' : '$1,499'}</span>
-                <span className="text-xl font-black text-blue-800">{billingPeriod === 'monthly' ? '$129' : '$799'}</span>
-                <span className="text-black font-bold text-[11px]">MXN / {billingPeriod === 'monthly' ? 'mes' : 'año'}</span>
+              <div className="flex items-baseline gap-1 text-black mb-1 flex-wrap">
+                <span className="text-[9.5px] text-black line-through">{billingPeriod === 'monthly' ? '$199' : '$1,499'}</span>
+                <span className="text-lg font-black text-blue-800">{billingPeriod === 'monthly' ? '$129' : '$799'}</span>
+                <span className="text-black font-bold text-[9.5px]">MXN / {billingPeriod === 'monthly' ? 'mes' : 'año'}</span>
                 {billingPeriod === 'annual' && (
-                  <span className="text-[10px] text-[#78590b] font-black">($66/mes)</span>
+                  <span className="text-[9px] text-[#78590b] font-black">($66/mes)</span>
                 )}
               </div>
               {activeTier === 'free' && (
-                <p className="text-[9.5px] font-bold text-emerald-700 mb-2 leading-snug">$0 MXN hoy · Sin cobro hasta después de 7 días.</p>
+                <p className="text-[8.5px] font-bold text-emerald-700 mb-1.5 leading-snug">$0 MXN hoy · Sin cobro hasta después de 7 días.</p>
               )}
               
-              <hr className="border-blue-200/70 mb-2" />
+              <hr className="border-blue-200/70 mb-1.5" />
               
-              <ul className="space-y-1.5 text-[11px] text-black font-medium">
+              <ul className="space-y-1 text-[9.5px] text-black font-medium">
                 <li className="flex gap-1.5 items-start">
-                  <Check className="text-blue-600 shrink-0 mt-0.5" size={13} />
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={11} />
                   <span><strong>Acceso ilimitado a 900 lecciones</strong> (A1 a C1).</span>
                 </li>
                 <li className="flex gap-1.5 items-start">
-                  <Check className="text-blue-600 shrink-0 mt-0.5" size={13} />
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={11} />
                   <span><strong>Sin anuncios</strong> en el dashboard.</span>
                 </li>
                 <li className="flex gap-1.5 items-start">
-                  <Check className="text-blue-600 shrink-0 mt-0.5" size={13} />
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={11} />
                   <span>Vocabulario y Ajedrez ilimitados.</span>
                 </li>
                 <li className="flex gap-1.5 items-start">
-                  <Check className="text-blue-600 shrink-0 mt-0.5" size={13} />
+                  <Check className="text-blue-600 shrink-0 mt-0.5" size={11} />
                   <span>Idiomas: Español, Francés, Chino</span>
                 </li>
               </ul>
             </div>
             
-            <div className="mt-3">
+            <div className="mt-2.5">
               {activeTier === 'pro' ? (
                 <button
                   disabled
-                  className="w-full py-2 bg-blue-100 text-blue-900 border border-blue-300 font-black text-[11px] uppercase tracking-wider rounded-xl cursor-default flex items-center justify-center gap-1"
+                  className="w-full py-1.5 bg-blue-100 text-blue-900 border border-blue-300 font-black text-[9.5px] uppercase tracking-wider rounded-xl cursor-default flex items-center justify-center gap-1"
                 >
-                  <Check size={13} /> Plan PRO Activo
+                  <Check size={11} /> Plan PRO Activo
                 </button>
               ) : activeTier === 'executive' ? (
                 <button
                   disabled
-                  className="w-full py-2 bg-slate-100 text-black border border-slate-200 font-black text-[11px] uppercase tracking-wider rounded-xl cursor-default flex items-center justify-center gap-1"
+                  className="w-full py-1.5 bg-slate-100 text-black border border-slate-200 font-black text-[9.5px] uppercase tracking-wider rounded-xl cursor-default flex items-center justify-center gap-1"
                 >
-                  <Check size={13} /> Incluido en Executive
+                  <Check size={11} /> Incluido en Executive
                 </button>
               ) : (
                 <button 
                   onClick={() => handleSelectPlan('pro')}
                   disabled={loading || couponLoading}
-                  className="w-full py-2 bg-blue-600 hover:bg-blue-700 text-white font-black text-[11px] uppercase tracking-wider rounded-xl transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-sm"
+                  className="w-full py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-black text-[9.5px] uppercase tracking-wider rounded-xl transition-all active:scale-95 flex items-center justify-center gap-1 shadow-sm"
                 >
-                  {loading ? <Loader2 size={13} className="animate-spin" /> : <Zap size={13} fill="currentColor" />}
+                  {loading ? <Loader2 size={11} className="animate-spin" /> : <Zap size={11} fill="currentColor" />}
                   Probar 7 Días Gratis
                 </button>
               )}
@@ -432,77 +432,77 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
           </div>
 
           {/* Tarjeta 3: EXECUTIVE */}
-          <div className="bg-amber-50/50 border-2 border-[#D4AF37] rounded-xl p-3 sm:p-4 flex flex-col justify-between shadow-xs">
+          <div className={`rounded-xl p-2.5 sm:p-3 flex flex-col justify-between shadow-xs ${activeTier === 'executive' ? 'bg-emerald-50/40 border-2 border-emerald-500 ring-2 ring-emerald-500/20' : 'bg-amber-50/50 border-2 border-[#D4AF37]'}`}>
             <div>
-              <div className="flex items-center justify-between gap-2 mb-0.5">
-                <span className="text-[10px] font-black text-[#78590b] uppercase tracking-widest">Titanium</span>
+              <div className="flex items-center justify-between gap-1.5 mb-0.5">
+                <span className="text-[9px] font-black text-[#78590b] uppercase tracking-widest">Titanium</span>
                 {activeTier === 'executive' ? (
-                  <span className="bg-emerald-600 text-white text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full flex items-center gap-1">
-                    <Check size={10} /> Plan Activo
+                  <span className="bg-emerald-600 text-white text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full flex items-center gap-1">
+                    <Check size={9} /> Plan Activo
                   </span>
                 ) : (
-                  <span className="bg-amber-400 text-black border border-amber-500 text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full flex items-center gap-1">
-                    <Crown size={9} /> {activeTier === 'pro' ? 'Upgrade' : '7 Días Gratis'}
+                  <span className="bg-amber-400 text-black border border-amber-500 text-[8px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full flex items-center gap-1">
+                    <Crown size={8.5} /> {activeTier === 'pro' ? 'Upgrade' : '7 Días Gratis'}
                   </span>
                 )}
               </div>
-              <h3 className="text-base font-black text-black mb-0.5">EXECUTIVE</h3>
-              <p className="text-[11px] text-black font-medium leading-snug mb-2">Desbloqueo definitivo. Inglés de negocios y tutoría avanzada.</p>
+              <h3 className="text-sm font-black text-black mb-0.5">EXECUTIVE</h3>
+              <p className="text-[9.5px] text-black font-medium leading-snug mb-1.5">Desbloqueo definitivo. Inglés de negocios y tutoría avanzada.</p>
               
-              <div className="flex items-baseline gap-1.5 text-black mb-1 flex-wrap">
-                <span className="text-[11px] text-black/50 line-through">
+              <div className="flex items-baseline gap-1 text-black mb-1 flex-wrap">
+                <span className="text-[9.5px] text-black line-through">
                   {billingPeriod === 'monthly' ? '$399' : '$2,999'}
                 </span>
-                <span className="text-xl font-black text-black">
+                <span className="text-lg font-black text-black">
                   {billingPeriod === 'monthly' ? '$249' : '$1,499'}
                 </span>
-                <span className="text-black font-bold text-[11px]">MXN / {billingPeriod === 'monthly' ? 'mes' : 'año'}</span>
+                <span className="text-black font-bold text-[9.5px]">MXN / {billingPeriod === 'monthly' ? 'mes' : 'año'}</span>
                 {billingPeriod === 'annual' && (
-                  <span className="text-[10px] text-[#78590b] font-black">($125/mes)</span>
+                  <span className="text-[9px] text-[#78590b] font-black">($125/mes)</span>
                 )}
               </div>
               {activeTier !== 'executive' && (
-                <p className="text-[9.5px] font-bold text-emerald-700 mb-2 leading-snug">$0 MXN hoy · Sin cobro hasta después de 7 días.</p>
+                <p className="text-[8.5px] font-bold text-emerald-700 mb-1.5 leading-snug">$0 MXN hoy · Sin cobro hasta después de 7 días.</p>
               )}
               
-              <hr className="border-amber-200 mb-2" />
+              <hr className="border-amber-200 mb-1.5" />
               
-              <ul className="space-y-1.5 text-[11px] text-black font-medium">
+              <ul className="space-y-1 text-[9.5px] text-black font-medium">
                 <li className="flex gap-1.5 items-start">
-                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={13} />
+                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={11} />
                   <span><strong>Desbloqueo de TODO el sistema</strong> sin límites.</span>
                 </li>
                 <li className="flex gap-1.5 items-start">
-                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={13} />
+                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={11} />
                   <span><strong>Temario Executive completo</strong> (negociaciones, finanzas).</span>
                 </li>
                 <li className="flex gap-1.5 items-start">
-                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={13} />
+                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={11} />
                   <span><strong>Práctica conversacional dinámica ilimitada</strong>.</span>
                 </li>
                 <li className="flex gap-1.5 items-start">
-                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={13} />
+                  <Check className="text-[#78590b] shrink-0 mt-0.5" size={11} />
                   <span><strong>Certificación oficial</strong> de OnixLingo.</span>
                 </li>
               </ul>
             </div>
             
-            <div className="mt-3">
+            <div className="mt-2.5">
               {activeTier === 'executive' ? (
                 <button
                   disabled
-                  className="w-full py-2 bg-emerald-50 text-emerald-900 border border-emerald-300 font-black text-[11px] uppercase tracking-wider rounded-xl cursor-default flex items-center justify-center gap-1.5"
+                  className="w-full py-1.5 bg-emerald-50 text-emerald-900 border border-emerald-300 font-black text-[9.5px] uppercase tracking-wider rounded-xl cursor-default flex items-center justify-center gap-1"
                 >
-                  <ShieldCheck size={14} className="text-emerald-700" />
+                  <ShieldCheck size={12} className="text-emerald-700" />
                   Membresía Executive Activa
                 </button>
               ) : (
                 <button 
                   onClick={() => handleSelectPlan('executive')}
                   disabled={loading || couponLoading}
-                  className="w-full py-2 bg-amber-400 hover:bg-amber-500 text-black border border-amber-500 font-black text-[11px] uppercase tracking-wider rounded-xl transition-all active:scale-95 flex items-center justify-center gap-1.5 shadow-sm"
+                  className="w-full py-1.5 bg-amber-400 hover:bg-amber-500 text-black border border-amber-500 font-black text-[9.5px] uppercase tracking-wider rounded-xl transition-all active:scale-95 flex items-center justify-center gap-1 shadow-sm"
                 >
-                  {loading ? <Loader2 size={13} className="animate-spin" /> : <Crown size={13} fill="currentColor" />}
+                  {loading ? <Loader2 size={11} className="animate-spin" /> : <Crown size={11} fill="currentColor" />}
                   {activeTier === 'pro' ? 'Subir a Executive' : 'Probar 7 Días Gratis'}
                 </button>
               )}
@@ -513,43 +513,43 @@ export const UpgradeModal = ({ onClose, isEmbedded = false }: UpgradeModalProps)
 
         {/* Formulario Cupón (solo si aún no tiene Executive) */}
         {activeTier !== 'executive' && (
-          <div className="border-t border-slate-200 pt-3 max-w-md mx-auto relative z-10">
-            <p className="text-[10px] text-black font-black uppercase tracking-wider text-center mb-1.5">
+          <div className="border-t border-slate-200 pt-2.5 max-w-sm mx-auto relative z-10">
+            <p className="text-[9px] text-black font-black uppercase tracking-wider text-center mb-1">
               ¿Tienes un código promocional?
             </p>
-            <form onSubmit={handleRedeemCoupon} className="flex flex-col sm:flex-row gap-2">
+            <form onSubmit={handleRedeemCoupon} className="flex flex-col sm:flex-row gap-1.5">
               <input
                 type="text"
                 placeholder="Escribe tu código..."
                 value={couponCode}
                 onChange={(e) => setCouponCode(e.target.value)}
                 disabled={couponLoading || loading}
-                className="flex-1 bg-slate-50 border border-slate-300 text-black rounded-xl px-3 py-1.5 text-xs placeholder:text-black focus:outline-none focus:border-blue-500 transition-colors uppercase font-bold tracking-wider"
+                className="flex-1 bg-slate-50 border border-slate-300 text-black rounded-xl px-2.5 py-1 text-[11px] placeholder:text-black focus:outline-none focus:border-blue-500 transition-colors uppercase font-bold tracking-wider"
               />
               <button
                 type="submit"
                 disabled={couponLoading || loading || !couponCode.trim()}
-                className="bg-blue-600 hover:bg-blue-700 text-white font-black px-4 py-1.5 rounded-xl text-xs transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1 active:scale-95 uppercase"
+                className="bg-blue-600 hover:bg-blue-700 text-white font-black px-3 py-1 rounded-xl text-[11px] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-1 active:scale-95 uppercase"
               >
                 {couponLoading ? (
-                  <Loader2 size={14} className="animate-spin" />
+                  <Loader2 size={12} className="animate-spin" />
                 ) : (
                   'Aplicar'
                 )}
               </button>
             </form>
             {couponError && (
-              <p className="text-center text-xs text-red-700 font-bold mt-1.5">⚠️ {couponError}</p>
+              <p className="text-center text-[11px] text-red-700 font-bold mt-1">⚠️ {couponError}</p>
             )}
             {couponSuccess && (
-              <p className="text-center text-xs text-emerald-700 font-bold mt-1.5">🎉 {couponSuccess}</p>
+              <p className="text-center text-[11px] text-emerald-700 font-bold mt-1">🎉 {couponSuccess}</p>
             )}
           </div>
         )}
 
-        <div className="mt-3 text-center border-t border-slate-200 pt-2.5 flex flex-col sm:flex-row items-center justify-between gap-2">
-          <span className="text-[11px] text-black flex items-center gap-1.5 font-semibold">
-            <ShieldCheck size={14} className="text-emerald-600" />
+        <div className="mt-2.5 text-center border-t border-slate-200 pt-2 flex flex-col sm:flex-row items-center justify-between gap-1.5">
+          <span className="text-[9.5px] text-black flex items-center gap-1 font-semibold">
+            <ShieldCheck size={12} className="text-emerald-600" />
             {activeTier === 'executive'
               ? 'Membresía corporativa activa con acceso total.'
               : 'Solo registro ($0 hoy) · Sin cobro hasta después de 7 días.'}

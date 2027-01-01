@@ -125,10 +125,10 @@ export default function ExecutiveDashboard() {
   const { user } = useAuthStore();
 
   const [proProgress, setProProgress] = useState<LessonStatus[]>([]);
-  const [kpis, setKpis] = useState<KPIStats>({ 
-    totalXP: 0, 
-    currentLevel: 1, 
-    accuracy: 0, 
+  const [kpis, setKpis] = useState<KPIStats>({
+    totalXP: 0,
+    currentLevel: 1,
+    accuracy: 0,
     fluencyScore: 0,
     totalTickets: 0,
     streakDays: 0,
@@ -138,12 +138,12 @@ export default function ExecutiveDashboard() {
   const [isLoading, setIsLoading] = useState(false);
   const [isUserPremium, setIsUserPremium] = useState(() => {
     const t = (user?.tier || '').toLowerCase();
-    return t === 'executive' || t === 'titanium' || Boolean(user?.is_pro);
+    return t === 'executive' || t === 'titanium';
   });
   const [isPremiumChecked, setIsPremiumChecked] = useState(false);
   const [expandedSection, setExpandedSection] = useState<string | null>(null);
   const [clientUsername, setClientUsername] = useState('Tú');
-  
+
   const [showReadingStudio, setShowReadingStudio] = useState(false);
   const [showB2BNegotiations, setShowB2BNegotiations] = useState(false);
   const [showCommandCenter, setShowCommandCenter] = useState(false);
@@ -168,7 +168,7 @@ export default function ExecutiveDashboard() {
         if (cached?.kpis) setKpis(cached.kpis);
         if (cached?.leaderboard) setLeaderboard(cached.leaderboard);
       }
-    } catch {}
+    } catch { }
 
     const fetchCoreData = async () => {
       try {
@@ -212,7 +212,7 @@ export default function ExecutiveDashboard() {
             kpis: nextKpis,
             ...(nextLb.length > 0 ? { leaderboard: nextLb } : {}),
           }));
-        } catch {}
+        } catch { }
       } catch (error) {
         console.error('Error fetching executive data:', error);
       } finally {
@@ -221,7 +221,7 @@ export default function ExecutiveDashboard() {
     };
 
     fetchCoreData();
-    apiClient.post('/progress/track-event', { event: 'PRO_VISITED' }).catch(() => {});
+    apiClient.post('/progress/track-event', { event: 'PRO_VISITED' }).catch(() => { });
   }, [activeLanguage]);
 
   const getProLeaderboard = () => {
@@ -250,8 +250,16 @@ export default function ExecutiveDashboard() {
     setExpandedSection(prev => (prev === id ? null : id));
   };
 
-  if (isLoading) {
+  if (isLoading || !isPremiumChecked) {
     return null;
+  }
+
+  if (!isUserPremium) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <UpgradeModal onClose={() => router.push('/dashboard')} />
+      </div>
+    );
   }
 
   return (
@@ -261,8 +269,6 @@ export default function ExecutiveDashboard() {
         <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-teal-200/10 rounded-full blur-[120px]" />
         <div className="absolute bottom-[-10%] right-[-10%] w-[500px] h-[500px] bg-cyan-200/10 rounded-full blur-[100px]" />
       </div>
-
-      {isPremiumChecked && !isUserPremium && <UpgradeModal />}
 
       {/* ─── NAVBAR COMPACTO ─── */}
       <nav className="sticky top-0 z-50 border-b border-slate-200/80 px-2.5 sm:px-6 pt-[14px] pb-3 sm:py-0 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-2 bg-white/95 backdrop-blur-md shadow-xs">
@@ -334,13 +340,10 @@ export default function ExecutiveDashboard() {
               <span className="text-[10.5px] font-black uppercase tracking-widest text-black">
                 1. Evaluación y Progreso
               </span>
-              <span className="text-[9.5px] font-bold text-black uppercase tracking-wider">
-                Métricas
-              </span>
             </div>
-            <ProHeaderStats 
-              kpis={kpis} 
-              getLevelProgress={getLevelProgress} 
+            <ProHeaderStats
+              kpis={kpis}
+              getLevelProgress={getLevelProgress}
               setShowCommandCenter={setShowCommandCenter}
               setShowSpeechCalibrate={setShowSpeechCalibrate}
             />
@@ -352,60 +355,57 @@ export default function ExecutiveDashboard() {
               <span className="text-[10.5px] font-black uppercase tracking-widest text-black">
                 2. Herramientas y Simuladores
               </span>
-              <span className="text-[9.5px] font-bold text-black uppercase tracking-wider">
-                Práctica en vivo
-              </span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-1.5">
               <Link
                 href="/dashboard/pro/meeting-room"
-                className="group flex items-center gap-2.5 rounded-xl border border-slate-200/90 bg-white/95 px-2.5 py-2 hover:border-[#D4AF37]/50 transition-all shadow-xs"
+                className="group flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/95 px-2 py-1.5 hover:border-[#D4AF37]/50 transition-all shadow-xs"
               >
-                <div className="w-7 h-7 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 shrink-0">
-                  <Video size={14} />
+                <div className="w-6 h-6 rounded-lg bg-blue-50 border border-blue-200 flex items-center justify-center text-blue-700 shrink-0">
+                  <Video size={12.5} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1">
-                    <h3 className="text-[10.5px] font-black text-black uppercase tracking-tight leading-tight truncate">Corporativo Simulator</h3>
-                    <span className="px-1 py-[1px] rounded bg-blue-50 border border-blue-200 text-[7.5px] font-black text-blue-700 uppercase shrink-0">Simulador</span>
+                    <h3 className="text-[10px] font-black text-black uppercase tracking-tight leading-tight truncate">Corporativo Simulator</h3>
+                    <span className="px-1 py-[1px] rounded bg-blue-50 border border-blue-200 text-[7px] font-black text-blue-700 uppercase shrink-0">Simulador</span>
                   </div>
-                  <p className="text-[9px] text-black font-medium leading-snug mt-0.5 truncate">Junta directiva en tiempo real</p>
+                  <p className="text-[8.5px] text-black font-medium leading-snug mt-0.5 truncate">Junta directiva en tiempo real</p>
                 </div>
-                <span className="text-[9.5px] font-black text-blue-700 uppercase tracking-wider shrink-0">Entrar &rarr;</span>
+                <span className="text-[8.5px] font-black text-blue-700 uppercase tracking-wider shrink-0">Entrar &rarr;</span>
               </Link>
 
               <div
                 onClick={() => setShowReadingStudio(true)}
-                className="group flex items-center gap-2.5 rounded-xl border border-slate-200/90 bg-white/95 px-2.5 py-2 hover:border-[#D4AF37]/50 transition-all cursor-pointer shadow-xs"
+                className="group flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/95 px-2 py-1.5 hover:border-[#D4AF37]/50 transition-all cursor-pointer shadow-xs"
               >
-                <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-[#b5952f] shrink-0">
-                  <Mic size={14} />
+                <div className="w-6 h-6 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center text-[#b5952f] shrink-0">
+                  <Mic size={12.5} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1">
-                    <h3 className="text-[10.5px] font-black text-black uppercase tracking-tight leading-tight truncate">Speech Analytics</h3>
-                    <span className="px-1 py-[1px] rounded bg-amber-50 border border-amber-300 text-[7.5px] font-black text-amber-800 uppercase shrink-0">Evaluación</span>
+                    <h3 className="text-[10px] font-black text-black uppercase tracking-tight leading-tight truncate">Speech Analytics</h3>
+                    <span className="px-1 py-[1px] rounded bg-amber-50 border border-amber-300 text-[7px] font-black text-amber-800 uppercase shrink-0">Evaluación</span>
                   </div>
-                  <p className="text-[9px] text-black font-medium leading-snug mt-0.5 truncate">Análisis fonético y fluidez</p>
+                  <p className="text-[8.5px] text-black font-medium leading-snug mt-0.5 truncate">Análisis fonético y fluidez</p>
                 </div>
-                <span className="text-[9.5px] font-black text-amber-700 uppercase tracking-wider shrink-0">Abrir &rarr;</span>
+                <span className="text-[8.5px] font-black text-amber-700 uppercase tracking-wider shrink-0">Abrir &rarr;</span>
               </div>
 
               <div
                 onClick={() => setShowB2BNegotiations(true)}
-                className="group flex items-center gap-2.5 rounded-xl border border-slate-200/90 bg-white/95 px-2.5 py-2 hover:border-[#D4AF37]/50 transition-all cursor-pointer shadow-xs"
+                className="group flex items-center gap-1.5 rounded-xl border border-slate-200/90 bg-white/95 px-2 py-1.5 hover:border-[#D4AF37]/50 transition-all cursor-pointer shadow-xs"
               >
-                <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
-                  <Briefcase size={14} />
+                <div className="w-6 h-6 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0">
+                  <Briefcase size={12.5} />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1">
-                    <h3 className="text-[10.5px] font-black text-black uppercase tracking-tight leading-tight truncate">B2B Negotiations</h3>
-                    <span className="px-1 py-[1px] rounded bg-emerald-50 border border-emerald-200 text-[7.5px] font-black text-emerald-700 uppercase shrink-0">Herramienta</span>
+                    <h3 className="text-[10px] font-black text-black uppercase tracking-tight leading-tight truncate">B2B Negotiations</h3>
+                    <span className="px-1 py-[1px] rounded bg-emerald-50 border border-emerald-200 text-[7px] font-black text-emerald-700 uppercase shrink-0">Herramienta</span>
                   </div>
-                  <p className="text-[9px] text-black font-medium leading-snug mt-0.5 truncate">Ventas y alianzas globales</p>
+                  <p className="text-[8.5px] text-black font-medium leading-snug mt-0.5 truncate">Ventas y alianzas globales</p>
                 </div>
-                <span className="text-[9.5px] font-black text-emerald-700 uppercase tracking-wider shrink-0">Iniciar &rarr;</span>
+                <span className="text-[8.5px] font-black text-emerald-700 uppercase tracking-wider shrink-0">Iniciar &rarr;</span>
               </div>
             </div>
           </section>
@@ -415,9 +415,6 @@ export default function ExecutiveDashboard() {
             <div className="flex items-center justify-between px-1">
               <span className="text-[10.5px] font-black uppercase tracking-widest text-black">
                 3. Seguimiento y Logros
-              </span>
-              <span className="text-[9.5px] font-bold text-black uppercase tracking-wider">
-                Actividad
               </span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-1.5">
@@ -432,32 +429,29 @@ export default function ExecutiveDashboard() {
               <span className="text-[10.5px] font-black uppercase tracking-widest text-black">
                 4. Ejercicios por Nivel
               </span>
-              <span className="text-[9.5px] font-bold text-black uppercase tracking-wider">
-                Lecciones
-              </span>
             </div>
-            <div className="flex items-center justify-between rounded-xl border border-[#D4AF37]/30 bg-white/95 px-3 py-2.5 shadow-xs">
-              <div className="flex items-center gap-2.5">
-                <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-300 flex items-center justify-center text-amber-700">
+            <div className="flex items-center justify-between gap-2 rounded-xl border border-[#D4AF37]/45 bg-white/95 px-2.5 py-2 shadow-xs">
+              <div className="flex items-center gap-2 min-w-0">
+                <div className="w-7 h-7 rounded-lg bg-gradient-to-br from-[#D4AF37] to-[#b5952f] flex items-center justify-center text-slate-950 shadow-xs shrink-0">
                   <BookOpen size={14} />
                 </div>
-                <div>
-                  <h2 className="text-[11.5px] font-black text-amber-700 uppercase tracking-widest leading-none">
+                <div className="min-w-0">
+                  <h2 className="font-black text-amber-700 uppercase tracking-wide leading-tight" style={{ fontSize: '12px' }}>
                     Ruta Ejecutiva
                   </h2>
-                  <p className="text-[10.5px] font-semibold text-black mt-0.5 leading-snug">
+                  <p className="text-[10px] font-semibold text-black leading-snug">
                     Selecciona un bloque para iniciar ejercicios
                   </p>
                 </div>
               </div>
-              <span className="px-2 py-0.5 rounded-full border border-amber-300 bg-amber-50 text-[9px] font-black text-amber-800 uppercase tracking-wider shrink-0">
+              <span className="px-2 py-0.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/15 text-[9px] font-black text-[#B45309] uppercase tracking-wider shrink-0">
                 {currentCurriculum.reduce((acc, s) => acc + s.lessons.length, 0)} Módulos
               </span>
             </div>
           </section>
 
           {/* ─── ACCORDION LIST ─── */}
-          <ProLevelAccordion 
+          <ProLevelAccordion
             currentCurriculum={currentCurriculum}
             levelConfig={LEVEL_CONFIG}
             proProgress={proProgress}
@@ -471,24 +465,24 @@ export default function ExecutiveDashboard() {
         {/* ESPACIO PUBLICITARIO DERECHO */}
         <div className="hidden xl:block w-[160px] shrink-0">
           <div className="sticky top-20 flex justify-center w-full">
-             <AdBanner slot="0987654321" style={{ display: 'inline-block', width: '160px', height: '600px' }} />
+            <AdBanner slot="0987654321" style={{ display: 'inline-block', width: '160px', height: '600px' }} />
           </div>
         </div>
 
       </main>
 
-      {showReadingStudio && <ReadingStudio onClose={() => { apiClient.post('/progress/track-event', { event: 'READING_STUDIO_SESSION', increment: true }).catch(() => {}); setShowReadingStudio(false); }} />}
-      {showB2BNegotiations && <B2BNegotiations onClose={() => { apiClient.post('/progress/track-event', { event: 'B2B_SESSION', increment: true }).catch(() => {}); setShowB2BNegotiations(false); }} />}
+      {showReadingStudio && <ReadingStudio onClose={() => { apiClient.post('/progress/track-event', { event: 'READING_STUDIO_SESSION', increment: true }).catch(() => { }); setShowReadingStudio(false); }} />}
+      {showB2BNegotiations && <B2BNegotiations onClose={() => { apiClient.post('/progress/track-event', { event: 'B2B_SESSION', increment: true }).catch(() => { }); setShowB2BNegotiations(false); }} />}
       {showCommandCenter && (
         <ExecutiveCommandCenter
-          onClose={() => { apiClient.post('/progress/track-event', { event: 'COMMAND_CENTER_VISITED', increment: true }).catch(() => {}); setShowCommandCenter(false); }}
+          onClose={() => { apiClient.post('/progress/track-event', { event: 'COMMAND_CENTER_VISITED', increment: true }).catch(() => { }); setShowCommandCenter(false); }}
           kpis={kpis}
           completedLessons={kpis.completedModules}
         />
       )}
       {showSpeechCalibrate && (
         <SpeechCalibrateModal
-          onClose={() => { apiClient.post('/progress/track-event', { event: 'SPEECH_CALIBRATION_DONE', increment: true }).catch(() => {}); setShowSpeechCalibrate(false); }}
+          onClose={() => { apiClient.post('/progress/track-event', { event: 'SPEECH_CALIBRATION_DONE', increment: true }).catch(() => { }); setShowSpeechCalibrate(false); }}
           initialAccuracy={kpis.accuracy}
           initialFluency={kpis.fluencyScore}
         />

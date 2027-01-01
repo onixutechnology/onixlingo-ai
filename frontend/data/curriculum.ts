@@ -6,13 +6,13 @@ export interface LessonNode {
   title: string;
   description: string;
   type: ExerciseType;
-  
+
   // Gamification & UI
   locked: boolean;
   completed: boolean;
   stars: 0 | 1 | 2 | 3;
-  position: 'left' | 'center' | 'right'; 
-  
+  position: 'left' | 'center' | 'right';
+
   // Prompt de Respaldo para la IA
   aiPrompt: string;
 }
@@ -22,7 +22,7 @@ export interface LevelSection {
   id: string;
   title: string;
   description: string;
-  color: 'emerald' | 'blue' | 'orange' | 'purple'; 
+  color: 'emerald' | 'blue' | 'orange' | 'purple';
   lessons: LessonNode[];
 }
 
@@ -2148,17 +2148,17 @@ const buildLessons = (prefix: string, rawData: string[][]): LessonNode[] => {
     const item = rawData[rawIndex];
     const num = idx + 1;
     const id = `${prefix}-${num}`;
-    
+
     // Alternar tipos de ejercicio
     const types: ExerciseType[] = ['lecture', 'grammar', 'chat', 'listening'];
     const type = types[idx % types.length];
-    
+
     // Posición para diseño en zigzag serpentine
     const positions: ('left' | 'center' | 'right')[] = ['center', 'left', 'center', 'right'];
     const position = positions[idx % positions.length];
-    
+
     const title = item[0];
-    
+
     lessons.push({
       id,
       title: title,
@@ -2174,73 +2174,85 @@ const buildLessons = (prefix: string, rawData: string[][]): LessonNode[] => {
   return lessons;
 }
 
+const makeCertNode = (id: string, levelLabel: string): LessonNode => ({
+  id,
+  title: `Examen de Certificación · ${levelLabel}`,
+  description: `Evaluación cronometrada de 20 minutos para obtener el certificado oficial de ${levelLabel}.`,
+  type: 'grammar',
+  locked: true,
+  completed: false,
+  stars: 0,
+  position: 'center',
+  aiPrompt: `Certification Exam (${levelLabel}): Timed 20-minute comprehensive assessment.`,
+});
+
 const ALL_EN_A1_LESSONS = buildLessons('a1', TEMAS_A_DATA);
 
 export const CURRICULUM: LevelSection[] = [
   {
     id: 'EN-BASICS',
-    title: 'Nivel 0: Primeros Pasos (10 Lecciones)',
+    title: 'Nivel 0: Primeros Pasos',
     description: 'Empieza desde cero: saludos, pronombres, verbo To Be, números, horas, direcciones y frases diarias.',
     color: 'emerald',
-    lessons: ALL_EN_A1_LESSONS.slice(0, 10)
+    lessons: [...ALL_EN_A1_LESSONS.slice(0, 10), makeCertNode('a1-cert-basics', 'Primeros Pasos')]
   },
   {
     id: 'A1',
     title: 'Nivel A1: Beginner Foundations',
     description: 'Establece los cimientos indispensables del inglés y sobrevive en entornos de oficina.',
     color: 'emerald',
-    lessons: ALL_EN_A1_LESSONS.slice(10)
+    lessons: [...ALL_EN_A1_LESSONS.slice(10), makeCertNode('a1-cert', 'Nivel A1')]
   },
   {
     id: 'A2',
     title: 'Nivel A2: Operations & Survival',
     description: 'Domina tareas cotidianas y operativas en inglés de negocios.',
     color: 'emerald',
-    lessons: buildLessons('a2', TEMAS_A2_DATA)
+    lessons: [...buildLessons('a2', TEMAS_A2_DATA), makeCertNode('a2-cert', 'Nivel A2')]
   },
   {
     id: 'B1',
     title: 'Nivel B1: Professional Management',
     description: 'Comunícate con soltura, redacta correos formales y lidera juntas con precisión.',
     color: 'blue',
-    lessons: buildLessons('b1', TEMAS_B_DATA)
+    lessons: [...buildLessons('b1', TEMAS_B_DATA), makeCertNode('b1-cert', 'Nivel B1')]
   },
   {
     id: 'B2',
     title: 'Nivel B2: Executive Operations',
     description: 'Domina la agilidad operativa, gestión de proyectos y retroalimentación de equipos.',
     color: 'blue',
-    lessons: buildLessons('b2', TEMAS_B_DATA)
+    lessons: [...buildLessons('b2', TEMAS_B_DATA), makeCertNode('b2-cert', 'Nivel B2')]
   },
   {
     id: 'C1',
     title: 'Nivel C1: Strategic Leadership',
     description: 'Domina negociaciones de alto nivel, fusiones y discursos ante mesas directivas.',
     color: 'orange',
-    lessons: buildLessons('c1', TEMAS_C_DATA)
+    lessons: [...buildLessons('c1', TEMAS_C_DATA), makeCertNode('c1-cert', 'Nivel C1')]
   },
   {
     id: 'C2',
     title: 'Nivel C2: Global Geopolitics & Strategy',
     description: 'Lidera la toma de decisiones corporativas globales con total naturalidad y retórica fina.',
     color: 'orange',
-    lessons: buildLessons('c2', TEMAS_C_DATA)
+    lessons: [...buildLessons('c2', TEMAS_C_DATA), makeCertNode('c2-cert', 'Nivel C2')]
   },
   {
     id: 'TOEIC',
     title: 'Certificación: TOEIC® Mastery',
     description: 'Preparación de alto rendimiento para el examen oficial TOEIC® de habilidades ejecutivas.',
     color: 'purple',
-    lessons: buildLessons('toeic', TEMAS_C_DATA)
+    lessons: [...buildLessons('toeic', TEMAS_C_DATA), makeCertNode('toeic-cert', 'TOEIC® Mastery')]
   }
 ];
 
 // Helper para búsqueda rápida
 export function getLessonById(id: string): LessonNode | undefined {
-    const cleanId = id.toLowerCase();
-    for (const section of CURRICULUM) {
-        const lesson = section.lessons.find(l => l.id.toLowerCase() === cleanId);
-        if (lesson) return lesson;
-    }
-    return undefined;
+  const cleanId = id.toLowerCase();
+  for (const section of CURRICULUM) {
+    const lesson = section.lessons.find(l => l.id.toLowerCase() === cleanId);
+    if (lesson) return lesson;
+  }
+  return undefined;
 }
